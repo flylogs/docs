@@ -35,12 +35,23 @@ If you paste the address of a FlySto flight (`https://www.flysto.net/logs/…`),
 
 Click the bin next to the link and confirm with **Remove**. A FlySto link you remove is not linked again by the hourly FlySto check, so you can remove a wrong match and add the right FlySto flight by hand.
 
+The bin only shows on the links you are allowed to remove (see below).
+
 ## Who can add and remove links
 
-| Who | Can add and remove links |
-| --- | --- |
-| Managers, operations and office staff, chief pilots and flight instructors | On any flight of the company |
-| Pilots, student pilots and other crew | Only on flights they flew (as PIC, SIC or supervisor) or logged themselves |
-| Everyone who can open the flight | Sees the links (FlySto links: see above for student pilots) |
+| Who | Can add links | Can remove links |
+| --- | --- | --- |
+| Managers, operations and office staff, chief pilots and flight instructors | On any flight of the company | Any link, on any flight of the company |
+| Theory instructors, captains and pilots | On flights they flew (as PIC, SIC or supervisor) or logged themselves | Any link on those flights |
+| Student pilots, cabin crew, mechanics and other crew | On flights they flew or logged themselves | Only the links they added themselves |
+| Everyone who can open the flight | — | — (sees the links; FlySto links: see above for student pilots) |
+
+So a FlySto flight found automatically, or a link an instructor added, stays on a student's training flight: only an instructor or staff member can remove it.
+
+## Change log
+
+Every link added, found automatically or removed is recorded in the flight's change log as an **Analysis links** entry, with who did it, when, and the full web address of the link. Links found by the hourly FlySto check show **Auto Pilot** as the author. See [Audit trails](audit-trails.md).
+
+<figure><img src="../.gitbook/assets/flight-analysis-change-log.png" alt="The flight change log with Analysis links entries: a FlySto flight found automatically by Auto Pilot, a cockpit video and a CloudAhoy debrief added, and the CloudAhoy debrief removed"><figcaption><p>Link changes in the flight's change log.</p></figcaption></figure>
 
 Links by hand are available on every plan. Finding FlySto flights automatically needs the FlySto integration, which is part of the **Premium** and **Unlimited** plans.

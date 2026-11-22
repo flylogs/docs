@@ -14,6 +14,14 @@ On every flight, a complete history of changes is stored. Once a flight is confi
 
 ***
 
+### Analysis links
+
+Adding or removing a link on the [Flight analysis](flight-analysis.md) card is recorded in the change log as an **Analysis links** entry, on any flight, confirmed or not. The entry names the link and its full web address, so a removed link can still be read from the history. FlySto flights found automatically by the hourly FlySto check are recorded too, with **Auto Pilot** as the author.
+
+<figure><img src="../.gitbook/assets/flight-analysis-change-log.png" alt="The flight change log with Analysis links entries: a FlySto flight found automatically by Auto Pilot, a cockpit video and a CloudAhoy debrief added, and the CloudAhoy debrief removed"><figcaption><p>Link changes in the flight's change log.</p></figcaption></figure>
+
+***
+
 ### Automatic schedule matching on confirm
 
 If a flight is confirmed without ever being linked to a **Schedule** record — for example, the PIC forgot to use the **Dispatch** button and logged the flight directly instead — Flylogs automatically looks for the schedule that flight belongs to and links it, so the schedule doesn't sit unfulfilled forever.
