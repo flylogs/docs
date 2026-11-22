@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## November 2026
 
+**Training progress counts flight missions and credited hours** · Trainings\
+The completion rate on a student's record now includes completed flight missions, flown or credited. Ground subjects without mandatory lessons or exams are measured in hours, logged plus credited, against the subject's planned hours.\
+[Manual →](../training-courses/student-management.md#how-progress-is-calculated)
+
 **[See the documents you still have to read](documents-to-read.md)** · Documents\
 Your dashboard, the top of the Document Library and a count on the Documents menu item now list the documents you still owe a read receipt for, overdue first.\
 [Manual →](../documents/document-library.md#documents-you-need-to-read)
