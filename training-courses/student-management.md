@@ -69,6 +69,14 @@ Clicking on any of your students will open the complete progress report for that
 
 These training reports for the student can also be accessed from the pilot profile page in the Trainings box.
 
+#### How progress is calculated
+
+* **Ground school subject** — mandatory lessons completed plus mandatory exams passed, out of all mandatory lessons and exams of the subject.
+* **Subject with no mandatory lessons or exams** — measured in hours instead: the hours logged plus the hours [credited as previous experience](#recording-previous-experience), out of the hours the course plans for the subject, up to 100%. The subject shows the hours, for example `04:00 / 08:00`, instead of a lesson count, and the Students list shows "**By hours**". A subject with no planned hours in the course has nothing to measure and is left out.
+* **Completion rate** (the ring at the top of the page) — every mandatory lesson, every mandatory exam, every subject measured in hours and every flight mission counts as one item. A flight mission counts once it is completed, flown or credited.
+
+<figure><img src="../.gitbook/assets/trainingsSubjectProgressByHours.png" alt="Ground school subjects measured in hours, with credited hours"><figcaption><p>Subjects without lessons are measured in hours, including credited hours</p></figcaption></figure>
+
 <figure><img src="../.gitbook/assets/trainingsUserDetail.png" alt=""><figcaption></figcaption></figure>
 <figure><img src="../.gitbook/assets/trainingsUserFlightsDetail.png" alt=""><figcaption></figcaption></figure>
 #### Attendance breakdown
