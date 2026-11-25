@@ -51,6 +51,23 @@ If you are using a touch device (tablet or a smartphone), note that you need to 
 
 ***
 
+### Missing or expired documents
+
+Availability only tells your scheduler when you are free, so your documents never stop you from publishing it. If your company has **Require pilot documentation** switched on and your licence, rating or medical is missing or expired, the page shows a reminder at the top, but the calendar and the **I am always available** switch keep working and the availability you already published stays in place.
+
+<figure><img src="../.gitbook/assets/availability-missing-documents.png" alt="My Availability page with a yellow Certificates missing or expired reminder above an editable weekly calendar"><figcaption><p>Missing documents show a reminder; the calendar stays editable.</p></figcaption></figure>
+
+Your documents are checked where they matter, on the date of each flight:
+
+* when you book a flight yourself, see [Self-scheduling](self-scheduling.md);
+* when a manager assigns you to a booking, or [AutoPilot](auto-pilot.md) proposes crew;
+* when the flight is dispatched, see [Flight dispatch](flight-dispatch-function.md);
+* against the certificates each [flight type](../flights/flight-types.md) requires for every seat.
+
+Keep your certificates up to date on your profile so those checks pass. See [Documents & Certificates](../crew-management/document-and-certificates.md).
+
+***
+
 ### Require confirmed availability
 
 By default, when a manager assigns crew to a booking, Flylogs only blocks a pilot who has marked that time as **Not available**. A pilot who has not entered anything can still be selected.
