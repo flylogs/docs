@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## November 2026
 
+**Availability no longer blocked by missing documents** · Schedule\
+Pilots and students with missing or expired certificates can publish their availability again; the page shows a reminder instead of locking the calendar. Documents are still checked when a flight is booked, assigned or dispatched.\
+[Manual →](../schedules/pilot-availability-records.md#missing-or-expired-documents)
+
 **Training progress counts flight missions and credited hours** · Trainings\
 The completion rate on a student's record now includes completed flight missions, flown or credited. Ground subjects without mandatory lessons or exams are measured in hours, logged plus credited, against the subject's planned hours.\
 [Manual →](../training-courses/student-management.md#how-progress-is-calculated)

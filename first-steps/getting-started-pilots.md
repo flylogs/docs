@@ -62,7 +62,7 @@ Make sure to publish your flight availability well in advance, so your flights c
 
 > Note that all flight schedule records are stored with a time stamp, so the roster manager knows when you published your availability.
 
-To do so, click the **My Availability** button. It also shows the operating hours your company accepts availability within, and how far ahead your current certificates let you publish.
+To do so, click the **My Availability** button. It also shows the operating hours your company accepts availability within. Missing or expired documents never stop you from publishing availability; they are checked when a flight is booked or dispatched.
 
 ![](../.gitbook/assets/martha-availability.png)
 
