@@ -104,7 +104,7 @@ These switches control how pilot certificates (licence, ratings, medical) affect
 
 <figure><img src="../../.gitbook/assets/company-settings-lock-cert-files.png" alt=""><figcaption><p>Flight Crew tab, Documentation Compliance: the switch that keeps certificate files whose period was not recorded.</p></figcaption></figure>
 
-* **Require pilot documentation** — marks documentation as mandatory: pilots with missing or expired documents have limited flight capabilities and both the pilot and the schedulers see prominent warnings.
+* **Require pilot documentation** — marks documentation as mandatory: pilots with missing or expired documents have limited flight capabilities and both the pilot and the schedulers see prominent warnings. Pilots and students can always publish their [availability](../../schedules/pilot-availability-records.md#missing-or-expired-documents); missing documents only show a reminder there.
 * **Block pilots without certificates** — the strictest option: pilots without a valid licence, rating and medical cannot be scheduled as PIC nor log flights. Combined with *Require pilot documentation*, scheduling a non-compliant pilot as PIC is rejected outright for non-staff users.
 
 {% hint style="info" %}
