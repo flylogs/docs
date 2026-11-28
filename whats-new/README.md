@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## November 2026
 
+**[No-shows and exam history in date order](exam-sittings-no-shows-and-date-order.md)** · Training courses\
+Choose whether a no-show uses an attempt or a sitting, and attempts are numbered by the sitting's date, so exam history can be entered in any order.\
+[Manual →](../training-courses/exam-sittings.md#how-no-shows-count)
+
 **Availability no longer blocked by missing documents** · Schedule\
 Pilots and students with missing or expired certificates can publish their availability again; the page shows a reminder instead of locking the calendar. Documents are still checked when a flight is booked, assigned or dispatched.\
 [Manual →](../schedules/pilot-availability-records.md#missing-or-expired-documents)

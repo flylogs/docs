@@ -17,7 +17,7 @@ You will find it in the manager menu under **Company → Settings**. Only compan
 
 ### The settings tabs
 
-The page is organized in ten tabs. Each one is described in detail on its own page:
+The page is organized in eleven tabs. Each one is described in detail on its own page:
 
 | Tab | What it controls |
 | --- | --- |
@@ -27,6 +27,7 @@ The page is organized in ten tabs. Each one is described in detail on its own pa
 | [Schedule](schedule.md) | Who can see and manage the schedule, calendar colors, operating hours, self-scheduling limits and cancellation windows |
 | [Pilots](pilots.md) | Pilot currency requirements and documentation compliance rules |
 | [Duty Limits](duty-limits.md) | Duty time and flight time limitations, rest requirements and duty record policies |
+| [Trainings](trainings.md) | How a no-show at an official exam sitting counts towards attempts and sittings |
 | [Billing](billing.md) | The internal billing system: defaults, VAT, billing rates and Stripe online payments |
 | [Integrations](integrations.md) | Airbly and Fleet Manager (formerly Spidertracks) automatic flight imports, and FlySto flight analysis links |
 | [Cloud storage](cloud-storage.md) | Scheduled CSV exports of your data to Dropbox or Google Drive |
@@ -42,6 +43,7 @@ Some tabs are only available on certain subscription plans. When a tab is not in
 | Pilots: aerodrome & custom currency items | — | — | ✓ | ✓ |
 | Schedule | — | — | ✓ | ✓ |
 | Duty Limits | — | — | ✓ | ✓ |
+| Trainings | — | — | ✓ | ✓ |
 | Billing | — | ✓ | ✓ | ✓ |
 | Integrations | — | — | ✓ | ✓ |
 | Cloud storage | — | ✓ | ✓ | ✓ |
