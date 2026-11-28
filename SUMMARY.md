@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [No-shows and exam history in date order](whats-new/exam-sittings-no-shows-and-date-order.md)
   * [Documents to read](whats-new/documents-to-read.md)
   * [Findings without an audit](whats-new/findings-without-an-audit.md)
   * [Recurring transactions](whats-new/recurring-transactions.md)
@@ -68,6 +69,7 @@
   * [Schedule](company-management/company-settings/schedule.md)
   * [Pilots](company-management/company-settings/pilots.md)
   * [Duty Limits](company-management/company-settings/duty-limits.md)
+  * [Trainings](company-management/company-settings/trainings.md)
   * [Billing](company-management/company-settings/billing.md)
   * [Integrations](company-management/company-settings/integrations.md)
   * [Cloud storage](company-management/company-settings/cloud-storage.md)
