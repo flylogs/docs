@@ -27,6 +27,7 @@ Students register by choosing subjects. Flylogs counts every attempt and checks 
 | Reset a student's attempt history | **Chief Pilot and above** |
 | Create and edit authority rules | **Chief Pilot and above** |
 | See the exam sittings audit for a period | **Chief Pilot and above** |
+| Choose how no-shows count (**Settings → Trainings**) | **Company managers**, who can open [Company Settings](../company-management/company-settings/README.md) |
 
 Managers find the page under **Trainings → Exam sittings**. Students open **Trainings** and use the **Exam sittings** button at the top of the page.
 
@@ -62,10 +63,30 @@ EASA Part-FCL theory exams are often set up as **4** attempts per subject and **
 
 ### How attempts are counted
 
-* A result of **Pass**, **Fail** or **Absent** counts as an attempt. The authority counts a no-show, so Flylogs does too: an absence is scored like a fail (it never counts as a pass). A registration that was cancelled or rejected, or whose results are still pending, doesn't use an attempt.
+* A result of **Pass** or **Fail** counts as an attempt. An **Absent** result counts as one too, scored like a fail (it never counts as a pass), unless your authority doesn't count no-shows. See [How no-shows count](#how-no-shows-count) below.
+* A registration that was cancelled or rejected, or whose results are still pending, doesn't use an attempt or a sitting. A registration whose subjects are all still **Pending** doesn't use a sitting yet.
+* A sitting is counted as used once at least one of its subjects has a result: **Pass**, **Fail**, or **Absent** while absences count as sittings.
+* **Attempts and sittings are numbered in the order the sittings took place**, not the order you entered them. A sitting dated April is the student's attempt 1 even if you entered a November sitting first. When you add an earlier sitting, the later ones are renumbered by themselves.
+* A sitting is judged only on what came **before** it. A back-dated sitting is never blocked by a sitting held after it (for example *Too soon after the last attempt*). If adding an earlier sitting takes a later result past a limit, the later result shows the warning; it is never changed or removed.
+* Results in a **cancelled** sitting don't count.
 * Attempts are counted **per subject**. Sittings and the completion window are counted **across all subjects** under the same rule.
 * Each rule keeps its own count. A school that runs EASA and FAA sittings side by side keeps two separate histories.
 * Days are calendar days in your company's timezone, so the time of day of an exam doesn't change the count.
+
+### How no-shows count
+
+Authorities differ on a candidate who was entered for a paper and didn't turn up. Some count it as a spent attempt; others print a blank row that is neither an attempt nor a sitting. Choose your authority's way in **Settings → Trainings**:
+
+<figure><img src="../.gitbook/assets/exam-sittings-noshow-settings.png" alt="Settings, Trainings tab, with the two exam sitting switches"><figcaption><p>Settings → Trainings: how a no-show is counted.</p></figcaption></figure>
+
+| Switch | On (default) | Off |
+| ------ | ------------ | --- |
+| **A no-show counts as an attempt** | An **Absent** result uses one of the student's attempts at that subject. | The absence stays on the record, marked **Not counted**, and uses no attempt. |
+| **A sitting with no paper sat counts as a sitting** | A sitting where the student was absent from every subject uses one of their sittings. | Only sittings where the student sat at least one paper count. The registration reads **Not counted as a sitting**. |
+
+Both switches are on until you change them, which is how Flylogs has always counted. They apply to every sitting and every authority rule in the company.
+
+Changing either switch updates the attempt and sitting numbers of every result already recorded. Nothing has to be entered again.
 
 ## Creating a sitting
 
@@ -85,6 +106,11 @@ Open the **Sittings** tab and click **New sitting**.
 A new sitting is saved as a **Draft**, which students never see. Click **Publish** on its row to open it.
 
 You can remove a subject from a sitting as long as nobody is registered for it. If students are registered, cancel their registrations first.
+
+Once a sitting has results:
+
+* **Changing its date** moves its results with it. The students' attempt and sitting numbers are put back in date order.
+* **Its authority rule can't be changed**, because the results would silently move to another count. Set the results back to **Pending** first.
 
 ### Courses with several course revisions
 
@@ -118,7 +144,9 @@ Entry requirements are about the student, not about a subject. They work alongsi
 * **Closed**: registration is over. You can still enter results.
 * **Cancelled**: the sitting is called off.
 
-A sitting with registrations cannot be deleted. Cancel it instead, so the students and their attempt history are kept.
+**A sitting that has results can't be cancelled.** It took place. If it was entered by mistake, set its results back to **Pending** first, then cancel it. A cancelled sitting's results never count.
+
+A sitting with registrations cannot be deleted. Cancel it instead, so the students are kept.
 
 ## What students see
 
@@ -159,13 +187,17 @@ The same information also appears in the **Exams** tab of the student's course p
 
 ## Managing registrations
 
-Click the registrations summary on a sitting's row to open its list. Each registration shows the student, their message, their subjects grouped by course, and the attempt status of each subject. Under the student's name, **Sitting N of M** tells you which sitting this is for them under the rule (and how many the rule allows); with no sitting limit it just reads **Sitting N**.
+Click the registrations summary on a sitting's row to open its list. Each registration shows the student, their message, their subjects grouped by course, and the attempt status of each subject. Under the student's name, **Sitting N of M** tells you which sitting this is for them under the rule (and how many the rule allows); with no sitting limit it just reads **Sitting N**. Both numbers count only the sittings held **before** this one.
+
+When your company doesn't count no-shows, an **Absent** subject shows **Not counted** instead of an attempt number, and a registration with absences only reads **Not counted as a sitting**.
+
+<figure><img src="../.gitbook/assets/exam-sittings-noshow-registrations.png" alt="A sitting's registrations, with an absence marked Not counted and the Notify students tick box"><figcaption><p>A past sitting: the absence is not counted, and <strong>Notify students</strong> is unticked.</p></figcaption></figure>
 
 Select rows and use:
 
 * **Confirm**: puts the student forward.
 * **Reject**: turns the registration down, with the reason you type. The student sees the reason.
-* **Mark absent**: the student didn't turn up. Their seat stays used, and every subject still pending is recorded as **Absent**, which counts as a failed attempt. If that was wrong, confirm the registration again (or cancel it) and the absences are taken back.
+* **Mark absent**: the student didn't turn up. Their seat stays used, and every subject still pending is recorded as **Absent**. That counts as a failed attempt, unless your company [doesn't count no-shows](#how-no-shows-count). If that was wrong, confirm the registration again (or cancel it) and the absences are taken back.
 * **Cancel**: withdraws the registration and frees the seat.
 
 Rows that can't make the change you asked for are skipped, and Flylogs tells you why. For example, a rejected registration can't be marked absent. Bringing a rejected or cancelled registration back takes a seat, so it is refused once the sitting is full.
@@ -178,11 +210,11 @@ Choose the student, tick their subjects and click **Register**. For each subject
 
 A registration you make yourself:
 
-* is **Confirmed** straight away, and the student is notified;
-* can be made after the registration deadline, on a draft or closed sitting, or for a sitting that has already taken place, which is how you record exams sat before the school used Flylogs;
+* is **Confirmed** straight away. The student is notified while **Notify students** is ticked (see [Notifications](#notifications));
+* can be made after the registration deadline, on a draft or closed sitting, or for a sitting that has already taken place, which is how you record exams sat before the school used Flylogs. You can enter the sittings in any order: attempts are numbered by the sitting's date;
 * can include a subject the student isn't ready for yet. Flylogs shows a warning, and the decision is yours;
 * can be made for a student who doesn't meet the sitting's entry requirements. Flylogs warns you how many they miss;
-* **still follows the attempt rules**, the seat limits and the subject cap. A subject with no attempts left, or too soon after the last attempt, can't be registered. If a rule is wrong for your school, change the rule.
+* **still follows the attempt rules**, the seat limits and the subject cap, counting only the sittings held before this one. A subject with no attempts left, or too soon after the last attempt, can't be registered. If a rule is wrong for your school, change the rule.
 
 A cancelled sitting can't take new registrations.
 
@@ -191,8 +223,8 @@ A cancelled sitting can't take new registrations.
 A student who used up their attempts and then **restarts their training** needs a fresh count. In the **Register a student** panel, choose the student and click **Reset attempt history**. Then type the reason, which is required, and confirm.
 
 * The reset applies to the student under **that sitting's authority rule**. Other rules keep their own history.
-* **Nothing is deleted.** Every earlier result stays on the student's record with the attempt number it was given, and the reset itself is recorded with who made it, when, and why.
-* From now on, results sat **before the reset stop counting**: attempts, sittings and the completion window all start again from the next sitting.
+* **Nothing is deleted.** Every earlier result stays on the student's record with its attempt number, and the reset itself is recorded with who made it, when, and why.
+* From now on, results sat **before the reset stop counting**: attempts, sittings and the completion window all start again from the next sitting. A sitting held before the reset that you enter afterwards is numbered with the results before the reset.
 * The student is notified, with the reason you gave.
 * The panel shows the date of the student's last reset.
 
@@ -202,7 +234,8 @@ The option only appears for sittings that use an authority rule. Sittings with n
 
 For each subject, choose **Pass**, **Fail** or **Absent**, optionally type the score, and click **Save results**.
 
-* Flylogs records the attempt number from the student's earlier results under the same rule. Saving the same result again doesn't add an attempt.
+* Flylogs records the attempt number from the student's results in **earlier sittings** under the same rule, and renumbers their later sittings if this one comes before them. Saving the same result again doesn't add an attempt.
+* An **Absent** result gets no attempt number when your company doesn't count no-shows.
 * A pass or fail marks the registration as **Sat**. Absences alone mark it **Absent**.
 * Setting a result back to **Pending** clears it. A registration with no results left goes back to **Confirmed**.
 
@@ -224,6 +257,8 @@ The student gets a message in Flylogs, and an email if their notification settin
 
 Results are announced only when a result actually changes. Correcting a score, or saving the same result again, doesn't send another message. Marking a student absent doesn't send one either.
 
+**Notify students**, at the top of a sitting's registrations, decides whether registering a student, saving results and confirming, rejecting or cancelling a registration send these messages. It is ticked for a sitting still to come and **unticked for a sitting that has already taken place**, so back-filling old sittings doesn't message students about exams they sat long ago. You can change it for each sitting. Resetting an attempt history always notifies the student.
+
 Each message links to the student's **Exam sittings** page.
 
 ### Exporting for the authority
@@ -241,9 +276,10 @@ Choose the dates. The period is keyed on **when each sitting was held**, not on 
 ### What the figures mean
 
 * **One exam is one subject paper sat by one candidate.** A student who sits three subjects at one sitting counts as three exams. That is how an authority counts them.
-* **A student who didn't turn up counts as a failure.** They were entered for the paper and spent the attempt without passing, which is how the authority reads it. No-shows are inside the failed total, with their own **of which no-shows** figure underneath so you can still see the split.
-* **Pass rate** is passes out of every paper that spent an attempt — passes, failures and no-shows together.
-* **Resits** are papers with an attempt number above 1 — the attempt number Flylogs stamped from the student's earlier results under the same authority rule. The audit shows the first-attempt pass rate next to the resit pass rate, which is usually the pair an authority wants.
+* **A student who didn't turn up counts as a failure**, while no-shows count as attempts. They were entered for the paper and spent the attempt without passing. No-shows are inside the failed total, with their own **of which no-shows** figure underneath so you can still see the split.
+* **When your company doesn't count no-shows** ([Settings → Trainings](#how-no-shows-count)), they are listed as **Absent (not counted)** only. They are not exams, not failures, and not in the pass rate.
+* **Pass rate** is passes out of every paper that spent an attempt: passes, failures and (while they count) no-shows.
+* **Resits** are papers with an attempt number above 1, numbered in the order the sittings took place under the same authority rule. The audit shows the first-attempt pass rate next to the resit pass rate, which is usually the pair an authority wants.
 * **Online module exams are not in here.** The audit covers formal sittings only. The exams students take inside a course's modules stay on the **Audit** tab next to it, where they are reported per course.
 * **Results pending** counts papers you haven't graded yet. They are in no other figure, so a period with results still to enter tells you so instead of quietly reporting a lower pass rate.
 * Canceled sittings are left out, since they never took place. Tick **Include canceled sittings** if you need them listed.

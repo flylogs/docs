@@ -3407,10 +3407,18 @@ Every limit is nullable: `NULL` means **not limited**. `0` is refused by validat
 
 `BLOCK` reasons: `ATTEMPTS_EXHAUSTED`, `SITTINGS_EXHAUSTED`, `WINDOW_EXPIRED`, `TOO_SOON`. `WARN` reasons: `ALREADY_PASSED`, `LAST_ATTEMPT`, `LAST_SITTING`. `reason` is always the most severe reason present.
 
-* An attempt is an `exam_registration_subjects` row with `result` `PASS`, `FAIL` or `ABSENT` and a `sat_at`. An absence spends the attempt like a `FAIL` (never a pass) — the authority counts a no-show, so the school does too (task #959). `PENDING` is not an attempt.
-* History is scoped **per rule**: all the student's sat results in sittings with the same `authority_rule_id`. Sittings with no rule share one scope of their own, so they still get counters but never a `BLOCK`.
+* An attempt is an `exam_registration_subjects` row with `result` `PASS`, `FAIL` or `ABSENT` and a `sat_at`. By default an absence spends the attempt like a `FAIL` (never a pass). `PENDING` is not an attempt.
+* **How an absence counts is a company setting** (task #1436), in `company_settings`: `exam_absent_counts_attempt` (an `ABSENT` result spends an attempt) and `exam_absent_counts_sitting` (a sitting where the student only has `ABSENT` results is a sitting used). Both are `1` by default. With `exam_absent_counts_attempt = 0` an absence spends no attempt, sets no spacing and anchors no completion window, and is stored with `attempt_no = NULL`. Saving either switch through `/manager/companies/settings.json` renumbers the whole company.
+* **Only sittings held before the candidate sitting count** (task #1436). Rows are ordered by the sitting's `datetime`, ties broken by sitting id; a row at or after the candidate sitting is ignored. A back-dated sitting is never blocked by a later one. With no candidate sitting (`standing`), everything recorded counts.
+* History is scoped **per rule**: all the student's sat results in sittings with the same `authority_rule_id`. Sittings with no rule share one scope of their own, so they still get counters but never a `BLOCK`. Results in a `CANCELED` sitting, or in a `REJECTED` or `CANCELED` registration, are not history.
 * The candidate sitting's own results are left out, so a sitting whose results are in still reads as the attempt it was.
 * Days are counted in the company timezone.
+
+#### Attempt numbers
+
+`exam_registration_subjects.attempt_no` is kept in sitting order by `ExamAttemptNumbering`: per student, rule and subject, numbered by the sitting's `datetime` (then sitting id), restarting at 1 after each `exam_attempt_resets` row, `NULL` for an absence the company does not count. Every change that can move a count renumbers the students concerned in the same transaction: results saved or cleared, a registration moved to or from `ABSENT`, `CANCELED` or `REJECTED`, a sitting's `datetime` changed, a reset, and the company's absence switches. The stored number therefore always equals the `attempt_no` the policy answers for that sitting.
+
+`bin/cake exam_attempts renumber [--company <uuid>] [--dry-run]` renumbers every recorded result; it ran once when #1436 was deployed and is safe to run again.
 
 ### Eligibility and seats
 
@@ -3502,10 +3510,12 @@ Same payload as `mine` (`registrations`, `standing`, `paging`) for the given stu
 | `GET` | `/manager/trainings/exam_sittings/view/{id}.json` | One sitting with `Subjects`, `Requirements` and `Rule`. |
 | `GET` | `/manager/trainings/exam_sittings/options.json` | `trainings` (with `Subjects`), `rules`, `locations` for the form. |
 | `POST` | `/manager/trainings/exam_sittings/save.json` | Create or update. Ignores `status`, `company_id` and `deleted`. |
-| `POST` | `/manager/trainings/exam_sittings/status/{id}/{status}.json` | `DRAFT`, `PUBLISHED`, `CLOSED` or `CANCELED`. Publishing a sitting with no seats left lands on `FULL`. |
-| `POST` | `/manager/trainings/exam_sittings/delete/{id}.json` | Soft delete. Refused while any registration is `PENDING`, `CONFIRMED`, `ABSENT` or `SAT`; the response carries `registered`. |
+| `POST` | `/manager/trainings/exam_sittings/status/{id}/{status}.json` | `DRAFT`, `PUBLISHED`, `CLOSED` or `CANCELED`. Publishing a sitting with no seats left lands on `FULL`. `CANCELED` is refused while the sitting has results (`PASS`, `FAIL` or `ABSENT`): `{ "result": false, "reason": "SITTING_HAS_RESULTS", "results_recorded": 3, "status": "<unchanged>" }`. |
+| `POST` | `/manager/trainings/exam_sittings/delete/{id}.json` | Soft delete. Refused while any registration is `PENDING`, `CONFIRMED`, `ABSENT` or `SAT`; the response carries `registered`, `results_recorded` and `reason` (`SITTING_HAS_RESULTS` or `SITTING_HAS_REGISTRATIONS`). |
 
 `save.json` takes an optional `subjects` array, `[{ "training_subject_id": "…", "seats": null }]`. When it is present, the offered subjects are reconciled to match it row by row: new subjects are added, seat changes are updated, and subjects left out are soft-deleted. Removing a subject that someone holds a seat for rolls the whole save back with `{ "result": false, "reason": "SUBJECT_HAS_REGISTRATIONS", "subject_id": "…", "registered": 2 }`. Every subject must belong to one of the company's courses (otherwise `404`), and so must the rule, course and location.
+
+Once a sitting has results, posting a different `authority_rule_id` is refused with `{ "result": false, "reason": "SITTING_HAS_RESULTS", "results_recorded": 3 }`. A changed `datetime` is accepted: the results' `sat_at` follows it and the students are renumbered.
 
 It also takes an optional `requirements` array, `[{ "id": "…optional", "kind": "HOURS", "hours_function": "pic", "hours_min": 100 }]`. When it is present, the sitting's entry requirements are reconciled to match it in the same transaction: a row whose `id` already belongs to this sitting is updated, any other row is created, and existing rows left out are **deleted** (a rule is configuration, not history). Values not read by the row's `kind` are blanked. A rule that fails validation rolls the whole save back with `validationErrors` (same messages as a course requirement). A `required_training_id` outside the company answers `404`. The saved sitting comes back with `Requirements`. Omitting `requirements` leaves them untouched.
 
@@ -3513,12 +3523,12 @@ It also takes an optional `requirements` array, `[{ "id": "…optional", "kind":
 
 <mark style="color:blue;">`GET`</mark> `/manager/trainings/exam_sittings/registrations/{id}.json` (named params `page`, `limit` up to 1000)
 
-This returns every registration with `Applicant` `{ id, name }` and `Subjects`. Each subject carries its result and a `verdict` evaluated as of this sitting.
+This returns every registration with `Applicant` `{ id, name }`, `Subjects` and `counts_as_sitting` (`false` when every subject is `ABSENT` and `exam_absent_counts_sitting` is off). Each subject carries its result, a `verdict` evaluated as of this sitting (only earlier sittings counted), and `counts_as_attempt` (`false` for an `ABSENT` result while `exam_absent_counts_attempt` is off).
 
 <mark style="color:green;">`POST`</mark> `/manager/trainings/exam_sittings/registration_status.json`
 
 ```json
-{ "sitting_id": "…", "ids": ["…"], "status": "CONFIRMED", "reason": "optional, stored on REJECTED/CANCELED" }
+{ "sitting_id": "…", "ids": ["…"], "status": "CONFIRMED", "reason": "optional, stored on REJECTED/CANCELED", "notify": true }
 ```
 
 | To | Allowed from |
@@ -3528,15 +3538,15 @@ This returns every registration with `Applicant` `{ id, name }` and `Subjects`. 
 | `CANCELED` | `PENDING`, `CONFIRMED`, `ABSENT` |
 | `ABSENT` | `PENDING`, `CONFIRMED` |
 
-`SAT` is never set here. Moving a registration to `ABSENT` stamps every subject whose `result` is still `PENDING` as `ABSENT`, with `sat_at` and `attempt_no` exactly as a `FAIL` would get them, inside the same transaction; leaving `ABSENT` (to `CONFIRMED`, `PENDING` or `CANCELED`) puts those subjects back to `PENDING` and clears the stamps, so a withdrawn absence never counts. Rows that can't make the requested change are skipped, not failed: `{ "result": true, "updated": [...], "skipped": [{ "id": "…", "reason": "INVALID_TRANSITION" | "SITTING_FULL" | "NOT_FOUND" }] }`. Moving a registration back into a seat-holding status is refused per row once the sitting is full.
+`SAT` is never set here. `notify: false` sends the students no message (default `true`). Moving a registration to `ABSENT` stamps every subject whose `result` is still `PENDING` as `ABSENT`, with `sat_at` and `attempt_no` exactly as a `FAIL` would get them (`attempt_no` `NULL` while absences don't count), inside the same transaction; leaving `ABSENT` (to `CONFIRMED`, `PENDING` or `CANCELED`) puts those subjects back to `PENDING` and clears the stamps, so a withdrawn absence never counts. Rows that can't make the requested change are skipped, not failed: `{ "result": true, "updated": [...], "skipped": [{ "id": "…", "reason": "INVALID_TRANSITION" | "SITTING_FULL" | "NOT_FOUND" }] }`. Moving a registration back into a seat-holding status is refused per row once the sitting is full.
 
 <mark style="color:green;">`POST`</mark> `/manager/trainings/exam_sittings/results/{id}.json`
 
 ```json
-{ "results": [{ "id": "<exam_registration_subjects.id>", "result": "PASS", "score": 88 }] }
+{ "results": [{ "id": "<exam_registration_subjects.id>", "result": "PASS", "score": 88 }], "notify": true }
 ```
 
-`PASS`/`FAIL`/`ABSENT` stamps `sat_at` (the sitting's `datetime`) and `attempt_no` (from the student's earlier sat results under the same rule, this sitting excluded). A `PASS` or `FAIL` anywhere marks the registration `SAT`; absences alone mark it `ABSENT`. `PENDING` clears the result; a `SAT` or `ABSENT` registration with nothing sat left returns to `CONFIRMED`. `ABSENT` is never announced to the student. Skip reasons: `NOT_FOUND`, `UNKNOWN_RESULT`, `REGISTRATION_NOT_ACTIVE` (rejected or cancelled), `INVALID`.
+`PASS`/`FAIL`/`ABSENT` stamps `sat_at` (the sitting's `datetime`) and `attempt_no` (from the student's results in earlier sittings under the same rule), then renumbers the students' later sittings (see *Attempt numbers*). `notify: false` skips the result messages (default `true`). A `PASS` or `FAIL` anywhere marks the registration `SAT`; absences alone mark it `ABSENT`. `PENDING` clears the result; a `SAT` or `ABSENT` registration with nothing sat left returns to `CONFIRMED`. `ABSENT` is never announced to the student. Skip reasons: `NOT_FOUND`, `UNKNOWN_RESULT`, `REGISTRATION_NOT_ACTIVE` (rejected or cancelled), `INVALID`.
 
 ### Manager: register a student
 
@@ -3547,12 +3557,12 @@ This returns every live user of the company (`users.deleted = 0`, `active = 1`) 
 <mark style="color:green;">`POST`</mark> `/manager/trainings/exam_sittings/register.json`
 
 ```json
-{ "sitting_id": "…", "user_id": 490, "subjects": ["<exam_sitting_subjects.id>"], "note": "optional" }
+{ "sitting_id": "…", "user_id": 490, "subjects": ["<exam_sitting_subjects.id>"], "note": "optional", "notify": true }
 ```
 
 The request is checked by `ExamRegistrationRules::decideForManager()` under the same row lock as a student's registration. A manager is **not** bound by the registration window, the sitting's date (so past sittings can be recorded), `DRAFT`/`CLOSED` status, or eligibility. A manager **is** bound by a `CANCELED` sitting, one live registration per student, `max_subjects`, the offered subjects, seats and the attempt rules (`ATTEMPT_BLOCKED`).
 
-The user must belong to the session company and be live; otherwise the call answers `404`. The registration is created `CONFIRMED` and the student is notified. Subjects the student isn't ready for, attempt warnings and unmet entry requirements come back as `warnings`. Entry requirements are about the student, so that warning has `subject_id` `null` and the number of unmet rules in `detail`:
+The attempt rules are evaluated as of the sitting's `datetime`, against earlier sittings only. The user must belong to the session company and be live; otherwise the call answers `404`. The registration is created `CONFIRMED` and the student is notified, unless `notify: false`. Subjects the student isn't ready for, attempt warnings and unmet entry requirements come back as `warnings`. Entry requirements are about the student, so that warning has `subject_id` `null` and the number of unmet rules in `detail`:
 
 ```json
 {
@@ -3576,7 +3586,7 @@ The user must belong to the session company and be live; otherwise the call answ
 
 This gives a fresh count for a student under one rule, typically after they restart their training having used up their attempts. It inserts one `exam_attempt_resets` row (`company_id`, `user_id`, `authority_rule_id`, `reset_at`, `reason`, `created_by`). The table is insert-only, and **no result is edited or deleted**.
 
-`ExamSittingFacts::history()` then ignores every sat result with `sat_at <= reset_at` for that student and rule, via the latest reset. That affects every verdict, the `attempt_no` stamped on new results, and the student's `standing`. Attempts, sittings and the completion window all start again. Earlier registrations still show their results and attempt numbers.
+`ExamSittingFacts::history()` then ignores every sat result with `sat_at <= reset_at` for that student and rule, via the latest reset made **before the candidate sitting** (the latest of all for `standing`). That affects every verdict, the `attempt_no` of results, and the student's `standing`. Attempts, sittings and the completion window all start again. Earlier registrations still show their results and attempt numbers; a sitting held before the reset but entered after it is numbered with the results before the reset.
 
 | Response | When |
 |----------|------|
@@ -3648,6 +3658,7 @@ Counting, as `ExamSittingAudit` defines it:
 | `avg_score` | Mean of the recorded marks. Absences and blank scores are left out — a blank is "not recorded", not a zero. |
 | `registered` / `no_shows` | Seats taken (registrations the school neither rejected nor the student withdrew) and the `ABSENT` ones among them. |
 | `candidates` | Distinct students with at least one graded paper. |
+| `absent_counted` | `true` unless the company's `exam_absent_counts_attempt` is off (task #1436). When `false`, an `ABSENT` line is counted in `absent` only: not in `papers`, `fail_total`, `sat`, `first_attempts` or `resits`, so the pass rate covers papers actually sat. |
 
 The response carries `totals`, the same counter block broken down in
 `by_subject`, `by_sitting` (every sitting of the period, including ones with
