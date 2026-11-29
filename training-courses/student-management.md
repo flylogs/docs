@@ -152,13 +152,13 @@ Once an enrollment is completed, the certificate can be downloaded from the stud
 
 * **Credited training (second page)** — when the student's record has credit (moved from another course, [credited from a completed course](course-pathways.md#2-credit-a-student-from-a-closed-course) or [previous experience](#recording-previous-experience)), the certificate has an extra page, **Credited training**. It lists the earlier courses (with revision, school, dates and how they were credited), the recorded reason and pre-entry assessment, the flight hours for flight instruction, dual, supervised solo, solo cross-country and FSTD split into *this course* and *credited*, the qualifying cross-country flight, the theory and exams credited, and the result of the course's [experience requirements](course-pathways.md#1-set-the-courses-experience-requirements) line by line. Certificates without credit have no second page. Like the rest of the certificate it is stored when the certificate is issued, so certificates issued earlier do not gain the page.
 
-**Issued on completion.** Unless your company has switched off **Issue the certificate automatically on completion** in [Company Settings → Trainings](../company-management/company-settings/trainings.md#certificates), when a training with **Show certificate to students** switched on is completed, whether automatically or with **Mark as completed**, Flylogs issues its certificate straight away (number reserved, date stamped, fields stored) so the student can download it at once. The student's completion email then has a **Download your certificate (PDF)** link that opens their training page and starts the download. The course's [certificate fields](edit-a-training.md#certificate-fields-and-hours-lines) print their default values. A course with a required field that has no default is not issued automatically: its certificates wait for a manager to issue them, so the field is never printed empty. On trainings with the option off, a manager issues the certificate from the student record (see [Issuing the certificate](#issuing-the-certificate)). A certificate that already exists, including a withdrawn one, is left as it is. Trainings completed before this change are not issued retroactively.
+**Issued on completion.** Unless your company has switched off **Issue the certificate automatically on completion** in [Company Settings → Trainings](../company-management/company-settings/trainings.md#certificates), when a training with **Show certificate to students** switched on is completed, whether automatically or with **Mark as completed**, Flylogs issues its certificate straight away (number reserved, date stamped, fields stored) so the student can download it at once. The student's completion email then has a **Download your certificate (PDF)** link that opens their training page and starts the download. The course's [certificate fields](edit-a-training.md#certificate-fields-and-hours-lines) print their default values. A course with a required field that has no default is not issued automatically: its certificates wait for a manager to issue them, so the field is never printed empty. On trainings with the option off, a manager issues the certificate from the student record (see [Issuing the certificate](#issuing-the-certificate)). A certificate that already exists, including a withdrawn one, is left as it is: a withdrawn certificate is replaced by hand from the student record (see [Replacing a withdrawn certificate](#replacing-a-withdrawn-certificate)). Trainings completed before this change are not issued retroactively.
 
 **Numbering.** A certificate is *issued* once. At that moment Flylogs takes the next number from the company counter, stamps the date of issue and stores a copy of every printed field. Every later download — by the student, a manager, or from the certificates list — reproduces that same certificate. Editing the company details or the course afterwards does not alter a certificate already issued. That is deliberate: a certificate records what was certified on the day.
 
 #### Issuing the certificate
 
-Because a certificate is frozen the moment it is issued, Flylogs never issues one on a single click. On a completed enrollment without a certificate, the green button at the top of the student record reads **Issue certificate**.
+Because a certificate is frozen the moment it is issued, Flylogs never issues one on a single click. On a completed enrollment without a certificate, or whose certificate was withdrawn, the green button at the top of the student record reads **Issue certificate**.
 
 <figure><img src="../.gitbook/assets/trainingsCertificateIssueButton.png" alt="The top of a completed student record with the green Issue certificate button and the Training completed on date"><figcaption><p>On a completed enrollment the green button opens the issue step. Once issued, it downloads the certificate.</p></figcaption></figure>
 
@@ -197,7 +197,7 @@ The student never sees the preview: nothing exists for them until the certificat
 | **Modified** | Issued, then a printed field was corrected. **It behaves exactly like Live** — students download it as they always did. The label is information for your staff, not a restriction. |
 | **Revoked** | Withdrawn. The student loses the download; your staff keep it, printed as revoked. The record becomes read-only. |
 
-Every row can be downloaded again or opened as a training report.
+Every row can be downloaded again or opened as a training report. A withdrawn certificate that has been replaced shows **Replaced by** and the new number under its own, and the replacement shows **Replaces** and the old one, so the register always links the two (see [Replacing a withdrawn certificate](#replacing-a-withdrawn-certificate)).
 
 #### Correcting an issued certificate
 
@@ -227,11 +227,41 @@ Withdrawing **never deletes anything** — the record and the frozen copy of the
 
 A **preview cannot be withdrawn** — it was never issued, so there is nothing to withdraw.
 
-**A withdrawn certificate can no longer be edited.** Opening it from the register shows the record read-only, with the withdrawal date and the reason, so you can still read exactly what the document said. To certify the student again, issue a new certificate from their enrolment.
+**A withdrawn certificate can no longer be edited.** Opening it from the register shows the record read-only, with the withdrawal date and the reason, so you can still read exactly what the document said. To certify the student again, issue a replacement from their enrollment, as described in the next section.
 
 <figure><img src="../.gitbook/assets/trainingsCertificateRevokedReadOnly.png" alt="A withdrawn certificate opened from the register, read-only, with the withdrawal reason"><figcaption><p>A withdrawn certificate opens read-only — the record stays readable, but nothing in it can change.</p></figcaption></figure>
 
-**Who can do this:** issuing, correcting and withdrawing are restricted to **company managers**. The register itself stays readable by instructors (`Flight Instructor` and above), who can search it and download, but see no pencil and no *Issue* button.
+#### Replacing a withdrawn certificate
+
+Once a certificate is withdrawn, the student record offers its replacement. There is no need to undo the completion: the enrollment stays completed.
+
+1. Open the student record. On a completed enrollment whose certificate is withdrawn, the header shows the green **Issue certificate** button next to the red **Revoked certificate** download, and the header's **Training completed on** shows the enrollment's own completion date, no longer the withdrawn certificate's.
+
+<figure><img src="../.gitbook/assets/trainingsCertificateReissueButton.png" alt="Student record header with the Issue certificate button next to the Revoked certificate download"><figcaption><p>A withdrawn certificate: Issue certificate is back in the header.</p></figcaption></figure>
+
+The same step is also in **Manage enrollment**, as **Issue a replacement certificate**, with the number it replaces.
+
+<figure><img src="../.gitbook/assets/trainingsCertificateReissueManage.png" alt="Manage student enrollment window with Issue a replacement certificate as the first action"><figcaption><p>Manage enrollment names the withdrawn certificate the replacement will supersede.</p></figcaption></figure>
+
+2. Either button opens the same issue step as a first certificate (see [Issuing the certificate](#issuing-the-certificate)): the completion date, the course's certificate fields and a watermarked preview. A note at the top names the certificate being replaced and its withdrawal date. Correct whatever was wrong, check the preview, and press **Issue certificate**.
+
+<figure><img src="../.gitbook/assets/trainingsCertificateReissueStep.png" alt="The Issue the certificate window with a note saying which withdrawn certificate it replaces, and the preview"><figcaption><p>The issue step for a replacement. The preview already prints the line naming the withdrawn certificate.</p></figcaption></figure>
+
+The replacement:
+
+* takes the **next number from your sequence**; the withdrawn number is never reused;
+* prints **Replaces certificate No. …** above its own number;
+* is what the student downloads from then on, like any live certificate.
+
+<figure><img src="../.gitbook/assets/trainingsCertificateReplacementPdf.png" alt="Foot of a replacement certificate reading Replaces certificate No. 2026-0003 above Certificate No. 2026-0004"><figcaption><p>The replacement names the certificate it supersedes.</p></figcaption></figure>
+
+The withdrawn certificate is not changed: it keeps its number, its content, the withdrawal date and reason. In **Trainings → Certificates** the two rows point at each other.
+
+<figure><img src="../.gitbook/assets/trainingsCertificateReissueRegister.png" alt="The certificates register with a live certificate marked Replaces 2026-0003 and the revoked one marked Replaced by 2026-0004"><figcaption><p>The register links a replacement and the certificate it replaces, both ways.</p></figcaption></figure>
+
+A certificate can only be replaced once it is withdrawn: an enrollment has at most one certificate in force. If a replacement turns out to be wrong too, correct it with the pencil, or withdraw it and replace it again.
+
+**Who can do this:** issuing, correcting, withdrawing and replacing are restricted to **company managers**. The register itself stays readable by instructors (`Flight Instructor` and above), who can search it and download, but see no pencil and no *Issue* button.
 
 #### The QR code, verification and privacy
 
@@ -240,6 +270,10 @@ The QR code on the certificate opens the student's training report page. Anyone 
 <figure><img src="../.gitbook/assets/trainingsCertificateVerifyRevoked.png" alt="The public verification page showing a withdrawn certificate in red"><figcaption><p>Scanning a withdrawn certificate says so, in plain words, without a login.</p></figcaption></figure>
 
 A certificate that is still in a **Preview** state shows no number here at all: it has not been issued, so there is nothing to confirm.
+
+The QR code identifies the enrollment, not one certificate, so a withdrawn paper copy still leads to this page after its replacement has been issued. The page then shows the replacement as the valid certificate and lists every withdrawn number for the course with its withdrawal date, so an old copy cannot pass for the current one.
+
+<figure><img src="../.gitbook/assets/trainingsCertificateVerifyReplaced.png" alt="The public verification page showing the valid replacement and the withdrawn certificate number below it"><figcaption><p>After a replacement: the valid certificate, and the withdrawn number that is no longer valid.</p></figcaption></figure>
 
 The full training report — attendance, exams, flights and the personal details — is shown only to the student, their supervisor, and managers or instructors of the same company, after logging in.
 
