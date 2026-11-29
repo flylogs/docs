@@ -149,7 +149,12 @@ Entry requirements are about the student, not about a subject. They work alongsi
 * **Published**: visible and taking registrations.
 * **Full**: every seat is taken. Flylogs sets this by itself when the last seat goes, and returns the sitting to **Published** as soon as a seat frees up.
 * **Closed**: registration is over. You can still enter results.
+* **Held**: the sitting's date has passed. A published, full or closed sitting shows **Held** once it has taken place, since students can no longer register. When some registrations still have no results, the list shows how many are **awaiting results**.
 * **Cancelled**: the sitting is called off.
+
+Each sitting in the list has one button for what usually comes next: **Publish** for a draft, **Notify students** for a published sitting that is still open, **Reopen** for a closed one, and **Enter results** once it has been held. The rest is under **⋯**: **Edit sitting**, **Registrations**, **Close registration**, **Cancel sitting** and **Delete**. **Cancel sitting** asks you to confirm first. The sitting's registrations are kept, and you can put it back to draft later.
+
+<figure><img src="../.gitbook/assets/exam-sittings-row-actions.png" alt="The exam sittings list with the more actions menu open on a published sitting: Edit sitting, Registrations, Close registration, Cancel sitting and Delete"><figcaption><p>The main action of each sitting, and the others under ⋯.</p></figcaption></figure>
 
 **A sitting that has results can't be cancelled.** It took place. If it was entered by mistake, set its results back to **Pending** first, then cancel it. A cancelled sitting's results never count.
 
@@ -271,7 +276,7 @@ Each message links to the student's **Exam sittings** page.
 
 ### Telling students a sitting is open
 
-Students only find a published sitting if they open their **Exam sittings** page. To make sure they see it, notify them when you publish (see [Creating a sitting](#creating-a-sitting)), or later with the bell next to a published sitting.
+Students only find a published sitting if they open their **Exam sittings** page. To make sure they see it, notify them when you publish (see [Creating a sitting](#creating-a-sitting)), or later with **Notify students** on a published sitting.
 
 The message goes to every student who could register right now, or once registration opens:
 
@@ -284,9 +289,9 @@ Everyone else is left out, so nobody is told about a sitting they would only be 
 
 <figure><img src="../.gitbook/assets/exam-sittings-notify-again.png" alt="The Notify students dialog: 2 students can register, an optional note, when the students were last notified, and Send notification"><figcaption><p>Notifying again, for example as a reminder before the deadline.</p></figcaption></figure>
 
-You can notify the students again at any time while the sitting is published, for example as a reminder a few days before the deadline. Students who registered in the meantime are not messaged again. The dialog shows when you last notified students and how many, and so does the sitting's status in the list:
+You can notify the students again at any time while the sitting is published and still open, for example as a reminder a few days before the deadline. Students who registered in the meantime are not messaged again. The dialog shows when you last notified students and how many, and so does the sitting's status in the list:
 
-<figure><img src="../.gitbook/assets/exam-sittings-notified-row.png" alt="A published sitting in the list with the bell button and 2 notified under its status"><figcaption><p>A published sitting: the bell notifies students, and the status shows the last notification.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/exam-sittings-notified-row.png" alt="A published sitting with Notify students and 2 notified under its status, and a held sitting below it"><figcaption><p>A published sitting shows its last notification. A sitting whose date has passed reads Held and can no longer be notified.</p></figcaption></figure>
 
 There is nothing to send, and the dialog says why, when the sitting is **Full**, **Closed** or **Cancelled**, when it has already taken place, when its registration deadline has passed, or when no student can register for it.
 
