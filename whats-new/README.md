@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## November 2026
 
+**[Training settings for the whole school](company-training-settings.md)** · Training courses\
+Course defaults every course follows, certificates, class reminders, inactivity alerts, a weekly digest and booking rules for training missions, in Company Settings → Trainings.\
+[Manual →](../company-management/company-settings/trainings.md)
+
 **[Certificate fields and one step to issue](certificate-fields-and-issue-step.md)** · Training courses\
 Each course can print its own certificate fields, filled in per student; theory hours are what the student received; and certificates are issued from one window with the date, the fields and a preview that takes no number.\
 [Manual →](../training-courses/student-management.md#issuing-the-certificate)
