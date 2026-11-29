@@ -2783,6 +2783,26 @@ Readable by the enrolled student for their own enrollment, and by anyone who may
 
 The flag is informational on the server: it does not set `flights.crosscountry`. NEO's flight form ticks the flight's cross-country box when a cross-country mission is added or changed (never unticks it, never on opening an existing flight).
 
+**Lessons to complete before booking.** `data[TrainingFlight][required_lesson_ids]` is a JSON array of `lessons.id`. Only lessons of the mission's own course are kept; anything else is dropped silently. It is returned on the manager course view (`TrainingFlight[].required_lesson_ids`, JSON string or `null`) and copied with the course, remapped to the copy's lessons. It is enforced only when the company setting `training_booking_require_lessons` is on (see *Company training settings* below).
+
+
+## Company training settings
+
+Settings > Trainings stores the school's training policy on `company_settings` (`GET`/`POST /manager/companies/settings.json`, `data[CompanySetting][training_*]`; Company Administrator and Operations Manager). Every column defaults to the behaviour from before the setting existed.
+
+**Course defaults.** Eleven course columns follow a company default: `attendance_signature`, `attendance_signature_days`, `classwork_deadline_default_days`, `justification_deadline_default_days`, `require_debriefing_signature`, `auto_finish`, `allow_auto_restart`, `show_certificate`, `show_all_sessions`, `teachers_edit` and `manager_position`. The company values are `training_*` columns with matching names (`manager_position` follows `training_signer_position`).
+
+* `training.Training.inherit_settings` on `GET /manager/trainings/trainings/view/{id}.json` is a JSON array of the course columns that follow the company. The response also carries `company_defaults`, keyed by course column.
+* The course column always holds the **effective** value, so every other endpoint reads it as before.
+* `POST /manager/trainings/trainings/edit.json` with `data[Training][inherit_settings]` (JSON array) sets which columns follow the company; those columns take the company value, whatever was posted for them. Without `inherit_settings`, a posted value that differs from the company's becomes an override for that course.
+* A new course follows the company for every column it was not given. Changing a company default updates every course that follows it.
+
+**Booking rules.** With `training_booking_next_mission_only` or `training_booking_require_lessons` on, each mission of `POST /trainings/missions/user_missions.json` carries `bookable` (bool), `booking_block` (`NOT_NEXT_MISSION`, `LESSONS_REQUIRED` or `null`) and `missing_lessons` (lesson names). The same rules are enforced on `POST /schedules/edit.json` for a student (`user_group_id` > 190) booking a mission for themselves, with `403` and a message. Staff are not limited, and a booking that keeps its mission is never refused.
+
+**Certificates.** `GET /trainings/trainings/certificate/{enrollmentId}.json` and `POST /manager/trainings/trainings/certificate_create.json` return `CertificatePrint: { show_logo, show_signature }` from `training_certificate_show_logo` / `training_certificate_show_signature`. With `training_certificate_signer_id` set, that user signs every certificate issued from then on (`Training.Manager` in the response is that user). `training_certificate_auto_issue` = 0 stops issuing on completion; a course with a required certificate field without a default is never issued automatically either.
+
+**Training organisation.** `GET /manager/companies/settings.json` returns `TrainingOrganisation` (`legal_name`, `approval_type`, `approval_reference`, `regulatory_basis`, `certificate_prefix`, `certificate_pattern`, `certificate_next_number`), saved with `data[TrainingOrganisation][...]` on the same `POST`. An invalid pattern answers `save: false` with the message, and nothing on the page is written.
+
 ## Mission Authorizations
 
 A signed release for one student to fly one mission. Single-use: the flight that uses it consumes it. Inert unless the training has `stage_checks = 1` and the mission has a `require_authorization` level.
