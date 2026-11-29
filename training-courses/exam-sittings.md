@@ -22,6 +22,7 @@ Students register by choosing subjects. Flylogs counts every attempt and checks 
 | ------ | --- |
 | See open sittings, register, cancel your own registration, see your own results | Every user in the company |
 | Create, edit, publish and delete sittings, including their entry requirements | **Chief Pilot and above** |
+| Notify students that a sitting is open | **Chief Pilot and above** |
 | Confirm, reject or mark registrations absent, and enter results | **Chief Pilot and above** |
 | Register a student yourself | **Chief Pilot and above** |
 | Reset a student's attempt history | **Chief Pilot and above** |
@@ -104,6 +105,10 @@ Open the **Sittings** tab and click **New sitting**.
 * **Entry requirements**: conditions Flylogs checks before a student can register. See [Entry requirements](#entry-requirements) below.
 
 A new sitting is saved as a **Draft**, which students never see. Click **Publish** on its row to open it.
+
+**Publish** asks whether to tell the students. **Message and email the N students who can register** is ticked whenever someone can register, and you can add a note for them, such as what to bring or how fees are paid. **Publish and notify** publishes the sitting and sends the message in one step. Untick the box to publish without telling anyone. **Reopen** on a closed sitting asks the same question. See [Telling students a sitting is open](#telling-students-a-sitting-is-open) for who receives it.
+
+<figure><img src="../.gitbook/assets/exam-sittings-publish-notify.png" alt="The Publish sitting dialog with the Message and email the 2 students who can register box ticked and a note for the students"><figcaption><p>Publishing a sitting and notifying the students who can register.</p></figcaption></figure>
 
 You can remove a subject from a sitting as long as nobody is registered for it. If students are registered, cancel their registrations first.
 
@@ -249,6 +254,7 @@ Official results are kept **separately from the course**. They don't change the 
 
 The student gets a message in Flylogs, and an email if their notification settings allow it, when:
 
+* the school **tells them a sitting is open** that they can register for (see [below](#telling-students-a-sitting-is-open));
 * the school **registers them** for a sitting (with the list of subjects);
 * their registration is **confirmed** (with the list of subjects);
 * their registration is **rejected** or **cancelled** by the school (with the reason you typed);
@@ -257,9 +263,30 @@ The student gets a message in Flylogs, and an email if their notification settin
 
 Results are announced only when a result actually changes. Correcting a score, or saving the same result again, doesn't send another message. Marking a student absent doesn't send one either.
 
-**Notify students**, at the top of a sitting's registrations, decides whether registering a student, saving results and confirming, rejecting or cancelling a registration send these messages. It is ticked for a sitting still to come and **unticked for a sitting that has already taken place**, so back-filling old sittings doesn't message students about exams they sat long ago. You can change it for each sitting. Resetting an attempt history always notifies the student.
+**Notify students**, at the top of a sitting's registrations, decides whether registering a student, saving results and confirming, rejecting or cancelling a registration send these messages. It is ticked for a sitting still to come and **unticked for a sitting that has already taken place**, so back-filling old sittings doesn't message students about exams they sat long ago. You can change it for each sitting. Resetting an attempt history always notifies the student. Telling students a sitting is open is separate: you choose it in its own dialog.
 
 Each message links to the student's **Exam sittings** page.
+
+### Telling students a sitting is open
+
+Students only find a published sitting if they open their **Exam sittings** page. To make sure they see it, notify them when you publish (see [Creating a sitting](#creating-a-sitting)), or later with the bell next to a published sitting.
+
+The message goes to every student who could register right now, or once registration opens:
+
+* enrolled, active or completed, on a course whose subjects the sitting offers;
+* ready for at least one of those subjects, with an attempt that the [authority rules](#authority-rules) still allow;
+* meeting the sitting's [entry requirements](#entry-requirements), if it has any;
+* not already registered.
+
+Everyone else is left out, so nobody is told about a sitting they would only be refused. Each student's message names the sitting, its date and location, when registration opens (if it hasn't yet) and the deadline. It lists **only the subjects that student can register for**, then your note, then a link to register. It arrives as a message in Flylogs and a push notification. It is also emailed, unless the student has turned email alerts off or has not confirmed their email address.
+
+<figure><img src="../.gitbook/assets/exam-sittings-notify-again.png" alt="The Notify students dialog: 2 students can register, an optional note, when the students were last notified, and Send notification"><figcaption><p>Notifying again, for example as a reminder before the deadline.</p></figcaption></figure>
+
+You can notify the students again at any time while the sitting is published, for example as a reminder a few days before the deadline. Students who registered in the meantime are not messaged again. The dialog shows when you last notified students and how many, and so does the sitting's status in the list:
+
+<figure><img src="../.gitbook/assets/exam-sittings-notified-row.png" alt="A published sitting in the list with the bell button and 2 notified under its status"><figcaption><p>A published sitting: the bell notifies students, and the status shows the last notification.</p></figcaption></figure>
+
+There is nothing to send, and the dialog says why, when the sitting is **Full**, **Closed** or **Cancelled**, when it has already taken place, when its registration deadline has passed, or when no student can register for it.
 
 ### Exporting for the authority
 
