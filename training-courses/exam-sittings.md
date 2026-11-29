@@ -26,7 +26,7 @@ Students register by choosing subjects. Flylogs counts every attempt and checks 
 | Confirm, reject or mark registrations absent, and enter results | **Chief Pilot and above** |
 | Register a student yourself | **Chief Pilot and above** |
 | Reset a student's attempt history | **Chief Pilot and above** |
-| Create and edit authority rules | **Chief Pilot and above** |
+| Create and edit authority rules | **Chief Pilot and above**: company managers in **Settings → Trainings**, other staff on the exam sittings page |
 | See the exam sittings audit for a period | **Chief Pilot and above** |
 | Choose how no-shows count (**Settings → Trainings**) | **Company managers**, who can open [Company Settings](../company-management/company-settings/README.md) |
 
@@ -35,6 +35,8 @@ Managers find the page under **Trainings → Exam sittings**. Students open **Tr
 ## Authority rules
 
 An authority rule is the set of limits attempts are counted against: for example, how many times a subject may be attempted. Set rules up first, then choose one for each sitting.
+
+Authority rules are company policy, so company managers keep them in [Company Settings → Trainings](../company-management/company-settings/trainings.md#exam-sittings-and-authority-rules); on the exam sittings page, **Authority rules** takes them there. Staff who can't open Company Settings, such as the Trainings Manager or the Chief Pilot, still edit the rules on the **Authority rules** tab of the exam sittings page.
 
 {% hint style="warning" %}
 **These numbers are yours to set.** Flylogs doesn't encode any regulation. Every limit is a value your school types in, so check each one against the authority's current rules before relying on it. If a number is wrong, you fix it by editing the rule.
@@ -78,7 +80,7 @@ EASA Part-FCL theory exams are often set up as **4** attempts per subject and **
 
 Authorities differ on a candidate who was entered for a paper and didn't turn up. Some count it as a spent attempt; others print a blank row that is neither an attempt nor a sitting. Choose your authority's way in **Settings → Trainings**:
 
-<figure><img src="../.gitbook/assets/exam-sittings-noshow-settings.png" alt="Settings, Trainings tab, with the two exam sitting switches"><figcaption><p>Settings → Trainings: how a no-show is counted.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/settings-trainings-exams.png" alt="Settings, Trainings tab: exam defaults, the two no-show switches and the authority rules"><figcaption><p>Settings → Trainings: how a no-show is counted, and the authority rules.</p></figcaption></figure>
 
 | Switch | On (default) | Off |
 | ------ | ------------ | --- |

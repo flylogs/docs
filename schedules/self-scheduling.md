@@ -158,6 +158,15 @@ The self-booking modal behaves differently based on the user group of the person
 * **Flight Instructors and staff (Flight Instructor and above, with the pilot flag)**: they fly as PIC and can optionally pick a **SIC** from the list of all active pilots of the company. The booking is saved directly as **SCHEDULED**.
 * **Student Pilots**: students can never be PIC, so they do not choose one. The system automatically selects an available **Flight Instructor** and assigns them as PIC (the student is stored as SIC). The chosen FI must: have **Available to act as PIC in self scheduled flights** switched on (see below), have published availability (AVAILABLE or ALWAYS — never MAYBE or UNAVAILABLE) covering the whole slot, have no conflicting schedule or class, be entitled to fly the selected aircraft (aircraft attributions — an empty list means all aircraft), and have the selected flight type attributed (empty list means all flight types). If the student has an **assigned instructor** (training supervisor), that instructor has priority over other available FIs.
 
+#### Training missions a student can book
+
+A student enrolled in a course with flight missions can pick the **training mission** of the booking. Two company rules in [Company Settings → Trainings](../company-management/company-settings/trainings.md#booking-training-flights) can narrow the list. Both are off by default:
+
+* **Next mission only**: the student can book the first mandatory mission of the syllabus they haven't completed yet, plus any optional missions before it.
+* **Required lessons first**: a mission that lists [lessons to complete before booking](../training-courses/flight-training.md#lessons-to-complete-before-booking) can only be booked once the student has completed them.
+
+Missions the student can't book yet stay in the list, greyed out, with the reason: *not the next mission*, or *complete first:* followed by the lessons still to do. The same rules apply when a student books from the schedule. A booking that keeps the mission it already had is never refused, and staff booking for a student are not limited.
+
 #### Which instructors can be assigned automatically
 
 Only instructors with **Available to act as PIC in self scheduled flights** switched on are ever assigned to a student booking automatically, whether when the student books or later when a pending booking is filled. The setting is per person and is offered to Flight Instructors and above with flight privileges. New accounts have it switched on.

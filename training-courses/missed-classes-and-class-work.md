@@ -23,7 +23,7 @@ Each student on a class register is set to one of:
 
 Before the teacher signs the class, students can be left **unmarked** — nothing has been decided yet. Nothing is saved to the training record until the class is **signed**: signing is the moment the register becomes a record, and it turns every student still unmarked into **Absent**.
 
-A signed register is locked. A training manager can reopen it with **Modify signed attendance**, make corrections, and sign again with **Update attendance** — every signature is kept as history, so nothing is overwritten. Both **Attended** and **Attended (post-class)** count as present; **Absent (justified)** does not — it doesn't complete the lesson or add progress, but it is left out of the student's attendance rate, so it doesn't lower it either.
+A signed register is locked. A training manager can reopen it with **Modify signed attendance**, make corrections, and sign again with **Update attendance** — every signature is kept as history, so nothing is overwritten. Both **Attended** and **Attended (post-class)** count as present; **Absent (justified)** does not — it doesn't complete the lesson or add progress, but it is left out of the student's attendance rate, so it doesn't lower it either. A school that wants justified absences to count like any other can switch on **Justified absences lower the attendance rate** in [Company Settings → Trainings](../company-management/company-settings/trainings.md#attendance-notifications-and-monitoring).
 
 <figure><img src="../.gitbook/assets/trainingsAttendanceStatuses.png" alt=""><figcaption><p>The four attendance statuses on a class register.</p></figcaption></figure>
 
@@ -70,6 +70,8 @@ If a student can't sign, the class page says why: the class hasn't started, thei
 When the register is signed, Flylogs automatically emails every student marked **Absent**. The email names the class, its date and location, a summary of the content, and links straight to the class page. It also tells the student whether class work has been requested and how to justify the absence, with the relevant deadlines if set.
 
 Each student receives this email once per class — even if the register is later reopened and signed again, a student already emailed isn't emailed a second time.
+
+The email is on unless the school switches off **Email students who missed a class** in [Company Settings → Trainings](../company-management/company-settings/trainings.md#attendance-notifications-and-monitoring). While it is off, no missed-class email is sent, and none is owed later. Turning it back on only affects registers signed from then on.
 
 <figure><img src="../.gitbook/assets/trainingsMissedClassEmail.png" alt=""><figcaption><p>The missed-class email sent to an absent student.</p></figcaption></figure>
 ### Uploading class work

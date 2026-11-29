@@ -26,6 +26,14 @@ The form to create/edit flight missions is really straight forward and allows yo
 
 <figure><img src="../.gitbook/assets/image (3).png" alt=""><figcaption><p>Form to edit a flight mission</p></figcaption></figure>
 
+#### Lessons to complete before booking
+
+**Lessons to complete before booking** lists the theory lessons of this course a student must have completed (attended, or passed online) before booking this mission themselves. Pick them from the course's subjects; the chosen lessons show under the field, each with a cross to remove it. The list is copied with the course when you copy it or start a new course revision.
+
+It is only enforced when the company switches on **Students book a mission only after its required lessons** in [Company Settings → Trainings](../company-management/company-settings/trainings.md#booking-training-flights). Staff booking for a student are never held back by it.
+
+<figure><img src="../.gitbook/assets/mission-required-lessons.png" alt="Mission form with two Air Law lessons chosen as lessons to complete before booking"><figcaption><p>Two lessons a student completes before booking this mission.</p></figcaption></figure>
+
 ### Delete a flight mission
 
 1. Open the course and go to the **Flight Missions** tab.

@@ -27,7 +27,7 @@ The page is organized in eleven tabs. Each one is described in detail on its own
 | [Schedule](schedule.md) | Who can see and manage the schedule, calendar colors, operating hours, self-scheduling limits and cancellation windows |
 | [Pilots](pilots.md) | Pilot currency requirements and documentation compliance rules |
 | [Duty Limits](duty-limits.md) | Duty time and flight time limitations, rest requirements and duty record policies |
-| [Trainings](trainings.md) | How a no-show at an official exam sitting counts towards attempts and sittings |
+| [Trainings](trainings.md) | Training organisation and certificate numbering, certificates, course defaults, exams and authority rules, attendance, class reminders, inactivity alerts, the weekly digest and booking rules |
 | [Billing](billing.md) | The internal billing system: defaults, VAT, billing rates and Stripe online payments |
 | [Integrations](integrations.md) | Airbly and Fleet Manager (formerly Spidertracks) automatic flight imports, and FlySto flight analysis links |
 | [Cloud storage](cloud-storage.md) | Scheduled CSV exports of your data to Dropbox or Google Drive |

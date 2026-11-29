@@ -57,6 +57,16 @@ The **XC** badge appears in the course's mission list, in the mission details st
 
 <figure><img src="../.gitbook/assets/flightViewCrossCountryMission.png" alt="Mission card on a flight with an XC badge"><figcaption><p>The mission card on the flight page.</p></figcaption></figure>
 
+### Settings that follow the company default
+
+Several course settings have a company-wide default in [Company Settings → Trainings](../company-management/company-settings/trainings.md#course-defaults): showing the certificate, auto-finish, exam auto-restart, the debriefing signature, tutors editing lessons, showing all classes, the attendance signature and its closing days, the two absence deadlines and the signer position.
+
+Under each of them, the course's Settings page shows a **Company default (…)** tick with the company's value in brackets. While it is ticked the course follows the company: the field shows the company value, can't be edited here, and changes by itself when a manager changes the default. Untick it to give this course its own value; tick it again to go back to the company's.
+
+A new course follows the company for every one of these settings.
+
+<figure><img src="../.gitbook/assets/course-settings-company-default.png" alt="Course settings with Company default ticks under the signer position, attendance signature and show all classes"><figcaption><p>Ticked: the course follows the company default.</p></figcaption></figure>
+
 ### Requiring student attendance signatures
 
 **Require students to sign assistance** asks every student recorded as present to countersign their own attendance for each class. The teacher's signature certifies who was in the room; the student's confirms they were there — the classroom equivalent of signing a flight debrief.
@@ -99,10 +109,10 @@ Example of pilot valid and expired training endorsements:
 
 ### Certificate signer and regulatory basis
 
-The **Training manager** you pick on the training settings page is the person who signs the course completion certificate: their stored signature (or a stamp with their name when no signature is on file) is printed at the bottom right. Two fields next to it shape what the certificate says:
+The **Training manager** you pick on the training settings page is the person who signs the course completion certificate, unless your company has chosen one [certificate signer](../company-management/company-settings/trainings.md#certificates) for every certificate: their stored signature (or a stamp with their name when no signature is on file) is printed at the bottom right. Two fields next to it shape what the certificate says:
 
-* **Signer position** — free text printed under the signature, e.g. `Head of Training` or `Accountable Manager`. When empty, the certificate prints *Head of Training*. It replaces the signer's Flylogs role, which never appears on the certificate.
-* **Regulatory basis** — printed under the course name, e.g. `Regulation (EU) No 1178/2011, Part-FCL`. When empty, the company default from **Company settings → General → Training organisation** is used. Set it per course when your account runs courses under different regulations.
+* **Signer position** — free text printed under the signature, e.g. `Head of Training` or `Accountable Manager`. It follows the company's signer position unless you untick **Company default**; when both are empty, the certificate prints *Head of Training*. It replaces the signer's Flylogs role, which never appears on the certificate.
+* **Regulatory basis** — printed under the course name, e.g. `Regulation (EU) No 1178/2011, Part-FCL`. When empty, the company default from **Company Settings → Trainings → Training organisation** is used. Set it per course when your account runs courses under different regulations.
 
 Both fields only affect certificates issued from the moment you save. A certificate that has already been downloaded keeps the text it was issued with.
 
