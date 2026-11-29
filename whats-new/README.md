@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## November 2026
 
+**[Certificate fields and one step to issue](certificate-fields-and-issue-step.md)** · Training courses\
+Each course can print its own certificate fields, filled in per student; theory hours are what the student received; and certificates are issued from one window with the date, the fields and a preview that takes no number.\
+[Manual →](../training-courses/student-management.md#issuing-the-certificate)
+
 **[No-shows and exam history in date order](exam-sittings-no-shows-and-date-order.md)** · Training courses\
 Choose whether a no-show uses an attempt or a sitting, and attempts are numbered by the sitting's date, so exam history can be entered in any order.\
 [Manual →](../training-courses/exam-sittings.md#how-no-shows-count)

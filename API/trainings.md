@@ -2235,10 +2235,10 @@ Both enrollment views carry the certificate's state, so a client can decide what
 
 | Endpoint | Where | Shape |
 |----------|-------|-------|
-| `GET /manager/trainings/students/view/{enrollmentId}.json` | response root, `Certificate` | `{ id, number, status, issued_at, revoked_at, revoke_reason }` or `null` |
+| `GET /manager/trainings/students/view/{enrollmentId}.json` | response root, `Certificate` | `{ id, number, status, issued_at, revoked_at, revoke_reason, completed }` or `null`. `completed` is the completion date the certificate prints (unix) — show it instead of `TrainingsUser.modified`. |
 | `GET /trainings/trainings/view/{enrollmentId}.json` | under `training`, `Certificate` | `{ number, status, issued_at }` or `null` |
 
-`null` means **nothing has been issued yet**, which for a student is still offerable: their own download issues it. `PREVIEW` and `REVOKED` are refused to them, so hide the button rather than let it 403. The manager view carries the `id` because that is what the three lifecycle endpoints above take.
+`null` means **nothing has been issued yet**. For a manager, open the [issue step](#issue-step-preview-and-issue) rather than downloading. For a student it is still offerable on a `DISTANCE` course they completed on their own: their own download issues it. `PREVIEW` and `REVOKED` are refused to them, so hide the button rather than let it 403. The manager view carries the `id` because that is what the three lifecycle endpoints above take.
 
 #### Status history
 
@@ -2345,11 +2345,13 @@ Retrieve training completion certificate data. Gated strictly on `TrainingsUser.
 
 **Access** (`403` otherwise): the student, the enrollment's `supervisor_id`, or a user with `user_group_id <= 170` (Flight Instructor and above) **of the same company** as the training. Managers of other companies are refused. This is the `ReportVisibility::level()` rule (`app/Lib/Trainings/ReportVisibility.php`), shared with the student report.
 
-**Issuing.** A course with `show_certificate = 1` is **issued on completion**: `CertificateIssuer::issueOnCompletion` runs after both the manual path (`_setEnrollmentStatus` to `COMPLETED`, issuer = the acting user) and the automatic one (`TrainingsUser::checkTrainingFinished`, issuer null), and does nothing when a certificate row already exists (including `PREVIEW` / `REVOKED`) or the course hides certificates; a failure is logged to the `trainings` log and never blocks the completion. Otherwise the first successful call **issues** the certificate: a sequence number is reserved atomically on `company_details.certificate_next_number`, formatted with `company_details.certificate_pattern` / `certificate_prefix` (tokens `{prefix}` `{year}` `{seq}` `{seq:N}`; see `CertificateNumber`), and a `training_certificates` row is written with a JSON `snapshot` of every printed field. Every later call returns that row unchanged — number and `issued_at` never move. `training_certificates.trainings_user_id` is unique (one certificate per enrollment); a lost race burns a sequence number, never duplicates one.
+**Issuing.** A course with `show_certificate = 1` is **issued on completion**: `CertificateIssuer::issueOnCompletion` runs after both the manual path (`_setEnrollmentStatus` to `COMPLETED`, issuer = the acting user) and the automatic one (`TrainingsUser::checkTrainingFinished`, issuer null), and does nothing when a certificate row already exists (including `PREVIEW` / `REVOKED`) or the course hides certificates; a failure is logged to the `trainings` log and never blocks the completion. Otherwise a manager issues it through the [issue step](#issue-step-preview-and-issue) (`certificate_create`), or — the self-study path — a `DISTANCE` student who completed the whole syllabus issues it with their first download. An administrator's plain `GET` on an enrollment without a certificate still issues for backward compatibility, but NEO never sends one. Issuing works the same way on every path: a sequence number is reserved atomically on `company_details.certificate_next_number`, formatted with `company_details.certificate_pattern` / `certificate_prefix` (tokens `{prefix}` `{year}` `{seq}` `{seq:N}`; see `CertificateNumber`), and a `training_certificates` row is written with a JSON `snapshot` of every printed field. Every later call returns that row unchanged — number and `issued_at` never move. `training_certificates.trainings_user_id` is unique (one certificate per enrollment); a lost race burns a sequence number, never duplicates one.
 
-#### Previewing before issue
+**`?existing=1`** downloads only: when no certificate exists yet the call answers `404 This certificate has not been issued yet` instead of issuing one. The students list uses it and sends the manager to the issue step on a `404`.
 
-`?preview=1` creates the row with `status: "PREVIEW"` instead of `LIVE`, so the document can be rendered and checked before it counts.
+#### Previewing before issue (legacy)
+
+Use the [issue step](#issue-step-preview-and-issue) with `dry_run=1` instead: it previews without writing a row or taking a number. `?preview=1` still works for older clients. It creates the row with `status: "PREVIEW"` instead of `LIVE` and **reserves a number from the sequence**, so the document can be rendered and checked before it counts.
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \
@@ -2364,7 +2366,7 @@ The flag is a **no-op once a row exists**. Previewing again returns the same rec
 
 | `TrainingCertificate.status` | Meaning | Student / supervisor | Same-company staff (`<= 170`) |
 |------|---------|----------------------|-------------------------------|
-| `PREVIEW` | Created for checking, never issued. No `issued_at` is printed. | `403` | `200` |
+| `PREVIEW` | Created for checking by `?preview=1`, never issued. No `issued_at` is printed. | `403` | `200` |
 | `LIVE` | Issued, untouched. | `200` | `200` |
 | `MODIFIED` | Issued, then a printed field was corrected. Identical behaviour to `LIVE`. | `200` | `200` |
 | `REVOKED` | Withdrawn. Read-only — `certificate_edit` refuses it. | `403` | `200` |
@@ -2377,17 +2379,44 @@ NEO reflects the same statuses in the PDF — a diagonal `PREVIEW — NOT ISSUED
 
 | Field | Description |
 |-------|-------------|
-| `TrainingCertificate` | `{ id, number, sequence, issued_at, issued_by, trainings_user_id, training_id, user_id, status, issued_by_preview, edited_at, edited_by, revoked_at, revoked_by, revoke_reason, snapshot }`. `snapshot` = `{ locale, number, issued_at, status, student{name,surname,dob,licence}, organisation{name,legal_name,address,zip,city,country,approval_type,approval_reference}, course{id,name,type,regulatory_basis,ground_hours,flight_hours,started,completed,valid_until}, signer{user_id,name,surname,position}, credited? }`. `credited` (task #1120) is present only when the enrollment has credit and holds the credited-training statement: `{ sources[{course,version,school,status,started,ended,how: MOVED|CREDITED}], prior{reason,assessment{by,date,note}}|null, hours{instruction,dual,solo,solo_xc,fstd: {own,credited}} (seconds), xc{date,origin,km,landings_away,legs}|null, theory{subjects[{name,credited,activities,seconds}],exams[{name,passed,score,source}]}, requirements{met,lines[{key,required,done,credited,met}],xc}|null }`. Built by `CreditedTraining::build` when the certificate is issued; `credited` is not an editable path. NEO renders the PDF from the snapshot, with an extra "Credited training" page when `credited` is set. |
+| `TrainingCertificate` | `{ id, number, sequence, issued_at, issued_by, trainings_user_id, training_id, user_id, status, issued_by_preview, edited_at, edited_by, revoked_at, revoked_by, revoke_reason, snapshot }`. `snapshot` = `{ locale, number, issued_at, status, student{name,surname,dob,licence}, organisation{name,legal_name,address,zip,city,country,approval_type,approval_reference}, course{id,name,type,regulatory_basis,ground_hours,flight_hours,ground_seconds,flight_seconds,theory_label,theory_hidden,flight_label,flight_hidden,started,completed,valid_until}, signer{user_id,name,surname,position}, custom[{key,label,type,value}], credited? }`. `*_seconds` are the exact hours lines in whole seconds; `*_hours` keep a 2 dp decimal copy for older readers, and snapshots issued before November 2026 have only those. `theory_label` / `flight_label` (`null` = built-in wording) and `*_hidden` are the course's hours-line settings, and `custom` its [certificate fields](#certificate-fields-trainingscertificate_config) with labels frozen (hours in seconds, dates unix, text strings, `null` = empty, not printed). `credited` (task #1120) is present only when the enrollment has credit and holds the credited-training statement: `{ sources[{course,version,school,status,started,ended,how: MOVED|CREDITED}], prior{reason,assessment{by,date,note}}|null, hours{instruction,dual,solo,solo_xc,fstd: {own,credited}} (seconds), xc{date,origin,km,landings_away,legs}|null, theory{subjects[{name,credited,activities,seconds}],exams[{name,passed,score,source}]}, requirements{met,lines[{key,required,done,credited,met}],xc}|null }`. Built by `CreditedTraining::build` when the certificate is issued; `credited` is not an editable path. NEO renders the PDF from the snapshot, with an extra "Credited training" page when `credited` is set. |
 | `Training.regulatory_basis` | Effective value: `trainings.regulatory_basis`, else `company_details.regulatory_basis`, else `null`. |
 | `Training.manager_position` | Free text printed under the signer; `null` → "Head of Training". |
-| `Training.ground_hours` | Planned theory hours: sum of `training_subjects.hours` (not deleted). |
-| `Training.flight_hours` | Hours actually flown: block time of `CONFIRMED` flights on the enrollment's completed `user_training_flights`, one flight counted once, `/3600`, 2 dp. |
+| `Training.ground_seconds` / `Training.ground_hours` | Theory **received** by the student (task #1438), not the planned syllabus total: every non-deleted `LESSON` activity whose `activity_progress.value = 1` on this enrollment, counted once, at the length of the longest attended sitting (`sessions.minutes`, sittings since the enrollment began, status `attended` / `attended_post_class`), else `lessons.minutes`. Exams add nothing; `enrollment_credits` are not counted (they are on the credited-training page). `activity_progress.time` is not used — it mixes minutes and seconds. |
+| `Training.flight_seconds` / `Training.flight_hours` | Flight time credited to the course: the sum of `user_training_flights.time` over the enrollment's attempts, ignoring attempts on a flight that is no longer `CONFIRMED`; attempts with no flight (credited by hand) count. |
+| `Training.certificate_config` | The course's [certificate fields](#certificate-fields-trainingscertificate_config) as stored (JSON string or `null`). |
 | `Training.Company.locale` | `companies.locale`; the certificate is rendered in this language. |
 | `Training.Company.CompanyDetail.{legal_name, approval_type, approval_reference, regulatory_basis, zip}` | Organisation block. `certificate_prefix` / `certificate_pattern` are **not** returned. |
 | `User.licence` | `user_certificates.name` of the student's valid (`status = valid`, not expired) `licence` row, newest `issue` first; `null` when none. No passport / address / phone. |
 | `TrainingsUser.created` | Enrollment date, printed as the course start. |
 
 **Manager fallback**: `Training.manager_id` may be `NULL`. When it is, `Training.Manager` is filled with the first company user in `user_group_id` ∈ (100, 105, 135) (Company Administrators, Operations Managers and Trainings Managers) that has a non-empty `UserDetail.signature` so the certificate always has a signatory. Returned shape matches the normal Manager: `{ id, UserGroup.name, UserDetail.{name, surname, signature} }`. If no such user exists `Training.Manager` stays empty.
+
+#### Certificate fields (`trainings.certificate_config`)
+
+Per-course settings for what the certificate prints (task #1438), saved with the course settings: `POST /manager/trainings/trainings/edit.json` with `data[Training][id]` and `data[Training][certificate_config]` as a JSON string. Returned as a JSON string on `GET /manager/trainings/trainings/view/{trainingId}.json` under `training.Training.certificate_config`.
+
+```json
+{
+  "fields": [
+    { "key": "distance", "label": "Distance learning (self-study)", "type": "hours", "default": 2340000, "required": true },
+    { "key": "credit",   "label": "Credit for previous experience", "type": "text",  "default": null,    "required": false },
+    { "key": "syllabus", "label": "Syllabus",                       "type": "text",  "default": "ATPL(A) integrated syllabus, issue 3", "required": true }
+  ],
+  "theory": { "label": "Classroom instruction", "hidden": false },
+  "flight": { "label": null, "hidden": false }
+}
+```
+
+The server normalises what it receives (`CertificateConfig::normalize`):
+
+* At most 12 fields. A field without a label is dropped, and labels are cut to 80 characters.
+* `type` is `text`, `hours` or `date`; anything else becomes `text`.
+* `default` is coerced by type, as in the issue step.
+* `key` must match `[a-z0-9]{1,16}`. A missing, invalid or duplicate key is replaced by a random one. **Send back the keys you received**: they keep the values on issued certificates matched to their field when a label is renamed.
+* A configuration with no fields and default hours lines is stored as `NULL`.
+
+The column is copied into new course revisions and compared by the revision diff.
 
 ---
 
@@ -2431,7 +2460,7 @@ Rows carry the full record including `snapshot`, plus `Editor` and `Revoker` alo
 
 ## Certificate lifecycle (manager)
 
-Three write endpoints, all `POST`, all restricted to **`user_group_id <= 135` (Trainings Manager and above)** of the certificate's own company (`403` otherwise, `404` when the id belongs to another company — the two are deliberately indistinguishable to a caller from outside). ACOs `controllers/Trainings/Trainings/{manager_certificate_issue, manager_certificate_edit, manager_certificate_revoke}` — need `aco_sync`; they inherit the root allow and no explicit grants are required, because the controller narrows access itself.
+The write endpoints below, all `POST`, are all restricted to **`user_group_id <= 135` (Trainings Manager and above)** of the certificate's own company (`403` otherwise, `404` when the id belongs to another company — the two are deliberately indistinguishable to a caller from outside). ACOs `controllers/Trainings/Trainings/{manager_certificate_create, manager_certificate_issue, manager_certificate_edit, manager_certificate_revoke}` — need `aco_sync`; they inherit the root allow and no explicit grants are required, because the controller narrows access itself.
 
 The register (`manager_certificates`) stays readable at `<= 170`. Reading a register is not the same act as rewriting a certified document.
 
@@ -2447,6 +2476,55 @@ curl -X POST -H "Authorization: Bearer $TOKEN" \
 ```
 
 `PREVIEW` → `LIVE`. **The number and the sequence are not reallocated** — they were reserved when the preview was created, which is the whole point of previewing on the real record. `issued_at` *is* moved to now (the certificate is issued today, not on the day somebody looked at it) and `issued_by` is set to the caller. A certificate that is already `LIVE` or `MODIFIED` is returned untouched, so the call is idempotent.
+
+### Issue step: preview and issue
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/trainings/certificate_create/{enrollmentId}.json`
+
+The one way NEO issues a certificate (task #1438). The same endpoint previews and issues.
+
+```bash
+# Preview: nothing is written, no number is taken
+curl -X POST -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/x-www-form-urlencoded; charset=UTF-8" \
+  --data-urlencode "dry_run=1" \
+  --data-urlencode "completed_at=2026-11-20" \
+  --data-urlencode "custom[syllabus]=ATPL(A) integrated syllabus, issue 3" \
+  "https://fmc.flylogs.com/v1/manager/trainings/trainings/certificate_create/{enrollmentId}.json"
+
+# Issue
+curl -X POST -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/x-www-form-urlencoded; charset=UTF-8" \
+  --data-urlencode "completed_at=2026-11-20" \
+  --data-urlencode "custom[distance]=2340000" \
+  --data-urlencode "custom[syllabus]=ATPL(A) integrated syllabus, issue 3" \
+  "https://fmc.flylogs.com/v1/manager/trainings/trainings/certificate_create/{enrollmentId}.json"
+```
+
+| Field | Description |
+|-------|-------------|
+| `dry_run` | `1` builds the certificate without writing anything. The response's `TrainingCertificate` has `id: null`, `status: "DRAFT"`, no `issued_at`, and a placeholder `number` with the sequence masked (`EA-CC-2026-XXXX`, from `CertificateNumber::placeholder`). |
+| `completed_at` | Optional. Unix seconds or `YYYY-MM-DD` (stored at 12:00 UTC). Same rules as completing an enrollment: not in the future, not before the enrollment date (`400` otherwise). Printed as the completion date; `valid_until` is recomputed from it when the course has a validity period. **On issue it is also written to the enrollment** (`status_changed`, and `validity` from `Training.validity`), with `updateAll` so `modified` does not move. |
+| `custom[<key>]` | Optional, one per certificate field. Hours in whole seconds (or `H:MM`), dates unix or `YYYY-MM-DD`, text up to 500 characters. A field **not sent** prints its default; a field sent **empty** stays empty. |
+
+Response: `{ result, enrollment, fields, missing, completed, certificate }`.
+
+* `enrollment` has the same shape as [`GET /trainings/trainings/certificate/{id}.json`](#training-certificate), ready to render.
+* `fields` lists the course's certificate fields with the `value` used: `[{ key, label, type, default, required, value }]`.
+* `missing` holds the labels of required fields that are still empty.
+* `completed` is the completion date (unix).
+* `certificate` is `null` on a dry run, or the issued row.
+
+Refusals, all `400`:
+
+* `Complete the required certificate fields: …` when issuing with `missing` not empty. A dry run never refuses for this.
+* `A certificate has already been issued for this enrollment` when a `LIVE`, `MODIFIED` or `REVOKED` row exists. A legacy `PREVIEW` row is issued with the new snapshot and **keeps its reserved number**.
+
+`404` when the enrollment is not `COMPLETED` or belongs to another company. Access: `user_group_id <= 135` (Trainings Manager and above), `403` otherwise.
+
+ACO `controllers/Trainings/Trainings/manager_certificate_create`. After deploying, create it with `aco_update`, then run `migrations/2026-11-29-task-1438-certificate-create-acl.sql`, which copies the grants of `manager_certificate_issue`.
+
+Certificates issued **without** this step (on completion with `show_certificate = 1`, or by a `DISTANCE` student) print every field's default. A required field without a default is issued blank and can be filled with `certificate_edit`.
 
 ### Correct an issued certificate
 
@@ -2475,10 +2553,11 @@ The body is a fragment of the snapshot. Only these paths are read; **anything el
 | — | `locale` |
 | `student` | `name`, `surname`, `dob` (`YYYY-MM-DD`), `licence` |
 | `organisation` | `name`, `legal_name`, `address`, `zip`, `city`, `country`, `approval_type`, `approval_reference` |
-| `course` | `name`, `regulatory_basis`, `ground_hours`, `flight_hours`, `started`, `completed`, `valid_until` |
+| `course` | `name`, `regulatory_basis`, `ground_hours`, `flight_hours`, `ground_seconds`, `flight_seconds`, `theory_label`, `theory_hidden`, `flight_label`, `flight_hidden`, `started`, `completed`, `valid_until` |
 | `signer` | `name`, `surname`, `position` |
+| `custom` | `custom[<key>]` — the value of a certificate field the snapshot already carries. Labels and types are frozen; unknown keys are ignored. |
 
-Coercion: the two `*_hours` are rounded to 2 dp (empty → `0`); the three `course` dates are unix seconds (empty → `null`); everything else is trimmed, and an empty string becomes `null` so a blank input **clears** a field rather than printing the word "null". A signer block whose name, surname and position all end up empty is set to `null` outright — and, conversely, naming a signer on a certificate that was issued without one creates the block.
+Coercion: the two `*_hours` are rounded to 2 dp (empty → `0`); the two `*_seconds` are whole seconds ≥ 0 and also rewrite the matching `*_hours` copy; `*_hidden` is a boolean (`1`/`true`); `custom` values are coerced by the field's type as in the issue step; the three `course` dates are unix seconds (empty → `null`); everything else is trimmed, and an empty string becomes `null` so a blank input **clears** a field rather than printing the word "null". A signer block whose name, surname and position all end up empty is set to `null` outright — and, conversely, naming a signer on a certificate that was issued without one creates the block.
 
 **Only keys actually present in the body are touched**, so a partial patch never blanks the rest of the certificate.
 
@@ -3804,7 +3883,7 @@ A course revision is a `Training` row. The fields keep their database names: `ve
 }
 ```
 
-Mission `fields` may hold `position`, `flight_type_id`, `hours`, `rules`, `mandatory`, `tg`, `crosscountry`; settings compared are `type`, `theory`, `flights`, `stage_checks`, `evaluation_method`, `auto_finish`, `validity`, `duration`, `show_certificate`, `regulatory_basis`, `requirements`. Planned hours are the course's own values (stored in hours by the course).
+Mission `fields` may hold `position`, `flight_type_id`, `hours`, `rules`, `mandatory`, `tg`, `crosscountry`; settings compared are `type`, `theory`, `flights`, `stage_checks`, `evaluation_method`, `auto_finish`, `validity`, `duration`, `show_certificate`, `regulatory_basis`, `certificate_config`, `requirements`. Planned hours are the course's own values (stored in hours by the course).
 
 `POST /manager/trainings/students/enroll.json` accepts any CURRENT or SUPERSEDED revision as `training_id` and refuses a DRAFT with `code: REVISION_IS_DRAFT`. The catalog, `submit` and the approval of an application only accept the CURRENT revision (`NOT_PUBLISHED`).
 

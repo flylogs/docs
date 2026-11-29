@@ -6,6 +6,10 @@ plan: premium
 
 **September 2026** · Training courses
 
+{% hint style="info" %}
+**Updated November 2026:** previewing and issuing are now [one step](certificate-fields-and-issue-step.md), opened from the green **Issue certificate** button, and the preview no longer reserves a number. Correcting and withdrawing work as described below.
+{% endhint %}
+
 A course completion certificate is frozen the moment it is issued — that is the point of it, and it is not changing. What has changed is everything around that moment: you can now **see the document before it counts**, **correct one that went out wrong**, and **withdraw one entirely** without destroying the record.
 
 ***
