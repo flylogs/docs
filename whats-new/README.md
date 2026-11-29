@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## November 2026
 
+**[Replacing a withdrawn certificate](replace-withdrawn-certificate.md)** · Training courses\
+A withdrawn course certificate can now be replaced from the student record: a new number, the same issue step, and both certificates linked in the register, on the PDF and on the verification page.\
+[Manual →](../training-courses/student-management.md#replacing-a-withdrawn-certificate)
+
 **[Inspections in the audit programme](inspections.md)** · Safety\
 Plan and record inspections as a third kind next to audits, numbered IN-YYYY-NNN. The area coverage shows the last inspection without moving the audit due date, and managers can correct the kind of a record, with a reason.\
 [Manual →](../sms/audits.md#inspections)
