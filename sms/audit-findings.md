@@ -90,6 +90,8 @@ A finding filed against the wrong audit can be moved. Managers open **Edit** on 
 
 ![Moving a finding to an audit](../.gitbook/assets/audit-findings-move-audit.png)
 
+When the audit a finding belongs to is [changed between audit and inspection](audits.md#changing-between-audit-and-inspection), the finding keeps its place but its number takes the new audit's prefix (`IN-2026-014-1` instead of `AU-2026-026-1`), and the history shows the old number.
+
 A finding at an authority stage (action plan submitted or accepted, awaiting authority closure, or closed by the authority) can only move to another authority audit. A finding with authority decisions stays on an audit, and a finding whose source is *Audit* needs a different source before it can leave its audit.
 
 ### Repeat findings
@@ -170,9 +172,9 @@ Managers move the status with **Move to**. Internal findings offer **Open**, **I
 
 Your procedures may require that corrective actions are not verified by the person who owns them, for example when the safety manager owns the actions of a finding. The auditor who raised a finding can then do the verification:
 
-* An **Auditor**-role user (user group 250) who **raised** a finding of an **internal** audit can **Verify** its completed corrective actions (effective or not effective, with a note) and **Close finding** once the [closing rules](#closing-rules) are met.
+* An **Auditor**-role user (user group 250) who **raised** a finding of an **internal** audit or an **inspection** can **Verify** its completed corrective actions (effective or not effective, with a note) and **Close finding** once the [closing rules](#closing-rules) are met.
 * This stays available until the finding is closed, also after the audit itself is completed, because verification usually happens weeks after the audit.
-* It is the only status change the auditor makes: they cannot reopen, cancel or edit actions, move the finding to another status or record the authority's closure. Findings of authority audits are closed by the authority as usual.
+* It is the only status change the auditor makes: they cannot reopen, cancel or edit actions, move the finding to another status or record the authority's closure. Findings of authority audits are closed by the authority as usual. Inspections follow the internal rules.
 * The verification and the closure are stored under the auditor's name in the action and finding history.
 
 ![The auditor verifying an action and closing the finding](../.gitbook/assets/audit-findings-auditor-verify.png)
@@ -259,7 +261,7 @@ Issued versions are immutable and listed in the finding's **Issued documents** p
 
 **Safety > Audits > Findings** opens on **Open, all years**: every finding that is not closed, whatever year it was raised in, so nothing still open drops out of view when the year changes. Pick a year instead to see all the findings raised in that year (by raised date), closed ones included. Filter by:
 
-* **Open, all years** or a **year**, **audit type** (internal or authority; findings without an audit count as internal), **source** (or **No audit** for only the findings without one), **classification**, **status**, **area** (an area includes its sub-areas) and **owner**;
+* **Open, all years** or a **year**, **audit type** (internal, inspection or authority; findings without an audit count as internal), **source** (or **No audit** for only the findings without one), **classification**, **status**, **area** (an area includes its sub-areas) and **owner**;
 * **Root cause category**;
 * **Repeat findings only** or **Not repeat**;
 * **Overdue**: every unfinished finding past its dates, of any year with **Open, all years**, or raised up to the end of the selected year.
