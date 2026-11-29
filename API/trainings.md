@@ -3591,12 +3591,35 @@ Same payload as `mine` (`registrations`, `standing`, `paging`) for the given stu
 | `POST` | `/manager/trainings/exam_sittings/save.json` | Create or update. Ignores `status`, `company_id` and `deleted`. |
 | `POST` | `/manager/trainings/exam_sittings/status/{id}/{status}.json` | `DRAFT`, `PUBLISHED`, `CLOSED` or `CANCELED`. Publishing a sitting with no seats left lands on `FULL`. `CANCELED` is refused while the sitting has results (`PASS`, `FAIL` or `ABSENT`): `{ "result": false, "reason": "SITTING_HAS_RESULTS", "results_recorded": 3, "status": "<unchanged>" }`. |
 | `POST` | `/manager/trainings/exam_sittings/delete/{id}.json` | Soft delete. Refused while any registration is `PENDING`, `CONFIRMED`, `ABSENT` or `SAT`; the response carries `registered`, `results_recorded` and `reason` (`SITTING_HAS_RESULTS` or `SITTING_HAS_REGISTRATIONS`). |
+| `GET` | `/manager/trainings/exam_sittings/notify/{id}.json` | Preview only, nothing is sent: `{ "audience": 2, "refusal": null, "notified_at": 1796030100, "notified_count": 2 }`. Works on any status, so a client can show the count before publishing a draft. See [Notifying students of a sitting](#notifying-students-of-a-sitting). |
+| `POST` | `/manager/trainings/exam_sittings/notify/{id}.json` | Body `{ "note": "optional, up to 1000 characters" }`. Messages and emails the students who can register. |
 
 `save.json` takes an optional `subjects` array, `[{ "training_subject_id": "…", "seats": null }]`. When it is present, the offered subjects are reconciled to match it row by row: new subjects are added, seat changes are updated, and subjects left out are soft-deleted. Removing a subject that someone holds a seat for rolls the whole save back with `{ "result": false, "reason": "SUBJECT_HAS_REGISTRATIONS", "subject_id": "…", "registered": 2 }`. Every subject must belong to one of the company's courses (otherwise `404`), and so must the rule, course and location.
 
 Once a sitting has results, posting a different `authority_rule_id` is refused with `{ "result": false, "reason": "SITTING_HAS_RESULTS", "results_recorded": 3 }`. A changed `datetime` is accepted: the results' `sat_at` follows it and the students are renumbered.
 
 It also takes an optional `requirements` array, `[{ "id": "…optional", "kind": "HOURS", "hours_function": "pic", "hours_min": 100 }]`. When it is present, the sitting's entry requirements are reconciled to match it in the same transaction: a row whose `id` already belongs to this sitting is updated, any other row is created, and existing rows left out are **deleted** (a rule is configuration, not history). Values not read by the row's `kind` are blanked. A rule that fails validation rolls the whole save back with `validationErrors` (same messages as a course requirement). A `required_training_id` outside the company answers `404`. The saved sitting comes back with `Requirements`. Omitting `requirements` leaves them untouched.
+
+### Notifying students of a sitting
+
+`exam_sittings/notify/{id}.json` tells the students who could register that a sitting is open. Recipients are the company's active users with an `ACTIVE` or `COMPLETED` enrolment on a course the sitting offers subjects of, who are:
+
+* eligible for at least one offered subject, with an attempt `verdict` other than `BLOCK`;
+* meeting the sitting's `requirements`, when it has any;
+* without a live registration (`PENDING`, `CONFIRMED`, `SAT` or `ABSENT`) on this sitting.
+
+`audience` in the `GET` preview is the number of those students. `refusal` says why a `POST` would send nothing right now:
+
+| `refusal` | When |
+|-----------|------|
+| `SITTING_NOT_OPEN` | Status is `DRAFT`, `CLOSED` or `CANCELED`. |
+| `SITTING_FULL` | Status is `FULL`. |
+| `SITTING_PAST` | `datetime` has passed. |
+| `REGISTRATION_DEADLINE_PASSED` | `registration_deadline` is before today (company timezone). |
+
+A window that hasn't opened yet (`registration_opens` in the future) is not a refusal; the message says when registration opens.
+
+The `POST` answers `{ "result": true, "notified": 2, "message": "2 student(s) notified" }`. When it can't send, it answers `{ "result": false, "reason": "<refusal>" | "NO_RECIPIENTS", "notified": 0 }`. Each student is named only the subjects they can register for, and students reading the same list share one message. The message is **urgent**, so besides the in-app message and the push it is emailed straight away to students with email alerts on and a confirmed address. The manager's `note` is plain text: it is escaped and its line breaks are kept. A successful send stamps the sitting's `notified_at` (unix) and `notified_count`, which `index.json` and `view.json` return. Sending again is allowed (a reminder); students who registered in the meantime are not included. Those two fields are ignored by `save.json`.
 
 ### Manager: registrations and results
 
