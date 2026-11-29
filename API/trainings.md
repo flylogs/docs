@@ -2345,9 +2345,11 @@ Retrieve training completion certificate data. Gated strictly on `TrainingsUser.
 
 **Access** (`403` otherwise): the student, the enrollment's `supervisor_id`, or a user with `user_group_id <= 170` (Flight Instructor and above) **of the same company** as the training. Managers of other companies are refused. This is the `ReportVisibility::level()` rule (`app/Lib/Trainings/ReportVisibility.php`), shared with the student report.
 
-**Issuing.** A course with `show_certificate = 1` is **issued on completion**: `CertificateIssuer::issueOnCompletion` runs after both the manual path (`_setEnrollmentStatus` to `COMPLETED`, issuer = the acting user) and the automatic one (`TrainingsUser::checkTrainingFinished`, issuer null), and does nothing when a certificate row already exists (including `PREVIEW` / `REVOKED`) or the course hides certificates; a failure is logged to the `trainings` log and never blocks the completion. Otherwise a manager issues it through the [issue step](#issue-step-preview-and-issue) (`certificate_create`), or — the self-study path — a `DISTANCE` student who completed the whole syllabus issues it with their first download. An administrator's plain `GET` on an enrollment without a certificate still issues for backward compatibility, but NEO never sends one. Issuing works the same way on every path: a sequence number is reserved atomically on `company_details.certificate_next_number`, formatted with `company_details.certificate_pattern` / `certificate_prefix` (tokens `{prefix}` `{year}` `{seq}` `{seq:N}`; see `CertificateNumber`), and a `training_certificates` row is written with a JSON `snapshot` of every printed field. Every later call returns that row unchanged — number and `issued_at` never move. `training_certificates.trainings_user_id` is unique (one certificate per enrollment); a lost race burns a sequence number, never duplicates one.
+**Issuing.** A course with `show_certificate = 1` is **issued on completion**: `CertificateIssuer::issueOnCompletion` runs after both the manual path (`_setEnrollmentStatus` to `COMPLETED`, issuer = the acting user) and the automatic one (`TrainingsUser::checkTrainingFinished`, issuer null), and does nothing when a certificate row already exists (including `PREVIEW` / `REVOKED`) or the course hides certificates; a failure is logged to the `trainings` log and never blocks the completion. Otherwise a manager issues it through the [issue step](#issue-step-preview-and-issue) (`certificate_create`), or — the self-study path — a `DISTANCE` student who completed the whole syllabus issues it with their first download. An administrator's plain `GET` on an enrollment without a certificate still issues for backward compatibility, but NEO never sends one. Issuing works the same way on every path: a sequence number is reserved atomically on `company_details.certificate_next_number`, formatted with `company_details.certificate_pattern` / `certificate_prefix` (tokens `{prefix}` `{year}` `{seq}` `{seq:N}`; see `CertificateNumber`), and a `training_certificates` row is written with a JSON `snapshot` of every printed field. Every later call returns that row unchanged — number and `issued_at` never move. An enrollment has **at most one certificate in force** (`PREVIEW`, `LIVE` or `MODIFIED`): `training_certificates.current_enrolment_id` equals `trainings_user_id` on those rows and is `NULL` once a row is `REVOKED`, and it carries a unique key, so a lost race burns a sequence number, never duplicates one. Withdrawn rows accumulate: a `REVOKED` certificate can be [replaced](#replacing-a-withdrawn-certificate) (task #1444). Every read that asks for "the enrollment's certificate" returns the one in force, else the most recently withdrawn.
 
 **`?existing=1`** downloads only: when no certificate exists yet the call answers `404 This certificate has not been issued yet` instead of issuing one. The students list uses it and sends the manager to the issue step on a `404`.
+
+**`?certificate_id={id}`** (staff, `user_group_id <= 170` of the company; `403` otherwise) downloads that particular row of the enrollment, typically a withdrawn certificate that has since been replaced. Never issues; `404 Certificate not found` when the id is not one of this enrollment's certificates. The register uses it on every row.
 
 #### Previewing before issue (legacy)
 
@@ -2426,7 +2428,7 @@ The column is copied into new course revisions and compared by the revision diff
 
 Every certificate the company has, newest first. Querystring pagination (`page`, 50 per page, `maxLimit` 500). `training_id` filters one course; `q` matches the certificate `number` or the student's name/surname (`LIKE %q%`; users live in `flylogs_main`, so matching students are resolved first and passed as `user_id IN (...)`); `status` is one of `PREVIEW`, `LIVE`, `MODIFIED`, `REVOKED` and anything else is ignored rather than rejected.
 
-Rows carry the full record including `snapshot`, plus `Editor` and `Revoker` alongside `Issuer`, so a client can render the whole register and open an edit form without a second round trip.
+Rows carry the full record including `snapshot`, plus `Editor` and `Revoker` alongside `Issuer`, so a client can render the whole register and open an edit form without a second round trip. Replacement links (task #1444): `replaces_id` / `replaced_by_id` and, resolved for display, `replaces_number` / `replaced_by_number` (`null` when there is no link).
 
 **Access:** `user_group_id <= 170` — Flight Instructor and above (`403` otherwise). ACO `controllers/Trainings/Trainings/manager_certificates` — needs `aco_sync`; inherits the root allow.
 
@@ -2443,6 +2445,8 @@ Rows carry the full record including `snapshot`, plus `Editor` and `Revoker` alo
         "status": "MODIFIED", "issued_by_preview": true,
         "edited_at": "1789300000", "edited_by": "618",
         "revoked_at": null, "revoked_by": null, "revoke_reason": null,
+        "replaces_id": null, "replaced_by_id": null,
+        "replaces_number": null, "replaced_by_number": null,
         "snapshot": { "…": "every printed field" }
       },
       "Training": { "id": "…", "name": "ATPL(A) - INTEGRATED", "color": "#249ac3" },
@@ -2518,7 +2522,11 @@ Response: `{ result, enrollment, fields, missing, completed, certificate }`.
 Refusals, all `400`:
 
 * `Complete the required certificate fields: …` when issuing with `missing` not empty. A dry run never refuses for this.
-* `A certificate has already been issued for this enrollment` when a `LIVE`, `MODIFIED` or `REVOKED` row exists. A legacy `PREVIEW` row is issued with the new snapshot and **keeps its reserved number**.
+* `A certificate has already been issued for this enrollment. Withdraw it first to issue a replacement.` when a `LIVE` or `MODIFIED` row exists. A legacy `PREVIEW` row is issued with the new snapshot and **keeps its reserved number**. A `REVOKED` row is **replaced**, see below.
+
+#### Replacing a withdrawn certificate
+
+When the enrollment's certificate is `REVOKED`, `certificate_create` issues a **new** row (task #1444): the next number from the sequence, `replaces_id` = the withdrawn row, and `replaced_by_id` written on the withdrawn row (its only change; content, status and snapshot stay as they were). The snapshot, the dry run's included, carries `replaces: { number, revoked_at }`, and the PDF prints *Replaces certificate No. …* above the number. The manager student view returns `Certificate.replaces: { id, number } | null`. Replacing never happens on completion or on a student download: a withdrawn certificate is only replaced through this endpoint.
 
 `404` when the enrollment is not `COMPLETED` or belongs to another company. Access: `user_group_id <= 135` (Trainings Manager and above), `403` otherwise.
 
@@ -2602,12 +2610,14 @@ curl -X POST -H "Authorization: Bearer $TOKEN" \
 
 | Caller | `training.verification` | Payload |
 |--------|-------------------------|---------|
-| The student, the enrollment's supervisor, or `user_group_id <= 170` (Flight Instructor and above) of the training's company | `false` | The full report described above, plus `training.TrainingCertificate: { number, issued_at, status, revoked_at, revoke_reason } \| null`. |
-| Anyone else, including no `Authorization` header | `true` | `training.TrainingsUser { id, training_id, status, status_changed, validity, created }`, `training.Training { id, name, type, Company { id, name, CompanyTheme{logo,color}, CompanyDetail{legal_name, approval_type, approval_reference, city, Country.name} } }`, `training.User.UserDetail { name, surname }` **masked** (first letter of each word + `*` per remaining character: `O******** K********`), `training.TrainingCertificate { number, issued_at, status, revoked_at, revoke_reason } \| null`. No exams, subjects, flights, passport, date of birth, address or phone. |
+| The student, the enrollment's supervisor, or `user_group_id <= 170` (Flight Instructor and above) of the training's company | `false` | The full report described above, plus `training.TrainingCertificate: { number, issued_at, status, revoked_at, revoke_reason, withdrawn } \| null`. |
+| Anyone else, including no `Authorization` header | `true` | `training.TrainingsUser { id, training_id, status, status_changed, validity, created }`, `training.Training { id, name, type, Company { id, name, CompanyTheme{logo,color}, CompanyDetail{legal_name, approval_type, approval_reference, city, Country.name} } }`, `training.User.UserDetail { name, surname }` **masked** (first letter of each word + `*` per remaining character: `O******** K********`), `training.TrainingCertificate { number, issued_at, status, revoked_at, revoke_reason, withdrawn } \| null`. No exams, subjects, flights, passport, date of birth, address or phone. |
 
 Reading the report never issues a certificate; only the certificate endpoint allocates numbers.
 
 **The status travels with the number**, on both variants. Without it a withdrawn certificate would keep verifying as genuine for ever, which is the whole reason the QR code points here. `number` is `null` when `status` is `PREVIEW`: the certificate has not been issued, so the public page must not confirm a number for it.
+
+`withdrawn` lists the enrollment's **earlier** certificates that were withdrawn and replaced, `[{ number, revoked_at }]`, oldest first (empty when there are none). The QR code identifies the enrollment, so a withdrawn paper copy still leads here after its replacement: the list is what tells the person scanning it that their number is no longer valid.
 
 ```json
 {
