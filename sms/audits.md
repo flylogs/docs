@@ -11,14 +11,14 @@ plan: premium
 
 {% embed url="https://youtu.be/a1L2WyZRk1Q" %}
 
-**Safety > Audits** is where you plan and record the audits of your organisation: your own **internal audits** (compliance monitoring) and the audits carried out by your **competent authority**. It is built for any type of operation (AOC, SPO, ATO, CAMO or general aviation) and **supports** your compliance monitoring and safety assurance activities. It does not make an operator compliant by itself: it keeps the plan, the evidence, the findings and the decisions in one place so you can show them.
+**Safety > Audits** is where you plan and record the audits of your organisation: your own **internal audits** (compliance monitoring), your **inspections** and the audits carried out by your **competent authority**. It is built for any type of operation (AOC, SPO, ATO, CAMO or general aviation) and **supports** your compliance monitoring and safety assurance activities. It does not make an operator compliant by itself: it keeps the plan, the evidence, the findings and the decisions in one place so you can show them.
 
 From the programme to a closed finding:
 
 ```mermaid
 flowchart TD
     A["Audit areas<br/>criticality and frequency"] --> P["Audit programme<br/>the plan of the year"]
-    P --> AU["Audit<br/>Planned, In progress, Completed"]
+    P --> AU["Audit or inspection<br/>Planned, In progress, Completed"]
     AU --> AS["Assessment<br/>of each area"]
     AS -->|"Non-compliance found"| F["Finding<br/>owner and deadlines"]
     AU -->|"Add finding"| F
@@ -132,7 +132,7 @@ Every change is stored with who made it, when, the old and new value and the rea
 
 ### Next due date
 
-The next due date of an area is the date of its **last completed internal audit** plus its frequency. Only **completed internal audits** reset it: authority audits never do. An active area that has never been audited, or whose due date has passed, is **overdue**. Managers receive a reminder 30 days before the due date.
+The next due date of an area is the date of its **last completed internal audit** plus its frequency. Only **completed internal audits** reset it: authority audits and [inspections](#inspections) never do. An active area that has never been audited, or whose due date has passed, is **overdue**. Managers receive a reminder 30 days before the due date.
 
 ## The programme page
 
@@ -140,18 +140,18 @@ The next due date of an area is the date of its **last completed internal audit*
 
 ![Audit programme: audits of the year and area coverage](../.gitbook/assets/audits-programme.png)
 
-* **Audits of the year**: internal and authority audits by planned date, with kind, areas, lead auditor, status and the number of findings. An audit that was postponed out of the year stays listed with its original and new dates, so the postponement stays visible.
+* **Audits of the year**: internal audits, inspections and authority audits by planned date, with kind, areas, lead auditor, status and the number of findings. An audit that was postponed out of the year stays listed with its original and new dates, so the postponement stays visible.
 * **Area coverage**: for each area its criticality, chosen frequency, suggested frequency, last conclusion, open findings and next due date, with overdue areas flagged. The last conclusion comes from the latest completed internal audit that assessed the area. If that audit has several assessments for the area, the worst conclusion is shown.
 * **Procedures and notes**: the audit procedure, the reporting procedure and the follow-up and corrective action procedure, picked from your [document library](../documents/document-library.md) in Audit settings, plus free programme notes.
 * **Issue programme PDF**: see [Issued documents](#issued-documents-and-versions).
 
 ## Audits
 
-Use **New audit** to plan one. The plan and the executed audit are the same record, so the audit keeps its identity from planning to report. Each audit gets a number of the form `AU-YYYY-NNN`.
+Use **New audit** to plan one. The plan and the executed audit are the same record, so the audit keeps its identity from planning to report. Each audit gets a number of the form `AU-YYYY-NNN`, and each inspection one of the form `IN-YYYY-NNN`.
 
 | Field | Meaning |
 | --- | --- |
-| Kind | **Internal** or **Authority**. For an authority audit also the authority's name |
+| Kind | **Internal**, **Inspection** or **Authority**. For an authority audit also the authority's name |
 | Title, scope, criteria | What is audited, how far, and against what |
 | Requirements and revision | The applicable requirements and the edition or revision audited against |
 | Methodology | A procedure from your document library and/or a note |
@@ -160,6 +160,40 @@ Use **New audit** to plan one. The plan and the executed audit are the same reco
 | Lead auditor | A user, or a free-text name for an external auditor |
 | Team auditors (users) | Other users on the audit team. An **Auditor**-role user chosen here, or as lead auditor, records the audit themselves (see below) |
 | Other team members | Free text, for team members without an account |
+
+### Inspections
+
+The audit programme also holds **inspections**, as a third kind next to internal and authority audits. Part-ORA keeps the two apart. GM3 ORA.GEN.200(a)(6) defines an *audit* as "a systematic, independent and documented process for obtaining evidence and evaluating it objectively to determine the extent to which requirements are complied with", and an *inspection* as "an independent documented conformity evaluation by observation and judgement accompanied as appropriate by measurement, testing or gauging, in order to verify compliance with applicable requirements". AMC1 ORA.GEN.200(a)(6)(3)(6) asks for independence for "audits and inspections". How many audits and inspections you carry out, and how, comes from your own approved manual: Flylogs does not set it.
+
+![The new audit form with the kind set to Inspection](../.gitbook/assets/audits-inspection-new-audit.png)
+
+An inspection is recorded exactly like an internal audit: team, auditor independence and competence, assessments by area, findings, auditor verification of the findings they raised, report approval and report PDF. What differs:
+
+* **Number.** `IN-YYYY-NNN`, in its own series. A finding of an inspection is numbered `IN-YYYY-NNN-N`.
+* **Programme.** The kind shows in the programme table, and the programme counts planned and completed inspections apart from audits.
+* **Area coverage.** An area shows **Last inspection** with its date, next to *Last audit*. An inspection **never changes the next due date** of an area and does not feed its suggested frequency or last conclusion: only completed internal audits do. There are no inspection frequencies, due dates or reminders.
+* **Report.** The PDF is titled **Inspection report** and its type reads **Internal inspection**.
+* **Findings.** An inspection's findings follow the internal rules (no authority stages or decisions), and the findings list can be filtered by **Inspection**.
+
+![Last inspection on the area coverage](../.gitbook/assets/audits-inspection-coverage.png)
+
+![An inspection in the programme](../.gitbook/assets/audits-inspection-programme.png)
+
+#### Changing between audit and inspection
+
+An audit that was filed as an internal audit but was really an inspection (or the other way round) can be corrected with **Edit** and the **Kind** field:
+
+* Managers only (Compliance & Safety Manager and above), at **any status except cancelled**. Auditors never change the kind, not even of an audit they conduct.
+* A **reason** is required. The field and a reminder appear as soon as you switch between audit and inspection.
+* The record gets a **new number** of the other series, and its findings are **renumbered** with the new prefix. The **old number is retired**: it is never given to another record. Issued PDFs keep the number they were issued with.
+* The **approval of the report is withdrawn**, as its title and number change. Approve it again.
+* The change history records the old and new number, the renumbered findings and the reason.
+* The last-audit date of the areas follows at once, since an inspection no longer counts as an audit.
+* An authority audit with findings at an authority stage (action plan submitted or accepted, awaiting or recorded authority closure, or an accepted action plan decision) cannot leave authority until they are closed or moved.
+
+Switching between internal and authority works as before, with no reason and no new number.
+
+![Changing an audit to an inspection: reason and hint](../.gitbook/assets/audits-inspection-change-kind.png)
 
 ### Status
 

@@ -60,7 +60,7 @@ The codes are listed with each endpoint.
 
 | Name | Values |
 |------|--------|
-| Audit `kind` | `internal`, `authority` |
+| Audit `kind` | `internal`, `inspection`, `authority` |
 | Audit `status` | `planned`, `in_progress`, `completed`, `postponed`, `cancelled` |
 | Area `criticality` | `low`, `medium`, `high` |
 | Area `frequency_months` | `1`, `2`, `3`, `6`, `12`, `24` |
@@ -168,6 +168,7 @@ An area is a process you audit. Areas form a tree with **one level** of sub-area
   "coverage": {
     "last_audit_date": "2026-03-12",
     "last_conclusion": "compliant_effective",
+    "last_inspection": { "id": "5dac…", "idn": "IN-2026-012", "date": "2026-10-06", "conclusion": "compliant_effective" },
     "consecutive_effective": 1,
     "open_nc_findings": 0,
     "repeat_findings": 0,
@@ -182,7 +183,8 @@ An area is a process you audit. Areas form a tree with **one level** of sub-area
 
 `coverage` is derived, never stored:
 
-* `last_audit_date` and `next_due` come from the last **completed internal** audit that covers the area (`next_due` = that date plus `frequency_months`). Authority audits never reset them. An area never audited has both `null` and `overdue: true`. `overdue` is `false` for inactive areas.
+* `last_audit_date` and `next_due` come from the last **completed internal** audit that covers the area (`next_due` = that date plus `frequency_months`). Authority audits and inspections never reset them. An area never audited has both `null` and `overdue: true`. `overdue` is `false` for inactive areas.
+* `last_inspection` is the newest completed **inspection** that covers the area (`id`, `idn`, `date` and `conclusion`, `null` when it did not assess the area), or `null`. It never affects `next_due`, `last_conclusion`, `consecutive_effective` or `suggested`.
 * `last_conclusion` is the conclusion of that audit (the worst one when it assessed the area more than once); `consecutive_effective` counts the latest run of `compliant_effective` audits (`not_applicable` neither extends nor breaks it).
 * `open_nc_findings` counts non-compliance findings that are not closed; `repeat_findings` counts non-compliance findings with a repeat link raised in the last 24 months; `high_risk_hazards` counts open hazards in the mapped department whose current risk band is `high`.
 * `suggested.months` is the **suggested frequency**, shown but never applied. It starts at 3 (high), 6 (medium) or 12 (low) months, moves one step more frequent on any risk signal (last conclusion `non_compliant` or `compliant_ineffective`, open non-compliance findings, repeat findings, high-risk hazards) and otherwise one step less frequent after two consecutive `compliant_effective` conclusions with no open non-compliance findings. `reasons` are the inputs used: `base_low`, `base_medium`, `base_high`, `last_non_compliant`, `last_compliant_ineffective`, `open_nc_findings`, `repeat_findings`, `high_risk_hazards`, `consecutive_effective`.
@@ -263,7 +265,7 @@ Access: managers, auditors and the accountable manager. Append-only, newest firs
 
 ## Audits
 
-An audit is the plan and the executed audit in one record. `idn` is `AU-YYYY-NNN`, numbered per company.
+An audit is the plan and the executed audit in one record. `idn` is `AU-YYYY-NNN`, numbered per company. An **inspection** (`kind: "inspection"`) is the same record with its own series, `IN-YYYY-NNN`; it follows the internal-audit rules everywhere (findings, auditor verification, no authority decisions, no `auditor_declaration_na`) and never moves an area's audit due date. End-user description: [Inspections](../sms/audits.md#inspections).
 
 ### Audit object
 
@@ -332,7 +334,7 @@ Access: managers. Created as `planned`.
 |-------|----------|-------------|
 | `title` | **yes** | Up to 255 characters. |
 | `planned_date` | **yes** | `YYYY-MM-DD`. |
-| `kind` | no | Default `internal`. |
+| `kind` | no | `internal` (default), `inspection` or `authority`. Anything else is `400` `Invalid kind.` |
 | `authority_name`, `lead_auditor_name` | no | Up to 255 characters. |
 | `scope`, `criteria`, `requirements`, `methodology_note`, `team`, `results` | no | Free text. |
 | `methodology_document_id` | no | A live document of the company. |
@@ -350,6 +352,31 @@ Response: `{ "result": true, "audit": { … } }`.
 <mark style="color:green;">`POST`</mark> `/audits/edit/{id}.json`
 
 Access: managers, or the conducting auditor with the declaration fields and `results` only (see [Access Control](#access-control)). Same fields, only the posted ones change; a cancelled audit is `400`. The planned date moves only through [Postpone](#postpone-audit) (changing it here is `400`); status moves through [Status](#change-audit-status) and [Cancel](#cancel-audit). **Any real change clears the approval** (`approved_by` and `approved_at` become `null`), and it is logged.
+
+#### Changing the kind
+
+Posting a `kind` different from the stored one changes it. Managers only: an auditor posting `kind` gets `403`, as it is not one of their fields. Posting the kind the audit already has changes nothing.
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `kind` | no | The new kind. |
+| `reason` | **yes** when the change crosses between `internal` or `authority` and `inspection` | Free text up to 20,000 bytes. Not needed between `internal` and `authority`. |
+
+Crossing between an audit and an inspection, in one transaction under the company lock:
+
+* the audit gets a new `idn` of the new series, in the year of its old one (`AU-2026-026` becomes `IN-2026-014`);
+* the numbers of its own findings are rewritten with the new prefix (`AU-2026-026-1` becomes `IN-2026-014-1`) and each finding's history gets a `renumber` entry with the reason. Findings moved in from other audits keep their numbers;
+* the old `idn` is **retired**: it is never minted again;
+* the report approval is revoked;
+* one `kind_change` entry is appended to the audit's `changes`: `fields` is `{ "kind": [old, new], "idn": [old, new], "findings": { "<old number>": "<new number>" } }` and `comments` is the reason. Issued documents keep the number they were issued with.
+
+Refused with `400` (and the human `message`):
+
+| Cause | Message |
+|-------|---------|
+| Crossing between audit and inspection without a `reason` | `Give a reason for changing between audit and inspection.` |
+| The audit is `cancelled` | `A cancelled audit cannot be changed.` |
+| Leaving `authority` while a finding is at `cap_submitted`, `cap_accepted` or `pending_closure`, has an `authority_closure_date`, or has an accepted `cap_acceptance` decision | `This authority audit has findings at an authority stage. Close or move them first.` |
 
 ### Postpone Audit
 
@@ -450,7 +477,7 @@ Managers, auditors and the accountable manager see every finding of the company.
 | `mine` | `1`: **My findings**, for any caller: only the findings the caller owns, **of any year**, closed ones left out unless `include_closed=1`. `year` is ignored. |
 | `include_closed` | `1` with `mine=1`. |
 | `overdue` | `1`: every finding raised up to the end of `year` that is **overdue** (instead of the year's findings). With `open=1`: the overdue findings of any year. |
-| `kind` | `internal` or `authority` (the audit's kind). A finding without an audit is `internal`. |
+| `kind` | `internal`, `inspection` or `authority` (the audit's kind). A finding without an audit is `internal`. |
 | `source` | `audit`, `safety_report`, `management_review`, `authority` or `other`. |
 | `audit` | `none`: only the findings without an audit. |
 | `report` | UUID of a safety report: the findings linked to it, **of any year** (`year` is ignored unless `open` / `mine` / `overdue` is set). |
