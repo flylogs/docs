@@ -277,6 +277,10 @@ The QR code identifies the enrollment, not one certificate, so a withdrawn paper
 
 The full training report — attendance, exams, flights and the personal details — is shown only to the student, their supervisor, and managers or instructors of the same company, after logging in.
 
+The full report opens with the same certificate block: the number, the date of issue, whether it is valid or withdrawn, and any withdrawn numbers it replaced.
+
+<figure><img src="../.gitbook/assets/trainingsCertificateReportReplaced.png" alt="Certificate block at the top of the full training report: number, issue date, Valid, and the withdrawn certificate it replaced"><figcaption><p>Logged in as the school's staff, the student or their supervisor, the report shows the certificate status too.</p></figcaption></figure>
+
 #### Enrollment status: stopping, failing or expelling a student
 
 This is how an enrollment moves between its statuses, from the day the student is enrolled:
