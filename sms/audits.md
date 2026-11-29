@@ -187,9 +187,12 @@ An audit that was filed as an internal audit but was really an inspection (or th
 * A **reason** is required. The field and a reminder appear as soon as you switch between audit and inspection.
 * The record gets a **new number** of the other series, and its findings are **renumbered** with the new prefix. The **old number is retired**: it is never given to another record. Issued PDFs keep the number they were issued with.
 * The **approval of the report is withdrawn**, as its title and number change. Approve it again.
-* The change history records the old and new number, the renumbered findings and the reason.
+* The audit's **History** card records the old and new number, how many findings were renumbered and the reason, and the header shows **Previously** followed by every earlier number, so you can still find the record by its old reference.
+
 * The last-audit date of the areas follows at once, since an inspection no longer counts as an audit.
 * An authority audit with findings at an authority stage (action plan submitted or accepted, awaiting or recorded authority closure, or an accepted action plan decision) cannot leave authority until they are closed or moved.
+
+![History card of an audit reclassified as an inspection](../.gitbook/assets/audits-inspection-history.png)
 
 Switching between internal and authority works as before, with no reason and no new number.
 
