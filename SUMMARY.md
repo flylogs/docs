@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Inspections in the audit programme](whats-new/inspections.md)
   * [Training settings for the whole school](whats-new/company-training-settings.md)
   * [Certificate fields and one step to issue](whats-new/certificate-fields-and-issue-step.md)
   * [No-shows and exam history in date order](whats-new/exam-sittings-no-shows-and-date-order.md)

@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## November 2026
 
+**[Inspections in the audit programme](inspections.md)** · Safety\
+Plan and record inspections as a third kind next to audits, numbered IN-YYYY-NNN. The area coverage shows the last inspection without moving the audit due date, and managers can correct the kind of a record, with a reason.\
+[Manual →](../sms/audits.md#inspections)
+
 **[Training settings for the whole school](company-training-settings.md)** · Training courses\
 Course defaults every course follows, certificates, class reminders, inactivity alerts, a weekly digest and booking rules for training missions, in Company Settings → Trainings.\
 [Manual →](../company-management/company-settings/trainings.md)
