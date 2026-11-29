@@ -137,36 +137,52 @@ That date matters, because it is the date printed on the certificate and the dat
 
 The date cannot be in the future, and cannot be earlier than the day the student was enrolled. Where nothing has been recorded for the student yet, the field simply defaults to today.
 
+The student record shows the same date in its header: **Training completed on …** is the completion date of the enrollment (or, once a certificate exists, the date the certificate prints), never the date the record was last edited.
+
 **Who can do this:** company managers. Instructors, students and external auditors cannot mark an enrollment as completed or change its completion date.
 
 #### The course completion certificate
 
-Once an enrollment is completed, the certificate can be downloaded from the student's training progress page (managers), from the Students overview, and by the student themselves from their training page — unless **Show certificate to students** is switched off on the training, or the certificate is still a [preview](#check-the-certificate-before-you-issue-it) or has been [withdrawn](#withdrawing-a-certificate). It is the training organisation's document, printed in the **company language**:
+Once an enrollment is completed, the certificate can be downloaded from the student's training progress page (managers), from the Students overview, and by the student themselves from their training page — unless **Show certificate to students** is switched off on the training, or the certificate has not been [issued](#issuing-the-certificate) yet or has been [withdrawn](#withdrawing-a-certificate). It is the training organisation's document, printed in the **company language**:
 
 * **Organisation** — legal name, address, approval type and reference from **Company settings → General → Training organisation**.
 * **Student** — full name, date of birth (from the pilot profile) and licence. The licence line is the **name of the student's valid licence document** under *My Certificates* (type "Licence", not expired) — record the licence number there, e.g. `PPL(A) SI.FCL.12345`. Students with no licence get no licence line. Passport number, address and phone are never printed.
-* **Course** — name, regulatory basis, **theoretical training hours** (the planned syllabus hours of the course subjects) and **flight training hours** (the block time actually flown on the student's completed missions, each flight counted once), the course start date (the enrolment date) and the completion date.
+* **Course** — name, regulatory basis, **theoretical training hours** (the theory this student received: each lesson attended or completed, once, at the length of the class as given) and **flight training hours** (the flight time credited to the student on the course's missions), the course's own [certificate fields](edit-a-training.md#certificate-fields-and-hours-lines) in the order set, the course start date (the enrolment date) and the completion date. Each course can rename either hours line or hide it.
 * **Issue** — the certificate number, the date of issue and the signature, name and position of the training manager (see [Edit a training](edit-a-training.md#certificate-signer-and-regulatory-basis)).
 
 * **Credited training (second page)** — when the student's record has credit (moved from another course, [credited from a completed course](course-pathways.md#2-credit-a-student-from-a-closed-course) or [previous experience](#recording-previous-experience)), the certificate has an extra page, **Credited training**. It lists the earlier courses (with revision, school, dates and how they were credited), the recorded reason and pre-entry assessment, the flight hours for flight instruction, dual, supervised solo, solo cross-country and FSTD split into *this course* and *credited*, the qualifying cross-country flight, the theory and exams credited, and the result of the course's [experience requirements](course-pathways.md#1-set-the-courses-experience-requirements) line by line. Certificates without credit have no second page. Like the rest of the certificate it is stored when the certificate is issued, so certificates issued earlier do not gain the page.
 
-**Issued on completion.** When a training with **Show certificate to students** switched on is completed, whether automatically or with **Mark as completed**, Flylogs issues its certificate straight away (number reserved, date stamped, fields stored) so the student can download it at once. The student's completion email then has a **Download your certificate (PDF)** link that opens their training page and starts the download. Trainings with the option off keep the old behaviour: the certificate is issued when someone downloads it. A certificate that already exists, including a [preview](#check-the-certificate-before-you-issue-it) or a withdrawn one, is left as it is. Trainings completed before this change are not issued retroactively.
+**Issued on completion.** When a training with **Show certificate to students** switched on is completed, whether automatically or with **Mark as completed**, Flylogs issues its certificate straight away (number reserved, date stamped, fields stored) so the student can download it at once. The student's completion email then has a **Download your certificate (PDF)** link that opens their training page and starts the download. The course's [certificate fields](edit-a-training.md#certificate-fields-and-hours-lines) print their default values; a required field without a default is left blank, and you can complete it afterwards with the pencil on **Trainings → Certificates**. On trainings with the option off, a manager issues the certificate from the student record (see [Issuing the certificate](#issuing-the-certificate)). A certificate that already exists, including a withdrawn one, is left as it is. Trainings completed before this change are not issued retroactively.
 
-**Numbering.** A certificate is *issued* once. Flylogs reserves the next number from the company counter, stamps the date of issue and stores a copy of every printed field. Every later download — by the student, a manager, or from the certificates list — reproduces that same certificate. Editing the company details or the course afterwards does not alter a certificate already issued. That is deliberate: a certificate records what was certified on the day.
+**Numbering.** A certificate is *issued* once. At that moment Flylogs takes the next number from the company counter, stamps the date of issue and stores a copy of every printed field. Every later download — by the student, a manager, or from the certificates list — reproduces that same certificate. Editing the company details or the course afterwards does not alter a certificate already issued. That is deliberate: a certificate records what was certified on the day.
 
-#### Check the certificate before you issue it
+#### Issuing the certificate
 
-Because a certificate is frozen the moment it is issued, look at it first. On a completed enrollment, open "**Manage enrollment**" and choose "**Preview certificate**".
+Because a certificate is frozen the moment it is issued, Flylogs never issues one on a single click. On a completed enrollment without a certificate, the green button at the top of the student record reads **Issue certificate**.
 
-<figure><img src="../.gitbook/assets/trainingsCertificatePreviewAction.png" alt="The Manage enrollment window, with Preview certificate as the first action"><figcaption><p><em>Preview certificate</em> renders the real document before it counts.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/trainingsCertificateIssueButton.png" alt="The top of a completed student record with the green Issue certificate button and the Training completed on date"><figcaption><p>On a completed enrollment the green button opens the issue step. Once issued, it downloads the certificate.</p></figcaption></figure>
 
-The preview is the real document — the signer and their position, the date of birth, the licence, the hours, the regulatory basis and the whole organisation block — so anything wrong is visible before it is permanent. It is watermarked, prints no date of issue, and says in plain words that it has no validity. **The student can never download a preview**; it does not appear on their training page and the download is refused to them outright.
+It opens one window with everything to check before the certificate counts:
 
-<figure><img src="../.gitbook/assets/trainingsCertificatePreviewPdf.png" alt="A course completion certificate with a large diagonal PREVIEW — NOT ISSUED watermark"><figcaption><p>A preview: watermarked, no date of issue, and a line stating it has no validity.</p></figcaption></figure>
+* **Completed** — the completion date, prefilled with the enrollment's. Correct it here if it is wrong: the date is saved on the enrollment too, so the student record, the certificate and its expiry all state the same day.
+* The course's **[certificate fields](edit-a-training.md#certificate-fields-and-hours-lines)**, prefilled with their defaults, for you to complete or change for this student. Required ones are marked with `*`.
+* A **preview** of the exact document — signer and position, date of birth, licence, hours, fields, regulatory basis and the whole organisation block — updated a moment after you type. It is watermarked *PREVIEW — NOT ISSUED* and prints no date of issue. **The preview takes no number from your sequence**: it shows the shape of your number with X's in place of the digits, for example `EA-CC-2026-XXXX`. *Download preview* saves the watermarked PDF.
 
-When the document is right, press "**Issue certificate**" — in the same window, or from the row in **Trainings → Certificates**. The certificate keeps the number the preview already reserved, so issuing never renumbers anything, and the date of issue is stamped at that moment.
+<figure><img src="../.gitbook/assets/trainingsCertificateIssueStep.png" alt="The Issue the certificate window with the completion date, three certificate fields and a watermarked preview of the certificate"><figcaption><p>Date, fields and the watermarked preview in one window. Nothing is issued until you press Issue certificate.</p></figcaption></figure>
 
-> **Courses that finish on their own are unaffected.** On a distance course where a student completes without anyone in the office involved, their own download issues a normal certificate exactly as before. A preview only exists because a manager asked for one.
+Press "**Issue certificate**" when the document is right. It stays disabled, with the missing fields listed next to it, while a required field is empty. Issuing takes the next number from your sequence, stamps the date of issue, stores every printed field and downloads the certificate.
+
+The same window opens from "**Manage enrollment**" → "**Fields, preview and issue**", and from the certificate icon on the **Students** list when the student has no certificate yet.
+
+<figure><img src="../.gitbook/assets/trainingsCertificateManageIssue.png" alt="The Manage student enrollment window with Issue the certificate as its first action"><figcaption><p><em>Manage enrollment</em> leads to the same issue step.</p></figcaption></figure>
+
+The student never sees the preview: nothing exists for them until the certificate is issued.
+
+<figure><img src="../.gitbook/assets/trainingsCertificateFieldsPdf.png" alt="An issued certificate with the classroom instruction and flight training hours, three certificate fields and the completion date in the course block"><figcaption><p>The issued certificate: the renamed theory line, the flight line and the course's certificate fields, in the order set.</p></figcaption></figure>
+
+> **Courses that issue on their own are unaffected.** With **Show certificate to students** on, the certificate is issued as soon as the course is completed (see *Issued on completion* above). On a distance course, a student who completes the whole syllabus without anyone in the office involved still downloads a normal certificate. In both cases the fields print their defaults.
+
+**Who can do this:** company managers. Instructors and other staff see the green button only once the certificate has been issued, and then it simply downloads it.
 
 #### The certificates register
 
@@ -176,7 +192,7 @@ When the document is right, press "**Issue certificate**" — in the same window
 
 | Status | What it means |
 |--------|---------------|
-| **Preview** | Created for checking and not issued. No date of issue, no student download. Waiting for someone to press *Issue certificate*. |
+| **Preview** | Only on certificates previewed before November 2026, when a preview reserved a number. Not issued: no date of issue, no student download. **Issue certificate** in the student record opens the issue step and keeps that number. |
 | **Live** | Issued and untouched. |
 | **Modified** | Issued, then a printed field was corrected. **It behaves exactly like Live** — students download it as they always did. The label is information for your staff, not a restriction. |
 | **Revoked** | Withdrawn. The student loses the download; your staff keep it, printed as revoked. The record becomes read-only. |
@@ -189,7 +205,9 @@ A wrong signatory, a blank position, a date typed wrong: from the register, pres
 
 <figure><img src="../.gitbook/assets/trainingsCertificateEdit.png" alt="The certificate edit window with student, course, signer, organisation and language sections"><figcaption><p>Everything the certificate prints can be corrected — except what identifies it.</p></figcaption></figure>
 
-You can change the student's name, date of birth and licence; the course name, regulatory basis, theoretical and flight training hours, and the start, completion and validity dates; the signer's name and position; the whole organisation block; and the **certificate language**.
+You can change the student's name, date of birth and licence; the course name, regulatory basis, the theoretical and flight training hours (in your duration format), the label of each hours line and whether it is hidden, and the start, completion and validity dates; the values of the course's **certificate fields** printed on this certificate; the signer's name and position; the whole organisation block; and the **certificate language**. The labels of the certificate fields stay as they were when the certificate was issued.
+
+<figure><img src="../.gitbook/assets/trainingsCertificateEditFields.png" alt="The course and certificate fields sections of the certificate edit window"><figcaption><p>Hours, line labels and the certificate fields can be corrected after issue; the certificate is then marked Modified.</p></figcaption></figure>
 
 **The number, the sequence and the date of issue cannot be changed.** They identify the document, and a certificate already handed to a student, an authority or an employer has to keep them.
 

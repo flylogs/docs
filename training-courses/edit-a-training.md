@@ -110,6 +110,32 @@ Both fields only affect certificates issued from the moment you save. A certific
 If a training has no training manager, Flylogs falls back to any Company Administrator or Operations Manager with a signature on file so the certificate always carries a signatory. Pick a manager explicitly for courses you issue as an approved organisation.
 {% endhint %}
 
+### Certificate fields and hours lines
+
+Approved syllabi often require the certificate to state more than Flylogs records: classroom and self-study hours separately, time in the aircraft and in the FSTD, credit given for previous experience, or the syllabus reference and revision. The **Certificate** card on the training settings page, below *Training settings*, sets what the certificate prints for this course.
+
+<figure><img src="../.gitbook/assets/trainingsCertificateSettingsCard.png" alt="The Certificate card of the training settings, with the two hours lines and three certificate fields"><figcaption><p>The Certificate card: rename or hide the two hours lines, and add the fields this course's certificate needs.</p></figcaption></figure>
+
+**Hours lines.** The certificate prints two hours lines:
+
+* **Theoretical training** — the theory **this student received**: every lesson they attended or completed, counted once, at the length of the class as it was given (the lesson's planned length when the class has none recorded). It is not the planned total of the syllabus, so a course where part of the syllabus is self-study held outside Flylogs no longer reads as if the student did it all in class. Hours credited from earlier courses or previous experience are not counted here; they appear on the certificate's *Credited training* page.
+* **Flight training** — the flight time credited to the student on the course's missions.
+
+Type a label to print instead of the built-in one (for example `Classroom instruction`), or tick **Hide on the certificate** where one of your own fields replaces the line. An empty label keeps the built-in wording in the certificate's language.
+
+**Certificate fields.** Press **Add field** for each extra line, up to 12. Each field has:
+
+* **Label** — what the certificate prints before the value, e.g. `Distance learning (self-study)`.
+* **Type** — **Text**, **Hours** (entered and printed in your company's duration format, `HH:MM` or decimal) or **Date**.
+* **Default** (optional) — the value pre-filled for every student. Leave it empty for values that differ per student.
+* **Required before issue** — the certificate cannot be issued while this field is empty.
+
+The fields print in the course block in the order shown; use the arrows to reorder them. You complete them per student when you [issue the certificate](student-management.md#issuing-the-certificate). Empty fields print nothing, not even their label.
+
+Changes apply to certificates issued from the moment you save. A certificate already issued keeps the labels and values it was issued with — correct those with the pencil on **Trainings → Certificates**. The fields are part of the course, so they are copied into a new [course revision](#course-revisions-minor-and-major-changes) and shown when you [compare revisions](#comparing-course-revisions).
+
+**Who can do this:** company managers who can edit the training.
+
 ### Sharing a subject between courses
 
 If the same subject is taught in several courses, use the **Subject Bank**: **Add from bank** on the course's *Subjects* tab copies a subject from another course and keeps it linked, so later changes can be reviewed and pushed to every course. See [Subject Bank (linked subjects)](subject-bank.md).
