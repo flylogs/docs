@@ -35,6 +35,7 @@ The Safety menu has one **Audits** entry. The audit pages share a tab bar at the
 * **Findings** ([Audit findings](audit-findings.md)): every finding tracked to closure, with root cause, corrective actions and authority decisions.
 * **My findings** ([My findings](audit-findings.md#my-findings)): the findings you own. Every user except auditors has this tab.
 * **Areas** ([Audit areas](#audit-areas)): the processes you audit and how often.
+* **Questions** and **Checklists** ([Audit checklists](audit-checklists.md)): the question bank and the checklists you apply to audits.
 * **Management reviews** ([Management review](management-review.md)): the management audit report and the accountable manager's review of it.
 * **Settings** ([Audit settings](#audit-settings), managers only): the classifications, deadlines and references that make the tool match your own procedures.
 
@@ -196,6 +197,10 @@ An audit that was filed as an internal audit but was really an inspection (or th
 Switching between internal and authority works as before, with no reason and no new number.
 
 ![Changing an audit to an inspection: reason and hint](../.gitbook/assets/audits-inspection-change-kind.png)
+
+### Checklists
+
+An audit or inspection can carry the questions of your own [checklists](audit-checklists.md): apply a checklist, add questions from the bank or write them on the spot, answer each one with evidence, and raise findings from them. The checklist is printed in the audit report. The **Questions** and **Checklists** tabs of the audit pages hold the question bank and the checklists.
 
 ### Status
 
