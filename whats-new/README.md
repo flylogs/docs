@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## November 2026
 
+**[Checklists for your audits and inspections](audit-checklists.md)** · Safety\
+A question bank and checklists of your own, applied to an audit or an inspection: answers, evidence, findings raised from a question, and the checklist printed in the report.\
+[Manual →](../sms/audit-checklists.md)
+
 **[Flights flown outside the schedule](flights-outside-the-schedule.md)** · Flights\
 A new company setting holds every flight confirmed without a matching booking, or with a different SIC from the booked one, out of the logbooks until a chief pilot authorizes it on the Approvals page.\
 [Manual →](../company-management/company-settings/flights.md#flights-flown-outside-the-schedule)
