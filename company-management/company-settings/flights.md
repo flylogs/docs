@@ -56,6 +56,8 @@ The **Flight Risk Assessment (FRAT)** is no longer a company setting: it is swit
 
 ### Flights flown outside the schedule
 
+{% embed url="https://youtu.be/bNIQnnQ7YdU" %}
+
 With **Block flights outside the schedule** switched on, a flight that does not match the schedule is not logged when the crew confirms it. It is sent to a pilot at Chief Pilot level or above, and it reaches the logbooks only once they authorize it. Available on plans that include the schedule (Club and above).
 
 **A flight needs authorization when it is confirmed:**
