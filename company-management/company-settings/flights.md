@@ -45,10 +45,10 @@ Aircraft settings (technical log, aircraft defects and the fuel uplift unit) are
 
 These switches control what has to happen around the [flight dispatch function](../../schedules/flight-dispatch-function.md) and the schedule.
 
-<figure><img src="../../.gitbook/assets/company-settings-pre-dispatch-gates.png" alt="Pre-dispatch gates: the checklist switch and a note linking to Flight types for the FRAT"><figcaption>Pre-dispatch gates, with both switches in their default position</figcaption></figure>
+<figure><img src="../../.gitbook/assets/company-settings-pre-dispatch-gates.png" alt="Pre-dispatch gates: the checklist switch and a note linking to Flight types for the FRAT"><figcaption>Pre-dispatch gates, with both switches off (their default)</figcaption></figure>
 
 * **Require pre-dispatch checklist** — the crew must tick every item on an acknowledgement checklist (weather, NOTAMs, aircraft status, crew documents, SOPs) before the Dispatch button becomes active. The checklist is an acknowledgement only; the ticks are not stored. Off by default.
-* **Allow flights flown outside the schedule** — on by default. Switch it off to have every flight that does not match its booking authorized by a chief pilot. See [Flights flown outside the schedule](#flights-flown-outside-the-schedule) below.
+* **Block flights outside the schedule** — off by default. Switch it on so that a flight that does not match its booking is only logged once a chief pilot authorizes it. See [Flights flown outside the schedule](#flights-flown-outside-the-schedule) below.
 
 The **Flight Risk Assessment (FRAT)** is no longer a company setting: it is switched on per flight type, under **Flight types → edit → Pre-dispatch → Require Flight Risk Assessment (FRAT)** (see [Flight Types](../../flights/flight-types.md#require-flight-risk-assessment-frat)). Companies that had the FRAT switched on here have it on for all their flight types.
 
@@ -56,41 +56,52 @@ The **Flight Risk Assessment (FRAT)** is no longer a company setting: it is swit
 
 ### Flights flown outside the schedule
 
-With **Allow flights flown outside the schedule** switched off, a flight that does not match the schedule is still confirmed, but it has to be authorized afterwards by a pilot at Chief Pilot level or above. Available on plans that include the schedule (Club and above).
+With **Block flights outside the schedule** switched on, a flight that does not match the schedule is not logged when the crew confirms it. It is sent to a pilot at Chief Pilot level or above, and it reaches the logbooks only once they authorize it. Available on plans that include the schedule (Club and above).
 
 **A flight needs authorization when it is confirmed:**
 
 * with **no booking** for its aircraft and crew at that time (also when it was logged from scratch);
 * against a booking that was **canceled**;
-* with a **different SIC** from the booked one. The SIC recorded when the booking was dispatched counts, so a student changed in the draft afterwards is caught. Editing the crew of a confirmed flight so that it no longer matches its booking opens a new authorization too.
+* with a **different SIC** from the booked one. The SIC recorded when the booking was dispatched counts, so a student changed in the draft afterwards is caught.
 
 Seat swaps between the booked crew, and a different PIC with the booked student, do not need authorization. Simulator sessions follow the same rules as aircraft.
 
-**What the crew sees.** The flight form compares the flight with the schedule while it is being filled in and warns before confirmation. After confirmation the flight page shows **Awaiting authorization**, then **Authorized by …** or **Authorization rejected by …** with the reason.
+**What the crew sees.** The flight form compares the flight with the schedule while it is being filled in, and warns before confirmation that the flight will go to a chief pilot.
 
-<figure><img src="../../.gitbook/assets/flight-outside-schedule-form-warning.png" alt="Flight form notice: this flight isn't in the schedule"><figcaption>The early warning on the flight form</figcaption></figure>
+<figure><img src="../../.gitbook/assets/flight-outside-schedule-form-warning.png" alt="Flight form notice: this flight isn't in the schedule and goes to a chief pilot when confirmed"><figcaption>The early warning on the flight form</figcaption></figure>
 
-<figure><img src="../../.gitbook/assets/flight-outside-schedule-awaiting.png" alt="Flight page: Awaiting authorization"><figcaption>A confirmed flight waiting for authorization</figcaption></figure>
+**Sent for authorization, not logged.** When the crew confirms, every check of a normal confirmation runs (times, meter readings, forms, signatures). The flight is then marked **Awaiting authorization**, with what was booked and what was flown. Until it is authorized it is in no pilot logbook, aircraft log, bill or duty record, and nobody can edit, cancel or delete it. Whoever sent it, its PIC, or anyone allowed to edit flights can **Withdraw request**: the flight goes back to unconfirmed so it can be corrected.
 
-**One open case at a time.** While a flight waits, the staff responsible for it — its PIC, its supervisor and whoever confirmed it — cannot confirm another flight outside the schedule, nor save a confirmed flight's edit that would open one. Flights that match their booking still confirm normally. Students are never held.
+<figure><img src="../../.gitbook/assets/flight-outside-schedule-awaiting.png" alt="Flight page: Awaiting authorization, with Withdraw request"><figcaption>A flight waiting for authorization</figcaption></figure>
+
+<figure><img src="../../.gitbook/assets/flight-outside-schedule-list.png" alt="Flights list row marked Awaiting authorization"><figcaption>The flight in the crew's flight list</figcaption></figure>
+
+The aircraft still flew, so the next flight on the same aircraft starts its Hobbs and tach from the waiting flight's readings, and it can be confirmed normally in the meantime.
+
+**One open case at a time.** While a flight waits, its PIC (students included), its supervisor and whoever confirmed it cannot confirm another flight outside the schedule. Flights that match their booking still confirm normally. The booking of a waiting flight cannot be canceled or re-crewed until the flight is decided.
 
 <figure><img src="../../.gitbook/assets/flight-outside-schedule-form-locked.png" alt="Flight form: the lock while another flight waits for authorization"><figcaption>The form shows the lock before confirmation</figcaption></figure>
 
-**Who signs.** Active pilots at **Chief Pilot level or above** (group level 150 or lower, with the pilot flag on). When the PIC, the supervisor or the person confirming is a signer, the flight needs no authorization. Nobody can decide a flight they flew on or confirmed.
+**Who signs.** Active pilots at **Chief Pilot level or above** (group level 150 or lower, with the pilot flag on). When the PIC, the supervisor or the person confirming is a signer, the flight needs no authorization. Nobody can decide a flight they flew on or sent; those requests show to them without the Authorize and Reject buttons.
 
-**How signers find it.** Each signer receives an urgent message when a flight needs authorization, the flight appears at the top of their home page, and **Trainings → Approvals** shows a count in the menu.
+**How signers find it.** Each signer receives an urgent message when a flight is sent for authorization, the flight appears at the top of their home page, and **Trainings → Approvals** shows a count in the menu.
 
 <figure><img src="../../.gitbook/assets/flight-authorizations-home-widget.png" alt="Home page banner listing the flight awaiting authorization"><figcaption>The signer's home page</figcaption></figure>
 
-**Deciding.** On **Trainings → Approvals**, the section **Flights confirmed outside the schedule** lists each case with the aircraft, times, crew, the nearest booking and who confirmed it. **Authorize** or **Reject** it and sign with your password; a rejection needs a reason, shown to the crew. Your name, the time and the device are recorded with the decision, and the crew is notified.
+**Deciding.** On **Trainings → Approvals**, each **Confirm request** shows the aircraft, times, crew, the nearest booking and who sent it. Sign your decision with your password; your name, the time and the device are recorded.
 
-<figure><img src="../../.gitbook/assets/approvals-flights-outside-schedule.png" alt="Approvals page with a flight confirmed outside the schedule"><figcaption>A case on the Approvals page</figcaption></figure>
+* **Authorize** — the flight is confirmed and logged in the name of the crew member who sent it, exactly as a normal confirmation, with its own date and times. The crew is told it was authorized and logged.
+* **Reject** — needs a reason. The flight is not logged: it goes back to the crew unconfirmed, with your reason on the flight page, to correct and confirm again, or delete.
+
+<figure><img src="../../.gitbook/assets/approvals-flights-outside-schedule.png" alt="Approvals page with a confirm request"><figcaption>A confirm request on the Approvals page</figcaption></figure>
 
 <figure><img src="../../.gitbook/assets/approvals-authorize-flight-dialog.png" alt="Authorize dialog asking for your password"><figcaption>Authorizing signs with your password</figcaption></figure>
 
-<figure><img src="../../.gitbook/assets/flight-outside-schedule-authorized.png" alt="Flight page: Authorized by Sam Chase"><figcaption>The decision on the flight page</figcaption></figure>
+<figure><img src="../../.gitbook/assets/flight-outside-schedule-authorized.png" alt="Flight page: Landed, Authorized by Sam Chase"><figcaption>The authorized flight, now confirmed</figcaption></figure>
 
-Switching the setting back on stops new authorizations from being opened. Flights already waiting stay on the Approvals page until a signer decides them.
+**Edits of confirmed flights.** Editing the crew, aircraft or times of a flight that is already confirmed so that it no longer matches its booking keeps the flight confirmed and opens an **Edited after confirmation** request for a signer to review.
+
+Switching the setting off stops new requests. Flights already waiting stay on the Approvals page until a signer decides them or the crew withdraws them.
 
 ### Flight permissions
 
