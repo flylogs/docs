@@ -80,6 +80,16 @@ The new-finding form opens with the source set to **Safety report**, the report 
 
 A report still in draft, or a follow-up statement, cannot raise a finding.
 
+### Raised from a question
+
+When an audit carries a [checklist](audit-checklists.md), a finding can be raised from one of its questions: use **Raise finding** on the question. The new-finding form opens on that audit with the question's **area** and **requirement** filled in, and a notice that the finding will be linked to the question when you save.
+
+![A finding raised from a checklist question](../.gitbook/assets/audit-checklists-finding-from-question.png)
+
+* The finding page shows a **Raised from question** block with the question, its section, requirement, reference, the **answer** and the comment. Managers and auditors open the question on its audit from the block's title; a finding owner sees the block but not the audit, and never the question's evidence (files and linked records).
+* The question lists the findings raised from it, and a question with findings cannot be removed from the audit.
+* The link belongs to the audit. If you [move the finding to another audit](#moving-a-finding-to-another-audit) or to none, it is detached from the question, and the old audit's history records it.
+
 ### Moving a finding to another audit
 
 A finding filed against the wrong audit can be moved. Managers open **Edit** on the finding and choose another audit, or **No audit**, or an audit for a finding that had none. On save:

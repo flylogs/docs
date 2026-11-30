@@ -7,7 +7,7 @@ plan: api
 
 > Role names and `user_group_id` values are listed in [User groups](users.md#user-groups).
 
-The audit endpoints back the SMS **audit programme**: audit areas and their risk-based frequency, internal and authority audits with their assessments, audit findings with corrective actions and authority decisions, links from findings to the hazard log, issued (versioned) documents and the management review. They **support** compliance monitoring; they do not make an operator compliant. End-user description: [Audit programme](../sms/audits.md), [Audit findings](../sms/audit-findings.md), [Management review](../sms/management-review.md).
+The audit endpoints back the SMS **audit programme**: audit areas and their risk-based frequency, internal and authority audits with their assessments, audit findings with corrective actions and authority decisions, links from findings to the hazard log, issued (versioned) documents and the management review. They **support** compliance monitoring; they do not make an operator compliant. End-user description: [Audit programme](../sms/audits.md), [Audit findings](../sms/audit-findings.md), [Audit checklists](../sms/audit-checklists.md), [Management review](../sms/management-review.md).
 
 Every endpoint requires a **premium** or **unlimited** company plan. On any other plan the call fails with `400` and the message `Not a premium account`.
 
@@ -432,6 +432,285 @@ Response: `{ "result": true, "assessment": { … }, "prompt": "create_finding" }
 
 ---
 
+## Audit Questions and Checklists
+
+The question bank, the checklists built from it and the questions an audit carries. End-user description: [Audit checklists](../sms/audit-checklists.md). All three controllers answer `400` `Not a premium account` outside the premium and unlimited plans, `405` for a wrong HTTP method and `404` for a missing, soft-deleted or foreign-company record.
+
+| Who | Bank and checklists | An audit's questions |
+|-----|---------------------|----------------------|
+| Manager (`user_group_id` ≤ 110) | read and write | read; apply, add and reword on-the-spot questions (audit `planned`, `postponed` or `in_progress`); answer, comment, evidence, arrange, remove and save to the bank (any status except `cancelled`) |
+| Accountable manager (any group except 250) | read | read |
+| Auditor (250) | read; every write is `403` `Auditors have read-only access.` | read; as the **conducting auditor** (lead or team, audit `planned`, `postponed` or `in_progress`): add, answer, comment, evidence (safety reports only), reword and remove the questions they added, remove the links they added |
+| Finding owner, everyone else | `403` | `403` (an owner sees the question block of their finding: see [View Finding](#view-finding)) |
+
+Refusals that depend on the state of a record answer `400` with `{ "result": false, "message": "…", "error": "<code>" }`, the codes being listed with each endpoint. `403` is a wrong role or status for the caller.
+
+### Question object
+
+```json
+{
+  "id": "6f1c…", "text": "Is the list of instructors up to date and has it been sent to the authority?",
+  "requirement": "ORA.ATO.145 rev. 2", "reference": "Training manual 2.3",
+  "guidance": "Ask for the last list sent.", "area_id": 4, "active": 1,
+  "checklists": [ { "id": "a2d9…", "name": "Phase A", "revision": "Rev 3" } ],
+  "created": 1789000000, "modified": 1789000000
+}
+```
+
+`checklists` lists the live checklists that hold the question.
+
+### List the Bank
+
+<mark style="color:blue;">`GET`</mark> `/audit_questions/index.json`
+
+Access: managers, auditors and the accountable manager.
+
+| Parameter | Description |
+|-----------|-------------|
+| `q` | Searched in `text`, `requirement` and `reference` (2 characters or more, otherwise ignored). |
+| `area_id` | Only questions of this area. |
+| `archived` | `0` (default): active questions. `1`: archived ones. Anything else is `400`. |
+
+Returns `{ "questions": [ … ] }` by creation date.
+
+### Create Question
+
+<mark style="color:green;">`POST`</mark> `/audit_questions/add.json`
+
+Access: managers.
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `text` | **yes** | The question, up to 20,000 bytes. `400` `A question needs a text.` when blank. |
+| `requirement`, `reference` | no | Up to 500 characters each. |
+| `guidance` | no | Free text. |
+| `area_id` | no | A live area of the company (`400` `Invalid area.`). `null` clears it. |
+| `active` | no | `1` (default) or `0`. |
+
+Response: `{ "result": true, "question": { … } }`. The question's first values are written to its change history.
+
+### Edit Question
+
+<mark style="color:green;">`POST`</mark> `/audit_questions/edit/{id}.json`
+
+Access: managers. Same fields, only the posted ones change; archiving is `active: 0`. Every changed field is appended to the question's history, in one transaction under a row lock.
+
+Changing `text`, `requirement`, `reference` or `guidance` of a question that live checklists hold is refused until the request is sent again with the JSON boolean `confirm: true` (the string `"true"` does not count):
+
+```json
+{ "result": false, "message": "This question is in 2 checklist(s). Confirm to change its wording there; audits that already copied it keep their own wording.",
+  "error": "confirm_required", "checklists": [ { "id": "a2d9…", "name": "Phase A", "revision": "Rev 3" } ] }
+```
+
+Audits that already copied the question are never changed. Response: `{ "result": true, "question": { … } }`.
+
+### Question History
+
+<mark style="color:blue;">`GET`</mark> `/audit_questions/changes/{id}.json`
+
+Access: managers, auditors and the accountable manager. Returns `{ "changes": [ { "field", "old", "new", "user_name", "created" } ] }`, newest first. `user_name` is `null` when the user is gone.
+
+### Checklist object
+
+```json
+{
+  "id": "a2d9…", "name": "Phase A", "revision": "Rev 3", "description": null, "active": 1,
+  "items": [
+    { "id": 17, "question_id": "6f1c…", "section": "A. Staff", "number": "A.1", "sort": 0,
+      "question": { "text": "…", "requirement": "…", "reference": "…", "guidance": null, "area_id": 4, "active": 1 } }
+  ]
+}
+```
+
+### List Checklists
+
+<mark style="color:blue;">`GET`</mark> `/audit_checklists/index.json`
+
+Access: managers, auditors and the accountable manager. `archived=1` lists archived checklists (default `0`; anything else is `400`). Returns `{ "checklists": [ { "id", "name", "revision", "description", "active", "item_count", "modified" } ] }` by name.
+
+### View Checklist
+
+<mark style="color:blue;">`GET`</mark> `/audit_checklists/view/{id}.json`
+
+Access: managers, auditors and the accountable manager. Returns `{ "checklist": { … } }` with its items by `sort`, each with the current wording of its question.
+
+### Create and Edit Checklist
+
+<mark style="color:green;">`POST`</mark> `/audit_checklists/add.json` · `/audit_checklists/edit/{id}.json`
+
+Access: managers.
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `name` | **yes** on create | Up to 255 characters. |
+| `revision` | no | Your own revision label, up to 100 characters. |
+| `description` | no | Free text. |
+| `active` | no | `0` archives, `1` restores. An archived checklist cannot be applied. |
+
+Response: `{ "result": true, "checklist": { … } }`.
+
+### Save the Questions of a Checklist
+
+<mark style="color:green;">`POST`</mark> `/audit_checklists/items_save/{id}.json`
+
+Access: managers. Replaces the checklist's content with the posted list, in the posted order: questions not in the list are removed from the checklist, new ones are added, the others get the posted section and number.
+
+```json
+{ "items": [ { "question_id": "6f1c…", "section": "A. Staff", "number": "A.1" } ] }
+```
+
+| Field | Description |
+|-------|-------------|
+| `items` | **Required**, up to 1,000. `question_id` must be a live question of the company (`400` `Invalid question.`). `section` up to 255 and `number` up to 20 characters, both optional. |
+
+Refused with `400`: `duplicate_question` (a question twice in the list, with `question_id`) and `archived_question` (an archived question that was not already in the checklist, with `question_id`). Response: `{ "result": true, "checklist": { … } }`.
+
+### An audit's questions: the payload
+
+The endpoints below return, or embed, this payload:
+
+```json
+{
+  "items": [ {
+    "id": "e41b…", "origin": "checklist",
+    "source_question_id": "6f1c…", "source_checklist_id": "a2d9…",
+    "source_checklist_name": "Phase A", "source_checklist_revision": "Rev 3",
+    "section": "A. Staff", "number": "A.1", "sort": 0,
+    "text": "…", "requirement": "…", "reference": "…", "guidance": null, "area_id": 4,
+    "added_during": false,
+    "answer": "no", "comment": "List dated 2024.",
+    "answered_by": 412, "answered_by_name": "A. Smith", "answered_at": 1789000000, "created_by": 12,
+    "links": [ { "id": 31, "model": "SafetyReport", "record_id": "9b0e…", "label": "SR-2026-014 Late list",
+                 "can_open": true, "available": true, "can_remove": true } ],
+    "evidence_count": 2,
+    "findings": [ { "id": "c71a…", "number": "AU-2026-004-2", "title": "…", "status": "open" } ],
+    "can": { "answer": true, "edit_wording": false, "remove": false, "to_bank": false }
+  } ],
+  "applied": [ { "checklist_id": "a2d9…", "name": "Phase A", "revision": "Rev 3" } ],
+  "counts": { "total": 12, "answered": 7, "yes": 4, "no": 2, "na": 1 },
+  "can": { "apply": true, "add": true, "reorder": true, "link_models": ["Flight", "SafetyReport", "Document"] }
+}
+```
+
+* `origin` is `checklist`, `bank` or `on_the_spot`. `text`, `requirement`, `reference` and `guidance` are the audit's own copy.
+* `answer` is `null`, `yes`, `no` or `na`.
+* `evidence_count` is the files plus the live links. Files are uploads tagged `AuditCheckItem` ([Files](#files)).
+* `links[].label` is a snapshot taken when the record was linked. `available` is `false` when the record no longer exists; `can_open` is `true` only when it exists and the caller may open it (flights and documents: managers only).
+* `can` tells what the caller may do now, on the item and on the audit; the server decides again on every write.
+
+### View an Audit's Questions
+
+<mark style="color:blue;">`GET`</mark> `/audit_check_items/index/{auditId}.json`
+
+Access: managers, auditors and the accountable manager. Returns the payload above.
+
+### Apply a Checklist
+
+<mark style="color:green;">`POST`</mark> `/audit_check_items/apply/{auditId}.json`
+
+```json
+{ "checklist_id": "a2d9…" }
+```
+
+Access: managers, while the audit is `planned`, `postponed` or `in_progress` (otherwise `403`). Copies every question of the checklist, with its section and number, after the audit's existing questions. Refused with `400`: `archived_checklist`, `already_applied` (with `checklist_id`; applying the same checklist twice, also two concurrent requests, produces one copy) and `empty_checklist`. An unknown checklist is `400` `Invalid checklist.`. Response: `{ "result": true, … }` with the payload.
+
+### Add a Question
+
+<mark style="color:green;">`POST`</mark> `/audit_check_items/add/{auditId}.json`
+
+Access: managers while the audit is `planned`, `postponed` or `in_progress`, and the conducting auditor. Either a question of the bank, or one written on the spot:
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `question_id` | one of the two | A live bank question. Copied to the audit. |
+| `text` | one of the two | The question, written on the spot. `requirement`, `reference` and `guidance` are optional. |
+| `section`, `number` | no | Up to 255 / 20 characters. The question goes after the last one of its section, or at the end. |
+
+Refused with `400`: `archived_question` (with `question_id`), `Invalid question.`, `A question needs a text.`. A question added while the audit is `in_progress` has `added_during: true`. Response: `{ "result": true, … }` with the payload.
+
+### Edit a Question of an Audit
+
+<mark style="color:green;">`POST`</mark> `/audit_check_items/edit/{itemId}.json`
+
+Access depends on what is posted, and only the posted fields change; an empty request is `400` `Nothing to change.`:
+
+| Field | Who | Description |
+|-------|-----|-------------|
+| `answer` | managers (not on a cancelled audit), the conducting auditor | `yes`, `no`, `na`, or `null` / empty to clear it (`400` `Invalid answer.` otherwise). Stamps `answered_by` and `answered_at`. |
+| `comment` | same | Free text up to 20,000 bytes. |
+| `section`, `number` | managers (not on a cancelled audit) | Up to 255 / 20 characters. |
+| `text`, `requirement`, `reference`, `guidance` | the managers and the conducting auditor who may add questions, on **on-the-spot** questions only; an auditor only on those they wrote | The audit's own wording. |
+
+Refused with `400`: `wording_locked` (a question copied from the bank or a checklist, or the caller cannot add questions now) and `not_yours` (an auditor on a question someone else wrote). A role or status that does not allow the change is `403`. Response: `{ "result": true, "item": { … }, "counts": { … } }`.
+
+### Reorder the Questions
+
+<mark style="color:green;">`POST`</mark> `/audit_check_items/reorder/{auditId}.json`
+
+```json
+{ "ids": ["e41b…", "0c2f…"] }
+```
+
+Access: managers, not on a cancelled audit. `ids` must hold **every** live question of the audit exactly once; otherwise `400` `stale` ("Reload and try again", the list changed meanwhile). Response: `{ "result": true, … }` with the payload.
+
+### Remove a Question
+
+<mark style="color:green;">`POST`</mark> `/audit_check_items/remove/{itemId}.json` (also `DELETE`)
+
+Access: managers (not on a cancelled audit) and the conducting auditor. The question is soft-deleted, and only when it has no answer, no comment, no evidence and no finding. Refused with `400`:
+
+| `error` | Cause |
+|---------|-------|
+| `not_yours` | An auditor, on a question they did not add. |
+| `answered` | It has an answer or a comment. |
+| `has_evidence` | It has a linked record or an uploaded file. |
+| `has_findings` | A finding was raised from it. |
+
+Response: `{ "result": true, … }` with the payload.
+
+### Save a Question to the Bank
+
+<mark style="color:green;">`POST`</mark> `/audit_check_items/to_bank/{itemId}.json`
+
+Access: managers only (`403` for auditors first). Creates a bank question with the wording of an **on-the-spot** question and points the audit's copy at it. It is not added to any checklist. Refused with `400`: `not_on_the_spot` and `already_in_bank`; `403` on a cancelled audit. Response: `{ "result": true, "item": { … }, "question": { … } }`.
+
+### Search Records to Link
+
+<mark style="color:blue;">`GET`</mark> `/audit_check_items/record_search.json`
+
+| Parameter | Description |
+|-----------|-------------|
+| `audit_id` | **Required**, a UUID (`400` `Invalid audit.`). |
+| `model` | `Flight`, `SafetyReport` or `Document`. `403` when the caller may not link that kind. |
+| `q` | 2 characters or more; shorter returns no records. Flights: registration, airports or the start of the date. Safety reports: number or title. Documents: name. |
+
+Access: as the evidence links below. Returns `{ "records": [ { "id", "label" } ] }`, up to 20.
+
+### Link a Record as Evidence
+
+<mark style="color:green;">`POST`</mark> `/audit_check_items/link_add/{itemId}.json`
+
+```json
+{ "model": "SafetyReport", "record_id": "9b0e…" }
+```
+
+Access: managers (not on a cancelled audit), and the conducting auditor, who may link `SafetyReport` only: `Flight` and `Document` are `403` `You cannot link this kind of record.` The record must be a live record of the company (`400` `Invalid record.`). The label is read from the record when it is linked. Linking the same record twice changes nothing. Response: `{ "result": true, "item": { … } }`.
+
+### Remove a Link
+
+<mark style="color:green;">`POST`</mark> `/audit_check_items/link_remove/{linkId}.json` (also `DELETE`)
+
+Access: managers any link, the conducting auditor only the links they added (`400` `not_yours` otherwise). Response: `{ "result": true, "item": { … } }`.
+
+### Write rules common to an audit's questions
+
+* Every write runs in one transaction that first locks the audit, then decides on the locked record.
+* Answers, comments, links, adding, removing, reordering and rewording **withdraw the approval of the audit report** (the audit's `changes` get an `approval_revoked` entry), because the report prints them. Files attached to a question do not.
+* Each write is appended to the audit's `changes` with the action `check_apply`, `check_add`, `check_edit`, `check_answer`, `check_reorder`, `check_remove`, `check_evidence`, `check_to_bank` or `check_finding_moved`.
+* Completing an audit with unanswered questions is not refused.
+
+---
+
 ## Findings
 
 ### Finding object
@@ -508,6 +787,7 @@ Access: managers, auditors, the accountable manager, or the finding's owner (`40
 | `can_conduct_audit`, `can_edit_raised` | Auditors (250) only, `false` for everyone else: they conduct the finding's audit (may add evidence) / they raised this open finding and may still correct it. |
 | `changes` | Append-only history. An owner sees only entries about what they can see. |
 | `owner_name`, `raised_by_user_name` | Names. |
+| `check_item` | The checklist question the finding was raised from, or `null`: `id`, `audit_id`, `section`, `number`, `text`, `requirement`, `reference`, `answer`, `comment`. Everyone who can view the finding gets it, owners included; links and evidence are never part of it. |
 
 Corrective actions of a finding are listed with [Safety Actions](safety-assurance.md#list-actions) (`source_model=AuditFinding&source_id={id}`). Evidence files are uploads tagged `AuditFinding`.
 
@@ -535,6 +815,7 @@ A finding **without an audit** (managers only; an auditor always needs an audit 
 | `completed_date`, `verified_date` | no | Normally set automatically. |
 | `area_id` | no | A live area of the company. |
 | `assessment_id` | no | An assessment of the same audit. `400` without an audit. |
+| `check_item_id` | no | A live question of the same audit's [checklist](#audit-questions-and-checklists): the finding is raised from it. `400` `Invalid question.` without an audit or for a question of another audit. Managers and the conducting auditor. |
 | `raised_by_user_id` | no | A user of the company. |
 | `owner_user_id` | no | An active user of the company who is not an auditor. The owner is notified in-app and by email. |
 | `root_cause_category` | no | |
@@ -548,7 +829,7 @@ Response: `{ "result": true, "finding": { … } }`.
 
 Managers can change any field above; status, closure, plan acceptance and authority closure go through [Status](#change-finding-status) and [Decisions](#authority-decisions). A change of owner notifies the new owner. Changing the classification of an observation to a non-compliance class is `400` ("Use convert").
 
-**Moving a finding** (managers): post `audit_id` with another audit, with an audit for a finding that had none, or `null` / `""` to detach it. Posting the current `audit_id` is ignored for every caller; anyone else changing it is `403`. On a move the finding takes the next number of its new series (unless `number` is posted), `assessment_id` is cleared (unless an assessment of the new audit is posted), the change is logged as `move`, and the approval of both audits is withdrawn. A move is `400` onto a cancelled audit, off an authority audit to a non-authority one while the finding is `cap_submitted`, `cap_accepted`, `pending_closure` or has an authority closure, off every audit while the finding has decisions, and off every audit while `source` stays `audit`.
+**Moving a finding** (managers): post `audit_id` with another audit, with an audit for a finding that had none, or `null` / `""` to detach it. Posting the current `audit_id` is ignored for every caller; anyone else changing it is `403`. On a move the finding takes the next number of its new series (unless `number` is posted), `assessment_id` is cleared (unless an assessment of the new audit is posted), the change is logged as `move`, and the approval of both audits is withdrawn. The finding's `check_item_id` is cleared (the old audit's `changes` get `check_finding_moved`). A move is `400` onto a cancelled audit, off an authority audit to a non-authority one while the finding is `cap_submitted`, `cap_accepted`, `pending_closure` or has an authority closure, off every audit while the finding has decisions, and off every audit while `source` stays `audit`.
 
 The **finding owner** may post only `root_cause` and `root_cause_category` (any other key is `403`), and not once the finding is closed (`400`). The **auditor who created the finding** may change its auditor fields while it is `open` and they still conduct the audit (`403` otherwise). Response: `{ "result": true, "finding": { … } }`.
 
@@ -858,15 +1139,16 @@ Refusals (`400`): `not_issued` (nothing to review yet), `already_reviewed`, `sta
 
 ## Files
 
-Result files, finding evidence and issued PDFs use the [Uploads API](uploads.md) with these tags: `model` `Audit` (result files and certificates of an audit), `AuditFinding` (evidence of a finding) and `AuditDocument` (the PDF of an issued version), and `foreign_key` the record id.
+Result files, finding evidence and issued PDFs use the [Uploads API](uploads.md) with these tags: `model` `Audit` (result files and certificates of an audit), `AuditFinding` (evidence of a finding), `AuditCheckItem` (evidence of a checklist question, `foreign_key` the question's id) and `AuditDocument` (the PDF of an issued version), and `foreign_key` the record id.
 
 | Tag | Read | Add | Remove or rename |
 |-----|------|-----|------------------|
 | `Audit` | managers, auditors, accountable manager | managers and the conducting auditor | managers; the conducting auditor only files they uploaded |
 | `AuditFinding` | managers, auditors, accountable manager, the finding's owner | managers, the finding's owner and the conducting auditor of its audit | managers; the owner and the conducting auditor only files they uploaded |
 | `AuditDocument` | managers, auditors, accountable manager | managers, only while the version has no PDF | **never** the issued PDF; managers may delete an orphan of a failed attach |
+| `AuditCheckItem` | managers, auditors, accountable manager (never a finding owner) | managers and the conducting auditor of the question's audit | managers; the conducting auditor only files they uploaded. Nobody on a cancelled audit |
 
-* Auditors (250) write files only as the conducting auditor, and only under `Audit` / `AuditFinding`: every other upload tag is `403` for them (`sign`, `complete`, `rename`, `expiration`, `delete`). Renaming is for managers.
+* Auditors (250) write files only as the conducting auditor, and only under `Audit` / `AuditFinding` / `AuditCheckItem`: every other upload tag is `403` for them (`sign`, `complete`, `rename`, `expiration`, `delete`). Renaming is for managers.
 * Adding files needs a premium or unlimited plan; reading remains possible after a downgrade.
 * Issued documents are immutable: an issued PDF cannot be renamed, re-tagged or deleted.
 
