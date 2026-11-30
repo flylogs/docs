@@ -27,7 +27,7 @@ To be told about new features as they are published, add the [What's new RSS fee
 ## November 2026
 
 **[Flights flown outside the schedule](flights-outside-the-schedule.md)** · Flights\
-A new company setting has every flight confirmed without a matching booking, or with a different SIC from the booked one, authorized by a chief pilot on the Approvals page.\
+A new company setting holds every flight confirmed without a matching booking, or with a different SIC from the booked one, out of the logbooks until a chief pilot authorizes it on the Approvals page.\
 [Manual →](../company-management/company-settings/flights.md#flights-flown-outside-the-schedule)
 
 **[Replacing a withdrawn certificate](replace-withdrawn-certificate.md)** · Training courses\
