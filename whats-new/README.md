@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## November 2026
 
+**[Flights flown outside the schedule](flights-outside-the-schedule.md)** · Flights\
+A new company setting has every flight confirmed without a matching booking, or with a different SIC from the booked one, authorized by a chief pilot on the Approvals page.\
+[Manual →](../company-management/company-settings/flights.md#flights-flown-outside-the-schedule)
+
 **[Replacing a withdrawn certificate](replace-withdrawn-certificate.md)** · Training courses\
 A withdrawn course certificate can now be replaced from the student record: a new number, the same issue step, and both certificates linked in the register, on the PDF and on the verification page.\
 [Manual →](../training-courses/student-management.md#replacing-a-withdrawn-certificate)

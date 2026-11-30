@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Flights flown outside the schedule](whats-new/flights-outside-the-schedule.md)
   * [Replacing a withdrawn certificate](whats-new/replace-withdrawn-certificate.md)
   * [Inspections in the audit programme](whats-new/inspections.md)
   * [Training settings for the whole school](whats-new/company-training-settings.md)
