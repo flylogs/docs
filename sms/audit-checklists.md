@@ -50,7 +50,7 @@ Each question has:
 
 Use **New question** to add one. Search by text, requirement or reference, filter by area, and switch to **Archived only** to see the questions you retired. The list shows how many checklists use each question.
 
-An **archived** question stays in the checklists that already hold it (flagged, until you remove it there), but cannot be added to a new checklist or to an audit.
+An **archived** question stays in the checklists that already hold it (flagged, until you remove it there), but cannot be added to a new checklist or added to an audit from the bank. Applying a checklist that still holds an archived question copies it into the audit.
 
 ### Changing a question
 
@@ -108,7 +108,7 @@ For each question the assigned auditor, or a manager, records:
 
 The card shows how many questions are answered (**Answered 7 of 12**) and how many are Yes, No, N/A and unanswered.
 
-Everything is recorded in the audit's history under the name of the person who did it. Changing an answer, a comment, a question, a link or the order of the questions **withdraws the approval of the report**, because the report prints them: approve it again before you issue it.
+Answers, comments, linked records, adding, removing and arranging questions, applying a checklist and saving a question to the bank are recorded in the audit's history under the name of the person who did it. Attaching or deleting a file is not. Changing an answer, a comment, a question, a link or the order of the questions **withdraws the approval of the report**, because the report prints them: approve it again before you issue it.
 
 Completing an audit with unanswered questions shows a warning (**Complete with unanswered questions?**) but does not stop you: they print as *Not answered* in the report.
 
