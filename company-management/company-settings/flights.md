@@ -43,14 +43,54 @@ Aircraft settings (technical log, aircraft defects and the fuel uplift unit) are
 
 ### Pre-dispatch gates
 
-This switch adds a mandatory safety step to the [flight dispatch function](../../schedules/flight-dispatch-function.md). It is off by default.
+These switches control what has to happen around the [flight dispatch function](../../schedules/flight-dispatch-function.md) and the schedule.
 
-<figure><img src="../../.gitbook/assets/company-settings-pre-dispatch-gates.png" alt="Pre-dispatch gates: the checklist switch and a note linking to Flight types for the FRAT"><figcaption>Pre-dispatch gates</figcaption></figure>
+<figure><img src="../../.gitbook/assets/company-settings-pre-dispatch-gates.png" alt="Pre-dispatch gates: the checklist switch and a note linking to Flight types for the FRAT"><figcaption>Pre-dispatch gates, with both switches in their default position</figcaption></figure>
 
-* **Require pre-dispatch checklist** — the crew must tick every item on an acknowledgement checklist (weather, NOTAMs, aircraft status, crew documents, SOPs) before the Dispatch button becomes active. The checklist is an acknowledgement only; the ticks are not stored.
+* **Require pre-dispatch checklist** — the crew must tick every item on an acknowledgement checklist (weather, NOTAMs, aircraft status, crew documents, SOPs) before the Dispatch button becomes active. The checklist is an acknowledgement only; the ticks are not stored. Off by default.
+* **Allow flights flown outside the schedule** — on by default. Switch it off to have every flight that does not match its booking authorized by a chief pilot. See [Flights flown outside the schedule](#flights-flown-outside-the-schedule) below.
+
 The **Flight Risk Assessment (FRAT)** is no longer a company setting: it is switched on per flight type, under **Flight types → edit → Pre-dispatch → Require Flight Risk Assessment (FRAT)** (see [Flight Types](../../flights/flight-types.md#require-flight-risk-assessment-frat)). Companies that had the FRAT switched on here have it on for all their flight types.
 
 * **What the FRAT does** — a crew member dispatching their own flight of such a type must first complete a FAA-style PAVE questionnaire. The answers produce a risk score and a band (Low / Medium / High). **High-risk flights can only be dispatched by a supervisor.** Results are stored per flight and per crew member for audit. Several questions are pre-answered from the dispatcher's own flight history (recent hours, type familiarity, airports flown, night experience) and live route weather. The requirement only applies when the person dispatching is assigned to the flight. See [Flight Risk Assessment (FRAT)](../../schedules/flight-risk-assessment-frat.md).
+
+### Flights flown outside the schedule
+
+With **Allow flights flown outside the schedule** switched off, a flight that does not match the schedule is still confirmed, but it has to be authorized afterwards by a pilot at Chief Pilot level or above. Available on plans that include the schedule (Club and above).
+
+**A flight needs authorization when it is confirmed:**
+
+* with **no booking** for its aircraft and crew at that time (also when it was logged from scratch);
+* against a booking that was **canceled**;
+* with a **different SIC** from the booked one. The SIC recorded when the booking was dispatched counts, so a student changed in the draft afterwards is caught. Editing the crew of a confirmed flight so that it no longer matches its booking opens a new authorization too.
+
+Seat swaps between the booked crew, and a different PIC with the booked student, do not need authorization. Simulator sessions follow the same rules as aircraft.
+
+**What the crew sees.** The flight form compares the flight with the schedule while it is being filled in and warns before confirmation. After confirmation the flight page shows **Awaiting authorization**, then **Authorized by …** or **Authorization rejected by …** with the reason.
+
+<figure><img src="../../.gitbook/assets/flight-outside-schedule-form-warning.png" alt="Flight form notice: this flight isn't in the schedule"><figcaption>The early warning on the flight form</figcaption></figure>
+
+<figure><img src="../../.gitbook/assets/flight-outside-schedule-awaiting.png" alt="Flight page: Awaiting authorization"><figcaption>A confirmed flight waiting for authorization</figcaption></figure>
+
+**One open case at a time.** While a flight waits, the staff responsible for it — its PIC, its supervisor and whoever confirmed it — cannot confirm another flight outside the schedule, nor save a confirmed flight's edit that would open one. Flights that match their booking still confirm normally. Students are never held.
+
+<figure><img src="../../.gitbook/assets/flight-outside-schedule-form-locked.png" alt="Flight form: the lock while another flight waits for authorization"><figcaption>The form shows the lock before confirmation</figcaption></figure>
+
+**Who signs.** Active pilots at **Chief Pilot level or above** (group level 150 or lower, with the pilot flag on). When the PIC, the supervisor or the person confirming is a signer, the flight needs no authorization. Nobody can decide a flight they flew on or confirmed.
+
+**How signers find it.** Each signer receives an urgent message when a flight needs authorization, the flight appears at the top of their home page, and **Trainings → Approvals** shows a count in the menu.
+
+<figure><img src="../../.gitbook/assets/flight-authorizations-home-widget.png" alt="Home page banner listing the flight awaiting authorization"><figcaption>The signer's home page</figcaption></figure>
+
+**Deciding.** On **Trainings → Approvals**, the section **Flights confirmed outside the schedule** lists each case with the aircraft, times, crew, the nearest booking and who confirmed it. **Authorize** or **Reject** it and sign with your password; a rejection needs a reason, shown to the crew. Your name, the time and the device are recorded with the decision, and the crew is notified.
+
+<figure><img src="../../.gitbook/assets/approvals-flights-outside-schedule.png" alt="Approvals page with a flight confirmed outside the schedule"><figcaption>A case on the Approvals page</figcaption></figure>
+
+<figure><img src="../../.gitbook/assets/approvals-authorize-flight-dialog.png" alt="Authorize dialog asking for your password"><figcaption>Authorizing signs with your password</figcaption></figure>
+
+<figure><img src="../../.gitbook/assets/flight-outside-schedule-authorized.png" alt="Flight page: Authorized by Sam Chase"><figcaption>The decision on the flight page</figcaption></figure>
+
+Switching the setting back on stops new authorizations from being opened. Flights already waiting stay on the Approvals page until a signer decides them.
 
 ### Flight permissions
 
