@@ -7,7 +7,7 @@ plan: club
 
 **November 2026** · Flights
 
-<!-- Video 46 "Flights flown outside the schedule": embed the YouTube link here once it is uploaded. -->
+{% embed url="https://youtu.be/bNIQnnQ7YdU" %}
 
 A new company setting makes sure the schedule you plan is the schedule you fly. When it is switched on, a flight confirmed without a matching booking — or with a different student or second pilot from the one booked — is not logged straight away. It goes to a pilot at Chief Pilot level or above, and reaches the logbooks only once they authorize it.
 
