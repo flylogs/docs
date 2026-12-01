@@ -85,6 +85,14 @@ _To learn more about company permissions, read the_ [_Flight permissions section
 
 Flight modification history will be preserved but flight attachments like PDF documents will be erased after 24 hours.
 
+### Flight documents
+
+The **Flight Documents** section of a flight holds its attachments: weight and balance, performance calculations, fuel receipts, flight plans. Each file shows **who uploaded it** and **when**, date and time in your company's timezone, so you can tell what the crew filed and what was added later by the office.
+
+Until the flight is confirmed, anyone who can edit it can upload and delete its documents. Once it is confirmed, only company managers above Chief Pilot level can.
+
+<figure><img src="../.gitbook/assets/flight-documents-uploader.png" alt="Flight Documents with four files, two uploaded by Flylogs Support and two by Andrew Flyers, each with its upload date and time"><figcaption><p>A flight's documents, each with who uploaded it and when.</p></figcaption></figure>
+
 ***
 
 ### Cancelling a flight
