@@ -29,3 +29,21 @@ Every step is related to a different topic:
 4. Summary of the selected options before proceeding
 
 Fill in the steps with the relevant information and when finished you will be able to confirm your email address and start using Flylogs!
+
+### Company type
+
+In the first step you choose the type of organisation you run. Flylogs adapts to it: which account types you are offered, which safety departments your crew see, how supervision and simulator sessions count towards duty, and which flight types you start with.
+
+| Company type | Choose it if you are | Works like |
+| --- | --- | --- |
+| **Non-commercial operator (NCC / NCO)** | An owner, corporate or private operator flying without an air operator certificate | Operator |
+| **Commercial air transport (AOC)** | An airline, charter or air taxi operator holding an AOC | Operator |
+| **Training organisation (ATO / DTO)** | An approved or declared training organisation | Training |
+| **Aeroclub / flying club** | A club, whether or not it also holds an ATO or DTO approval | Training |
+| **Specialised operations (SPO)** | Aerial work: survey, photography, agriculture, banner towing, parachute dropping and similar | Specialised operations |
+
+Companies that work alike get the same features. An aeroclub has everything a training organisation has: theory knowledge instructors, FI assignments, training flight types, and no passenger count required when dispatching. A non-commercial operator and a commercial air transport operator both start with the passenger and cargo fields turned on.
+
+If your organisation changes, a Company Administrator or Financial Manager can change the type later under **Home > Company Information**. Existing users keep their account type; only the lists offered from then on change.
+
+<figure><img src="../.gitbook/assets/company-type-picker.png" alt="Company Information page with the Company Type list open, showing Non-commercial operator (NCC / NCO), Commercial air transport (AOC), Training organisation (ATO / DTO), Aeroclub / flying club and Specialised operations (SPO)"><figcaption><p>The five company types on the Company Information page.</p></figcaption></figure>

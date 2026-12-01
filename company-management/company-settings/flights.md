@@ -36,7 +36,7 @@ Files removed by the retention policy are deleted permanently and cannot be reco
 
 ### Flight options
 
-* **Pax & cargo fields** — shows or hides the passenger and cargo weight fields on the flight log form and on the schedule review pages. It is enabled automatically for companies registered as AOC operators, and optional for everyone else.
+* **Pax & cargo fields** — shows or hides the passenger and cargo weight fields on the flight log form and on the schedule review pages. It is enabled automatically for companies that sign up as a commercial air transport (AOC) or non-commercial (NCC / NCO) operator, and optional for everyone else.
 * **Require password to confirm flights** — adds a second validation step: the user must retype their own account password to confirm a flight into the logbook. Recommended for shared office or dispatch computers, where a logged-in session might be used by someone else.
 
 Aircraft settings (technical log, aircraft defects and the fuel uplift unit) are on the [Aircraft](aircraft.md) tab.

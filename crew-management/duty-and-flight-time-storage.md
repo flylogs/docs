@@ -30,7 +30,7 @@ Every flight the pilot is on the crew of counts — **all three seats**, CM1, CM
 
 This is independent of the flight type's time classification: a seat set to log **no** hours still produces duty. An instructor who supervises a student's solo flight from the ground gets the duty for it and none of the flight time.
 
-The exception is **Flight Schools** and **SPO Operators**: there, a supervision or a simulator session only counts as duty when a flight the pilot operates (CM1 or CM2 on a real aircraft) follows it the same day. One after the last operated flight — or on a day with none — widens the pilot's **work times** instead of the duty period. See [Supervision and simulator sessions](../schedules/ftl-compliance-forecast.md#supervision-and-simulator-sessions).
+The exception is **training organisations (ATO / DTO)**, **aeroclubs** and **specialised operations (SPO)**: there, a supervision or a simulator session only counts as duty when a flight the pilot operates (CM1 or CM2 on a real aircraft) follows it the same day. One after the last operated flight — or on a day with none — widens the pilot's **work times** instead of the duty period. See [Supervision and simulator sessions](../schedules/ftl-compliance-forecast.md#supervision-and-simulator-sessions).
 
 Flight duty period (FDP) is counted more narrowly than duty — see [FTL Compliance & Forecast](../schedules/ftl-compliance-forecast.md#duty-is-not-fdp).
 
@@ -40,14 +40,14 @@ The Duty Times page can show three different measures. This is what each one inc
 
 | | **Duty** | **Flight period** | **Work** |
 | --- | --- | --- | --- |
-| **Flight the pilot operates** (CM1/CM2, real aircraft) | Yes | Yes | Only if the work times cover it (for Flight Schools and SPO Operators an automatically widened work window starts at the duty start, so it does) |
+| **Flight the pilot operates** (CM1/CM2, real aircraft) | Yes | Yes | Only if the work times cover it (for training organisations, aeroclubs and SPO an automatically widened work window starts at the duty start, so it does) |
 | **Supervising a real flight**, before or between operated flights | Yes | No | Not added automatically |
-| **Supervising a real flight**, after the last operated flight | AOC / General Aviation: yes · Flight School / SPO: **no** | No | AOC / General Aviation: no · Flight School / SPO: **yes, automatically** |
+| **Supervising a real flight**, after the last operated flight | AOC / NCC / NCO: yes · ATO / DTO, club or SPO: **no** | No | AOC / NCC / NCO: no · ATO / DTO, club or SPO: **yes, automatically** |
 | **Simulator session** (any seat), before or between operated flights | Yes | No | Not added automatically |
-| **Simulator session** (any seat), after the last operated flight | AOC / General Aviation: yes · Flight School / SPO: **no** | No | AOC / General Aviation: no · Flight School / SPO: **yes, automatically** |
-| **Day with only simulator and/or supervision sessions** | AOC / General Aviation: yes · Flight School / SPO: **no duty** | No | AOC / General Aviation: no · Flight School / SPO: **yes, automatically** |
+| **Simulator session** (any seat), after the last operated flight | AOC / NCC / NCO: yes · ATO / DTO, club or SPO: **no** | No | AOC / NCC / NCO: no · ATO / DTO, club or SPO: **yes, automatically** |
+| **Day with only simulator and/or supervision sessions** | AOC / NCC / NCO: yes · ATO / DTO, club or SPO: **no duty** | No | AOC / NCC / NCO: no · ATO / DTO, club or SPO: **yes, automatically** |
 | **Commute before / after duty** | Yes, both | No | No |
-| **Who sets it** | Calculated from flights; pilots may edit it if the company allows | Calculated | The pilot, when *Require duty records* is on; Flight Schools and SPO Operators also get the automatic additions above |
+| **Who sets it** | Calculated from flights; pilots may edit it if the company allows | Calculated | The pilot, when *Require duty records* is on; training organisations, aeroclubs and SPO also get the automatic additions above |
 | **Checked against** | *Max duty per day* and the weekly limit (red cells, *Duty time exceeded* message) | Nothing | Nothing on its own; with FTL compliance on it counts towards the 7- and 28-day cumulative duty |
 
 * **Duty** runs from the first counted session (less the commute before) to the last counted session (plus the commute after).

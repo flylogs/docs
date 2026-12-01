@@ -96,19 +96,19 @@ Neither ever counts towards the **flight time** limits (28 days, year, monthly),
 
 | Company type | Session before or between operated flights | Session after the last operated flight, or on a day with no operated flight |
 | --- | --- | --- |
-| **AOC Operator**, **General Aviation** | Duty | Duty |
-| **Flight School**, **SPO Operator** | Duty | **Work time** only — not duty |
+| **Commercial air transport (AOC)**, **Non-commercial operator (NCC / NCO)** | Duty | Duty |
+| **Training organisation (ATO / DTO)**, **Aeroclub / flying club**, **Specialised operations (SPO)** | Duty | **Work time** only — not duty |
 
-**AOC Operator and General Aviation — duty wherever it falls.** ORO.FTL.105(10) defines duty as *"any task that a crew member performs for the operator, including flight duty, administrative work, giving or receiving training and checking, positioning, and some elements of standby"*. Supervision and simulator training are such tasks, so they are duty before, between or after flights:
+**Commercial and non-commercial operators (AOC, NCC / NCO) — duty wherever it falls.** ORO.FTL.105(10) defines duty as *"any task that a crew member performs for the operator, including flight duty, administrative work, giving or receiving training and checking, positioning, and some elements of standby"*. Supervision and simulator training are such tasks, so they are duty before, between or after flights:
 
 * They count towards the daily, weekly and monthly duty totals — the ORO.FTL.210 cumulative limits (60 h / 7 days, 110 h / 14 days, 190 h / 28 days). A day with only supervision or simulator sessions still produces a duty record.
 * They extend the duty period, so the rest period (ORO.FTL.235) is counted from the end of the last session.
 
-**Flight School and SPO Operator — duty only when a flight follows.** ORO.FTL applies to commercial air transport, not to training organisations or specialised operations, so Flylogs follows the narrower reading: a supervision or simulator session is duty only when a flight the person operates follows it before their rest. A session after the last operated flight of the day — or on a day with no operated flight at all — does not extend the duty period. It is added to the pilot's **work times** instead: the work start and end are widened to cover it (never narrowed, so times a pilot entered by hand are kept).
+**Training organisations, aeroclubs and SPO — duty only when a flight follows.** ORO.FTL applies to commercial air transport, not to training organisations, aeroclubs or specialised operations, so Flylogs follows the narrower reading: a supervision or simulator session is duty only when a flight the person operates follows it before their rest. A session after the last operated flight of the day — or on a day with no operated flight at all — does not extend the duty period. It is added to the pilot's **work times** instead: the work start and end are widened to cover it (never narrowed, so times a pilot entered by hand are kept).
 
 Examples (commute times ignored):
 
-| Day | AOC / General Aviation | Flight School / SPO |
+| Day | AOC / NCC / NCO | ATO / DTO, club or SPO |
 | --- | --- | --- |
 | Simulator 07:00–09:00, then flies 11:00–12:00 | Duty and FDP 07:00–12:00, one sector, 1 h flight time | Same |
 | Flies 08:00–10:00, then simulator 14:00–16:00 | Duty 08:00–16:00, FDP 08:00–10:00, 2 h flight time | Duty and FDP 08:00–10:00; work time to 16:00 |

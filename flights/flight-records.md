@@ -124,4 +124,4 @@ Available from:
 - The flight view page, in the **Export** dropdown (alongside the flight PDF).
 - The schedule detail modal, next to **View Flight**, once a schedule has produced a flight (`flight_id` set).
 
-**Access control:** only shown for company types other than `school` (`Company.type !== "school"`) — a GenDec is an operational document that doesn't apply to training-school flights.
+**Access control:** not shown to training organisations (ATO / DTO) or aeroclubs — a GenDec is an operational document that doesn't apply to training flights.
