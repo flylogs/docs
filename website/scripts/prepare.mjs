@@ -18,7 +18,7 @@ const ROOT = path.resolve(SITE, '..');
 const OUT = path.join(SITE, 'src/content/docs');
 const PUBLIC = path.join(SITE, 'public');
 
-const SKIP = new Set(['.git', '.github', '.gitbook', '.worktrees', '.superpowers', 'superpowers', 'website', 'node_modules', 'build', 'tools']);
+const SKIP = new Set(['.git', '.github', '.gitbook', '.worktrees', '.superpowers', 'superpowers', 'website', 'node_modules', 'build', 'tools', 'CLAUDE.md']);
 
 const ASIDES = { info: 'note', success: 'tip', warning: 'caution', danger: 'danger' };
 
