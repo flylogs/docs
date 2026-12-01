@@ -58,7 +58,7 @@ Pilots can also be created with or without flying privileges. This way, you can 
 
 * **Chief Pilot:** This pilot has access to view all other pilots, flights, aircraft, SMS and schedules, and can publish and edit company documents and document folders as well as the documents attached to each aircraft. Editing the aircraft themselves and signing maintenance remains with administrators, operations managers and mechanics.
 * **Flight Instructors,** have a more limited access to view all their own flights, schedules and SMS. They can also view all students.
-* **Theory Knowledge Instructor (TKI):** ground-school teacher. Teaches theory classes and sees the students of the courses they teach. Flight schools only. See [Theory Knowledge Instructors](#theory-knowledge-instructors) below.
+* **Theory Knowledge Instructor (TKI):** ground-school teacher. Teaches theory classes and sees the students of the courses they teach. Training organisations (ATO / DTO) and aeroclubs only. See [Theory Knowledge Instructors](#theory-knowledge-instructors) below.
 * **Captain:** Own flights and schedule view/edit only. Can also see the company's active aircraft under **Aircraft** (read only, including the aircraft documents, which they can open but not upload, edit or delete), and the **Fleet Maintenance Status** card on the home page.
 * **Pilot:** Own flights and schedule view/edit only. Can also see the company's active aircraft under **Aircraft** (read only, including the aircraft documents, which they can open but not upload, edit or delete), and the **Fleet Maintenance Status** card on the home page.
 * **Student Pilot:** This is the most limited access with view only capabilities and limited access to other pilot profiles.
@@ -67,7 +67,7 @@ Pilots can also be created with or without flying privileges. This way, you can 
 
 ### Theory Knowledge Instructors
 
-The Theory Knowledge Instructor (TKI) account type is for the people who teach ground school: air law, meteorology, human performance and the other theory subjects. It is offered to **flight schools only**. Other company types do not see it when they create a user.
+The Theory Knowledge Instructor (TKI) account type is for the people who teach ground school: air law, meteorology, human performance and the other theory subjects. It is offered to **training organisations (ATO / DTO) and aeroclubs only**. Other company types do not see it when they create a user.
 
 A TKI never has more access than a Flight Instructor. Everything a TKI can see about students is limited to **the courses they teach**: courses where they are the teacher of a subject, or of a class that was not cancelled.
 

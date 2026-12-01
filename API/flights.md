@@ -636,7 +636,7 @@ Checked in order, each returning `result: false` with its own message when it fa
 |-----------|---------|
 | The aircraft requires a type rating and a crew seat is not covered (`code: TYPE_RATING_REQUIRED`, see [Type rating hard block](schedules.md#type-rating-hard-block)). A manager (`user_group_id <= 110`) proceeds by posting `type_rating_override_reason`; an override on this flight or on the booking it came from, for the same crew, also counts. | "This aircraft requires a type rating. No valid type rating for …" |
 | FRAT required (flight type `require_frat` on, dispatcher is crew) and not completed | "A completed Flight Risk Assessment (FRAT) is required to dispatch this flight." |
-| Non-school company and no `pax` posted | "Number of passengers (PAX) is required to dispatch this flight." |
+| Non-training company (not `school` or `club`) and no `pax` posted | "Number of passengers (PAX) is required to dispatch this flight." |
 | Departure or destination missing (neither already on the flight nor posted) | "Departure and destination airports are required to dispatch this flight." |
 
 #### Request Body
@@ -645,7 +645,7 @@ Checked in order, each returning `result: false` with its own message when it fa
 |-----------|------|----------|-------------|
 | departure_airport | string | conditional | Required if the flight has no departure airport yet |
 | landing_airport | string | conditional | Required if the flight has no destination airport yet |
-| pax | number | conditional | Required for non-school companies |
+| pax | number | conditional | Required for non-training companies (not `school` or `club`) |
 | pob | number | no | Persons on board |
 | endurance | string | no | Fuel endurance |
 | alternate_airport | string | no | Alternate airport |
@@ -691,7 +691,7 @@ Only the fields posted are changed. For the optional ones, a posted blank clears
 |-----------|------|----------|-------------|
 | departure_airport | string | no | ICAO. A blank keeps the current value |
 | landing_airport | string | no | ICAO. A blank keeps the current value |
-| pax | number | conditional | A posted blank is refused for non-school companies |
+| pax | number | conditional | A posted blank is refused for non-training companies (not `school` or `club`) |
 | pob | number | no | Persons on board |
 | endurance | integer | no | Fuel endurance in seconds |
 | alternate_airport | string | no | Alternate ICAO |
@@ -713,7 +713,7 @@ All return `result: false` with the message below.
 | Condition | Message |
 |-----------|---------|
 | Flight is not `DISPATCHED` | "Only dispatched flights can have their dispatch edited." |
-| Non-school company and `pax` posted blank | "Number of passengers (PAX) is required to dispatch this flight." |
+| Non-training company (not `school` or `club`) and `pax` posted blank | "Number of passengers (PAX) is required to dispatch this flight." |
 | `flight_type_id` not one of the company's flight types | "Flight type not found." |
 
 #### Response

@@ -128,7 +128,7 @@ Retrieve full user details including login history and company context.
       "id": "42",
       "name": "Acme Flight School",
       "plan": "premium",
-      "type": "flight_school",
+      "type": "school",
       "user_count": "50",
       "expiration": "2026-01-01"
     }

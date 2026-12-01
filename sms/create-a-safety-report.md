@@ -101,7 +101,7 @@ This step is only on the create form. When you edit an existing report the depar
 
 #### Which departments you see
 
-The department list depends on your organisation's type. **Flight schools do not see Flight Operations - AOC, Flight Operations - SPO or Cabin Crew** — departments a training organisation does not have, and a common source of misfiled reports. Every other organisation type sees the full list.
+The department list depends on your organisation's type. **Training organisations (ATO / DTO) and aeroclubs do not see Flight Operations - AOC, Flight Operations - SPO, Cabin Crew or Flight Operations - Non-commercial (NCC/NCO)** — departments a training organisation does not have, and a common source of misfiled reports. Their training flights go under **Flight Operations - ATO/DTO**. Every other organisation type sees the full list.
 
 If an older report was filed under a department your organisation no longer sees, opening that report for editing still shows it, so it is never silently changed.
 

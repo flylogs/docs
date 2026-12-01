@@ -27,7 +27,7 @@ Flylogs has exactly **three crew seats** on a flight, and the flight type sets w
 | Second crew member | **CM2 Time** / **CM2 Role** | **CM2** |
 | Third, non-operating seat | **Supervisor Time** / **Supervisor Role** | **Supervisor**, **Examiner** or **Specialist** |
 
-The third seat is renamed to match your operation, from your company type: **Examiner** for general aviation companies, **Specialist** for special-operations companies, and **Supervisor** everywhere else. It is the same field and the same `Supervisor Role` setting in all three cases.
+The third seat is renamed to match your operation, from your company type: **Examiner** for commercial (AOC) and non-commercial (NCC / NCO) operators, **Specialist** for specialised operations (SPO), and **Supervisor** for training organisations and aeroclubs. It is the same field and the same `Supervisor Role` setting in all three cases.
 
 <figure><img src="../.gitbook/assets/flight-third-seat-label.png" alt="The third crew seat on the flight form, labelled Specialist on a special-operations company"><figcaption><p>The third seat on the flight form — here labelled <em>Specialist</em>, because this is a special-operations company. It is the seat the flight type's <strong>Supervisor Role</strong> applies to.</p></figcaption></figure>
 
