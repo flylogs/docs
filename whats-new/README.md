@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Company types named after your approval, and aeroclubs](company-types.md)** · Company\
+The company type now reads Non-commercial operator (NCC / NCO), Commercial air transport (AOC), Training organisation (ATO / DTO), Aeroclub / flying club or Specialised operations (SPO). Aeroclubs are new and work like training organisations.\
+[Manual →](../first-steps/company-sign-up.md#company-type)
+
 **[See who uploaded each document](who-uploaded-each-file.md)** · Documents\
 Aircraft, flight and crew documents, and crew certificate files, now show who uploaded each file and the date and time it was uploaded.\
 [Manual →](../crew-management/document-and-certificates.md#files-and-the-period-they-belong-to)

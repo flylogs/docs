@@ -14,7 +14,7 @@
 
 ## Theory Knowledge Instructors (175)
 
-`user_group_id = 175` is the ground-school teacher of a flight school (offered by `GET /users/user_groups.json` to `companies.type = 'school'` only). It sits **between Flight Instructor (170) and Captain (180)**, so every rule written as `user_group_id <= 170` ("Flight Instructor and above") leaves it out. A Theory Knowledge Instructor never has more access than a Flight Instructor.
+`user_group_id = 175` is the ground-school teacher of a flight school (offered by `GET /users/user_groups.json` to `companies.type` `school` and `club` only). It sits **between Flight Instructor (170) and Captain (180)**, so every rule written as `user_group_id <= 170` ("Flight Instructor and above") leaves it out. A Theory Knowledge Instructor never has more access than a Flight Instructor.
 
 **A course they teach** = the caller is the teacher of one of the course's subjects (`training_subjects.teacher_id`) or of one of its class sessions that is not cancelled (`sessions.teacher_id`).
 

@@ -18,7 +18,7 @@ Leave any field empty to disable that particular limit.
 
 ### Duty time limits
 
-* **Max duty per day / week / month** — maximum accumulated duty time in each period. Supervision and simulator sessions count as duty for AOC and General Aviation companies wherever they fall; for Flight Schools and SPO Operators only when a flight the pilot operates follows them — otherwise they count as work time (see [Supervision and simulator sessions](../../schedules/ftl-compliance-forecast.md#supervision-and-simulator-sessions)). The daily figure is your own company limit — EASA ORO.FTL sets no single-day duty maximum.
+* **Max duty per day / week / month** — maximum accumulated duty time in each period. Supervision and simulator sessions count as duty for commercial (AOC) and non-commercial (NCC / NCO) operators wherever they fall; for training organisations (ATO / DTO), aeroclubs and specialised operations (SPO) only when a flight the pilot operates follows them — otherwise they count as work time (see [Supervision and simulator sessions](../../schedules/ftl-compliance-forecast.md#supervision-and-simulator-sessions)). The daily figure is your own company limit — EASA ORO.FTL sets no single-day duty maximum.
 * **Max single flight** — the longest single flight allowed.
 * **Commute before / after duty** — a fixed commute time automatically added before the first flight and after the last flight of the day when Flylogs calculates a pilot's duty period.
 * **Min rest between flights** — minimum rest required between two consecutive flights.

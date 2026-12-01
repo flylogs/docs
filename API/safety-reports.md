@@ -183,7 +183,7 @@ List safety reports for the company. Only top-level reports (no `parent_id`) are
       },
       "SafetyReportDepartment": {
         "id": "2",
-        "name": "Flight Operations - ATO"
+        "name": "Flight Operations - ATO/DTO"
       },
       "ChildSafetyReport": []
     }
@@ -281,7 +281,7 @@ Full details for a single report including flight, aircraft, and reporter.
       "UserGroup": { "name": "Pilot" }
     },
     "SafetyReportCategory": { "id": "3", "short": "OPS", "name": "Operational" },
-    "SafetyReportDepartment": { "id": "2", "name": "Flight Operations - ATO" },
+    "SafetyReportDepartment": { "id": "2", "name": "Flight Operations - ATO/DTO" },
     "ParentSafetyReport": { "idn": null, "ParentSafetyReport": [] },
     "FlightType": { "name": "Training" },
     "Aircraft": [
@@ -885,7 +885,7 @@ Returns the departments available **to the authenticated user's company**, with 
 
 | `companies.type` | Departments returned |
 |------------------|----------------------|
-| `school` | All except `Flight Operations - AOC` (1), `Flight Operations - SPO` (3) and `Cabin Crew` (5) — a training organisation has none of them |
+| `school`, `club` | All except `Flight Operations - AOC` (1), `Flight Operations - SPO` (3), `Cabin Crew` (5) and `Flight Operations - Non-commercial (NCC/NCO)` (8) — a training organisation or aeroclub files its flights under `Flight Operations - ATO/DTO` (2) |
 | `gen`, `aoc`, `spo`, unset | The full list |
 
 The filter is on the offered list only: it never rejects a `safety_report_department_id` on create or edit, and a report already filed under a now-hidden department keeps it. A client that renders a stored department should not assume its id is present in this response.
