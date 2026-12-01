@@ -183,15 +183,17 @@ Flylogs pre-selects the answer from the dates: a later expiry, or a later issue 
 
 #### Files and the period they belong to
 
-Every file attached to a certificate is kept, not only the newest one. When a certificate has more than one, the list shows a files button (<i class="fa fa-paperclip"></i>) with their number, next to the history button. It opens the files newest first, the current one marked, each labelled with what it evidences:
+Every file attached to a certificate is kept, not only the newest one. Every certificate with a file shows a files button (<i class="fa fa-paperclip"></i>) with their number, next to the history button, even when it has only one. It opens the files newest first, the current one marked, each labelled with what it evidences:
 
 * **Current, to** the expiry: the file belongs to the certificate as it is now.
 * **Previous, to** the expiry: the file belongs to an earlier validity period.
-* **Uploaded** the date, **period not recorded**: the file was attached before certificate history began (November 2026), so Flylogs does not know which period it was filed against and does not claim one. Its upload date is shown instead.
+* **Uploaded** the date, **period not recorded**: the file was attached before certificate history began (November 2026), so Flylogs does not know which period it was filed against and does not claim one. Its upload date and time are shown instead.
 
-<figure><img src="../.gitbook/assets/cert-files-list.png" alt=""><figcaption><p>The certificate list: Class 1 has five files, SEP(L) three files and one earlier revision.</p></figcaption></figure>
+Each file also says **when it was uploaded**, to the minute, and **who uploaded it**: the certificate holder, or the manager or instructor who filed it for them. Times are in your company's timezone and date format. If the person who uploaded the file no longer has a Flylogs account, only the date and time are shown.
 
-<figure><img src="../.gitbook/assets/cert-files-modal.png" alt=""><figcaption><p>The files of a revalidated SEP(L): the current file, the file of the previous period, and an older file whose period was not recorded.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/cert-files-list.png" alt="The certificate list: A320+IR with three files, Class 1 with one file, SE with two files and one earlier revision"><figcaption><p>The certificate list: the files button shows on every certificate with a file, Class 1 included with its single file.</p></figcaption></figure>
+
+<figure><img src="../.gitbook/assets/cert-files-modal.png" alt="Files of the A320+IR rating: the current file uploaded by Training Manager, and two older files uploaded by Flylogs Support whose period was not recorded"><figcaption><p>The files of an A320+IR rating, each with its upload date, time and who uploaded it.</p></figcaption></figure>
 
 Files of a previous validity period are records, so they are locked (<i class="fa fa-lock"></i>) and **cannot be deleted** by anyone. A file attached during the current validity period can be deleted, for example when it was attached to the wrong certificate.
 

@@ -26,6 +26,10 @@ The **Aircraft documents** section of each aircraft page follows the same rule. 
 
 <figure><img src="../.gitbook/assets/aircraft-documents-pilot.png" alt="Aircraft documents section as a Pilot sees it: the list of files with no Upload button and no rename, expiry or delete actions"><figcaption><p>Aircraft documents are read only for Captains and Pilots</p></figcaption></figure>
 
+Under each file's name, the list shows **who uploaded it** and **when**, date and time in your company's timezone. Everyone who can see the aircraft's documents sees this line. The same line is shown on a flight's **Flight Documents** and on a crew member's document folders.
+
+<figure><img src="../.gitbook/assets/aircraft-documents-uploader.png" alt="Aircraft documents with three files, each showing the name of the person who uploaded it and the upload date and time"><figcaption><p>Each aircraft document shows who uploaded it and when.</p></figcaption></figure>
+
 Remember, you have no limits on the amount of users you create, but choose carefully the profile type, since each user group, has different access levels and permissions to edit and manage resources in your account.
 
 View account limitations [here](../company-management/account-limitations.md).

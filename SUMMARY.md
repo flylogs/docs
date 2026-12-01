@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [See who uploaded each document](whats-new/who-uploaded-each-file.md)
   * [Flights flown outside the schedule](whats-new/flights-outside-the-schedule.md)
   * [Replacing a withdrawn certificate](whats-new/replace-withdrawn-certificate.md)
   * [Checklists for your audits and inspections](whats-new/audit-checklists.md)

@@ -24,6 +24,12 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ***
 
+## December 2026
+
+**[See who uploaded each document](who-uploaded-each-file.md)** · Documents\
+Aircraft, flight and crew documents, and crew certificate files, now show who uploaded each file and the date and time it was uploaded.\
+[Manual →](../crew-management/document-and-certificates.md#files-and-the-period-they-belong-to)
+
 ## November 2026
 
 **[Checklists for your audits and inspections](audit-checklists.md)** · Safety\
