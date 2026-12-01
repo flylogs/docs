@@ -7,6 +7,8 @@ plan: premium
 
 **November 2026** · Safety
 
+{% embed url="https://youtu.be/kWRMRB7vzVQ" %}
+
 Write your audit questions once in a **question bank**, group them in **checklists** with your own revision label, and apply them to an audit or an inspection. The auditor answers each question, attaches evidence and raises a finding straight from it, and the report prints the whole checklist.
 
 ***
