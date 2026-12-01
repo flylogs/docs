@@ -9,6 +9,8 @@ plan: premium
 
 # Audit checklists
 
+{% embed url="https://youtu.be/kWRMRB7vzVQ" %}
+
 An audit is carried out against questions written in advance, each testing a requirement and pointing at the part of your own manual or procedure that covers it. **Audit checklists** keep those questions in Flylogs: you write them once in a **question bank**, group them in **checklists** that carry your own revision label, and apply a checklist to an audit or an inspection. The auditor answers each question, attaches the evidence and, where something is wrong, raises a finding from that very question.
 
 The questions, the requirements and the number of audits and inspections you carry out come from your own approved procedures: Flylogs only holds them. The checklists **support** your compliance monitoring; they do not make an operator compliant by themselves.
