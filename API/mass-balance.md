@@ -2,7 +2,7 @@
 
 > Role names and `user_group_id` values are listed in [User groups](users.md#user-groups).
 
-Aircraft Mass & Balance profiles and per-flight loadsheets. All endpoints are JSON and company-scoped: the aircraft or flight must belong to the authenticated user's `company_id`, otherwise `404`.
+Aircraft Mass & Balance profiles and per-flight loadsheets. All endpoints are JSON and company-scoped: the aircraft or flight must belong to the authenticated user's `company_id`, otherwise `404` (`Invalid aircraft` / `Invalid flight`). A missing id returns `400 Missing Id`. Times (`modified`, `created`, `signed.at`) are unix seconds.
 
 The server always recalculates a loadsheet itself; results sent by a client are never trusted.
 
@@ -14,15 +14,17 @@ The server always recalculates a loadsheet itself; results sent by a client are 
 
 ## Access control
 
-| Endpoint | Allowed |
-|----------|---------|
-| `aircraft` (GET) | Any company user. ACL grants for groups 180, 240, 245, 250 |
-| `aircraft_save`, `aircraft_delete` | Any manager of the aircraft (`Aircraft.ManagerIds`) or `user_group_id` in **1, 100, 105, 110, 150, 300** (Company Administrators, Operations Managers, Compliance & Safety Managers, Chief Pilots and Mechanics) → otherwise `403` |
-| `loadsheet` (GET) | Same rule as `GET /flights/view`: `user_group_id` 171–249 (Captains, Pilots, Student Pilots and Cabin Crew) only when creator, PIC, SIC, supervisor or a manager of the aircraft → otherwise `403` |
-| `loadsheet_save`, `loadsheet_delete` | Creator, PIC, SIC, supervisor, a manager of the aircraft, or `user_group_id` in **1, 100, 105, 110, 145, 150, 170** (Company Administrators, Operations Managers, Compliance & Safety Managers, Flight Dispatchers, Chief Pilots and Flight Instructors). Never on `CANCELED` / `DELETED` flights → `403` |
-| `loadsheet_sign` | PIC or supervisor (creator when the flight has no PIC). Requires the user's password |
+Two checks apply in turn: the role permission (a role without it gets `403 ACL_DENIED`), then the per-flight or per-aircraft rule.
 
-Groups 240 (Cabin Crew), 245 (Specialist) and 250 (Auditor) have ACL access to the two read endpoints only.
+| Endpoint | Roles with the permission | Then allowed when |
+|----------|---------------------------|-------------------|
+| `aircraft` (GET) | `user_group_id` 1, 100, 105, 110, 120, 130, 135, 150 and 300 | Any of these roles can read any aircraft of the company |
+| `aircraft_save`, `aircraft_delete` | Same as `aircraft` | The caller is a manager of the aircraft (`Aircraft.ManagerIds`) or has `user_group_id` 1, 100, 105, 110, 150 or 300 → otherwise `403` |
+| `loadsheet` (GET) | Every role except 240 (Cabin Crew), 245 (Specialist) and 250 (Auditor) | Same rule as `GET /flights/view`: `user_group_id` 171–249 (Captains, Pilots, Student Pilots) only when creator, PIC, SIC, supervisor or a manager of the aircraft → otherwise `403` |
+| `loadsheet_save`, `loadsheet_delete` | Same as `loadsheet` | Creator, PIC, SIC, supervisor, a manager of the aircraft, or `user_group_id` 1, 100, 105, 110, 145, 150 or 170. Never on `CANCELED` / `DELETED` flights → `403` |
+| `loadsheet_sign` | Same as `loadsheet` | PIC or supervisor (the creator when the flight has no PIC). Never on `CANCELED` / `DELETED` flights. Requires the user's password |
+
+The loadsheet response's `can_edit_profile` tells a client whether to offer profile editing; a caller whose role lacks the `aircraft_save` permission still gets `403 ACL_DENIED` from it.
 
 ## Get aircraft profile
 
@@ -66,7 +68,7 @@ Groups 240 (Cabin Crew), 245 (Specialist) and 250 (Auditor) have ACL access to t
 
 <mark style="color:green;">`POST`</mark> `/mass_balance/aircraft_save/{aircraftId}.json`
 
-Form-encoded. Creates or fully replaces the profile.
+Form-encoded. Creates or fully replaces the profile. Each field can be sent flat (`profile=…`) or wrapped (`data[MassBalance][profile]=…`); the same applies to the loadsheet endpoints below.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -94,11 +96,13 @@ Validation failure returns `result: false` with field errors:
 
 Codes: `REQUIRED`, `REQUIRED_POSITIVE`, `POSITIVE`, `NOT_BELOW_MAX_TAKEOFF`, `TOO_MANY`, `DUPLICATE`, `INVALID` (for an envelope: a forward limit at or behind the aft limit at some point).
 
+On success: `{ "result": true, "message": "Mass & Balance profile saved.", "profile": { … }, "errors": [] }`, with `profile` in the shape shown above. A missing or non-JSON `profile` returns `400 Missing profile`.
+
 ## Delete aircraft profile
 
 <mark style="color:green;">`POST`</mark> `/mass_balance/aircraft_delete/{aircraftId}.json`
 
-Loadsheets already saved keep their own profile copy.
+Loadsheets already saved keep their own profile copy. Returns `{ result, message }`; deleting an aircraft that has no profile also returns `result: true`.
 
 ## Get flight loadsheet
 
@@ -137,6 +141,8 @@ Loadsheets already saved keep their own profile copy.
 }
 ```
 
+* `crew`: the flight's `PIC`, `SIC` and `SUPERVISOR`, each `{ role, user_id, name }`. `passengers`: the flight's passengers in boarding order, each `{ name, seat }`.
+* `loadsheet` is `null` until one is saved; `signed` is `null` until it is signed.
 * `stale`: the flight's aircraft or its profile changed after the loadsheet was calculated.
 * `signed.valid`: the stored signature still matches the stored numbers.
 
@@ -169,3 +175,5 @@ Refused with `400` when there is no saved loadsheet, the aircraft or profile cha
 ## Delete flight loadsheet
 
 <mark style="color:green;">`POST`</mark> `/mass_balance/loadsheet_delete/{flightId}.json`
+
+Removes the flight's loadsheet and its signature. Returns `{ result, message }`; a flight without a loadsheet also returns `result: true`.

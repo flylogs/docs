@@ -26,8 +26,9 @@ Two shared checks decide it (`AircraftManagerPolicy` server-side):
 | `canEditAircraft` | `user_group_id` in **1, 100, 105, 110, 150, 300**, or any manager of the aircraft | `aircraft/edit`, `aircraft/photo`, `aircraft/removePhoto`, [Mass & Balance](mass-balance.md) aircraft profile |
 | `canManageAircraft` | `user_group_id` in **1, 100, 105, 110, 300**, or any manager of the aircraft | [Maintenance Jobs](maintenance-jobs.md) create / edit / sign / duplicate / delete / link, [Aircraft Reports](aircraft-reports.md) MEL/CDL create, edit, extend and delete |
 
-A call aimed at an aircraft the caller neither manages nor covers by group answers **`404`**, not
-`403` — the record is treated as not existing for that caller.
+A maintenance or report call aimed at an aircraft the caller neither manages nor covers by group
+answers **`404`**, not `403` — the record is treated as not existing for that caller. `aircraft/edit`,
+`aircraft/photo` and `aircraft/removePhoto` answer `400 You are not authorized` instead.
 
 Two further endpoints follow the same rule:
 
@@ -61,7 +62,9 @@ including a third-party owner who does not fly for the school.
 
 <mark style="color:blue;">`GET`</mark> `/aircraft/index.json`
 
-Retrieve the fleet list. Pilots (`user_group_id > 170` — Captain and below) see only active aircraft. Managers see all non-deleted aircraft.
+Retrieve the fleet list, in the fleet order set with [Reorder Fleet](#reorder-fleet), then by registration. Callers with `user_group_id` from 171 to 299 (Captain, Pilot, Student Pilot, Auditor) see only active aircraft. Everyone else, Mechanics (300) included, sees all non-deleted aircraft.
+
+**Who can call it:** every group except Cabin Crew (240) and Specialist (245).
 
 #### Named Parameters
 
@@ -93,10 +96,16 @@ Retrieve the fleet list. Pilots (`user_group_id > 170` — Captain and below) se
       "billing": false,
       "photo": "EC_ABC.1682241511.jpg",
       "flight_count": "450",
+      "order": "a0",
       "created": "2020-01-15 10:00:00",
-      "hours": "12.500",
-      "landings": "9",
-      "log_reference": "1736925801"
+      "hours": "4966.00000",
+      "landings": "8239",
+      "log_reference": "1795472580",
+      "require_type_rating": false
+    },
+    "AircraftLogReference": {
+      "total_time": "0.00000",
+      "landings": "0"
     },
     "AircraftModel": {
       "name": "C172",
@@ -105,22 +114,17 @@ Retrieve the fleet list. Pilots (`user_group_id > 170` — Captain and below) se
       "id": "2018",
       "AircraftManufacturer": { "name": "CESSNA" }
     },
-    "AircraftLogReference": {
-      "total_time": "0.000",
-      "landings": "0"
-    },
     "Base": { "id": "b1", "name": "Madrid Base" },
-    "User": {
-      "id": "123",
-      "UserDetail": { "name": "John", "surname": "Doe", "id": "123" }
-    }
+    "Manager": [
+      { "id": "123", "UserDetail": { "name": "John", "surname": "Doe", "id": "122" } }
+    ]
   }
 ]
 ```
 
 > `Aircraft.require_type_rating` is `true` when crew need a type rating for the aircraft's model (see [Type rating requirement](schedules.md#type-rating-requirement)); it is also returned by [View Aircraft](#view-aircraft).
 
-> `Aircraft.hours` and `Aircraft.landings` are the running totals from the aircraft logbook (decimal hours string and integer count). `Aircraft.log_reference` is a Unix timestamp of the last logbook entry. `AircraftLogReference.total_time` / `landings` are the baseline reference values (often `null` or `0.000` when no reference has been set). `User` is `null` when no default pilot is assigned.
+> `Aircraft.hours` and `Aircraft.landings` are the running totals from the aircraft logbook (decimal hours string and integer count). `Aircraft.log_reference` is the Unix timestamp of the latest logbook entry. `AircraftLogReference.total_time` / `landings` are the baseline reference values (`0.00000` when no reference has been set). `Aircraft.order` is the fleet position set with [Reorder Fleet](#reorder-fleet). `Manager` lists the [aircraft's managers](#aircraft-manager) (empty when none).
 
 ---
 
@@ -131,6 +135,8 @@ Retrieve the fleet list. Pilots (`user_group_id > 170` — Captain and below) se
 Retrieve the aircraft the authenticated user is a [manager](#aircraft-manager) of, within the current
 company. Returns an empty list for a user who manages none. Retired (`active: false`) aircraft are
 included — a manager keeps access to a parked aeroplane's history — deleted ones are not.
+
+**Who can call it:** every group.
 
 #### Response
 
@@ -151,11 +157,44 @@ included — a manager keeps access to a parked aeroplane's history — deleted 
 
 ---
 
+## Self-bookable Aircraft
+
+<mark style="color:blue;">`GET`</mark> `/aircraft/pilot.json`
+
+<mark style="color:blue;">`GET`</mark> `/aircraft/pilot/{pilotId}.json`
+
+The aircraft a pilot may book for themselves (see [Aircraft gate on self-bookings](schedules.md#aircraft-gate-on-self-bookings)). Without `pilotId` the list is for the caller. Only active, non-deleted aircraft with self-scheduling switched on and no expired insurance, airworthiness, radio, weight & balance or avionics date are listed. The aircraft's `self_schedule_access` mode and the pilot's aircraft attributions (or, in the `pilots` mode, the aircraft's own named list) narrow it further, by the same rule the booking itself is checked with.
+
+**Who can call it:** every group.
+
+```json
+{
+  "aircraft": [
+    {
+      "id": "4549",
+      "title": "EC-ABC",
+      "photo": "",
+      "base_id": "0b00e877-fc85-4d11-948a-ed95c8bf5cf4",
+      "manufacturer": "CESSNA",
+      "model": "152",
+      "require_type_rating": false,
+      "type_rating_ok": null
+    }
+  ]
+}
+```
+
+`type_rating_ok` is set only on an aircraft that requires a type rating: `true` when the pilot holds a valid one for its model today. It is `null` for students (`user_group_id` above 190) asking about themselves, since they fly with an instructor; the booking is still checked.
+
+---
+
 ## View Aircraft
 
 <mark style="color:blue;">`GET`</mark> `/aircraft/view/{id}.json`
 
-Retrieve full details for a single aircraft, including maintenance, rates, logbook reference and the flight types the aircraft is attributed to (`FlightType`, an array of `{id, name, color}` — empty is the normal case and means the aircraft flies every unrestricted flight type; see [Flight-type attributions](#flight-type-attributions-optional)).
+Retrieve full details for a single aircraft, including maintenance, rates, its latest logbook entry, certificate files and the flight types the aircraft is attributed to (`FlightType`, an array of `{id, name, color}` — empty is the normal case and means the aircraft flies every unrestricted flight type; see [Flight-type attributions](#flight-type-attributions-optional)).
+
+**Who can call it:** every group except Cabin Crew (240) and Specialist (245). Company-scoped: another company's aircraft answers `404`.
 
 #### Path Parameters
 
@@ -170,107 +209,159 @@ Retrieve full details for a single aircraft, including maintenance, rates, logbo
   "Aircraft": {
     "id": "45",
     "active": true,
-    "company_id": "42",
-    "base_id": "5",
+    "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
+    "base_id": "a7981ae1-d377-4343-a2ec-2b6f0b74fd27",
     "billing": true,
-    "auto_bill": false,
+    "billing_timer": "htime",
+    "auto_bill": true,
     "serial": "172-12345",
-    "registration": "EC-ABC",
-    "photo": "https://...",
-    "multiengine": false,
-    "multipilot": false,
-    "simulator": false,
-    "hobbs": true,
-    "tach": false,
-    "adsb": "ABC123",
-    "self_schedule": true,
-    "maintenance": "enabled",
-    "fuel_tracking": "lbs",
-    "fuel_type": "JETA1",
-    "oil_tracking": false,
-    "hours": "12500",
-    "landings": "8900",
-    "flight_count": "4500",
-    "airworthiness_exp": "2026-06-15",
-    "insurance_exp": "2025-12-31",
-    "radio_exp": "2026-03-01",
+    "default_rate": "1024",
+    "airworthiness_exp": null,
+    "insurance_exp": "2027-03-31",
+    "radio_exp": null,
     "weight_exp": null,
-    "avionics_exp": null,
-    "registration_exp": "2026-09-30",
-    "created": "2020-01-15 10:00:00",
-    "modified": "2025-03-01 14:00:00"
+    "avionics_exp": "2028-08-15",
+    "registration_exp": "2029-05-30",
+    "multiengine": false,
+    "self_schedule": true,
+    "self_schedule_access": "certified",
+    "hobbs": true,
+    "tach": true,
+    "adsb": null,
+    "multipilot": false,
+    "maintenance": "ttime",
+    "photo": "EC_ABC.1682241511.jpg",
+    "registration": "EC-ABC",
+    "simulator": false,
+    "fuel_tracking": "usgal",
+    "fuel_type": "AVGAS100LL",
+    "oil_tracking": "usgal-quarter",
+    "flight_count": "148",
+    "modified": "2026-11-24 19:31:18",
+    "created": "2026-11-24 19:07:53",
+    "hours": "4966.00000",
+    "landings": "8239",
+    "log_reference": "1795472580",
+    "require_type_rating": false
   },
   "AircraftModel": {
-    "id": "10",
-    "name": "C172",
+    "name": "172 Skyhawk",
     "icao": "C172",
-    "aircraft_manufacturer_id": "1",
-    "AircraftManufacturer": { "name": "Cessna" }
+    "aircraft_manufacturer_id": "292",
+    "id": "2009",
+    "AircraftManufacturer": { "name": "CESSNA" }
   },
-  "AircraftLogReference": {
-    "total_time": "12000",
-    "landings": "8500",
-    "created": "2020-01-15"
-  },
-  "Base": { "name": "Madrid Base", "id": "5", "airport_id": "100" },
-  "User": {
-    "id": "123",
-    "UserDetail": { "name": "John", "surname": "Doe", "id": "123" }
-  },
-  "DefaultRate": {
-    "name": "Standard Rate",
-    "hourly_price": "150.00",
-    "id": "10"
-  },
-  "Rate": [
+  "Base": { "name": "Madrid Base", "id": "a7981ae1-d377-4343-a2ec-2b6f0b74fd27", "airport_id": "LEMD" },
+  "DefaultRate": { "name": "C172 wet", "hourly_price": "179.00", "id": "1024" },
+  "AircraftLog": [
     {
-      "id": "10",
-      "company_id": "42",
-      "deleted": false,
-      "name": "Standard Rate",
-      "description": "Per flight hour",
-      "hourly_price": "150.00",
-      "pack": false,
-      "hours": null,
-      "AircraftRate": { "id": "1", "rate_id": "10", "aircraft_id": "45", "created": "2020-01-15" }
+      "id": "343475",
+      "user_id": "618",
+      "aircraft_id": "45",
+      "time": "0.80000",
+      "meter": null,
+      "total_time": "4966.00000",
+      "landings": "1",
+      "total_landings": "8239",
+      "type": "Flight",
+      "mode": "ttime",
+      "foreign_key": "92cdc037-c235-4760-9a9b-f3e6cc968336",
+      "created": "1795472580",
+      "modified": "1795548031",
+      "Flight": { "hobbs_end": "4999.30", "tach_end": "4280.00", "onblocks_time": "1795472580" }
     }
   ],
-  "Maintenance": {
-    "past": [],
-    "future": [
-      {
-        "Job": {
-          "id": "200",
-          "name": "100h Inspection",
-          "type": "hours",
-          "completed": false,
-          "hours_now": "12500",
-          "hours_added": "100",
-          "expiration": null
-        }
-      }
-    ],
-    "next": {
-      "status": "due",
-      "basis": "history",
-      "date": 1791100800,
-      "band": { "early": 1789804800, "late": 1794124800 },
-      "trigger": "hours",
-      "job": { "ref": "585", "name": "100h Inspection" },
-      "note": "100h Inspection at the blended 90/365-day utilisation.",
-      "remaining_hours": 42.5,
-      "due_hours": 12600,
-      "projected": { "hours": 12600, "landings": 10062 }
+  "Manager": [
+    { "id": "123", "UserDetail": { "name": "John", "surname": "Doe", "id": "122" } }
+  ],
+  "Rate": [
+    {
+      "id": "1024",
+      "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
+      "deleted": false,
+      "name": "C172 wet",
+      "description": null,
+      "hourly_price": "179.00",
+      "pack": false,
+      "hours": null,
+      "created": "1795547264",
+      "modified": "1795547264",
+      "AircraftRate": { "id": "1", "rate_id": "1024", "aircraft_id": "45", "created": "1795547264" }
+    }
+  ],
+  "FlightType": [],
+  "ManagerIds": ["123"],
+  "CertificateFiles": {
+    "insurance_exp": {
+      "latest": { "id": "88123", "filename": "policy-2027.pdf", "display_name": "Policy 2027", "mime": "application/pdf", "size": "182044", "expiration": "2027-03-31", "created": "1795547300" },
+      "versions": 2
     }
   },
+  "SelfSchedulePilots": { "all": 169, "certified": 94, "instructors": 14, "pilots": 0 },
+  "SelfSchedulePilotIds": [],
+  "SelfSchedulePilotOptions": [
+    { "id": "3898", "name": "Jane Roe", "user_group_id": 200 }
+  ],
   "AdsbHealth": {
     "flights": { "found": 18, "not_found": 2, "pending": 1 },
     "never_seen": false,
     "last_seen": 1791631740,
     "last_source": "fr24"
-  }
+  },
+  "Maintenance": {
+    "completed": [
+      {
+        "Job": {
+          "id": "325cc0ef-2d93-4b9a-b160-0448b3e3b772",
+          "n_id": "14",
+          "aircraft_id": "45",
+          "maintenance_plan_id": "3a0b33da-79a4-4efb-93b6-5e96521d7057",
+          "completed": true,
+          "type": "Scheduled",
+          "name": "100-Hour Inspection",
+          "start": "1794805200",
+          "finish": "1794805200",
+          "hours_now": "4954.60",
+          "hours_added": "50.00",
+          "landings_now": "8155",
+          "expiration": null,
+          "release_reference": "A&P/IA 3528114"
+        },
+        "User": { "id": "618", "UserDetail": { "name": "John", "surname": "Doe", "id": "617" } },
+        "Uploads": []
+      }
+    ],
+    "overdue": [],
+    "scheduled": [],
+    "next": {
+      "status": "due",
+      "basis": "history",
+      "date": 1797224400,
+      "band": null,
+      "trigger": "calendar",
+      "job": { "ref": "15", "name": "Annual Inspection", "plan_id": "162795d5-ae75-430d-a4de-2c72837740a9" },
+      "note": "Annual Inspection expires on this date.",
+      "remaining_hours": null,
+      "remaining_landings": null,
+      "due_hours": null,
+      "projected": { "hours": 4978.1, "landings": 8282 },
+      "rate": { "short": 1.71, "long": 0.42, "hours_per_day": 1.06, "landings_per_day": 3.74, "short_hours": 153.6, "long_hours": 153.6 }
+    }
+  },
+  "pending_readings": null
 }
 ```
+
+| Key | Description |
+|-----|-------------|
+| `Aircraft.hours`, `landings`, `log_reference` | Running totals from the aircraft logbook (decimal hours, landings) and the Unix time of the latest logbook entry. |
+| `AircraftLog` | The latest logbook entry (one row), with the end meter readings and on-blocks time of its flight. `time` and `total_time` are decimal hours; `created` is Unix time. |
+| `Manager`, `ManagerIds` | The [aircraft's managers](#aircraft-manager). `Manager` is sent to `user_group_id` below 171 and to 300; `ManagerIds` as described there. |
+| `CertificateFiles` | Per expiry field (`airworthiness_exp`, `registration_exp`, `radio_exp`, `weight_exp`, `insurance_exp`, `avionics_exp`), the newest file filed for that certificate (`latest`) and how many versions exist (`versions`). A certificate with no file is absent; an aircraft with none returns `{}`. Older versions are listed with [`GET /uploads/index/{tag}/{aircraftId}.json`](uploads.md). |
+| `SelfSchedulePilots` | How many pilots could self-book the aircraft under each `self_schedule_access` mode, so a form can switch modes without another call. |
+| `SelfSchedulePilotIds`, `SelfSchedulePilotOptions` | The named list of the `pilots` mode and the active pilots it can be built from. Sent to `user_group_id` below 171 only. See [Aircraft gate on self-bookings](schedules.md#aircraft-gate-on-self-bookings). |
+| `Maintenance` | Club, premium and unlimited plans only. Up to 10 jobs each: `completed`, `overdue` (not completed, start in the past) and `scheduled` (not completed, start in the future), newest start first, plus `next` (below). |
+| `pending_readings` | `{onblocks_time, hobbs_end, tach_end}` of the latest flight of this aircraft that is awaiting authorization (status `PENDING_AUTHORIZATION`) and ended after the latest logbook entry, else `null`. Such a flight is not in the aircraft logbook yet, so a flight form starts the next flight's Hobbs and tach from these readings. |
 
 #### `AdsbHealth`
 
@@ -340,7 +431,7 @@ Reads an aircraft document and suggests the [expiry field](#expiration-date-fiel
 - `registration_matches` is `false` when the registration printed is not this aircraft's (hyphens and case ignored), and `null` when either is unknown.
 - `weighing` is filled for a weighing report only: `{mass, mass_unit (kg|lb), arm, arm_unit (m|cm|mm|in), weighed_on, reference}`. A value without a known unit is `null`. The profile's units are never changed; NEO converts.
 - `reason` takes the same values as in Pilots → Read Certificate Document.
-- **Access:** same as editing the aircraft (`AircraftManagerPolicy::canEditAircraft`: staff editors and the aircraft's managers), company-scoped (`404`). One read every 3 seconds per session.
+- **Access:** same as editing the aircraft (`user_group_id` in 1, 100, 105, 110, 150, 300, or one of the [aircraft's managers](#aircraft-manager); anyone else gets `403`), company-scoped (`404`). Captain (180), Cabin Crew (240), Specialist (245) and Auditor (250) cannot call it at all. One read every 3 seconds per session (`400` when sooner). `reason` is `disabled` when document reading is not available.
 
 ---
 
@@ -348,7 +439,9 @@ Reads an aircraft document and suggests the [expiry field](#expiration-date-fiel
 
 <mark style="color:blue;">`GET`</mark> `/aircraft/logbook/{aircraftId}/limit:{limit}/page:{page}.json`
 
-Retrieve the aircraft technical logbook with pagination.
+Retrieve the aircraft logbook (one row per logbook entry, newest first by date), with pagination. JSON only.
+
+**Who can call it:** every group except Student Pilot (200), Cabin Crew (240) and Specialist (245). Company-scoped (`404`).
 
 For an aircraft that tracks fuel, each flight carries `fuel` (its own uplift), `fuel_start` / `fuel_end` (on board, gauge unit), and two server-computed values: `fuel_uplift` (its own uplift plus the uplifts after its legs) and `fuel_used` (start + uplifts between legs − end, see [Flight legs → Fuel](flight-legs.md#fuel); null when it cannot be worked out), both in the uplift unit. The top-level `fuel` gives the units (`gauge`, `uplift`); it is `null` when the aircraft tracks no fuel.
 
@@ -357,7 +450,7 @@ For an aircraft that tracks fuel, each flight carries `fuel` (its own uplift), `
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | aircraftId | string | Aircraft ID |
-| limit | number | Records per page (default: 10) |
+| limit | number | Records per page. Default and maximum: 10000 (the whole logbook in one page) |
 | page | number | Page number |
 
 #### Response
@@ -367,53 +460,65 @@ For an aircraft that tracks fuel, each flight carries `fuel` (its own uplift), `
   "logbook": [
     {
       "AircraftLog": {
-        "id": "1000",
-        "user_id": "123",
+        "id": "343475",
+        "user_id": "618",
         "aircraft_id": "45",
-        "time": "3600",
+        "time": "0.80000",
         "meter": null,
-        "total_time": "12500",
+        "total_time": "4966.00000",
         "landings": "1",
-        "total_landings": "8900",
-        "type": "flight",
-        "foreign_key": "5678",
-        "created": "2025-03-10 09:30:00",
-        "modified": "2025-03-10 09:30:00"
+        "total_landings": "8239",
+        "type": "Flight",
+        "mode": "ttime",
+        "foreign_key": "92cdc037-c235-4760-9a9b-f3e6cc968336",
+        "created": "1795472580",
+        "modified": "1795548031"
       },
       "Flight": {
-        "id": "5678",
-        "date": "2025-03-10",
+        "id": "92cdc037-c235-4760-9a9b-f3e6cc968336",
+        "date": "2026-11-23",
         "callsign": "EC-ABC",
         "departure_airport": "LEMD",
         "landing_airport": "LEBL",
-        "offblocks_time": "08:00:00",
-        "onblocks_time": "09:25:00",
+        "offblocks_time": "1795469100",
+        "onblocks_time": "1795472580",
+        "takeoff_time": "1795470000",
+        "landing_time": "1795472100",
+        "tach_start": "4279.20",
+        "tach_end": "4280.00",
+        "hobbs_start": "4998.30",
+        "hobbs_end": "4999.30",
+        "fuel": "40.00",
+        "fuel_start": "150.00",
+        "fuel_end": "110.00",
         "rules": "VFR",
         "landings": "1",
-        "fuel": "40.00",
-        "fuel_start": "1500.00",
-        "fuel_end": "1100.00",
-        "fuel_uplift": 440,
-        "fuel_used": 625.67,
+        "created": "1795547833",
+        "modified": "1795548031",
+        "pic_id": "18767",
         "Pic": {
-          "id": "123",
-          "UserDetail": { "name": "John", "surname": "Doe" }
-        }
+          "id": "18767",
+          "UserDetail": { "name": "John", "surname": "Doe", "id": "18680" }
+        },
+        "fuel_uplift": 40,
+        "fuel_used": 80
       }
     }
   ],
-  "fuel": { "gauge": "lbs", "uplift": "l" },
   "paging": {
     "page": 1,
     "current": 1,
-    "count": 4500,
+    "count": 149,
     "prevPage": false,
     "nextPage": true,
-    "pageCount": 450,
-    "limit": 10
-  }
+    "pageCount": 149,
+    "limit": 1
+  },
+  "fuel": { "gauge": "usgal", "uplift": "usgal" }
 }
 ```
+
+`AircraftLog.type` is `Flight` (a flight's entry, `foreign_key` = flight id) or `Setup` (a logbook reference point set on the aircraft form: `total_time` and `landings` are the totals declared at that date, and every `Flight` field is `null`). `time` and `total_time` are decimal hours; `created` and every flight time are Unix timestamps. `AircraftLog.mode` is the clock the entry was counted on (`btime`, `ftime`, `ttime`, `htime`, see [Clocks](#clocks)).
 
 `AircraftLog.meter` is the absolute meter reading of the flight on an aircraft counted on Hobbs time, and `null` otherwise. A reading below the running total is not used: the row adds `AircraftLog.time` instead, so `total_time` ends above `meter`. NEO shows a warning on such a row.
 
@@ -422,8 +527,8 @@ For an aircraft that tracks fuel, each flight carries `fuel` (its own uplift), `
 ## Technical Log
 
 The technical log (see [Technical log](../aircraft/technical-log.md)). Every call needs
-`CompanySetting.techlog` on (`400` otherwise). Any active user of the company; the aircraft
-is company-scoped (`404`). Dates and times are in the flight timezone
+`CompanySetting.techlog` on (`400` otherwise). Every group except Cabin Crew (240) and
+Specialist (245); the aircraft is company-scoped (`404`). Dates and times are in the flight timezone
 (`CompanySetting.flight_timezone_id`), like the flights endpoints.
 
 ### Technical log day
@@ -456,8 +561,8 @@ a number returns `page: null`.
   `reference`, `due_hours`, `due_landings`, `due_date`, soonest first.
 - `camo`: the company is a CAMO / Part-M operator (`CompanySetting.techlog_camo`).
 - `company`: `name`, `phone`, `address`, `zip`, `city`, `state`, `country`, `logo`.
-- `flights`: the day's flights (`DRAFT`, `SCHEDULED`, `DELAYED`, `DISPATCHED`, `LANDED`, and
-  `CANCELED` only when it was preflight-signed first), each with `departure_airport`,
+- `flights`: the day's flights (`DRAFT`, `SCHEDULED`, `DELAYED`, `DISPATCHED`,
+  `PENDING_AUTHORIZATION`, `LANDED`, and `CANCELED` only when it was preflight-signed first), each with `departure_airport`,
   `landing_airport`, `flight_type` (name), `fuel_start`, `fuel_end`, `oil` (oil added), times (unix), `block_time`
   and `flight_time` (seconds), `crs_hours_left`, `crew` (`pic`, `sic`, `supervisor`),
   `preflight` (the preflight signature, with `offline`) and `postflight` (the confirmation:
@@ -497,14 +602,6 @@ What a [preflight signature](flights.md#preflight-signature) accepts right now:
 `release_reference`), `maintenance_due` (as above, each with `hours_left`) and the open
 `defects` (same fields as above). NEO keeps the last answer on the device so the preflight
 signature can be given offline.
-
----
-
-## Export Logbook (XLS)
-
-<mark style="color:blue;">`GET`</mark> `/aircraft/logbook/{aircraftId}/limit:10000/logbook.xls`
-
-Download the aircraft logbook as an Excel file. Token passed as query parameter: `?token=<token>`
 
 ---
 
@@ -556,13 +653,17 @@ Retrieve monthly fuel and oil consumption rates, per block hour of confirmed fli
 
 `fuel_source` is `"measured"`, `"uplift"`, or `null` when there is nothing to show.
 
+**Who can call it:** `user_group_id` 150 or below, Mechanics (300), and Flight Instructors (170) or Captains (180) for an aircraft in their own aircraft attributions. Anyone else, or an aircraft of another company, gets `404`. `months` outside 1–120 answers `400`.
+
 ---
 
 ## Fleet ADSB Positions
 
 <mark style="color:blue;">`GET`</mark> `/aircraft/adsb.json`
 
-Retrieve real-time ADSB positions for all aircraft in the fleet with ADSB transponders configured.
+Retrieve recent ADS-B positions for every active aircraft of the fleet with an ADS-B code configured: the positions of the last 2 hours since the aircraft was last on the ground. An aircraft with none gets `lastKnownPosition` instead, its latest position of the last 7 days (empty when none).
+
+**Who can call it:** every group.
 
 #### Response
 
@@ -618,7 +719,7 @@ Retrieve real-time ADSB positions for all aircraft in the fleet with ADSB transp
 
 <mark style="color:blue;">`GET`</mark> `/aircraft/adsb/{aircraftId}/{start}/{end}.json`
 
-Retrieve ADSB position history for a specific aircraft within a date range.
+Retrieve ADS-B position history for a specific aircraft within a date range (up to 30,000 positions, newest first). Same response shape as [Fleet ADSB Positions](#fleet-adsb-positions), with one aircraft. Without `start` and `end` it returns the last 2 hours. Company-scoped: another company's aircraft returns an empty list.
 
 #### Path Parameters
 
@@ -636,29 +737,72 @@ For a flight, prefer [Flight ADS-B Track](flights.md#flight-ads-b-track), which 
 
 <mark style="color:blue;">`GET`</mark> `/aircraft/manufacturers.json`
 
-List all aircraft manufacturers.
+List all aircraft manufacturers, by name, as an `id → name` object. Every group.
+
+```json
+{
+  "1": "(ANY MANUFACTURER)",
+  "292": "CESSNA",
+  "1711": "PIPER"
+}
+```
 
 ---
 
 ## Models by Manufacturer
 
-<mark style="color:blue;">`GET`</mark> `/aircraft/model/{manufacturerId}.json?q={search}`
+<mark style="color:blue;">`GET`</mark> `/aircraft/model/{manufacturerId}.json`
 
-Search aircraft models by manufacturer.
+<mark style="color:blue;">`GET`</mark> `/aircraft/model.json?q={search}`
 
-#### Query Parameters
+List the aircraft models of a manufacturer, or, without a manufacturer, the models whose name starts with `q` (any manufacturer). Answers an `id → name` object. With neither, `400 Missing manufacturer`. Every group.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| q | string | Search query for model name |
+```json
+{
+  "2005": "152",
+  "2007": "172",
+  "2009": "172 Skyhawk"
+}
+```
+
+---
+
+## Aircraft Model
+
+<mark style="color:blue;">`GET`</mark> `/aircraft/aircraftmodel/{modelId}.json`
+
+One aircraft model with its manufacturer. `404` for an unknown id. Every group.
+
+```json
+{
+  "AircraftModel": {
+    "id": "2009",
+    "aircraft_manufacturer_id": "292",
+    "icao": "C172",
+    "name": "172 Skyhawk",
+    "type": "L1P",
+    "wtc": "L"
+  },
+  "AircraftManufacturer": {
+    "id": "292",
+    "country_id": "226",
+    "name": "CESSNA",
+    "description": "Cessna Aircraft Company (United States)",
+    "created": "0",
+    "modified": "1793527807"
+  }
+}
+```
+
+`type` is the ICAO aircraft description (class, engine count, engine type: `L1P` = landplane, single piston) and `wtc` the wake turbulence category.
 
 ---
 
 ## Pilot Aircraft Prices
 
-<mark style="color:green;">`GET`</mark> `/manager/aircraft/pilot_prices/{pilotId}.json`
+<mark style="color:blue;">`GET`</mark> `/manager/aircraft/pilot_prices/{pilotId}.json`
 
-<mark style="color:orange;">`POST`</mark> `/manager/aircraft/pilot_prices/{pilotId}.json`
+<mark style="color:green;">`POST`</mark> `/manager/aircraft/pilot_prices/{pilotId}.json`
 
 Custom hourly price a pilot is billed for each aircraft. When one exists it replaces the aircraft's default rate and any rate chosen on the flight when a flight is billed to that pilot. Restricted to `user_group_id ≤ 130` (Financial Manager and above); any other caller gets `404`. The pilot must belong to the caller's company and have billing enabled, otherwise `404`.
 
@@ -718,9 +862,39 @@ The submitted list **replaces** all of the pilot's custom prices: aircraft not s
 
 <mark style="color:green;">`POST`</mark> `/aircraft/add.json`
 
-Add a new aircraft to the fleet. Admin access required.
+Add a new aircraft to the fleet.
 
-When `Aircraft.require_type_rating` is `1` the response carries `type_rating_uncovered` (see [Requires a type rating](#requires-a-type-rating)); otherwise it is `null`.
+**Who can call it:** `user_group_id` 1, 100, 105 or 300; anyone else gets `403`. The number of active aircraft is capped by the plan (free 3, club 5, premium 30, unlimited 200): at the cap the call answers `400` and asks to upgrade or to reactivate an archived aircraft.
+
+#### Request body (form-encoded)
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `data[Aircraft][registration]` | Yes | Letters, digits and `-` only. |
+| `data[Aircraft][aircraft_model_id]` | Yes | From [Models by Manufacturer](#models-by-manufacturer). Missing or unknown: `result: false` with `errors.aircraft_model_id`. |
+| `data[Aircraft][...]` | No | Any field accepted by [Edit Aircraft](#edit-aircraft): `serial`, `base_id`, `simulator`, `multiengine`, `multipilot`, `hobbs`, `tach`, `maintenance`, `billing`, `billing_timer`, `default_rate`, `fuel_tracking`, `fuel_type`, `oil_tracking`, the `*_exp` dates, `self_schedule`, `self_schedule_access`, `require_type_rating`. |
+| `data[Manager][Manager][]` | No | Managers of the new aircraft (see [Aircraft manager](#aircraft-manager)). |
+| `data[Rate][Rate][]` | No | Billing rate ids of the company to link to the aircraft. Ids of another company are dropped. |
+| `data[Rate][hourly_price]` | No | Creates a new company rate named "Default rent price" at this hourly price and links it. |
+| `data[AircraftLog][total]` | No | Airframe hours at the reference date (decimal hours). Default `0`. |
+| `data[AircraftLog][landings]` | No | Landings at the reference date. Default `0`. |
+| `data[AircraftLog][created]` | No | Reference date, `YYYY-MM-DD`. Default today. |
+
+A non-simulator gets a photo looked up from its registration when one is found.
+
+#### Response
+
+```json
+{
+  "result": true,
+  "id": "4610",
+  "message": "The aircraft has been saved.",
+  "errors": [],
+  "type_rating_uncovered": null
+}
+```
+
+A registration that belongs to a deleted aircraft of the company is refused with `result: false` and `errors.registration`: the old aircraft keeps its logbook and history, and support can restore it. When `Aircraft.require_type_rating` is `1` the response carries `type_rating_uncovered` (see [Requires a type rating](#requires-a-type-rating)); otherwise it is `null`.
 
 ---
 
@@ -728,10 +902,51 @@ When `Aircraft.require_type_rating` is `1` the response carries `type_rating_unc
 
 <mark style="color:green;">`POST`</mark> `/aircraft/edit.json`
 
-Update aircraft details. Requires `canEditAircraft`: `user_group_id` in 1, 100, 105, 110, 150, 300,
-or being one of the [aircraft's managers](#aircraft-manager). A manager's request has the `Manager`
-key and `Aircraft.company_id`, `Aircraft.active`, `Aircraft.deleted` and `Aircraft.require_type_rating`
-stripped before the save, so the manager list and those columns can only be changed by staff.
+<mark style="color:green;">`POST`</mark> `/aircraft/edit/{id}.json`
+
+Update aircraft details. The id comes from the path or from `data[Aircraft][id]`. Only the keys sent are changed.
+
+**Who can call it:** `user_group_id` in 1, 100, 105, 110, 150, 300, or one of the
+[aircraft's managers](#aircraft-manager) of any group except Cabin Crew (240), Specialist (245) and
+Auditor (250). Anyone else gets `400 You are not authorized`; another company's aircraft gets `404`.
+A manager's request has the `Manager` key and `Aircraft.company_id`, `Aircraft.active`,
+`Aircraft.deleted` and `Aircraft.require_type_rating` stripped before the save, so the manager list
+and those columns can only be changed by staff.
+
+#### Response
+
+```json
+{
+  "result": true,
+  "message": "The changes were saved!",
+  "aircraft": { "Aircraft": { "id": "45", "registration": "EC-ABC" } },
+  "errors": [],
+  "type_rating_uncovered": null
+}
+```
+
+`aircraft` is the record as it was **before** the save. On a validation failure `result` is `false` and `errors` holds the field errors, keyed by field (`errors.registration`, `errors.maintenance`...).
+
+#### Billing rates
+
+| Field | Description |
+|-------|-------------|
+| `data[Aircraft][default_rate]` | Rate id billed by default. A rate of another company is ignored. |
+| `data[Rate][Rate][]` | Rate ids offered for the aircraft. When the key is present it **replaces** the set (post one empty value to clear it); when absent the links are left alone. Ids of another company are dropped. |
+
+#### Logbook reference point
+
+| Field | Description |
+|-------|-------------|
+| `data[AircraftLog][total_time]` | Airframe hours at the reference date (decimal hours). Sending it sets a new reference point. |
+| `data[AircraftLog][landings]` | Landings at that date. Default: the landings of the latest logbook entry. |
+| `data[AircraftLog][created]` | Reference date, `YYYY-MM-DD` or Unix time. Required with `total_time` (`400` without it). |
+
+The totals of every logbook entry after the reference date are worked out again from it. Each change is kept in the [Aircraft History](#aircraft-history).
+
+#### Self-scheduling
+
+`self_schedule`, `self_schedule_access` and the named pilot list (`data[SelfSchedulePilot][SelfSchedulePilot][]`) are described in [Aircraft gate on self-bookings](schedules.md#aircraft-gate-on-self-bookings).
 
 #### Requires a type rating
 
@@ -762,11 +977,11 @@ The **uplift** unit (the unit fuel is bought in) is a company setting, `CompanyS
 | Field | Type | Description |
 |-------|------|-------------|
 | Aircraft.fuel_tracking | string \| null | **Gauge** unit: `l`, `usgal`, `impgal`, `kgs`, `lbs`; `null` = fuel not tracked. Fuel on board (`Flight.fuel_start` / `fuel_end`, `FlightLeg.fuel_start` / `fuel_end`) is in this unit. |
-| Aircraft.fuel_type | string \| null | `AVGAS100LL`, `JETA1`, `JETA`, `MOGAS`, `SAF`, `OTHER`. **Required** when the gauge unit and the company's uplift unit are a weight (`kgs`, `lbs`) and a volume: the save is refused with a field error under `errors.Aircraft.fuel_type` unless the type has a known density (any but `OTHER`). |
+| Aircraft.fuel_type | string \| null | `AVGAS100LL`, `JETA1`, `JETA`, `MOGAS`, `SAF`, `OTHER`. **Required** when the gauge unit and the company's uplift unit are a weight (`kgs`, `lbs`) and a volume: the save is refused (`result: false`) with a field error under `errors.fuel_type` unless the type has a known density (any but `OTHER`). |
 
 #### Clocks
 
-Two fields choose which clock drives a computation. Both accept the same vocabulary and are validated: an unknown value answers `400` with a field error under `errors.Aircraft.<field>` (it used to reach the database and fail with a `500`).
+Two fields choose which clock drives a computation. Both accept the same vocabulary and are validated: an unknown value is refused with `result: false` and a field error under `errors.<field>`, e.g. `{"maintenance": ["Must be one of btime, ftime, ttime, htime"]}`.
 
 | Value | Meaning |
 |-------|---------|
@@ -780,7 +995,9 @@ Two fields choose which clock drives a computation. Both accept the same vocabul
 | Aircraft.maintenance | string | Clock that advances the airframe hours. `htime` treats the Hobbs end reading as the airframe's absolute value (see [Maintenance Jobs](maintenance-jobs.md)). |
 | Aircraft.billing_timer | string | Clock a flight is billed on when billing is enabled for the aircraft. For `ttime` and `htime` a flight missing either reading, or whose readings differ by more than 24 h, is **not** auto-billed. Only read when `Aircraft.billing` is `1`. |
 
-`ttime` / `htime` need the matching `Aircraft.tach` / `Aircraft.hobbs` timer enabled, otherwise the flight form never collects the readings; the NEO client switches the Hobbs timer on for you when either clock is set to `htime`.
+`Aircraft.maintenance` set to `ttime` or `htime` needs the matching `Aircraft.tach` / `Aircraft.hobbs` reading switched on: otherwise the save is refused with a field error under `errors.maintenance` (or under `tach` / `hobbs` when the request switches the reading off). The NEO client switches the Hobbs reading on for you when either clock is set to `htime`.
+
+Changing `Aircraft.maintenance` on an aircraft that already has logbook entries freezes the airframe total at that moment: earlier entries keep the hours measured on the old clock, and the new clock counts on from the same total. The anchor appears in the logbook as a `Setup` entry and in the [Aircraft History](#aircraft-history).
 
 #### Flight-type attributions (optional)
 
@@ -820,7 +1037,7 @@ data[FlightType][FlightType][]=
 
 <mark style="color:green;">`POST`</mark> `/aircraft/photo/{id}.json`
 
-Upload or replace the aircraft's photo. Requires being the aircraft's assigned manager, or an Admin / Operations Manager role.
+Upload or replace the aircraft's photo. Same callers as [Edit Aircraft](#edit-aircraft) (`400 You are not authorized` otherwise). The image is resized to at most 1280 × 720; crop it to 16:9 before uploading.
 
 #### Path Parameters
 
@@ -848,7 +1065,7 @@ Multipart form data, field `logo`: image file (JPG, PNG or GIF, max 8MB).
 
 <mark style="color:green;">`POST`</mark> `/aircraft/removePhoto/{id}.json`
 
-Clear the aircraft's photo. Requires being the aircraft's assigned manager, or an Admin / Operations Manager role.
+Clear the aircraft's photo. Same callers as [Edit Aircraft](#edit-aircraft), except Compliance & Safety Manager (110), who cannot call it (`403`).
 
 #### Path Parameters
 
@@ -871,10 +1088,155 @@ Clear the aircraft's photo. Requires being the aircraft's assigned manager, or a
 
 <mark style="color:blue;">`GET`</mark> `/aircraft/delete/{id}.json`
 
-Remove an aircraft from the fleet. Admin access required.
+Remove an aircraft from the fleet. The aircraft is archived, not erased: its flights, logbook and maintenance stay, and its registration cannot be used for a new aircraft (see [Create Aircraft](#create-aircraft)).
+
+**Who can call it:** `user_group_id` 1, 100 or 105. Another company's aircraft answers `404`.
 
 #### Path Parameters
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | id | string | Aircraft ID |
+
+#### Response
+
+```json
+{
+  "result": true,
+  "message": "The aircraft has been deleted."
+}
+```
+
+---
+
+## Activate or Retire Aircraft
+
+<mark style="color:blue;">`GET`</mark> `/aircraft/enable/{id}/{status}.json`
+
+Switch an aircraft between active (`status` = `1`) and retired (`status` = `0`). Retired aircraft are hidden from pilots' aircraft lists and from self-booking; their history stays.
+
+**Who can call it:** `user_group_id` 1, 100, 105, 110, 150 or 300. Another company's aircraft answers `404`.
+
+```json
+{
+  "result": true,
+  "message": "Aircraft status updated."
+}
+```
+
+---
+
+## Reorder Fleet
+
+<mark style="color:green;">`POST`</mark> `/manager/aircraft/reorder.json`
+
+Set the order aircraft are listed in ([List Aircraft](#list-aircraft), the schedule board, [Self-bookable Aircraft](#self-bookable-aircraft)).
+
+**Who can call it:** `user_group_id` 1, 100 or 105. A request without `items` gets `400`.
+
+```json
+{ "items": ["4525", "4528", "4549"] }
+```
+
+`items` is the aircraft ids in the new order (up to 130 positions). Ids that are not aircraft of the company are skipped but keep their position. `result` is `true` when every aircraft of the company in the list was saved.
+
+```json
+{ "result": true }
+```
+
+---
+
+## Aircraft History
+
+<mark style="color:blue;">`GET`</mark> `/aircraft/history/{id}/limit:{limit}/page:{page}.json`
+
+The audit trail of the aircraft's hours: logbook entries added, changed or removed by flights, reference points, clock changes, recalculations and aircraft settings changes, newest first.
+
+**Who can call it:** `user_group_id` 135 or below, and Mechanics (300). Anyone else gets `403`; another company's aircraft `404`. `limit` defaults to 10, maximum 200.
+
+```json
+{
+  "history": [
+    {
+      "AircraftHistory": {
+        "id": "57023",
+        "aircraft_id": "45",
+        "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
+        "target": "AircraftLog",
+        "event": "flight_create",
+        "trigger_type": "Flight",
+        "trigger_key": "92cdc037-c235-4760-9a9b-f3e6cc968336",
+        "user_id": "618",
+        "source": "api",
+        "created": "1795548031",
+        "rows_touched": "84",
+        "total_before": "4965.20000",
+        "total_after": "4966.00000",
+        "payload": "[{\"log_id\":\"342039\",\"time\":1.2,\"old_total\":4882.1,\"new_total\":4882.1,\"old_landings\":null,\"new_landings\":7914}]",
+        "note": null
+      },
+      "User": { "id": "618", "UserDetail": { "name": "John", "surname": "Doe", "id": "617" } }
+    }
+  ],
+  "paging": { "page": 1, "current": 1, "count": 148, "prevPage": false, "nextPage": true, "pageCount": 148, "limit": 1 }
+}
+```
+
+| Field | Values |
+|-------|--------|
+| `target` | `Aircraft`, `AircraftLog` |
+| `event` | `recalc`, `flight_create`, `flight_update`, `flight_delete`, `aircraft_change`, `aircraft_update`, `aircraft_delete`, `setup_create`, `setup_delete`, `clock_change` |
+| `trigger_type` | `Flight`, `AircraftLog`, `Aircraft`, `System` |
+| `source` | `web`, `api`, `cron`, `import`, `cli`, `system` |
+
+`payload` is a JSON string: for a recalculation, one object per logbook entry whose totals moved (`log_id`, `time`, `old_total`, `new_total`, `old_landings`, `new_landings`). `created` is Unix time; `User` is the person whose action caused the change (`null` for automatic ones).
+
+---
+
+## Aircraft Rates
+
+<mark style="color:blue;">`GET`</mark> `/aircraft/rates/{id}.json`
+
+The billing rates linked to the aircraft (not deleted). Every group.
+
+```json
+{
+  "rates": [
+    {
+      "Rate": {
+        "id": "1024",
+        "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
+        "deleted": false,
+        "name": "C172 wet",
+        "description": null,
+        "hourly_price": "179.00",
+        "pack": false,
+        "hours": null,
+        "created": "1795547264",
+        "modified": "1795547264"
+      }
+    }
+  ]
+}
+```
+
+<mark style="color:green;">`POST`</mark> `/manager/aircraft/rates.json`
+
+Link one more rate to an aircraft. Body: `aircraft_id`, `rate_id` (both required, `400` otherwise; both must belong to the company, `404` otherwise). Answers `{"save": {...}}` with the saved link, or `false`. Every group except Captain (180), Cabin Crew (240), Specialist (245) and Auditor (250). To replace the whole set, use `data[Rate][Rate][]` on [Edit Aircraft](#billing-rates).
+
+---
+
+## Recent Maintenance
+
+<mark style="color:blue;">`GET`</mark> `/aircraft/maintenances/{id}/{offset}.json`
+
+The aircraft's maintenance jobs, 5 at a time from `offset` (default 0), most recently created first, each with its `Uploads`. `aircraft` carries `id`, `registration` and the logbook totals. Every group except Captain (180), Cabin Crew (240) and Specialist (245). For the full list use [Maintenance Jobs](maintenance-jobs.md).
+
+```json
+{
+  "aircraft": { "Aircraft": { "id": "45", "registration": "EC-ABC", "hours": "4966.00000", "landings": "8239", "log_reference": "1795472580" } },
+  "maintenances": [
+    { "Job": { "id": "325cc0ef-2d93-4b9a-b160-0448b3e3b772", "name": "100-Hour Inspection", "completed": true }, "Uploads": [] }
+  ]
+}
+```

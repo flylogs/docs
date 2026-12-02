@@ -69,7 +69,7 @@ Returns a page of uplifts plus totals and a per-airport rollup. **The totals and
         "vat_rate": "21.00",
         "vat_amount": "441.00",
         "total_amount": "2541.00",
-        "excise_recoverable": "1",
+        "excise_recoverable": true,
         "excise_reclaimed_on": null,
         "invoice_ref": "F-2026-0431",
         "notes": null,
@@ -96,6 +96,8 @@ Returns a page of uplifts plus totals and a per-airport rollup. **The totals and
 
 `totals` and `locations` carry **one entry per currency**. Amounts are never converted between currencies — there is no exchange rate source, and a fabricated rate inside a tax figure would be worse than separate subtotals.
 
+`source` is `FLIGHT` (seeded from a confirmed flight's fuel), `MANUAL` (created with [Create or Update](#create-or-update-a-refueling)) or `IMPORT` (from a [fuel card statement](#import-a-fuel-card-statement)). `unit` is one of `l`, `usgal`, `impgal`, `kgs` or `lbs`.
+
 `quantity_l` is `null` when the quantity cannot be converted: a `kgs` or `lbs` uplift on an aircraft with no `fuel_type`. Such a row gets no automatic duty either. Fix it by setting `fuel_type` on the aircraft.
 
 ---
@@ -109,7 +111,7 @@ Aircraft, and the supplier and airport values already in use, for filters and th
 ```json
 {
   "options": {
-    "aircraft": [ { "Aircraft": { "id": "48", "registration": "EC-KMH", "fuel_tracking": "l", "fuel_type": "AVGAS100LL", "active": "1" } } ],
+    "aircraft": [ { "Aircraft": { "id": "48", "registration": "EC-KMH", "fuel_tracking": "l", "fuel_type": "AVGAS100LL", "active": true } } ],
     "suppliers": ["Repsol", "Shell"],
     "airports": ["LELL", "LEPP"],
     "fuel_types": ["AVGAS100LL", "JETA1", "JETA", "MOGAS", "SAF", "OTHER"],
@@ -134,7 +136,7 @@ Form-encoded. Include `data[Refueling][id]` to update; omit it to create.
 | date | `YYYY-MM-DD`. Defaults to today on create. |
 | airport | Airport ident |
 | supplier | |
-| quantity | Required, greater than zero, in the aircraft's own unit |
+| quantity | Required, greater than zero, in the uplift unit the row is created with (see below) |
 | currency | Defaults to the company currency on create |
 | unit_price | Ex-VAT, duty-inclusive |
 | vat_rate | Percentage, e.g. `21.0` |
@@ -150,6 +152,8 @@ Form-encoded. Include `data[Refueling][id]` to update; omit it to create.
 { "result": true, "message": "The changes were saved!", "id": "8f1c…", "errors": [] }
 ```
 
+On a validation failure `result` is `false`, `id` is `null` and `errors` holds the field messages. An `id` or `aircraft_id` from another company returns `404` (`Invalid refuelling` / `Invalid aircraft`); a create without `aircraft_id` returns `400 Missing aircraft`.
+
 ---
 
 ## Bulk Price
@@ -160,14 +164,15 @@ Applies one invoice's figures to many uplifts at once.
 
 | Field | Notes |
 |-------|-------|
-| data[Refueling][ids][] | Repeat per refuelling. Required. |
+| data[Refueling][ids][] | Repeat per refuelling, or send one comma-separated string. Required. |
 | data[Refueling][unit_price] | |
 | data[Refueling][vat_rate] | |
 | data[Refueling][supplier] | |
 | data[Refueling][invoice_ref] | |
 | data[Refueling][currency] | |
+| data[Refueling][excise_recoverable] | `1` or `0` |
 
-Fields you omit are left unchanged on every row. Each row is saved individually, so litres, VAT, duty and status are derived exactly as on a single edit.
+At least one of these fields is required (`400 Nothing to apply`). Ids of other companies are skipped. Fields you omit are left unchanged on every row. Each row is saved individually, so litres, VAT, duty and status are derived exactly as on a single edit.
 
 ```json
 { "result": true, "message": "38 refuellings updated", "updated": 38 }
@@ -179,7 +184,7 @@ Fields you omit are left unchanged on every row. Each row is saved individually,
 
 <mark style="color:red;">`POST`</mark> `/manager/refuelings/delete.json`
 
-Send `data[Refueling][id]`.
+Send `data[Refueling][id]`. Returns `{ "result": true, "message": "The refuelling was deleted." }`.
 
 A refuelling seeded from a flight will reappear the next time that flight is saved — the flight still says fuel went in. To remove it permanently, clear the fuel quantity on the flight (and on its legs) instead.
 
@@ -213,12 +218,15 @@ Excise is a fixed amount per litre set by the country of purchase, never a perce
 | currency | |
 | valid_from | Required, `YYYY-MM-DD` |
 | valid_to | Blank = open-ended |
+| id | Send it to update an existing rate; omit it to create |
+
+Returns `{ result, message, errors }`.
 
 Lookup order: a rate for the airport's own country wins over the company-wide fallback; among equally specific rates, the most recently effective one wins.
 
 <mark style="color:red;">`POST`</mark> `/manager/refuelings/rate_delete.json`
 
-Send `data[FuelDutyRate][id]`.
+Send `data[FuelDutyRate][id]`. Returns `{ result, message }`; an unknown id returns `404 Invalid duty rate`.
 
 ---
 
@@ -378,12 +386,12 @@ Rows are expected to be already parsed and column-mapped — supplier statements
 | aircraft | Registration. Matched ignoring case and separators, so `EC-KMH`, `ECKMH` and `ec kmh` all resolve. |
 | aircraft_id | Alternative to `aircraft`, and takes precedence. |
 | date | Anything `strtotime` understands; stored as `Y-m-d`. |
-| quantity | Required, greater than zero, in the **aircraft's own unit**. |
+| quantity | Required, greater than zero, in the uplift unit (the company's uplift unit, else the aircraft's `fuel_tracking`). |
 | airport, supplier, unit_price, vat_rate, excise_amount, currency, invoice_ref | Optional |
 
 `fuel_type` and `unit` are inherited from the aircraft, exactly as on every other creation path. Rows are created with `source: "IMPORT"`.
 
-Maximum **2000 rows** per request.
+Maximum **2000 rows** per request (`400` above that). The rows can also be sent as `data[Refueling][rows]`.
 
 #### Response
 

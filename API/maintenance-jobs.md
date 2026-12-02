@@ -8,10 +8,11 @@ Manage maintenance jobs for aircraft. Requires a **club**, **premium** or **unli
 
 | Action | Allowed |
 |--------|---------|
-| List / view (`index`, `view`, `forecast`) | Any authenticated company user on a club/premium/unlimited plan. The Flylogs NEO interface shows maintenance sections to `user_group_id <= 170` (Flight Instructor and above), to `>= 250`, and to anyone who manages at least one aircraft |
-| Create / edit / sign CRS / duplicate / delete | `user_group_id` in **1, 100, 105, 110, 300** (Company Administrators, Operations Managers, Compliance & Safety Managers and Mechanics), **or the manager of that job's aircraft** — see [Aircraft manager](aircraft.md#aircraft-manager). Any other aircraft answers `404` |
+| List / view / forecasts (`index`, `view`, `forecasts`, `forecast`) | Every group except Cabin Crew (240) and Specialist (245). The Flylogs NEO interface shows maintenance sections to `user_group_id <= 170` (Flight Instructor and above), to `>= 250`, and to anyone who manages at least one aircraft |
+| Create / edit / sign CRS / duplicate / delete (`create`, `sign_crs`, `duplicate`, `delete`) | `user_group_id` in **1, 100, 105, 110, 300** (Company Administrators, Operations Managers, Compliance & Safety Managers and Mechanics), **or a manager of that job's aircraft** — see [Aircraft manager](aircraft.md#aircraft-manager). Any other aircraft answers `404`. Auditors (250), Cabin Crew (240) and Specialists (245) never can (`403`) |
 | Attach / detach aircraft reports (`link_reports`, `unlink_report`) | Same as create |
-| Inspect, change history (`inspect`, `history`, `forecasts`) | Staff groups only; the aircraft-manager exception does **not** apply, because these actions carry no per-aircraft check of their own |
+| Inspect (`inspect`) | `user_group_id` in **1, 100, 105, 110, 250, 300**; the aircraft-manager exception does **not** apply |
+| Change history (`history`) | Every group except 175, 180, 190, 200, 240 and 245 |
 
 ## Next maintenance forecast
 
@@ -92,17 +93,19 @@ Jobs carry a `repeat` field with one of: `NEVER`, `DAY`, `WEEK`, `MONTH`, `QUART
 - `completed` is reset to `false`; `hours_now` and `landings_now` are reset to `0`.
 - All linked `WorkOrder` rows are duplicated with `status = pending`.
 
-Cloning is idempotent: a successor with the same `aircraft_id`, `name` and computed `start` will not be created twice. A console command `Console/cake maintenance recurring [companyId]` runs the same scan for jobs that completed before this feature was deployed and is safe to schedule via cron.
+Cloning is idempotent: a successor with the same `aircraft_id`, `name` and computed `start` will not be created twice.
 
-## Completion signature
+A job created from a [maintenance plan](maintenance-plans.md) action (`maintenance_plan_id` set) does not use `repeat`: completing it creates the job of the **next action** of the aircraft's plan instead, starting at the signed job's `expiration` (or, without one, one plan period after its `finish`), with the plan's template work orders.
 
-When a job transitions from `completed = false` to `completed = true`, the server stamps a `signature` JSON column with the authenticated user and timestamp:
+## Completion (CRS) and change history
 
-```json
-{ "user_id": 123, "signed_at": 1778485469 }
-```
+A job is completed by [signing its CRS](#sign-crs) (or by saving it with `Job[completed]=1`). Completing a job:
 
-The signature is captured **only on the false → true transition**; re-saving an already-completed job will not overwrite the original signature. The field is `NULL` for jobs that have never been completed.
+- closes every aircraft report attached to it that is not closed yet;
+- creates the next occurrence of a recurring or plan-linked job (above);
+- records a `SIGN` event, with the user and time, in the job's [change history](#job-history).
+
+Every other change is recorded too: `ADD` when the job is created, `EDIT` on later saves, `INSPECT` for an [inspection](#inspection-signature), and `ADD` / `EDIT` / `DELETE` for its work orders. The latest `SIGN` event is returned by [View Job](#view-job) as `JobChange`.
 
 ## Inspection signature
 
@@ -114,7 +117,7 @@ After the CRS has been signed, a job can additionally be **inspected**. The insp
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| data[Job][id] | string | **Required.** Job UUID. The job must belong to the company and have `completed = true`, otherwise a 400/404 is returned |
+| data[Job][id] | string | **Required.** Job UUID. A job of another company answers `404`; a job whose CRS is not signed yet answers `400` |
 
 #### Response
 
@@ -139,16 +142,16 @@ The job card PDF prints three signature boxes, filled from the job's change hist
 
 <mark style="color:green;">`POST`</mark> `/maintenance/jobs/index.json`
 
-Retrieve a paginated list of maintenance jobs for the company fleet.
+Retrieve the maintenance jobs of the company fleet (deleted aircraft excluded), 50 per page, latest start first. Ask for the next page with `/maintenance/jobs/index/page:2.json`.
 
 #### Request Body (optional filters)
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | aircraft | number | Filter by aircraft ID |
-| from | string | Start date filter (parseable date string) |
-| to | string | End date filter (parseable date string) |
-| wc | string | Search in job ID number and name |
+| from | string | Jobs starting on or after this date (any parseable date) |
+| to | string | Jobs starting on or before this date |
+| wc | string | Search in the job number (`n_id`) and name |
 
 #### Response
 
@@ -157,57 +160,51 @@ Retrieve a paginated list of maintenance jobs for the company fleet.
   "maintenances": [
     {
       "Job": {
-        "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-        "company_id": "c1d2e3f4-a5b6-7890-abcd-ef1234567890",
+        "id": "e042e1e7-1605-42aa-859a-06e25e59f911",
+        "name": "Replace left landing light",
+        "n_id": "136",
+        "type": "Unscheduled",
         "aircraft_id": "45",
-        "user_id": "123",
-        "n_id": "42",
-        "name": "100h Inspection",
-        "start": "1714003200",
-        "finish": "1714089600",
-        "hours_now": "1250.5",
-        "hours_added": "10.0",
-        "landings_now": "890",
-        "landings_added": null,
+        "start": "1795669200",
+        "finish": "1795669200",
+        "completed": false,
         "expiration": null,
-        "description": "Scheduled 100-hour inspection per manufacturer guidelines.",
-        "created": "1714003200"
+        "hours_added": null,
+        "hours_now": "4966.00",
+        "landings_added": null,
+        "landings_now": null,
+        "maintenance_plan_id": null,
+        "created": "1795548421",
+        "overdue": false
       },
       "Aircraft": {
+        "id": "45",
         "registration": "EC-ABC",
-        "Base": {
-          "name": "LEBL"
-        }
+        "base_id": "a7981ae1-d377-4343-a2ec-2b6f0b74fd27",
+        "Base": { "name": "Madrid Base" },
+        "hours": "4966.00000",
+        "landings": "8239",
+        "log_reference": "1795472580"
       },
       "WorkOrder": [
-        {
-          "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
-          "name": "Oil change",
-          "ata": "79",
-          "status": "completed"
-        }
+        { "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901", "name": "Oil change", "ata": "79", "status": "pending" }
       ],
-      "CompletedWorkOrder": [
-        {
-          "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
-          "name": "Oil change",
-          "ata": "79",
-          "status": "completed"
-        }
-      ]
+      "CompletedWorkOrder": []
     }
   ],
   "paginate": {
     "page": 1,
-    "current": 10,
-    "count": 42,
+    "current": 1,
+    "count": 6,
     "prevPage": false,
-    "nextPage": true,
-    "pageCount": 5,
+    "nextPage": false,
+    "pageCount": 1,
     "limit": 50
   }
 }
 ```
+
+`Job.overdue` is `true` for a completed job whose `expiration` has passed. `start`, `finish`, `expiration` and `created` are Unix timestamps. `type` is `Scheduled` or `Unscheduled`. `WorkOrder` lists every work order of the job, `CompletedWorkOrder` the completed ones.
 
 ---
 
@@ -215,7 +212,7 @@ Retrieve a paginated list of maintenance jobs for the company fleet.
 
 <mark style="color:blue;">`GET`</mark> `/maintenance/jobs/view/{id}.json`
 
-Retrieve full details for a single maintenance job, including work orders and file uploads.
+Retrieve full details for a single maintenance job, including work orders, file uploads, the aircraft reports it clears and its latest CRS signature.
 
 #### Path Parameters
 
@@ -227,79 +224,88 @@ Retrieve full details for a single maintenance job, including work orders and fi
 
 ```json
 {
-  "maintenance": {
-    "Job": {
-      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-      "company_id": "c1d2e3f4-a5b6-7890-abcd-ef1234567890",
-      "aircraft_id": "45",
+  "Job": {
+    "id": "2bcbbe23-3c06-498a-a3c0-1a427b9e05f3",
+    "deleted": false,
+    "n_id": "135",
+    "user_id": "618",
+    "aircraft_id": "45",
+    "maintenance_plan_id": null,
+    "completed": true,
+    "oncondition": false,
+    "type": "Unscheduled",
+    "repeat": "NEVER",
+    "name": "Replace #3 cylinder assembly",
+    "ata": "85",
+    "log": null,
+    "leg": null,
+    "start": "1795150800",
+    "finish": "1795150800",
+    "comments": "Cylinder replaced, compression 76/80.",
+    "hours_now": "4954.60",
+    "hours_added": "50.00",
+    "landings_now": "8155",
+    "landings_added": null,
+    "expiration": null,
+    "created": "1795548421",
+    "modified": "1795550349",
+    "release_reference": "EASA.145.0123"
+  },
+  "Aircraft": {
+    "id": "45",
+    "registration": "EC-ABC",
+    "active": true,
+    "maintenance": "ttime",
+    "flight_count": "69",
+    "aircraft_model_id": "2005",
+    "AircraftModel": { "name": "152", "aircraft_manufacturer_id": "292", "AircraftManufacturer": { "name": "CESSNA" } },
+    "hours": "4966.00000",
+    "landings": "8239",
+    "log_reference": "1795472580"
+  },
+  "Uploads": [],
+  "JobChange": [
+    {
+      "id": "6507",
       "user_id": "123",
-      "n_id": "42",
-      "name": "100h Inspection",
-      "start": "1714003200",
-      "finish": "1714089600",
-      "hours_now": "1250.5",
-      "hours_added": "10.0",
-      "landings_now": "890",
-      "landings_added": null,
-      "expiration": null,
-      "description": "Scheduled 100-hour inspection per manufacturer guidelines.",
-      "created": "1714003200"
-    },
-    "Uploads": [],
-    "Aircraft": {
-      "id": "45",
-      "registration": "EC-ABC",
-      "active": true,
-      "maintenance": true,
-      "flight_count": "1200",
-      "AircraftModel": {
-        "name": "C172",
-        "AircraftManufacturer": {
-          "name": "Cessna"
-        }
-      }
-    },
-    "WorkOrder": [
-      {
-        "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
-        "status": "pending",
-        "name": "Oil change",
-        "created": "1714003200"
-      }
-    ],
-    "AircraftReport": [
-      {
-        "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-        "title": "Nose gear shimmy above 80kt",
-        "type": "DEFECT",
-        "severity": "MEDIUM",
-        "status": "CLOSED",
-        "aircraft_status": "FLYABLE",
-        "ata_chapter": "32",
-        "system": "Landing Gear",
-        "dispatch_condition": "MONITOR",
-        "created": "1714003200"
-      },
-      {
-        "id": "b2c3d4e5-f6a7-8901-bcde-f23456789012",
-        "title": "Left navigation light u/s",
-        "type": "DEFECT",
-        "severity": "LOW",
-        "status": "CLOSED",
-        "aircraft_status": "FLYABLE",
-        "ata_chapter": "33",
-        "system": "Lights",
-        "dispatch_condition": "MEL",
-        "created": "1714089600"
-      }
-    ]
-  }
+      "action": "SIGN",
+      "model": "Job",
+      "foreign_key": "2bcbbe23-3c06-498a-a3c0-1a427b9e05f3",
+      "created": "1795550349",
+      "User": { "id": "123", "UserDetail": { "name": "John", "surname": "Doe" } }
+    }
+  ],
+  "WorkOrder": [
+    { "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901", "status": "completed", "name": "Replace cylinder", "created": "1795548500" }
+  ],
+  "AircraftReport": [
+    {
+      "id": "d3ce45c6-d459-4864-a08e-d9bd46597c95",
+      "title": "Low compression #3 cylinder",
+      "type": "DEFECT",
+      "severity": "CRITICAL",
+      "status": "CLOSED",
+      "aircraft_status": "GROUNDED",
+      "ata_chapter": "85",
+      "system": null,
+      "dispatch_condition": "GROUNDED",
+      "created": "1795547929",
+      "maintenance_job_id": "2bcbbe23-3c06-498a-a3c0-1a427b9e05f3",
+      "MelItem": []
+    }
+  ],
+  "LogbookReading": { "hours": 4954.6, "landings": 8155 }
 }
 ```
 
-`AircraftReport` holds **every** report this job clears, oldest first. Use
-[link_reports](#attach-aircraft-reports) to add more and
-[unlink_report](#detach-an-aircraft-report) to remove one.
+| Key | Description |
+|-----|-------------|
+| `JobChange` | The latest `SIGN` event (who signed the CRS and when), or `[]` when the CRS has not been signed |
+| `AircraftReport` | **Every** report this job clears, oldest first. A MEL/CDL report carries its `MelItem` (with `MelItemLimitation`, `ReleasedByUser` and a live `status`, as in [Aircraft Reports](aircraft-reports.md)); `[]` otherwise. Use [link_reports](#attach-aircraft-reports) to add more and [unlink_report](#detach-an-aircraft-report) to remove one |
+| `LogbookReading` | The airframe hours and landings in the aircraft logbook at the job's `start`, or `null` without a start or logbook. [Sign CRS](#sign-crs) uses it when no reading is posted |
+| `Job.release_reference` | Organisation approval or licence number of whoever released the aircraft (companies with the technical log) |
+
+An unknown id answers `404`.
 
 ---
 
@@ -307,53 +313,59 @@ Retrieve full details for a single maintenance job, including work orders and fi
 
 <mark style="color:green;">`POST`</mark> `/maintenance/jobs/create.json`
 
-Create a new maintenance job. The authenticated user must be a manager or the aircraft's assigned user. An auto-incremented `n_id` is assigned server-side.
+Create a new maintenance job, or update one by sending its `Job[id]`. See [Access control](#access-control) for who may call it. An auto-incremented `n_id` is assigned to a new job.
 
 #### Request Body
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| Job[aircraft_id] | number | yes | Aircraft ID |
+| Job[id] | string | no | Job UUID, to edit an existing job |
+| Job[aircraft_id] | number | yes | Aircraft ID. Missing: `400`; not an aircraft of the company (or not one the caller may manage): `404` |
 | Job[name] | string | yes | Job name / title |
-| Job[start] | string | yes | Start date (parseable date string) |
-| Job[finish] | string | no | Finish date (defaults to start date) |
-| Job[hours_now] | number | yes | Aircraft total hours at time of job (decimal or HH:MM) |
-| Job[hours_added] | number | no | Hours added during job |
-| Job[landings_now] | number | no | Aircraft total landings at time of job |
-| Job[landings_added] | number | no | Landings added during job |
-| Job[hours_checkbox] | string | no | Set to non-zero to require `hours_added` |
-| Job[expiration_checkbox] | string | no | Set to non-zero to enable expiration date |
-| Job[expiration] | string | no | Expiration date (parseable date string, required if checkbox enabled) |
-| Job[description] | string | no | Job description |
-| Job[crs] | string | no | Certificate of Release to Service — set to any truthy value to mark the job complete and automatically close all linked open aircraft reports |
-| Job[aircraft_report_id] | string | no | Aircraft report UUID to attach to the new job (single, legacy form) |
-| Job[aircraft_report_ids][] | string[] | no | Several aircraft report UUIDs to attach to the new job. Reports of another aircraft are silently skipped |
+| Job[start] | string | yes | Start date (any parseable date) |
+| Job[finish] | string | no | Finish date (defaults to the start date) |
+| Job[type] | string | no | `Scheduled` or `Unscheduled` |
+| Job[repeat] | string | no | `NEVER`, `DAY`, `WEEK`, `MONTH`, `QUARTER`, `SEMESTER`, `YEAR` (see [Recurring jobs](#recurring-jobs)) |
+| Job[ata] | string | no | ATA chapter |
+| Job[comments] | string | no | Free text |
+| Job[oncondition] | 0 / 1 | no | On-condition maintenance |
+| Job[hours_now] | number | no | Airframe hours at the time of the job (decimal; a comma is accepted as decimal separator) |
+| Job[landings_now] | number | no | Airframe landings at the time of the job |
+| Job[hours_checkbox] | string | no | Non-zero: the job sets an hours interval, and `Job[hours_added]` is required. Otherwise `hours_added` is cleared |
+| Job[hours_added] | number | no | Hours until the next one is due |
+| Job[landings_added] | number | no | Landings until the next one is due |
+| Job[expiration_checkbox] | string | no | Non-zero: the job expires, and `Job[expiration]` is required. Otherwise `expiration` is cleared |
+| Job[expiration] | string | no | Expiration date (any parseable date) |
+| Job[completed] | 0 / 1 | no | `1` completes the job (see [Completion](#completion-crs-and-change-history)). Prefer [Sign CRS](#sign-crs) |
+| Job[maintenance_plan_id] | string | no | Plan action this job carries out. It must be a [maintenance plan](maintenance-plans.md) action of the company linked to this aircraft (`404` otherwise). Its template work orders are copied into the new job |
+| Job[aircraft_report_id] | string | no | Aircraft report UUID to attach to the job (single, legacy form) |
+| Job[aircraft_report_ids][] | string[] | no | Several aircraft report UUIDs to attach. Reports of another aircraft are silently skipped |
 | Job[attachment] | file | no | File upload (image, video, or document) |
 
 #### Response
 
 ```json
 {
-  "data": {
+  "result": true,
+  "job": {
     "aircraft_id": "45",
     "name": "100h Inspection",
-    "start": "1714003200",
-    "finish": "1714089600",
-    "hours_now": "1250.5",
+    "start": 1795669200,
+    "finish": 1795669200,
+    "hours_now": "4966.0",
+    "hours_added": "",
+    "expiration": "",
     "user_id": "123",
-    "company_id": "c1d2e3f4-a5b6-7890-abcd-ef1234567890"
-  },
-  "result": {
-    "Job": {
-      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-      "n_id": "42",
-      "name": "100h Inspection"
-    }
+    "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
+    "n_id": 137,
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
   },
   "attachment": null,
   "message": null
 }
 ```
+
+`job` is the saved data. `attachment` is the saved upload, `{"message": "..."}` when the file could not be stored, or `null` when none was sent.
 
 On validation failure, `result` is `false`, `job` is `null` and `message` is a map of field → error messages, e.g.:
 
@@ -363,13 +375,133 @@ On validation failure, `result` is `false`, `job` is `null` and `message` is a m
   "job": null,
   "attachment": null,
   "message": {
-    "aircraft_id": ["Aircraft cannot be empty"],
-    "name": ["Maintenance name cannot be empty"]
+    "name": ["Maintenance name cannot be empty"],
+    "hours_added": ["Required value"]
   }
 }
 ```
 
-If the save fails without producing field-level errors (e.g. a DB or `beforeSave` abort), `message` falls back to the string `"Unable to save the maintenance job"`.
+If the save fails without producing field-level errors, `message` falls back to the string `"Unable to save the maintenance job"`.
+
+---
+
+## Sign CRS
+
+<mark style="color:green;">`POST`</mark> `/maintenance/jobs/sign_crs.json`
+
+Sign the Certificate of Release to Service of a job: completes it (see [Completion](#completion-crs-and-change-history)) and sets the interval until the next one. Also closes the MEL/CDL reports attached to the job. See [Access control](#access-control) for who may call it.
+
+#### Request Body
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| Job[id] | string | yes | Job UUID. Another company's job, or an aircraft the caller may not manage: `404` |
+| Job[hours_checkbox] | string | no | Non-zero: `Job[hours_added]` is required (hours until the next one is due). Otherwise cleared |
+| Job[hours_added] | number | no | Hours interval |
+| Job[landings_checkbox] | string | no | Non-zero: `Job[landings_added]` is required. Otherwise cleared |
+| Job[landings_added] | number | no | Landings interval |
+| Job[expiration_checkbox] | string | no | Non-zero: `Job[expiration]` is required. Otherwise cleared |
+| Job[expiration] | string | no | Date the release expires (any parseable date) |
+| Job[hours_now] | number | no | Airframe hours the release is counted from. Default: the logbook reading at the job's start (`LogbookReading` in [View Job](#view-job)) |
+| Job[landings_now] | number | no | Airframe landings the release is counted from. Same default |
+| Job[release_reference] | string | no | Organisation approval or licence number of whoever released the aircraft. Only stored when the company has the technical log, and **required** there for a CAMO / Part-M operator |
+| Job[close_work_orders] | 0 / 1 | no | `1` also marks every pending or open work order of the job as completed |
+
+A job without a start date answers `400`.
+
+#### Response
+
+```json
+{
+  "result": true,
+  "job": {
+    "id": "2bcbbe23-3c06-498a-a3c0-1a427b9e05f3",
+    "completed": 1,
+    "hours_added": "50",
+    "landings_added": "",
+    "expiration": "",
+    "hours_now": 4954.6,
+    "landings_now": 8155
+  },
+  "message": null
+}
+```
+
+On failure `result` is `false` and `message` holds the field errors (e.g. `{"release_reference": ["The release reference (organisation approval or licence number) is required."]}`).
+
+---
+
+## Duplicate Job
+
+<mark style="color:green;">`POST`</mark> `/maintenance/jobs/duplicate.json`
+
+Copy a job (`Job[id]` in the body) into a new, open job on the same aircraft: same name, dates and settings, without readings, intervals, expiration or signature. Its **pending** work orders are copied too. See [Access control](#access-control). Answers `{result, job, message}` like [Create](#create-job), with the new job's `id`.
+
+---
+
+## Job History
+
+<mark style="color:blue;">`GET`</mark> `/maintenance/jobs/history/{id}.json`
+
+Every recorded change of the job and of its work orders, newest first (up to 200). Another company's job answers `404`.
+
+```json
+[
+  {
+    "JobChange": {
+      "id": "6507",
+      "user_id": "123",
+      "action": "SIGN",
+      "model": "Job",
+      "foreign_key": "325cc0ef-2d93-4b9a-b160-0448b3e3b772",
+      "created": "1795550349",
+      "user_name": "John Doe",
+      "subject_name": null
+    },
+    "User": { "id": "123" }
+  }
+]
+```
+
+`action` is one of `ADD`, `EDIT`, `DELETE`, `START`, `FINISH`, `SIGN`, `INSPECT`; `model` is `Job` or `WorkOrder`. For a work order event `subject_name` is the work order's name. `created` is Unix time.
+
+---
+
+## Fleet Maintenance Status
+
+<mark style="color:blue;">`GET`</mark> `/maintenance/jobs/forecast.json`
+
+Every job of every non-deleted company aircraft, with where its interval stands today: overdue first, then by expiration, then by hours remaining. For the projected date of the next maintenance use [Next maintenance forecast](#next-maintenance-forecast).
+
+```json
+[
+  {
+    "id": "4487fc10-db4a-4428-ade4-7805895efe3b",
+    "name": "50 hour maintenance",
+    "n_id": "1",
+    "aircraft_id": "45",
+    "aircraft_reg": "EC-ABC",
+    "completed": true,
+    "start": 1638993600,
+    "finish": 1639036800,
+    "expiration": 1676456460,
+    "hours_added": 50,
+    "hours_now": 84.65,
+    "landings_added": null,
+    "landings_now": null,
+    "current_hours": 101.78,
+    "current_landings": 249,
+    "due_hours": 134.65,
+    "due_landings": null,
+    "remaining_hours": 32.9,
+    "remaining_landings": null,
+    "overdue": true,
+    "overdue_reasons": ["expiration"]
+  }
+]
+```
+
+Intervals are counted for completed jobs only: `due_hours` = `hours_now` + `hours_added` (likewise for landings), and `remaining_*` subtracts the aircraft's current logbook total. `overdue_reasons` lists `hours`, `landings` and/or `expiration`.
 
 ---
 
@@ -452,7 +584,7 @@ open, so it can be grouped into a different job.
 
 <mark style="color:blue;">`GET`</mark> `/maintenance/jobs/delete/{id}.json`
 
-Delete a maintenance job and all associated work orders. The authenticated user must be a manager or the aircraft's assigned user.
+Delete a maintenance job. The job is hidden from every list but kept on record. The aircraft reports it was clearing are released, so they can be attached to another job. See [Access control](#access-control). A job of another company, or of a retired aircraft, answers `404`.
 
 #### Path Parameters
 
@@ -464,7 +596,9 @@ Delete a maintenance job and all associated work orders. The authenticated user 
 
 ```json
 {
-  "result": true,
+  "result": {
+    "Job": { "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "deleted": 1 }
+  },
   "maintenance": {
     "Job": {
       "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",

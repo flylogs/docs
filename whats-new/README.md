@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[The API reference covers every endpoint your integrations can call](api-reference-update.md)** · API\
+Every API page was checked against the current API: new endpoints, who can call each one, real response shapes, and every page in the menu.\
+[Manual →](../API/README.md)
+
 **[Delay a flight in one step, and see delays in the history](delayed-flights.md)** · Schedule\
 A Delay flight action on the Schedule Review page moves a flight later by the minutes you choose, with a reason, and the change history now marks every delay as Delayed.\
 [Manual →](../schedules/schedule-review-page.md#delaying-a-flight)

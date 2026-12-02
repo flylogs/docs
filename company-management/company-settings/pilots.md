@@ -93,7 +93,7 @@ In a group the worst status wins, and the group is valid until its earliest item
 * The crew readiness chips of the training **Approvals** page.
 * An **email** to the pilot (once per item and validity date) when an item starts to expire, if the user is flagged as a pilot, is active, has a confirmed email address and has alerts enabled.
 
-You can create up to 50 items per company. See the [Currency items API](../../API/reference/currency-items.md) to read and manage them from your own systems.
+You can create up to 50 items per company. See the [Currency items API](../../API/currency-items.md) to read and manage them from your own systems.
 
 ### Documentation compliance
 

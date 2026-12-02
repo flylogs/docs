@@ -1,6 +1,8 @@
 # Inventory Units
 
-Manage individual serialized parts (units) within inventory items. Requires **premium** or **unlimited** subscription plan.
+Manage individual serialized parts (units) within inventory items. Requires the **club**, **premium** or **unlimited** plan: on the free plan every call answers `404`.
+
+**Who can call it:** reading (list, selectables, view) is open to every group except Theory Knowledge Instructor (175), Captain (180), Pilot (190), Student Pilot (200), Cabin Crew (240) and Specialist (245); Auditors (250) can read. Writing (edit, delete, attach, detach) is for Managers (1, 100, 105, 110) and Mechanics (300). Other groups get `403`.
 
 ## List Units
 
@@ -15,7 +17,7 @@ Retrieve a paginated list of inventory units for the company.
 | inventory | string | Filter by inventory item UUID |
 | workorder | string | Filter by work order UUID (empty string returns unassigned units) |
 | aircraft | number | Filter by aircraft ID |
-| status | string | Filter by unit status, e.g. `installed` (see enumerations) |
+| status | string | Filter by unit status, e.g. `installed` (see enumerations). An unknown value is ignored |
 | name | string | Search in part number, name, and serial number |
 | limit | number | Results per page (default 50, max 500) |
 
@@ -50,7 +52,13 @@ Retrieve a paginated list of inventory units for the company.
         "ata_chapter": "37",
         "certification": "EASA Form 1"
       },
-      "Aircraft": { "id": "45", "registration": "EC-ABC" },
+      "Aircraft": {
+        "id": "45",
+        "registration": "EC-ABC",
+        "hours": "4560.50000",
+        "landings": "11290",
+        "log_reference": "1795472580"
+      },
       "InventoryProvider": { "id": "f6a7b8c9-d0e1-2345-fghi-j12345678901", "name": "Aviation Parts Inc." }
     }
   ],
@@ -61,12 +69,39 @@ Retrieve a paginated list of inventory units for the company.
     "prevPage": false,
     "nextPage": false,
     "pageCount": 1,
+    "order": "serial_number asc",
     "limit": 500
   }
 }
 ```
 
+Each `InventoryUnit` carries every unit field (see [View Unit](#view-unit)); the example is trimmed. `Aircraft` carries the aircraft's current logbook totals (`hours` decimal, `landings`, `log_reference` Unix time of the latest logbook entry). When the unit is not on an aircraft, or has no supplier, the `id` and other fields of `Aircraft` / `InventoryProvider` are `null`.
+
 Units are ordered by serial number. The aircraft page in NEO calls this with `aircraft` and `status=installed` to list the installed parts, and computes each unit's life left from the aircraft's current hours and landings (see [Edit Unit](#edit-unit)).
+
+---
+
+## Unit Selectables
+
+<mark style="color:blue;">`GET`</mark> `/maintenance/unit/selectables.json`
+
+The unit status values and their labels, for building forms.
+
+```json
+{
+  "partStatus": {
+    "available": "Available",
+    "ordered": "Ordered",
+    "received": "Received",
+    "installed": "Installed",
+    "removed": "Removed",
+    "overhauled": "Overhauled",
+    "retired": "Retired"
+  }
+}
+```
+
+Only the statuses are returned. The condition values are listed in [Unit Condition](#unit-condition).
 
 ---
 
@@ -74,7 +109,7 @@ Units are ordered by serial number. The aircraft page in NEO calls this with `ai
 
 <mark style="color:blue;">`GET`</mark> `/maintenance/unit/view/{id}.json`
 
-Retrieve full details for a single inventory unit, including change history and associated aircraft.
+Retrieve full details for a single inventory unit, including its part, supplier, work order, change history and aircraft. The object is returned at the top level (no wrapper key). A deleted unit, a unit of a deleted part, or one of another company answers `404`.
 
 #### Path Parameters
 
@@ -86,78 +121,113 @@ Retrieve full details for a single inventory unit, including change history and 
 
 ```json
 {
-  "item": {
-    "InventoryUnit": {
-      "id": "e5f6a7b8-c9d0-1234-efgh-i12345678901",
+  "InventoryUnit": {
+    "id": "e5f6a7b8-c9d0-1234-efgh-i12345678901",
+    "workorder_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+    "inventory_id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
+    "aircraft_id": "45",
+    "base_id": "b1c2d3e4-f5a6-7890-bcde-f12345678901",
+    "deleted": false,
+    "status": "installed",
+    "condition": "SV",
+    "serial_number": "SN-001234",
+    "batch_number": null,
+    "lot_number": null,
+    "certificate_type": "EASA Form 1",
+    "certificate_number": "F1-70017",
+    "certificate_date": "2024-01-10",
+    "supplier_id": "f6a7b8c9-d0e1-2345-fghi-j12345678901",
+    "alternate_part_numbers": null,
+    "installation_date": "2024-01-15",
+    "installed_aircraft_seconds": "16273800",
+    "installed_aircraft_cycles": "11230",
+    "used_seconds": "756000",
+    "used_cycles": "0",
+    "last_inspection_date": "2024-04-25",
+    "next_due_inspection": "2024-10-25",
+    "life_limit_cycles": null,
+    "life_limit_hours": "500.00",
+    "expiration": null,
+    "remarks": null,
+    "created": "1704067200",
+    "modified": "1714003200"
+  },
+  "Inventory": {
+    "id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
+    "deleted": false,
+    "company_id": "c1d2e3f4-a5b6-7890-abcd-ef1234567890",
+    "inventory_provider_id": "f6a7b8c9-d0e1-2345-fghi-j12345678901",
+    "part_number": "CH48110-1",
+    "name": "Oil filter",
+    "mfr_name": "Champion Aerospace",
+    "mfr_model": "CH48110-1",
+    "category": "Engine",
+    "approval_status": "Approved",
+    "certification": "EASA Form 1",
+    "ata_chapter": "79",
+    "dimensions": null,
+    "weight": null,
+    "description": null,
+    "created": "1704067200",
+    "InventoryProvider": { "id": "f6a7b8c9-d0e1-2345-fghi-j12345678901", "name": "Aviation Parts Inc.", "...": "..." }
+  },
+  "Aircraft": {
+    "id": "45",
+    "registration": "EC-ABC",
+    "active": true,
+    "maintenance": "htime",
+    "flight_count": "1200",
+    "aircraft_model_id": "2009",
+    "AircraftModel": {
+      "name": "C172",
+      "aircraft_manufacturer_id": "292",
+      "AircraftManufacturer": { "name": "Cessna" }
+    },
+    "hours": "4560.50000",
+    "landings": "11290",
+    "log_reference": "1795472580"
+  },
+  "WorkOrder": {
+    "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+    "job_id": "325cc0ef-2d93-4b9a-b160-0448b3e3b772",
+    "n_id": "3",
+    "sort_order": "1",
+    "status": "completed",
+    "name": "Replace vacuum pump",
+    "ata": "37",
+    "description": null,
+    "time": "01:30",
+    "user_id": "123",
+    "supervisor_id": null,
+    "signature_id": null,
+    "created": "1714003200"
+  },
+  "InventoryProvider": { "id": "f6a7b8c9-d0e1-2345-fghi-j12345678901", "name": "Aviation Parts Inc." },
+  "Base": { "id": "b1c2d3e4-f5a6-7890-bcde-f12345678901", "name": "Main base", "...": "..." },
+  "InventoryChange": [
+    {
+      "id": "912",
+      "user_id": "123",
+      "action": "INSTALL",
+      "model": "InventoryUnit",
+      "foreign_key": "e5f6a7b8-c9d0-1234-efgh-i12345678901",
       "inventory_id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
       "serial_number": "SN-001234",
-      "alternate_part_numbers": "",
-      "status": "installed",
-      "condition": "SV",
       "aircraft_id": "45",
-      "base_id": "b1c2d3e4-f5a6-7890-bcde-f12345678901",
-      "workorder_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
-      "life_limit_cycles": null,
-      "life_limit_hours": "500.00",
-      "expiration": null,
-      "installation_date": "2024-01-15",
-      "installed_aircraft_seconds": "16273800",
-      "installed_aircraft_cycles": "11230",
-      "used_seconds": "756000",
-      "used_cycles": "0",
-      "last_inspection_date": "2024-04-25",
-      "next_due_inspection": "2024-10-25",
-      "remarks": "",
-      "deleted": false
-    },
-    "Inventory": {
-      "id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
-      "name": "Oil filter",
-      "part_number": "CH48110-1",
-      "InventoryProvider": { ... }
-    },
-    "InventoryChange": [
-      {
-        "action": "INSTALL",
-        "inventory_id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
-        "serial_number": "SN-001234",
-        "aircraft_id": "45",
-        "aircraft_seconds": "16273800",
-        "aircraft_cycles": "11230",
-        "created": "1714003200",
-        "User": {
-          "id": "123",
-          "UserDetail": {
-            "name": "John",
-            "surname": "Doe"
-          }
-        },
-        "Aircraft": {
-          "id": "45",
-          "registration": "EC-ABC"
-        }
-      }
-    ],
-    "Base": {
-      "name": "LEBL"
-    },
-    "WorkOrder": { ... },
-    "Aircraft": {
-      "id": "45",
-      "registration": "EC-ABC",
-      "active": true,
-      "maintenance": true,
-      "flight_count": "1200",
-      "AircraftModel": {
-        "name": "C172",
-        "AircraftManufacturer": {
-          "name": "Cessna"
-        }
+      "aircraft_seconds": "16273800",
+      "aircraft_cycles": "11230",
+      "created": "1714003200",
+      "Aircraft": { "id": "45", "registration": "EC-ABC" },
+      "User": {
+        "id": "123",
+        "UserDetail": { "name": "John", "surname": "Doe" }
       }
     }
-  }
+  ]
 }
 ```
+
+`InventoryProvider` (top level) is the unit's own supplier; `Inventory.InventoryProvider` is the part's. A unit with no work order, aircraft, supplier or base returns those keys with every field `null`. `InventoryChange` lists this unit's history rows (the part's full history is on [View Inventory Part](inventory.md#view-inventory-part)); its `Aircraft` is `[]` when the row is not about an aircraft. `Aircraft.maintenance` is the aircraft's airframe hours clock (see [Aircraft → Clocks](aircraft.md#clocks)).
 
 ---
 
@@ -169,7 +239,7 @@ Create or update an inventory unit, or create several identical units at once.
 
 **Several identical units.** Send `quantity` (1–200) with a new unit (no `InventoryUnit[id]`) to create that many copies with the same details — for parts held in numbers without individual serial numbers, such as spark plugs or oil filters. Each copy is its own unit, so it is fitted, removed and counted one at a time, and each gets its own `ADD` history row. Identical units carry no serial number: `serial_number` is ignored when `quantity` is more than 1. The units are created in one transaction (all or none). A `quantity` outside 1–200, or not a whole number, is rejected with `errors.quantity`. NEO shows such units folded into one "12 identical units" row on the part page.
 
-`InventoryUnit[supplier_id]` must be one of the company's suppliers (404 otherwise).
+`InventoryUnit[supplier_id]` must be one of the company's suppliers (404 otherwise). An `InventoryUnit[id]` that is not a unit of the company answers `404`, and so does an `inventory_id` that is not a live part of the company. A new unit without `inventory_id` answers `400 Missing inventory_id`; on an edit it is taken from the stored unit, so a partial update needs only `id` and the fields to change.
 
 A unit is **installed** when its `status` is `installed` and it has an `aircraft_id`. Saving a unit records its life and its history automatically:
 
@@ -238,7 +308,7 @@ Life used = `used_*` + (aircraft now − `installed_aircraft_*`) while installed
 
 <mark style="color:green;">`POST`</mark> `/maintenance/unit/delete/{id}.json` (or `/maintenance/unit/delete.json` with `id` in the body). GET is refused (405).
 
-Delete an inventory unit. Only user groups 1, 100, 105, 110 and 300 may delete. A unit that is installed on an aircraft or attached to a work order cannot be deleted (400): remove or detach it first. A `DEL` row is written to the part's history with the unit's serial number, and the unit's earlier history is kept.
+Delete an inventory unit. Only user groups 1, 100, 105, 110 and 300 may delete. A unit of another company, or one already deleted, answers `404`. A unit that is installed on an aircraft or attached to a work order cannot be deleted (400): remove or detach it first. A `DEL` row is written to the part's history with the unit's serial number, and the unit's earlier history is kept.
 
 #### Request
 
@@ -295,9 +365,11 @@ Server-stamped fields on the unit (no need to send these):
     }
   },
   "message": "Inventory item updated",
-  "url": ["view", "e5f6a7b8-c9d0-1234-efgh-i12345678901"]
+  "url": { "action": "view", "0": "e5f6a7b8-c9d0-1234-efgh-i12345678901" }
 }
 ```
+
+`item` is the unit as it was before the call (`id`, `serial_number`, `inventory_id`, `aircraft_id`, `workorder_id`, plus `Inventory`). A unit or work order of another company answers `404`; a missing `id` or `workorder`, `400`. `result` is `false` with `"Error saving the inventory item"` when the save is refused.
 
 ---
 
@@ -333,9 +405,11 @@ Server-stamped fields on the unit:
     }
   },
   "message": "Inventory item updated",
-  "url": ["view", "e5f6a7b8-c9d0-1234-efgh-i12345678901"]
+  "url": { "action": "view", "0": "e5f6a7b8-c9d0-1234-efgh-i12345678901" }
 }
 ```
+
+A missing `id` answers `400`; a unit of another company, `404`.
 
 ---
 

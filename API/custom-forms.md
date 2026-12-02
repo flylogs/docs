@@ -9,12 +9,14 @@ plan: api
 
 Company-built forms, their revisions, and the filled copies ("responses"). Every endpoint:
 
-* needs the company's plan to include forms (**Premium** or **Unlimited**) — otherwise `403` *"Custom forms are available on the Premium and Unlimited plans"*;
+* needs the company's plan to include forms (**Premium** or **Unlimited**) — otherwise `403` *"Custom forms are available on the Premium and Unlimited plans"*. Three endpoints that every client asks whatever the plan answer with empty lists instead: `flight_definitions`, `flight_forms` and `for_subject`;
 * is scoped to the caller's company — a record of another company answers `404`, the same as a missing one.
 
-`/manager/custom_forms/*` endpoints require `user_group_id` **1, 100, 105 or 110**. The other endpoints decide per form and per response (see [Access rules](#access-rules)).
+`/manager/custom_forms/*` endpoints require `user_group_id` **1, 100, 105 or 110** (`403` otherwise). The other endpoints decide per form and per response (see [Access rules](#access-rules)). Auditors (250) may only call `mine`, `flight_forms`, `flight_definitions` and `for_subject`; Cabin Crew (240), Specialists (245) and Auditors cannot call `person`.
 
-Business refusals answer `200` with `{"result": false, "code": "<CODE>"}`.
+Business refusals answer `200` with `{"result": false, "code": "<CODE>"}`. Write endpoints accept `POST` (or `PUT`; `DELETE` for the two delete endpoints).
+
+Statuses: a form is `DRAFT` (never published), `PUBLISHED` or `ARCHIVED`. A copy (response) is `REQUESTED`, `DRAFT`, `SUBMITTED`, `SKIPPED` or `WAIVED`. Times in responses (`created`, `modified`, `submitted`, `due`, `published`) are unix seconds.
 
 ---
 
@@ -90,11 +92,13 @@ When every shown unit above a separately signed section is signed (or at once, w
                "counts": { "REQUESTED": 2, "DRAFT": 1, "SUBMITTED": 14 } } ] }
 ```
 
+Every form of the company except deleted ones, by name. `current_revision_number` is `null` until the first publish.
+
 ### View a form
 
 <mark style="color:blue;">`GET`</mark> `/manager/custom_forms/view/{id}.json`
 
-Returns `form`, `groups` (`{"FILL": [], "VIEW": [], "OPEN": []}`), `triggers`, `draft` (unpublished edits or `null`), `current` (the published revision new responses use) and `revisions` (published history: number, labels, `published`, `published_by_name`, `content_hash`).
+Returns `form`, `groups` (`{"FILL": [], "VIEW": [], "OPEN": []}`), `triggers` (`id`, `type`, `mode`, `timing`, `scope`), `draft` (unpublished edits or `null`), `current` (the published revision new responses use) and `revisions` (published history, newest first: `id`, `number`, `label_issue`, `label_revision`, `label_effective`, `published`, `published_by_name`, `content_hash`).
 
 ### Create or update a form
 
@@ -109,7 +113,11 @@ Returns `form`, `groups` (`{"FILL": [], "VIEW": [], "OPEN": []}`), `triggers`, `
 }
 ```
 
-`fill_mode`: `SUBJECT`, `GROUPS`, `SUBJECT_OR_GROUPS`. Groups and triggers are **replaced**. Only `ENROLMENT` triggers are accepted in this release; course ids outside the company are dropped; an empty `training_ids` means every course. Response: `{"result": true, "form_id": "…", "errors": null}`.
+`fill_mode`: `SUBJECT`, `GROUPS`, `SUBJECT_OR_GROUPS`. `fill_seat` (flight forms, see [Flight forms](#flight-forms)): `PIC`, `SIC`, `SUPERVISOR`, `ANY_CREW`. `retention_months`: 1–1200, anything else = no retention period. Groups and triggers are **replaced**; unknown user groups are dropped. A field of `CustomForm` that is not sent keeps its stored value. A new form starts as `DRAFT` with an empty draft revision.
+
+Trigger `type`: `ENROLMENT` (scope `training_ids`), `PREFLIGHT`, `POSTFLIGHT`, `BOOKING` (`flight_type_ids`, `aircraft_ids`), `FIRST_FLIGHT_OF_DAY` (`aircraft_ids`), `SOLO` (`training_ids`). Other types are ignored. `mode`: `MANDATORY` (default) or `SKIPPABLE`. An empty scope list means every course, flight type or aircraft. Ids outside the company are dropped; when **none** of the ids sent for a list belongs to the company, the save is refused with `SCOPE_NOT_FOUND` (below) rather than widened to everything.
+
+Response: `{"result": true, "form_id": "…", "errors": null}`. A validation failure (`name` empty or too long, unknown `fill_mode`) answers `{"result": false, "form_id": null, "errors": {"name": ["A form needs a name"]}}`.
 
 ### Save the draft revision
 
@@ -119,7 +127,9 @@ Returns `form`, `groups` (`{"FILL": [], "VIEW": [], "OPEN": []}`), `triggers`, `
 { "schema": { "sections": [] }, "label_issue": "01", "label_revision": "00", "label_effective": "2026-03-05" }
 ```
 
-Validated before saving; on error nothing is saved and `errors` lists `{"path": "sections.0.fields.2.label", "code": "LABEL_REQUIRED"}`. Codes: `SECTION_TITLE_REQUIRED`, `BAD_KEY`, `DUPLICATE_KEY`, `BAD_TYPE`, `LABEL_REQUIRED`, `CHOICE_NEEDS_OPTIONS`, `CONDITION_SOURCE_MISSING`, `CONDITION_SOURCE_LATER`, `CONDITION_SOURCE_TYPE`, `CONDITION_VALUE_INVALID`, `UNKNOWN_GROUP`, `TOO_LARGE`, `BAD_DATE`.
+Validated before saving; on error nothing is saved and `errors` lists `{"path": "sections.0.fields.2.label", "code": "LABEL_REQUIRED"}`. Codes: `SECTION_TITLE_REQUIRED`, `BAD_KEY`, `DUPLICATE_KEY`, `BAD_TYPE`, `LABEL_REQUIRED`, `CHOICE_NEEDS_OPTIONS`, `CONDITION_SOURCE_MISSING`, `CONDITION_SOURCE_LATER`, `CONDITION_SOURCE_TYPE`, `CONDITION_VALUE_INVALID`, `UNKNOWN_GROUP`, `UNKNOWN_USER`, `SUBJECT_TWICE`, `SUBJECT_CONDITIONAL`, `SUBJECT_SIGNED_SEPARATELY`, `SUBJECT_SIGNS_BEFORE_NAMED`, `TOO_LARGE`, `BAD_DATE` (`label_effective` is not `YYYY-MM-DD`). An empty draft (`NO_SECTIONS`) can be saved; it is refused only at publish.
+
+Response: `{"result": true, "errors": null, "draft": { …revision }}`; on error `{"result": false, "errors": […], "draft": null}`.
 
 ### Publish
 
@@ -129,25 +139,27 @@ The draft becomes the next numbered revision (first = 0) and the form's current 
 
 ### Archive / restore
 
-<mark style="color:green;">`POST`</mark> `/manager/custom_forms/archive/{id}.json` — `{"archived": true}`
+<mark style="color:green;">`POST`</mark> `/manager/custom_forms/archive/{id}.json` — body `{"archived": true}` to archive, `{"archived": false}` to restore
 
-An archived form cannot be started or requested and gates nothing.
+An archived form cannot be started or requested and gates nothing. Restoring puts it back to `PUBLISHED` (or `DRAFT` when it was never published). Response: `{"result": true, "status": "ARCHIVED"}`.
 
 ### Delete
 
 <mark style="color:green;">`POST`</mark> `/manager/custom_forms/delete/{id}.json`
 
-Soft delete; refused with `HAS_RESPONSES` once anyone has a copy.
+Soft delete, which also removes the form's triggers; refused with `HAS_RESPONSES` once anyone has a copy (of any status). Response: `{"result": true, "code": null}`.
 
 ### One revision
 
 <mark style="color:blue;">`GET`</mark> `/manager/custom_forms/revision/{revisionId}.json`
 
+`{"revision": { … }}`: one revision of a form of your company (draft or published), with its `schema` and labels. `404` otherwise.
+
 ### Responses of a form
 
 <mark style="color:blue;">`GET`</mark> `/manager/custom_forms/responses/{formId}.json?status=&q=&page=`
 
-50 per page, newest change first. `q` searches the person's name. Each row: `id`, `status`, `origin`, `subject_user {id, name}`, `subject_label`, `subject_ref`, `answers`, `revision_id`, `created`, `submitted`, `due`, `missing [{key, label}]` (required answers still missing on that copy's own revision), `signatures {unit: {user_id, time}}` (signed units only). Plus `people {user id: name}` for every user a `person` answer names or who signed a unit, `files {upload id: file name}` for the files attached to the listed copies, and `paging {page, limit, count, pageCount}`.
+50 per page, newest change first. `status` filters on one copy status. `q` searches the person's name. Each row: `id`, `status`, `origin`, `subject_user {id, name}`, `subject_label`, `subject_ref`, `answers`, `revision_id`, `created`, `submitted`, `due`, `missing [{key, label}]` (required answers still missing on that copy's own revision), `signatures {unit: {user_id, time}}` (signed units only). Plus `people {user id: name}` for every user a `person` answer names or who signed a unit, `files {upload id: file name}` for the files attached to the listed copies, and `paging {page, limit, count, pageCount}`.
 
 ### Send a form to people
 
@@ -157,7 +169,7 @@ Soft delete; refused with `HAS_RESPONSES` once anyone has a copy.
 { "user_ids": [178, 306], "pilot_group_ids": ["<group id>"], "due": 1793800000, "note": "Please fill in before Friday" }
 ```
 
-One `REQUESTED` copy per active user of the company (pilot groups expanded), each notified. Users who already have an open copy are returned in `skipped`. Refusal: `NOT_PUBLISHED`.
+One `REQUESTED` copy per active user of the company (pilot groups expanded), each notified. `due` (unix seconds) and `note` are optional. Users who already have an open copy are returned in `skipped`. Response: `{"result": true, "code": null, "created": […], "skipped": […]}`. Refusal: `NOT_PUBLISHED`.
 
 ### Waive a mandatory form
 
@@ -167,7 +179,7 @@ One `REQUESTED` copy per active user of the company (pilot groups expanded), eac
 { "subject_model": "Training", "subject_id": "<course id>", "subject_user_id": 178, "reason": "Holds CPL(A), confirmed by HT" }
 ```
 
-Records a `WAIVED` copy, which satisfies the enrolment gate like a submitted one. Refusals: `REASON_REQUIRED`, `NOT_PUBLISHED`.
+Records a `WAIVED` copy, which satisfies the enrolment gate like a submitted one. For a flight form, see [Where they are enforced](#where-they-are-enforced). Response: `{"result": true, "code": null, "response_id": "…"}`. Refusals: `REASON_REQUIRED`, `NOT_PUBLISHED`.
 
 ---
 
@@ -177,9 +189,9 @@ Records a `WAIVED` copy, which satisfies the enrolment gate like a submitted one
 
 <mark style="color:blue;">`GET`</mark> `/custom_forms/mine.json`
 
-`pending` (copies with a unit the caller still has to sign, due first), `available` (forms the caller may open at will), `submitted` (the caller's 50 latest finished copies).
+`pending` (copies with a unit the caller still has to sign, due first), `available` (published forms the caller may open at will: `id`, `name`, `description`), `submitted` (the caller's 50 latest `SUBMITTED` or `WAIVED` copies: about them, started by them, or submitted by them).
 
-Each row: `id`, `form {id, name}`, `status`, `due`, `subject_label`, `created`, `modified`, `submitted`.
+Each `pending` and `submitted` row: `id`, `form {id, name}`, `status`, `due`, `subject_label`, `created`, `modified`, `submitted`.
 
 ### Latest forms (dashboard)
 
@@ -218,7 +230,7 @@ About another person (managers, `user_group_id` ≤ 110, and the form's `FILL` g
 { "subject_model": "User", "subject_user_id": 178 }
 ```
 
-Returns the open copy for that form and subject if there is one, otherwise a new `DRAFT` on the current revision. Response: `{"result": true, …bundle}`.
+Returns the open copy for that form and subject if there is one, otherwise a new `DRAFT` on the current revision. Response: `{"result": true, …bundle}` (the bundle is described under [Read a response](#read-a-response)). Refusal: `NOT_PUBLISHED`. `403` when the caller may not start it, `404` for an unknown subject or a trigger that does not apply to that course.
 
 ### Read a response
 
@@ -253,7 +265,7 @@ The bundle:
 
 <mark style="color:green;">`POST`</mark> `/custom_forms/save/{id}.json` — `{"answers": {…}}`
 
-Only the fields of the caller's unsigned units are written; a field of those units missing from `answers` is cleared. Refusals: `LOCKED`, `NOT_YOURS`, `SIGNED_UNIT_CHANGED`, `PERSON_NOT_ALLOWED` (a `person` value outside the field's list; a value the copy already held is kept even if that user has since left the list).
+Only the fields of the caller's unsigned units are written; a field of those units missing from `answers` is cleared. Response: `{"result": true, …bundle}`. Refusals: `LOCKED` (the copy is no longer `REQUESTED` or `DRAFT`), `NOT_YOURS`, `SIGNED_UNIT_CHANGED`, `PERSON_NOT_ALLOWED` (a `person` value outside the field's list; a value the copy already held is kept even if that user has since left the list), `NOT_SAVED`.
 
 On a copy about a person (`subject_model` `User`), a new value in the `is_subject` field moves the copy to that person (`subject_id`, `subject_user_id`). Allowed only to callers who may start a copy about them (managers and the form's `FILL` groups); anyone else gets `NOT_YOURS`. Copies about a flight, booking or course keep their subject. A copy started about another person, by start or by request, arrives with that field already filled.
 
@@ -265,19 +277,19 @@ On a copy about a person (`subject_model` `User`), a new value in the `is_subjec
 { "unit": "form", "answers": { … }, "password": "<only when the form requires it>" }
 ```
 
-Saves, then signs: the unit must be the caller's, unsigned, shown, and complete. Refusals: `LOCKED`, `NOT_YOURS`, `SIGNED_UNIT_CHANGED`, `UNIT_NOT_SHOWN`, `MISSING` (+ `missing` keys; what was typed is kept). A wrong password answers `400`. When the last unit is signed the copy becomes `SUBMITTED` (`"submitted": true`) and whoever requested it is notified.
+Saves, then signs: the unit must be the caller's, unsigned, shown, and complete. Refusals: `LOCKED`, `NOT_YOURS`, `SIGNED_UNIT_CHANGED`, `UNIT_NOT_SHOWN`, `MISSING` (+ `missing` keys; what was typed is kept). A wrong password answers `400` ("The entered password was not correct"). Response: `{"result": true, "submitted": false, …bundle}`. When the last unit is signed the copy becomes `SUBMITTED` (`"submitted": true`) and whoever requested it is notified.
 
 ### Skip
 
 <mark style="color:green;">`POST`</mark> `/custom_forms/skip/{id}.json`
 
-Only a copy started from a `SKIPPABLE` trigger. Refusal: `NOT_SKIPPABLE`.
+Only a copy started from a `SKIPPABLE` trigger. Response: `{"result": true, …bundle}`. Refusal: `NOT_SKIPPABLE`.
 
 ### Reopen
 
 <mark style="color:green;">`POST`</mark> `/custom_forms/reopen/{id}.json` — `{"reason": "…"}`
 
-`user_group_id ≤ 110`, `SUBMITTED` copies only. Voids every signature, keeps the previous answers in the history, returns the copy to `DRAFT` and notifies its signers and the person concerned. Refusal: `REASON_REQUIRED`.
+`user_group_id ≤ 110`, `SUBMITTED` copies only (`403` otherwise). Voids every signature, keeps the previous answers in the history, returns the copy to `DRAFT` and notifies its signers and the person concerned. Response: `{"result": true, …bundle}`. Refusals: `REASON_REQUIRED`, `NOT_SAVED`.
 
 ### Delete a draft
 
@@ -289,7 +301,7 @@ Deletes a `DRAFT` copy with its signatures, history and files. Allowed for the u
 
 <mark style="color:blue;">`GET`</mark> `/custom_forms/for_subject.json?subject_model=Training&subject_id=<course id>&user_id=<user id>`
 
-`offered`: the course's pre-entry forms still to fill (or skip) for that person that the caller may start — `id`, `name`, `mode`, `trigger_id`, open `response`. `responses`: every copy about that person and course the caller may see.
+`offered`: the course's pre-entry forms still to fill (or skip) for that person that the caller may start — `id`, `name`, `mode`, `trigger_id`, open `response`. `responses`: every copy about that person and course the caller may see, newest first (`id`, `form {id, name}`, `status`, `submitted`). `404` when the course or the person is not found in your company.
 
 ---
 
@@ -299,19 +311,19 @@ Trigger types `PREFLIGHT`, `POSTFLIGHT`, `BOOKING` (scope `flight_type_ids`, `ai
 
 `PRE` triggers carry a `timing`: `DISPATCH` (default) — required by `schedules/flight` and `flights/dispatch` whoever dispatches, and by a new flight saved online; `FLIGHT` — not required at dispatch nor when saving a new flight; the crew fills it on the flight page. `flights/confirm` requires both. `timing` is accepted in `manager_save` triggers (ignored on other types) and returned by `manager_view`, `flight_definitions` and `flight_forms` (`null` on non-`PRE` offers).
 
-A scope id that does not belong to the company (flight type, aircraft, course) makes `manager_save` answer `{"result": false, "errors": {"triggers": [{"path": "triggers.0.scope.aircraft_ids", "code": "SCOPE_NOT_FOUND"}]}}`; nothing is saved. `CustomForm.fill_seat`: `PIC` (default), `SIC`, `SUPERVISOR`, `ANY_CREW`.
+A scope list none of whose ids belongs to the company (flight types, aircraft, courses) makes `manager_save` answer `{"result": false, "form_id": null, "errors": {"triggers": [{"path": "triggers.0.scope.aircraft_ids", "code": "SCOPE_NOT_FOUND"}]}}`; nothing is saved. When some of the ids belong to the company, the others are dropped. `CustomForm.fill_seat`: `PIC` (default), `SIC`, `SUPERVISOR`, `ANY_CREW`.
 
 ### Forms of a flight
 
 <mark style="color:blue;">`GET`</mark> `/custom_forms/flight_forms.json?stage=PRE|POST|BOOK&schedule_id=` · `&flight_id=` · `&token=<uuid>&aircraft_id=&flight_type_id=&date=YYYY-MM-DD&mission_ids[]=`
 
-`offered` (each with `type`, `mode`, `timing`, `trigger_id`, open `response`) and `responses` (this stage's copies) for a booking, a flight, or a flight not saved yet (a client-generated uuid `token`). Staff above `user_group_id` 145 only for flights they crew. `stage=BOOK` needs a `token` (the booking dialog's).
+`offered` (each with `type`, `mode`, `timing`, `trigger_id`, open `response`) and `responses` (this stage's copies: `id`, `form {id, name}`, `status`, `submitted`) for a booking, a flight, or a flight not saved yet (a client-generated uuid `token`). Users above `user_group_id` 150 (Chief Pilot) only for bookings and flights they crew; otherwise `404`. `stage=BOOK` needs a `token` (the booking dialog's); a missing or unknown `stage` answers `400`. `offered` lists only the forms the caller may start (see below).
 
 With `stage=PRE`, add `&timing=DISPATCH` for only the forms asked at dispatch, or `&timing=FLIGHT` for only those the crew fills on the flight page; `responses` is narrowed the same way. Without it, every preflight-stage form.
 
 ### Starting a flight form
 
-`POST /custom_forms/start/{formId}.json` with `subject_model` `Schedule` | `Flight` | `Pending`, `subject_id` (booking id, flight id or token) and the `trigger_id` from `flight_forms`; for `Pending` also `aircraft_id`, `flight_type_id`, `date`, `mission_ids`. Allowed for the seat holder (any crew for `ANY_CREW`), the form's `FILL` groups and managers. Each stage keeps its own copy.
+`POST /custom_forms/start/{formId}.json` with `subject_model` `Schedule` | `Flight` | `Pending`, `subject_id` (booking id, flight id or token) and the `trigger_id` from `flight_forms`; for `Pending` also `aircraft_id`, `flight_type_id`, `date`, `mission_ids`. Allowed for managers and the form's `FILL` groups, and for the seat holder (any crew for `ANY_CREW`) unless the form's `fill_mode` is `GROUPS`: a groups-only flight form is started by its `FILL` groups and managers only, and is not offered to the crew. Each stage keeps its own copy.
 
 ### Offline
 

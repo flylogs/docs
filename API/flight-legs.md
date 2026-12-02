@@ -11,11 +11,11 @@ A **leg** is one sortie inside a flight record: a skydiving lift, a banner or gl
 
 The API never derives flight fields from legs. The NEO flight form does, when someone edits the flight there: an empty off-blocks time takes the first leg's `start_time`, an empty takeoff time the first leg's `takeoff_time`, an empty landing time the last leg's `landing_time` and an empty on-blocks time the last leg's `end_time` (takeoff / landing fall back to start / end on legs without them); a change in the legs' totals sets the flight's block time (sum of `end_time − start_time`) and flight time (sum of `landing_time − takeoff_time`, capped at block time), leaving the four times unchanged; and each leg added with **+ Add leg** counts one landing. If your integration adds legs, send the flight's own times, block time and landings with [Create or Update Flight](flights.md#create-or-update-flight) as well.
 
-Legs are listed as `FlightLeg` (ordered by `sequence`) in the flight's view payload (see [View Flight](flights.md#view-flight)) and in every row of the flight lists `GET /flights/index/…json` and `GET /manager/flights/audit.json`. In the lists each leg carries only `id, flight_id, sequence, start_time, takeoff_time, landing_time, end_time, altitude, altitude_unit, persons, fuel, fuel_start, fuel_end, notes`, and `Aircraft` carries `fuel_tracking` and `fuel_type` for the fuel arithmetic; the uplift unit is the company's `CompanySetting.fuel_uplift_unit`.
+Legs are listed as `FlightLeg` (ordered by `sequence`) in the flight's view payload (see [View Flight](flights.md#view-flight)) and in every row of the flight lists `GET /flights/index/…json` and `POST /manager/flights/audit.json` (see [Flight Audit](flights.md#flight-audit)). In the lists each leg carries only `id, flight_id, sequence, start_time, takeoff_time, landing_time, end_time, altitude, altitude_unit, persons, fuel, fuel_start, fuel_end, notes`, and `Aircraft` carries `fuel_tracking` and `fuel_type` for the fuel arithmetic; the uplift unit is the company's `CompanySetting.fuel_uplift_unit`.
 
 ## Access
 
-Both endpoints check, in this order:
+Both endpoints need the role permission, which every role has except Cabin Crew (240), Specialist (245) and Auditor (250); those get `403 ACL_DENIED`. They then check, in this order:
 
 1. **Plan:** the company's plan must include flight legs. That is every paid plan (Club, Premium, Unlimited) and the 30-day trial. **Not the Free plan** (`code: "plan_blocked"`).
 2. **Flight:** the flight must belong to the caller's company and must not be cancelled or deleted (`code: "not_found"`).
