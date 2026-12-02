@@ -858,7 +858,7 @@ Each result carries an `available` marker:
 * `available: true` — the slot is fully free and can be booked directly.
 * `available: false` — the slot is blocked **only** by a `PENDING` booking (a student booking still waiting for a Flight Instructor). The PENDING record may be auto-canceled later, so the slot is still returned: the frontend shows it in yellow and offers to add it to the watchlist. Slots blocked by a confirmed booking, maintenance, an expired CRS or the user's own schedule are not returned at all.
 
-Cancelled records (`status = CANCELED`, whether cancelled manually or auto-cancelled as `NOT_FLOWN`) are excluded from the search, so their time frame is offered again for new bookings.
+Any booking on the aircraft blocks the slot, `DRAFT` included: a draft is not published to the crew yet, but the slot is planned, so self-booking treats it as booked. Only cancelled records (`status = CANCELED`, whether cancelled manually or auto-cancelled as `NOT_FLOWN`) are excluded from the search, so their time frame is offered again for new bookings. The same rule applies when a self-booking is saved through `/schedules/edit.json` (a draft overlapping it returns `403` "This aircraft is already scheduled on that time frame.") and in `/schedules/watchlist_add.json`. Bookings made by schedule managers can still overlap a `DRAFT`.
 
 Slots are generated inside the operating-hours windows configured for the **aircraft's base** on that date (see [company operating hours](company.md#operating-hours)). A day may hold several windows, and slots are generated per window, so no slot ever spans the closed stretch between two of them. When the base keeps no hours on the requested date the response carries `closed: true` with an empty `results` array — that is "the field is shut that day", which is a different answer from an open day whose slots are all taken.
 
@@ -1048,7 +1048,7 @@ Lists the authenticated user's future slot watchlist entries. When a booking ove
 
 Adds an aircraft + time frame to the authenticated user's watchlist. Only active pilots (`pilot = true`, `active = true`) can watch slots; other users receive `403 Forbidden`. Overlapping entries for the same aircraft are merged.
 
-If no active booking overlaps the requested time frame, the slot is already free: **no record is created** and the response carries `slotAvailable: true` so the client can tell the user to book right away.
+If no booking other than a `CANCELED` one overlaps the requested time frame (a `DRAFT` counts as booked, as in [Find Slots](#find-slots)), the slot is already free: **no record is created** and the response carries `slotAvailable: true` so the client can tell the user to book right away.
 
 #### Body Parameters
 
