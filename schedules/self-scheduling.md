@@ -146,6 +146,8 @@ As a pilot, on my dashboard, I can find a **Schedule a flight** box, see below:
 
 When accessing the scheduling tool, the pilot can see a form called "BOOK A FLIGHT." Only two fields are needed: the desired **date** and the **aircraft**. The aircraft list only shows planes the pilot is entitled to self-schedule — based on the aircraft's **Who can self-schedule** setting and the pilot's **Aircraft Attributions** (see the aircraft setup section above). The system then displays the available slots within the permitted times for that aircraft — pilot availability is no longer checked at this stage.
 
+A slot is offered only when nothing else holds the aircraft at that time. Any booking on the aircraft takes the slot away, **including a draft** the schedulers have not published yet: a draft is not on the pilots' calendar, but the slot is already planned, so self-booking treats it as booked. Only a **canceled** booking gives the slot back. Schedulers working in the [Schedule Manager](schedule-edit-page.md) can still book over a draft.
+
 Slots are colour-coded: **green** slots are fully free and can be booked directly, while **yellow** slots are currently held by a **pending booking** (a student booking still waiting for a Flight Instructor). Yellow slots cannot be booked, but a pending booking may be canceled later — clicking a yellow slot lets the pilot add it to their **watchlist** with a single click, so they are notified the moment it frees up.
 
 <figure><img src="../.gitbook/assets/scheduleSelfSchedule.png" alt=""><figcaption></figcaption></figure>
