@@ -2,7 +2,7 @@
 
 > Role names and `user_group_id` values are listed in [User groups](users.md#user-groups).
 
-Manage the approved maintenance programme of the fleet. Requires **premium** or **unlimited** subscription plan.
+Manage the approved maintenance programme of the fleet. Requires a **club**, **premium** or **unlimited** subscription plan; on any other plan every call answers `404`.
 
 A maintenance plan is an ordered list of **plan actions**. Each action is a job template: a title, a description, a recurrence (flight hours, landings and/or a time period) and its own template work orders. Each action can be linked to zero or more aircraft (many-to-many) — assigning aircraft is optional and can be done later.
 
@@ -12,8 +12,10 @@ Every plan action belongs to a named **maintenance programme** (the parent entit
 
 | Action | Allowed |
 |--------|---------|
-| List / view / suggestions / programmes (`index`, `view`, `for_aircraft`, `assigned`, `programmes`) | Any authenticated company user on a premium/unlimited plan. The Flylogs NEO interface shows maintenance sections to `user_group_id <= 170` (Flight Instructor and above) and `>= 250` |
+| List / view / suggestions / programmes (`index`, `view`, `for_aircraft`, `assigned`, `programmes`) | Every group except Student Pilot (200), Cabin Crew (240) and Specialist (245) |
 | Manage (`edit`, `delete`, `reorder`) | `user_group_id` in **1, 100, 105, 110, 300** (Company Administrators, Operations Managers, Compliance & Safety Managers and Mechanics) |
+
+Other groups get `403`.
 
 All endpoints are company-scoped: plans, programmes and aircraft are matched against the authenticated user's `company_id`.
 
@@ -24,7 +26,7 @@ All endpoints are company-scoped: plans, programmes and aircraft are matched aga
   - `start` is the CRS `expiration` date of the signed job — the date the system expects the next maintenance.
   - If no expiration was given, `start` falls back to the next action's periodicity counted from the signed job's `finish` date.
   - Template work orders of the next action are copied with `status = pending`.
-  - The creation is idempotent: if an open job already exists for the next plan action, nothing is created.
+  - The creation is idempotent: if an open job already exists for the next plan action, or a job for it was created after the signed one, nothing is created.
 - Plan-linked jobs are created with `repeat = NEVER`; the plan cycle replaces the standalone recurring-job clone.
 
 With this in place, the only manual step left in a plan-driven maintenance cycle is the CRS signature by the engineer.
@@ -33,7 +35,7 @@ With this in place, the only manual step left in a plan-driven maintenance cycle
 
 <mark style="color:green;">`POST`</mark> `/maintenance/plans/index.json`
 
-Returns all plan actions of the company, ordered by `sort_order`.
+Returns all plan actions of the company (deleted ones excluded), ordered by `sort_order`, then creation date.
 
 #### Request Body (optional filters)
 
@@ -55,9 +57,10 @@ Returns all plan actions of the company, ordered by `sort_order`.
         "description": "Standard 50 hour check",
         "hours_interval": "50.00",
         "landings_interval": null,
-        "repeat": "NEVER",
+        "repeat": "QUARTER",
         "maintenance_programme_id": "e9f8a7b6-c5d4-3210-fedc-ba9876543210",
         "sort_order": "1",
+        "deleted": false,
         "created": "1778485469",
         "modified": "1778485469"
       },
@@ -77,7 +80,9 @@ Returns all plan actions of the company, ordered by `sort_order`.
           "description": "Drain and refill engine oil",
           "ata": "79",
           "time": "1.50",
-          "sort_order": "1"
+          "sort_order": "1",
+          "created": "1778485469",
+          "modified": "1778485469"
         }
       ]
     }
@@ -85,7 +90,7 @@ Returns all plan actions of the company, ordered by `sort_order`.
 }
 ```
 
-`MaintenanceProgramme` is `null` when the plan action is not grouped under any programme.
+`created` and `modified` are Unix time. `MaintenanceProgramme` is `null` when the plan action is not grouped under any programme (older actions only: a programme is now required).
 
 ---
 
@@ -93,7 +98,7 @@ Returns all plan actions of the company, ordered by `sort_order`.
 
 <mark style="color:blue;">`GET`</mark> `/maintenance/plans/view/{id}.json`
 
-Returns a single plan action with linked aircraft and template work orders.
+Returns a single plan action of the company, in the same shape as one item of `plans` above, without the wrapper. `404` when it does not exist or belongs to another company.
 
 ---
 
@@ -101,7 +106,7 @@ Returns a single plan action with linked aircraft and template work orders.
 
 <mark style="color:green;">`POST`</mark> `/maintenance/plans/edit.json`
 
-Creates a plan action, or edits it when `data[MaintenancePlan][id]` is sent. Restricted to manager groups (see access control above).
+Creates a plan action, or edits it when `data[MaintenancePlan][id]` is sent. Restricted to manager groups (see access control above). A new action goes to the end of the list. A body without `data[MaintenancePlan]` answers `400`; an `id` of another company `404`.
 
 #### Request Body
 
@@ -110,29 +115,31 @@ Creates a plan action, or edits it when `data[MaintenancePlan][id]` is sent. Res
 | data[MaintenancePlan][id] | string | Plan action UUID (edit only) |
 | data[MaintenancePlan][name] | string | **Required.** Action title |
 | data[MaintenancePlan][description] | string | Description |
-| data[MaintenancePlan][hours_interval] | number | Recurrence: every N flight hours |
+| data[MaintenancePlan][hours_interval] | number | Recurrence: every N flight hours (decimal, or `HH:MM`) |
 | data[MaintenancePlan][landings_interval] | number | Recurrence: every N landings |
-| data[MaintenancePlan][repeat] | string | Recurrence period: `NEVER`, `DAY`, `WEEK`, `MONTH`, `QUARTER`, `SEMESTER`, `YEAR` |
+| data[MaintenancePlan][repeat] | string | Recurrence period: `NEVER`, `DAY`, `WEEK`, `MONTH`, `QUARTER`, `SEMESTER`, `YEAR` (case-insensitive) |
 | data[MaintenancePlan][maintenance_programme_id] | string | **Required** (unless `programme_name` is given). Existing company programme UUID. An invalid or other-company id is treated as empty |
 | data[MaintenancePlan][programme_name] | string | Used when `maintenance_programme_id` is empty: creates a new programme with this name (or reuses a same-named company programme) and links the action to it. One of `maintenance_programme_id` / `programme_name` must resolve to a programme, otherwise the save fails with a `maintenance_programme_id` validation error |
-| data[Aircraft][Aircraft][] | array | **Optional.** Aircraft IDs the action applies to. Only company aircraft are accepted; the submitted set replaces the previous links. May be empty/omitted to leave the action unassigned |
+| data[Aircraft][Aircraft][] | array | Aircraft IDs the action applies to. Only non-deleted company aircraft are accepted. The submitted set replaces the previous links **on every save**: an edit without this key leaves the action with no aircraft, so always send the full set. Empty leaves the action unassigned |
 | data[PlanWorkOrder][n][id] | string | Existing template work order UUID (keep/update) |
 | data[PlanWorkOrder][n][name] | string | Template work order name (rows without a name are skipped) |
 | data[PlanWorkOrder][n][description] | string | Template work order description |
 | data[PlanWorkOrder][n][ata] | string | ATA chapter |
 | data[PlanWorkOrder][n][time] | number | Estimated work duration in decimal hours |
 
-Template work orders are synced: submitted rows are saved in the submitted order (`sort_order`), existing rows not submitted are deleted.
+Template work orders are synced when `data[PlanWorkOrder]` is sent: submitted rows are saved in the submitted order (`sort_order`), existing rows not submitted are deleted. Without the key they are left unchanged. `company_id`, `user_id`, `sort_order` and `deleted` cannot be changed through this call.
 
 #### Response
 
 ```json
 {
   "result": true,
-  "plan": { "MaintenancePlan": { "...": "..." }, "Aircraft": [], "PlanWorkOrder": [] },
+  "plan": { "MaintenancePlan": { "...": "..." }, "MaintenanceProgramme": { "...": "..." }, "PlanWorkOrder": [], "Aircraft": [] },
   "message": null
 }
 ```
+
+On failure `result` is `false`, `plan` is `null` and `message` holds the field errors, e.g. `{"maintenance_programme_id": ["A maintenance programme is required"]}` or `{"name": ["Plan action title cannot be empty"]}`.
 
 ---
 
@@ -140,7 +147,14 @@ Template work orders are synced: submitted rows are saved in the submitted order
 
 <mark style="color:blue;">`GET`</mark> `/maintenance/plans/delete/{id}.json`
 
-Soft-deletes a plan action. Existing jobs created from it are kept. Restricted to manager groups.
+Soft-deletes a plan action. Existing jobs created from it are kept. Restricted to manager groups. `404` when the action does not exist or belongs to another company.
+
+```json
+{
+  "result": true,
+  "plan": { "MaintenancePlan": { "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "name": "50h Inspection" } }
+}
+```
 
 ---
 
@@ -154,7 +168,7 @@ Persists the drag-and-drop order of the company plan actions. Restricted to mana
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| order | array | Plan action UUIDs in the desired order |
+| order | array | Plan action UUIDs in the desired order (`400` when missing). Ids of another company are ignored and make `result` `false` |
 
 #### Response
 
@@ -168,7 +182,7 @@ Persists the drag-and-drop order of the company plan actions. Restricted to mana
 
 <mark style="color:blue;">`GET`</mark> `/maintenance/plans/for_aircraft/{aircraftId}.json`
 
-Returns the ordered plan actions linked to one aircraft, plus the suggested next action. Used by the job creation form to suggest jobs from the plan.
+Returns the ordered plan actions linked to one aircraft, plus the suggested next action. Used by the job creation form to suggest jobs from the plan. `400` without a numeric aircraft id; `404` when the aircraft is not an aircraft of the company or was deleted.
 
 #### Response
 
@@ -192,7 +206,7 @@ Returns the ordered plan actions linked to one aircraft, plus the suggested next
 
 <mark style="color:blue;">`GET`</mark> `/maintenance/plans/assigned/{aircraftId}.json`
 
-Returns a light summary of the plan actions assigned to one aircraft — no jobs or scheduling. Used by the aircraft view page to show whether the aircraft is covered by the maintenance programme and to group its actions by programme name.
+Returns a light summary of the plan actions assigned to one aircraft — no jobs or scheduling. Used by the aircraft view page to show whether the aircraft is covered by the maintenance programme and to group its actions by programme name. Same errors as [Plan For Aircraft](#plan-for-aircraft-suggestions).
 
 #### Response
 
@@ -247,4 +261,4 @@ Programmes are created implicitly through the plan-action `edit` endpoint (`prog
 
 ## Job creation from a plan action
 
-`POST /maintenance/jobs/create.json` accepts an optional `data[Job][maintenance_plan_id]`. The plan action must belong to the company **and** be linked to the job's aircraft, otherwise a 404 is returned. On success the plan action's template work orders are copied into the new job with `status = pending`.
+[`POST /maintenance/jobs/create.json`](maintenance-jobs.md#create-job) accepts an optional `data[Job][maintenance_plan_id]`. The plan action must belong to the company **and** be linked to the job's aircraft, otherwise a 404 is returned. On success the plan action's template work orders are copied into the new job with `status = pending`.

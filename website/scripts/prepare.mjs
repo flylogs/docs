@@ -244,4 +244,22 @@ for (const rel of pages) {
   }
 }
 
+// API/reference/ held an older copy of every API page; it was removed in Dec 2026 and its
+// URLs (site and old GitBook space) now point to the matching page in API/.
+const RETIRED_API_REFERENCE = [
+  'aircraft', 'aircraft-reports', 'airports', 'api-keys', 'authentication', 'bases', 'bills', 'company',
+  'currency-items', 'custom-forms', 'documents', 'events', 'flight-legs', 'flights', 'flight-types', 'inventory',
+  'inventory-units', 'maintenance-jobs', 'maintenance-plans', 'manager-users', 'mass-balance', 'messages', 'news',
+  'pilot-groups', 'pilots', 'refuelings', 'reports', 'safety-reports', 'schedules', 'trainings', 'uploads', 'users',
+  'work-orders',
+];
+for (const name of RETIRED_API_REFERENCE) {
+  if (!fs.existsSync(path.join(ROOT, 'API', `${name}.md`))) continue;
+  const to = urlFor(`API/${name}.md`);
+  for (const dir of ['api/reference', 'api-docs/reference']) {
+    writeFile(path.join(PUBLIC, dir, name, 'index.html'), redirectHtml(to));
+    writeFile(path.join(PUBLIC, dir, `${name}.html`), redirectHtml(to));
+  }
+}
+
 console.log(`prepared ${pages.length} pages, ${sidebar.length} sidebar groups`);

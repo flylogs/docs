@@ -4,14 +4,18 @@
 
 Manage aircraft technical reports — defects, informational notes, maintenance actions,
 servicing entries, and **MEL** (Minimum Equipment List) / **CDL** (Configuration Deviation
-List) items. Requires **premium** or **unlimited** subscription plan.
+List) items. Requires a **club**, **premium** or **unlimited** subscription plan; every
+endpoint answers `404` on any other plan.
 
 ## Access control
 
 | Action | Allowed |
 |--------|---------|
-| List / view | Any authenticated company user on a premium/unlimited plan |
-| Create a `DEFECT`, `INFO`, `MAINTENANCE` or `SERVICE` report | Any authenticated company user. When the company setting `aircraft_report_without_flight` is `false`, a report with no `flight_id` is limited to `user_group_id` ≤ 150, 300 and the aircraft's managers; everybody else must send the `flight_id` of a flight of that aircraft, or gets `{"result": false, "message": "Your company files aircraft reports from a logged flight. …"}` |
+| List (`index`) | Every group except Cabin Crew (240) and Specialist (245) |
+| View (`view`), [suggestions](#suggestions), [ATA chapters](#ata-chapters) | Every group |
+| Edit a `DEFECT`, `INFO`, `MAINTENANCE_ACTION` or `SERVICING` report | Every group except Cabin Crew (240), Specialist (245) and Auditor (250), subject to the release rule below |
+| `aircraft_status`, `mel_summary`, `releasers`, [ATA suggestion](#ata-suggestion-for-work-orders) | Every group except Cabin Crew (240), Specialist (245) and Auditor (250); the ATA suggestion is also closed to Captain (180) |
+| Create a `DEFECT`, `INFO`, `MAINTENANCE_ACTION` or `SERVICING` report | Every group. When the company setting `aircraft_report_without_flight` is `false`, a report with no `flight_id` is limited to `user_group_id` ≤ 150, 300 and the aircraft's managers; everybody else must send the `flight_id` of a flight of that aircraft, or gets `{"result": false, "message": "Your company files aircraft reports from a logged flight. …"}` |
 | Create a **MEL** / **CDL** item | `user_group_id` in **1, 100, 105, 110, 300**, or the manager of that aircraft |
 | Edit a MEL/CDL report, `extend`, `delete` | `user_group_id` in **1, 100, 105, 110, 300**, or the manager of the report's aircraft |
 | **Release a grounding** — an edit that leaves an open grounding report no longer grounding (`aircraft_status` → `FLYABLE`, `dispatch_condition` away from `GROUNDED`, or `status` → `CLOSED`) | `user_group_id` in **1, 100, 105, 110, 300**, or the manager of the report's aircraft. Anyone who may file a report may still *ground* an aircraft |
@@ -194,13 +198,13 @@ Retrieve full details for a single aircraft report.
 
 Create a new aircraft report. The authenticated user is automatically set as the reporter and the creation timestamp is set server-side.
 
-After a successful save, an in-app notification is sent to all active company staff (admins, managers, pilots, and mechanics) except the reporter. The notification includes the report title, severity, and aircraft status (FLYABLE / GROUNDED).
+After a successful save, an in-app message is sent to the company's active Company Administrators, Operations Managers, Compliance & Safety Managers, Chief Pilots and Mechanics (`user_group_id` 100, 105, 110, 150, 300), except the reporter. It includes the report title, severity and aircraft status (FLYABLE / GROUNDED), and for a grounding report the upcoming bookings it holds back. When the company has the [technical log](aircraft.md#technical-log), a `DEFECT`, `MEL` or `CDL` report also numbers that day's technical log page of the aircraft.
 
 {% hint style="warning" %}
 **`type` of `MEL` or `CDL` is role-gated.** Creating a report of type `MEL` or `CDL`
 requires `user_group_id` in `(1, 100, 105, 110, 300)` — Flylogs Administrator, Company
 Administrator, Operations Manager, Compliance & Safety Manager, or Mechanic — **or** the
-requesting user must be the pilot the target aircraft is currently assigned to
+requesting user must be one of the target aircraft's managers
 (`Aircraft.ManagerIds`). Anyone else posting `type=MEL` or `type=CDL` gets a `404 Not Found`.
 All other `type` values have no such restriction.
 {% endhint %}
@@ -228,7 +232,7 @@ All other `type` values have no such restriction.
 #### MEL / CDL block (only when `AircraftReport[type]` is `MEL` or `CDL`)
 
 Include a sibling `MelItem` block (and optionally `MelItemLimitation`) in the same request.
-When `type` is `MEL` and `MelItem` fails to save (e.g. missing `category`), the whole
+When `type` is `MEL` or `CDL` and `MelItem` or one of its limitations fails to save (e.g. missing `category`), the whole
 request is rolled back — the `AircraftReport` row is deleted rather than left as a MEL/CDL
 report with no detail row.
 
@@ -384,7 +388,7 @@ Closure is derived from `status`, never taken from the request:
 
 <mark style="color:blue;">`GET`</mark> `/maintenance/aircraft_reports/delete/{id}.json`
 
-Delete an aircraft report.
+Delete an aircraft report, with its MEL/CDL item. Allowed to `user_group_id` 1, 100, 105, 110, 300 and the managers of the report's aircraft; anyone else, or a report of another company, gets `404`.
 
 #### Path Parameters
 
@@ -620,11 +624,11 @@ Nothing is cancelled automatically.
 | Action | Endpoint | `user_group_id` allowed |
 |--------|----------|--------------------------|
 | Raise a MEL or CDL item | `POST create.json` with `type=MEL\|CDL` | `1, 100, 105, 110, 300`, **or** any manager of the aircraft (`Aircraft.ManagerIds`) |
-| Edit a MEL or CDL item | `POST edit/{id}.json` on a `MEL`/`CDL` report | `1, 100, 105, 110, 300` only — the assigned-pilot exception does **not** apply |
-| Extend a MEL or CDL item | `POST extend/{id}.json` | `1, 100, 105, 110, 300` only |
-| Close a MEL or CDL item | `POST edit/{id}.json` with `status=CLOSED` | `1, 100, 105, 110, 300` only (same gate as edit) |
+| Edit a MEL or CDL item | `POST edit/{id}.json` on a `MEL`/`CDL` report | `1, 100, 105, 110, 300`, **or** any manager of the aircraft |
+| Extend a MEL or CDL item | `POST extend/{id}.json` | `1, 100, 105, 110, 300`, **or** any manager of the aircraft |
+| Close a MEL or CDL item | `POST edit/{id}.json` with `status=CLOSED` | Same gate as edit |
 | Be listed/accepted as releaser (`released_by`) | `GET releasers.json`, enforced by `create`/`edit` | `1, 100, 105, 110, 300`, or the requesting user themselves — **never** `user_group_id 200` (Student Pilot) |
-| View reports, an aircraft's MEL/CDL status, or the company-wide summary | `index.json`, `view.json`, `aircraft_status.json`, `mel_summary.json` | Any user of a company on a premium/unlimited plan — no MEL-specific restriction |
+| View reports, an aircraft's MEL/CDL status, or the company-wide summary | `index.json`, `view.json`, `aircraft_status.json`, `mel_summary.json` | No MEL-specific restriction; the group limits in [Access control](#access-control) apply |
 
 `1` = Flylogs Administrator, `100` = Company Administrator, `105` = Operations Manager,
 `110` = Compliance & Safety Manager, `300` = Mechanic, `200` = Student Pilot.

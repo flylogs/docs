@@ -21,6 +21,7 @@ Every endpoint requires a **premium** or **unlimited** company plan. On any othe
 | Auditor: `user_group_id` = 250 | **read-only** | **read-only** | **read-only** | **read-only** |
 | Assigned reviewer or non-anonymous **author** of a report, any group | no | on **that report only**: create a hazard from it, link (not unlink); hazard search (`q`) returns `id`, `idn`, `title` only | no | on that report only: list its actions and propose one (created `open`) |
 | Action owner, any group | no | no | no | own actions only: list, `mine`, mark done |
+| Accountable manager (named in the company settings), any group | no | no | no | read all; create on a management review (see [Audits](audits.md)) |
 | Everyone else | `403` | `403` | `403` | own actions only |
 
 * The rules are enforced in the controllers, object by object (company scope plus the group rules above), not only by the ACL. Every write endpoint rejects auditors with `403` (`Auditors have read-only access.`) before anything else runs.
@@ -51,7 +52,7 @@ Follow-up crew statements (reports with a `parent_id`) and drafts are never coun
 | **State / backlog**: `indicators`, `trend`, `heat_map`, `handling.age_buckets`, `handling.unassigned`, `handling.overdue`, `reviewers[].open`, `reviewers[].overdue`, and the [Items](#items) keys `untracked`, `unmitigated`, `actions_overdue`, `reports_overdue`, `cell`, `age`, `unassigned`, `reviewer` with `metric=open`/`overdue` | unresolved items dated **in or before** `Y` |
 | **Flow**: `handling.by_status`, `handling.median_days_to_assess`, `handling.median_days_to_close`, `reviewers[].assigned`, `reviewers[].closed`, `reviewers[].median_days_to_close`, `emerging`, `custom`, and the Items keys `status`, `assessed`, `closed`, `category`, `custom`, `reviewer` with `metric=assigned`/`closed` | items dated **in** `Y` |
 
-Item dates: a report's event date (`datetime`, stored wall time), a hazard's creation date (company timezone), an action's due date. An item without a date is never counted under a year. For example, an action due `2025-12-15` that is still `open` is in `actions_overdue` for `year=2026`.
+Item dates: a report's event date (`datetime`, stored in UTC, read in the company timezone), a hazard's creation date (company timezone), an action's due date. An item without a date is never counted under a year. For example, an action due `2025-12-15` that is still `open` is in `actions_overdue` for `year=2026`.
 
 ---
 
@@ -284,11 +285,12 @@ Access: managers and auditors.
       "residual_risk_probability": "improbable", "residual_risk_severity": "critical",
       "status": "monitoring", "note": "Fencing installed."
     }
-  ]
+  ],
+  "findings": [ { "id": "…", "number": "AU-2026-001-1", "title": "…", "status": "open" } ]
 }
 ```
 
-`findings` lists the [audit findings](audits.md#finding-links) linked to the hazard (`id`, `number`, `title`, `status`; empty when there are none). `reviews` is the append-only history, newest first. `actions` holds the raw action rows; use [Safety Actions](#safety-actions) for the full shape. `owner_name` and `risk_accepted_by_name` are looked up inside the company (`null` when the user is no longer in it).
+`reports` lists the linked reports that are submitted and not deleted, newest first. `findings` lists the [audit findings](audits.md#finding-links) linked to the hazard (`id`, `number`, `title`, `status`; empty when there are none). `reviews` is the append-only history, newest first. `actions` holds the raw action rows; use [Safety Actions](#safety-actions) for the full shape. `owner_name` and `risk_accepted_by_name` are looked up inside the company (`null` when the user is no longer in it).
 
 ### Create Hazard
 
@@ -355,6 +357,8 @@ The hazard's current values are updated, a snapshot is stored, and `next_review_
 
 An action belongs to a report (`source_model` `SafetyReport`), a hazard (`SafetyHazard`), an audit finding (`AuditFinding`, its corrective actions) or a management review (`ManagementReview`, the actions resulting from the accountable manager's decisions) and has `status` `open`, `done`, `verified` or `cancelled`.
 
+Write bodies may be flat (as below) or wrapped in `SafetyAction`. Times (`done_at`, `verified_at`, `created`, `modified`) are unix seconds. An action whose source has been deleted is left out of every list.
+
 ### Action object
 
 ```json
@@ -384,7 +388,12 @@ An action belongs to a report (`source_model` `SafetyReport`), a hazard (`Safety
 
 <mark style="color:blue;">`GET`</mark> `/safety_actions/index.json`
 
-Returns `{ "actions": [ … ] }`, newest first. Managers, auditors and the company's accountable manager see every action of the company. Everyone else sees only the actions they own, except that the assigned reviewer or non-anonymous author of a report sees **every action on that report** when `source_model=SafetyReport&source_id={reportId}` is given.
+Returns `{ "actions": [ … ] }`, newest first. Managers, auditors and the company's accountable manager see every action of the company. Everyone else sees only the actions they own, except that:
+
+* the assigned reviewer or non-anonymous author of a report sees **every action on that report** when `source_model=SafetyReport&source_id={reportId}` is given;
+* the owner of an audit finding sees every action on that finding when `source_model=AuditFinding&source_id={findingId}` is given.
+
+`owner_name` is returned by this endpoint only (the create, edit and status answers carry `owner_user_id` alone). An unknown `source_model` or a `source_id` that is not a UUID is `400` (`Invalid source.`).
 
 | Parameter | Description |
 |-----------|-------------|
@@ -408,11 +417,11 @@ The response also carries `can_see_all` (boolean): `true` when `index.json` retu
 | `source_model` | **yes** | `SafetyReport`, `SafetyHazard`, `AuditFinding` or `ManagementReview`. |
 | `source_id` | **yes** | UUID of the report, hazard, finding or management review. |
 | `title` | **yes** | Up to 255 characters. |
-| `description` | no | Free text. |
-| `owner_user_id` | no | Active user of the same company; not an auditor. The owner is notified in-app and by email. |
+| `description` | no | Free text, up to 20,000 bytes. |
+| `owner_user_id` | no | Active user of the same company; not an auditor. The owner is notified in-app and by email (not when you assign yourself). |
 | `due_date` | no | `YYYY-MM-DD`. |
 
-Access: managers for every source type; for `SafetyReport` also the report's assigned reviewer or non-anonymous author (a *proposal*); for `AuditFinding` also the finding's owner; for `ManagementReview` also the accountable manager. See [Audits](audits.md#safety-actions-from-findings-and-reviews) for the audit sources. The status is always `open`; completion and verification fields are server-side. Response: `{ "result": true, "action": { … } }`.
+Access: managers for every source type; for `SafetyReport` also the report's assigned reviewer or non-anonymous author (a *proposal*); for `AuditFinding` also the finding's owner; for `ManagementReview` also the accountable manager. See [Audits](audits.md#safety-actions-from-findings-and-reviews) for the audit sources. The status is always `open`; completion and verification fields are server-side. Response: `{ "result": true, "action": { … } }`. On a `closed` or `closed_by_decision` finding only a manager may add an action; the finding owner gets `400` `{ "result": false, "error": "finding_closed", "message": … }`.
 
 ### Edit Action
 
@@ -430,7 +439,7 @@ Managers only. Changes `title`, `description`, `owner_user_id` and `due_date` of
 
 | Move | Who | Requirements |
 |------|-----|--------------|
-| `open` → `done` | the owner, or a manager | optional `note` (stored as the completion note) |
+| `open` → `done` | the owner, or a manager | optional `note` (stored as the completion note, up to 20,000 bytes) |
 | `done` → `verified` | managers; an auditor (250) only on an action of an internal audit finding they raised (`raised_by_user_id` or `created_by`) that is not closed | `effective` (`1`/`0` or `true`/`false`) **and** a `note` |
 | `open` or `done` → `cancelled` | managers | `note` |
 | `done` → `open` (reopen) | managers | none |

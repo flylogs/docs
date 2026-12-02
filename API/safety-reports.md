@@ -114,7 +114,13 @@ Numbering follows the ICAO Doc 9859 probability scale: 5 is the most likely (`Fr
 | ≤ 110 | Compliance & Safety Manager and above | Full access: view all reports, edit any, delete |
 | 111–150 | Human Resources Manager through Chief Pilot | View all reports, edit own reports and reports they are the assigned reviewer of |
 | 250 | Auditor | **Read-only.** Sees every submitted (non-draft) report of the company, like a manager, but cannot create, edit, delete or suggest. The reporter of an anonymous report stays hidden. |
-| > 150 (other than 250) | Flight Instructor and below | View only own reports, reports of flights they crewed, and `published` reports; edit only own reports and reports they are the assigned reviewer of |
+| > 150 (other than 250) | Flight Instructor and below | View only own reports, reports they are the assigned reviewer of, reports of flights they crewed, and `published` reports; edit only own reports and reports they are the assigned reviewer of |
+
+Create, edit and suggest also need a `premium` or `unlimited` plan; on any other plan they answer `400` `Not a premium account`.
+
+{% hint style="info" %}
+**Event time is UTC.** `SafetyReport.datetime` is stored and returned in UTC (`Y-m-d H:i:s`). Show it in the company timezone. Date filters (`from`, `to`, `year`, the months of [Reports by Month](#reports-by-month)) are company calendar days, months and years.
+{% endhint %}
 
 > Regardless of `user_group_id`, a `draft` report is visible **only to its author**. Drafts never appear in another user's list or view, nor in any analytics/stats endpoint.
 
@@ -130,7 +136,7 @@ Numbering follows the ICAO Doc 9859 probability scale: 5 is the most likely (`Fr
 
 <mark style="color:blue;">`GET`</mark> `/safety_reports/index/{flightId}.json`
 
-List safety reports for the company. Only top-level reports (no `parent_id`) are returned. Users with `user_group_id > 150` (Flight Instructor and below, **except auditors**, group 250, who see every submitted report) see only reports where they are the reporter, PIC, SIC, supervisor, or the report is `published`. Results are paginated: default page size 25, maximum 100. Use the `limit` and `page` named parameters to navigate; the response includes a `paginate` object with the total count and page information.
+List safety reports for the company, newest first (by creation). Only top-level reports (no `parent_id`) are returned; their related reports come nested in `ChildSafetyReport`. Users with `user_group_id > 150` (Flight Instructor and below, **except auditors**, group 250, who see every submitted report) see only reports where they are the reporter, the assigned reviewer, PIC, SIC, supervisor or creator of the linked flight, or the report is `published`. Results are paginated: default page size 25, maximum 100. Use the `limit` and `page` named parameters to navigate; the response includes a `paginate` object with the total count and page information.
 
 #### Path Parameters
 
@@ -148,8 +154,9 @@ List safety reports for the company. Only top-level reports (no `parent_id`) are
 | report_category | `report_category:3` | Filter by category ID |
 | severity | `severity:incident` | Filter by severity value |
 | department | `department:2` | Filter by department ID |
-| from | `from:2025-01-01` | Reports on or after this date |
-| to | `to:2025-12-31` | Reports on or before this date |
+| search | `search:bird` | Free text: matches the report title; a number also matches the `idn` exactly. Never widens the visibility rules above |
+| from | `from:2025-01-01` | Event on or after this company calendar day |
+| to | `to:2025-12-31` | Event on or before this company calendar day (inclusive) |
 | excel | `excel:true` | Download as Excel (requires token query param) |
 
 #### Response
@@ -168,7 +175,20 @@ List safety reports for the company. Only top-level reports (no `parent_id`) are
         "datetime": "2025-03-10 09:15:00",
         "location": "LEMD",
         "air_space": "controlled",
-        "flight_phase": "APR"
+        "flight_phase": "APR",
+        "immediate_consequences": "go_around,delay",
+        "reviewer_outcome": "corrective_action",
+        "reviewer_id": "131",
+        "risk_probability": "possible",
+        "risk_severity": "marginal",
+        "mitigated_risk_probability": "improbable",
+        "mitigated_risk_severity": "negligible",
+        "risk_accepted_at": null,
+        "safety_report_department_id": "2"
+      },
+      "Reviewer": {
+        "id": "131",
+        "UserDetail": { "name": "Jane", "surname": "Smith" }
       },
       "Flight": {
         "user_id": "123",
@@ -198,6 +218,7 @@ List safety reports for the company. Only top-level reports (no `parent_id`) are
     "limit": 25
   },
   "status": {
+    "draft":     { "name": "Draft",     "icon": "fa fa-file-pen",           "color": "#64748b" },
     "open":      { "name": "Open",      "icon": "fa fa-envelope-open",      "color": "#ff9900" },
     "reviewed":  { "name": "Reviewed",  "icon": "fa fa-envelope-open-text", "color": "#ffcc00" },
     "closed":    { "name": "Closed",    "icon": "fa fa-envelope",           "color": "#999999" },
@@ -215,9 +236,15 @@ List safety reports for the company. Only top-level reports (no `parent_id`) are
     "INFORMATION": { "name": "Safety Information",  "icon": "fa fa-circle-info", "color": "#1f6ac4" }
   },
   "severities":  { "information": "Information", "incident": "Incident", "accident": "Accident", "hazard": "Hazard" },
-  "statuses":    { "open": "Open", "reviewed": "Reviewed", "closed": "Closed", "published": "Published" }
+  "statuses":    { "draft": "Draft", "open": "Open", "reviewed": "Reviewed", "closed": "Closed", "published": "Published" }
 }
 ```
+
+* `ChildSafetyReport` items carry `id`, `idn`, `name`, `status`, `severity`, `datetime` and their `SafetyReportCategory`.
+* `Reviewer` is empty when no reviewer is assigned.
+* `immediate_consequences` is a comma-separated list (Occurrences only): `no_consequences`, `delay`, `injury`, `aircraft_damage`, `operational_disruption`, `diversion`, `go_around`, `emergency_declared`, `maintenance_required`, `passenger_affected`. Empty string when none.
+* `reviewer_outcome` is the reviewer's conclusion, empty string when not set: `no_further_action`, `information_only`, `monitor`, `risk_register`, `safety_bulletin`, `investigation_required`, `corrective_action`, `preventive_action`, `escalate_authority`.
+* `risk_accepted_at` is unix time, `null` when the risk is not [accepted](safety-assurance.md#accept-risk).
 
 ---
 
@@ -227,7 +254,9 @@ List safety reports for the company. Only top-level reports (no `parent_id`) are
 
 Full details for a single report including flight, aircraft, and reporter.
 
-> `created` and `modified` are unix timestamps (integers, seconds since epoch). `datetime` is a `YYYY-MM-DD HH:MM:SS` string.
+> `created` and `modified` are unix timestamps (integers, seconds since epoch). `datetime` is a `YYYY-MM-DD HH:MM:SS` string in UTC.
+>
+> A draft of another user, a report of another company and a deleted report all answer `404`.
 
 #### Path Parameters
 
@@ -271,7 +300,9 @@ Full details for a single report including flight, aircraft, and reporter.
       "mitigated_risk_probability": "improbable",
       "risk_severity": "marginal",
       "mitigated_risk_severity": "negligible",
-      "anonymous": false,
+      "immediate_consequences": "go_around",
+      "reviewer_id": "131",
+      "reviewer_outcome": "corrective_action",
       "created": 1741608000,
       "modified": 1741617000
     },
@@ -280,6 +311,18 @@ Full details for a single report including flight, aircraft, and reporter.
       "UserDetail": { "name": "John", "surname": "Doe", "id": "123" },
       "UserGroup": { "name": "Pilot" }
     },
+    "Reviewer": {
+      "id": "131",
+      "UserDetail": { "name": "Jane", "surname": "Smith", "id": "131" },
+      "UserGroup": { "name": "Compliance & Safety Manager" }
+    },
+    "User": [
+      {
+        "id": "178",
+        "UserDetail": { "name": "Ann", "surname": "Lee", "id": "178" },
+        "UserGroup": { "name": "Student" }
+      }
+    ],
     "SafetyReportCategory": { "id": "3", "short": "OPS", "name": "Operational" },
     "SafetyReportDepartment": { "id": "2", "name": "Flight Operations - ATO/DTO" },
     "ParentSafetyReport": { "idn": null, "ParentSafetyReport": [] },
@@ -311,9 +354,16 @@ Full details for a single report including flight, aircraft, and reporter.
       "AircraftLog": []
     },
     "ChildSafetyReport": []
-  }
+  },
+  "hazards": [],
+  "risk_acceptance": null,
+  "status": { "open": { "name": "Open", "icon": "fa fa-envelope-open", "color": "#ff9900" } },
+  "severity": { "incident": { "name": "Incident", "icon": "fa fa-exclamation-circle", "color": "#fcd319" } },
+  "flightPhase": { "APR": "Approach" }
 }
 ```
+
+> `report.User` lists the involved individuals named on the report. `Reporter` is empty for an anonymous report. `Reviewer` is empty when no reviewer is assigned. The top-level `status`, `severity` and `flightPhase` maps (trimmed above) are the full lists of [Status](#status), [Severity](#severity) and [Flight Phase](#flight-phase) with their names, icons and colours, as in the list response.
 
 > The response also carries a top-level `hazards` array with the hazards of the [hazard log](safety-assurance.md#hazard-log) this report is linked to (`id`, `idn`, `title` only), and a top-level `risk_acceptance` object when the report's current risk has been [accepted](safety-assurance.md#accept-risk): `{ "by_name": "Jane Doe", "at": 1789000000, "note": "…" }` (`by_name` is looked up inside the company and is `null` when that user is no longer in it; `at` is unix time). `risk_acceptance` is `null` when no acceptance is recorded.
 >
@@ -321,7 +371,7 @@ Full details for a single report including flight, aircraft, and reporter.
 >
 > `allowEdit` is `true` for managers (`user_group_id < 111` — Compliance & Safety Manager and above), the report creator, and the assigned reviewer (`reviewer_id`), provided the report is not deleted.
 >
-> Being crew of the reported flight grants **view** access but not edit: the crew of a flight are the subjects of a report about it, not its owners. (Crew used to be listed as editors here, but only `view` ever applied it — `edit` rejected the save with `You are not authorized to edit this report`. The two now share one rule and the stricter reading won.)
+> Being crew of the reported flight grants **view** access but not edit: the crew of a flight are the subjects of a report about it, not its owners.
 
 > For managers (`user_group_id < 111` — Compliance & Safety Manager and above) the response also carries `report.SafetyReportChange` — the report's change history. The key is **omitted entirely** for every other user; see [Change History](#change-history).
 
@@ -379,7 +429,7 @@ On creation of an `open` report, the system sends notifications to crew members 
 | SafetyReport.status | string | No | `open` (default — files the report) or `draft` (saves it privately, no `idn`, no notifications) |
 | SafetyReport.type | string | No | ICAO Annex 19 classification: `OCCURRENCE` (default) or `INFORMATION` |
 | SafetyReport.severity | string | No | Only for `type` = `INFORMATION`: `information` (default) or `hazard`. Ignored for Occurrences (derived from damages). |
-| SafetyReport.datetime | string | Yes | Event date/time (ISO 8601) |
+| SafetyReport.datetime | string | Yes | Event date/time. ISO 8601 with a zone (`2026-11-16T09:49:00Z`) is converted to UTC; a value without a zone (`2026-11-16 10:49`) is read as company local time. `SafetyReport.date` is accepted as an alias |
 | SafetyReport.location | string | Yes | Event location (ICAO or free text) |
 | SafetyReport.events | string | Yes | Description of what happened |
 | SafetyReport.flight_phase | string | Yes | Flight phase code (see enumerations) |
@@ -392,6 +442,7 @@ On creation of an `open` report, the system sends notifications to crew members 
 | SafetyReport.damages | string | No | Aircraft damages (see enumerations) |
 | SafetyReport.personal_damages | string | No | Personal damages (see enumerations) |
 | SafetyReport.air_space | string | No | `controlled` or `uncontrolled` |
+| SafetyReport.immediate_consequences | string | No | Occurrences: comma-separated list of consequence codes (see [List](#list-safety-reports)) |
 | SafetyReport.actions | string | No | Immediate actions taken |
 | SafetyReport.result | string | No | Outcome |
 | SafetyReport.corrective_measures | string | No | Corrective measures |
@@ -400,8 +451,11 @@ On creation of an `open` report, the system sends notifications to crew members 
 | SafetyReport.risk_severity | string | No | Risk severity key (see enumerations) |
 | SafetyReport.mitigated_risk_probability | string | No | Mitigated probability key |
 | SafetyReport.mitigated_risk_severity | string | No | Mitigated severity key |
-| SafetyReport.Aircraft | array | No | Array of `{"id": "..."}` objects for linked aircraft (HABTM) |
-| SafetyReport.crew | array | No | Array of user IDs to notify and request related reports from |
+| SafetyReport.crew | array | No | User IDs asked to file their own related report (top-level reports only) |
+| User | array | No | Top level, beside `SafetyReport` (`data[User][]`): user IDs of the involved individuals. Each one is notified |
+| Aircraft | array | No | Top level (`data[Aircraft][]`): IDs of the aircraft involved |
+
+Any other top-level key is dropped before the save.
 
 #### Severity derivation
 
@@ -419,19 +473,25 @@ Severity is determined by `type`:
 
 #### Response
 
+The saved report itself, not wrapped in a key: every `SafetyReport` column plus the linked aircraft (`id`, `registration`).
+
 ```json
 {
-  "report": {
-    "SafetyReport": {
-      "id": "151",
-      "idn": "2025/00043",
-      "status": "open",
-      "severity": "information"
-    },
-    "Aircraft": []
-  }
+  "SafetyReport": {
+    "id": "6a1f0c2e-3b7d-4c1e-9f0a-2d5b8e4c7a10",
+    "idn": "2025/00043",
+    "status": "open",
+    "type": "INFORMATION",
+    "severity": "information",
+    "datetime": "2025-03-10 08:15:00"
+  },
+  "Aircraft": [
+    { "id": "45", "registration": "EC-ABC" }
+  ]
 }
 ```
+
+A rejected save answers `400` with `{"result": false, "message": "The safety report could not be saved. …", "errors": {…}}`; `message` lists the validation errors.
 
 ---
 
@@ -443,13 +503,23 @@ Severity is determined by `type`:
 
 Update an existing safety report. The `id` can also be supplied in the request body as `SafetyReport.id`.
 
-Edit permission follows the same rules as `allowEdit` in the view endpoint — the two are decided by the same code, so a report the view endpoint reports as editable can always be saved. If the editing user is not the original report creator, the `events` and `actions` fields are protected and cannot be changed.
+Edit permission follows the same rules as `allowEdit` in the view endpoint — the two are decided by the same code, so a report the view endpoint reports as editable can always be saved. Anyone else gets `400` `You are not authorized to edit this report`.
 
-**Event date/time.** As on create, `date` is accepted as an alias for `datetime` — post either. (Before this was fixed, `edit` accepted `date` and silently discarded it, so the event time could not be changed from the edit form.)
+**What each editor may change.** Fields outside the caller's set are dropped silently; the rest of the save goes through.
 
-**Immutable columns.** `user_id`, `company_id`, `idn`, `created`, `deleted` and `reported` are stripped from the request before the save. The reporter is fixed when the report is filed and no edit can move it — including the anonymity choice, which is a create-time decision. Posting any of these fields is not an error; they are silently ignored.
+| Editor | May change |
+|--------|------------|
+| Manager (`user_group_id < 111`) | Every field, including `reviewer_id` (only managers assign the reviewer) and `status`. `events` stays the reporter's own: a manager who is not the reporter cannot change it |
+| Assigned reviewer (not a manager) | Only `actions`, `result`, `status`, `corrective_measures`, `reviewer_outcome` and the four risk fields. No involved individuals or aircraft |
+| Reporter (neither of the above) | The report fields, involved individuals and aircraft. Not the risk fields, `corrective_measures`, `result`, `reviewer_outcome` or `status` (except submitting their own draft, see below) |
 
-On save of a non-draft report, managers and the report owner are notified. If the status changed, the notification includes the old and new status.
+**Risk acceptance.** Changing any of the four risk fields clears a recorded [risk acceptance](safety-assurance.md#accept-risk).
+
+**Event date/time.** As on create, `date` is accepted as an alias for `datetime` — post either, with the same timezone rules. A value without a zone that equals the stored one to the minute is kept as it is.
+
+**Immutable columns.** `user_id`, `company_id`, `idn`, `created`, `deleted`, `reported`, `assessed_at`, `closed_at`, `reviewer_assigned_at`, `risk_accepted_by`, `risk_accepted_at` and `risk_acceptance_note` are stripped from the request before the save. The reporter is fixed when the report is filed and no edit can move it — including the anonymity choice, which is a create-time decision. Posting any of these fields is not an error; they are silently ignored.
+
+On save of a non-draft report, managers and the report owner are notified. If the status changed, the notification includes the old and new status. Newly added involved individuals and a newly assigned reviewer are notified too.
 
 **Submitting a draft (`draft → open`).** The draft's author may promote their own draft to `open` by posting `status=open`. On this transition the report is assigned its `idn` and the same "new safety report" notifications a direct creation sends are fired **once**. Editing a draft that stays a draft, or any change to a draft, remains silent. A non-manager can only make the `draft → open` transition on their **own** draft; managers are unrestricted.
 
@@ -477,9 +547,12 @@ Values that are not valid ECCAIRS ids/codes are silently stored as `null`. `safe
 ```json
 {
   "result": true,
-  "message": "The safety report has been saved."
+  "message": "The safety report has been saved.",
+  "errors": []
 }
 ```
+
+A rejected save answers `400` with `result: false`, a `message` that lists the validation errors, and `errors`.
 
 ---
 
@@ -643,7 +716,7 @@ Each field is `null` when there is nothing to suggest (description under 40 char
 
 <mark style="color:red;">`GET`</mark> `/safety_reports/delete/{id}.json`
 
-Soft-delete a safety report and all its child reports (sets `deleted = true`). Restricted to managers (`user_group_id ≤ 110` — Compliance & Safety Manager and above). The deletion is appended to the [change history](#change-history) of the report **and of every child** it cascades to.
+Soft-delete a safety report and all its child reports (sets `deleted = true`). Restricted to managers (`user_group_id ≤ 110` — Compliance & Safety Manager and above); anyone else gets `404` `Action not allowed`, auditors `403`. The deletion is appended to the [change history](#change-history) of the report **and of every child** it cascades to.
 
 #### Path Parameters
 
@@ -710,7 +783,7 @@ Returns reference data for building statistics views: status, severity, flight p
 
 <mark style="color:blue;">`GET`</mark> `/safety_reports/reports_by_month/{months}.json`
 
-Report counts per month, broken down by severity. Default: last 6 months.
+Report counts per company calendar month, broken down by severity, oldest month first. The current month is included, so `months` = 6 returns 7 entries. Drafts are not counted. The response is a bare array, not wrapped in a key.
 
 #### Path Parameters
 
@@ -721,18 +794,16 @@ Report counts per month, broken down by severity. Default: last 6 months.
 #### Response
 
 ```json
-{
-  "data": [
-    {
-      "timestamp": "2025 Jan",
-      "total": 12,
-      "accidents": 1,
-      "incidents": 4,
-      "inforepos": 6,
-      "hazards": 1
-    }
-  ]
-}
+[
+  {
+    "timestamp": "2025 Jan",
+    "total": 12,
+    "accidents": 1,
+    "incidents": 4,
+    "inforepos": 6,
+    "hazards": 1
+  }
+]
 ```
 
 ---
@@ -743,7 +814,11 @@ Report counts per month, broken down by severity. Default: last 6 months.
 
 <mark style="color:blue;">`GET`</mark> `/safety_reports/reports_by_flight_type/year:{year}.json`
 
-Report counts grouped by flight type.
+Report counts grouped by flight type. Reports without a flight type are excluded.
+
+{% hint style="info" %}
+All the "Reports by …" endpoints leave drafts out. `year` is a company calendar year of the event date. In the category, severity and flight-phase answers `color` is a random colour, different on each call; only flight types carry a stored colour.
+{% endhint %}
 
 #### Named Parameters
 
@@ -879,7 +954,7 @@ Report counts grouped by department. Reports with no department assigned are exc
 
 <mark style="color:blue;">`GET`</mark> `/safety_reports/form_options.json`
 
-Returns the departments available **to the authenticated user's company**, with their categories nested, in a single payload. This is the single source for the safety-report create form's dropdowns: a client caches the whole department/category tree in one request — used by the neo app at login so the form works **offline**.
+Returns the departments available **to the authenticated user's company**, with their categories nested, in a single payload, both sorted by name. No login is required; without a session the full list is returned. This is the single source for the safety-report create form's dropdowns: a client caches the whole department/category tree in one request — used by the neo app at login so the form works **offline**.
 
 **Filtered by company type.** `safety_report_department` is one global taxonomy shared by every company, so the list is narrowed here against `companies.type`:
 
@@ -896,18 +971,18 @@ The filter is on the offered list only: it never rejects a `safety_report_depart
 {
   "departments": [
     {
-      "id": "12",
-      "name": "Flight Operations",
+      "id": "2",
+      "name": "Flight Operations - ATO/DTO",
       "categories": [
-        { "id": "131", "name": "Hazard Report" },
-        { "id": "133", "name": "Near Miss" }
+        { "id": "131", "name": "Bird strike" },
+        { "id": "133", "name": "Runway excursion" }
       ]
     },
     {
-      "id": "13",
-      "name": "Maintenance",
+      "id": "4",
+      "name": "Maintenance & Engineering - CAMO",
       "categories": [
-        { "id": "142", "name": "Equipment Failure" }
+        { "id": "142", "name": "Equipment failure" }
       ]
     }
   ]
@@ -920,7 +995,7 @@ The filter is on the offered list only: it never rejects a `safety_report_depart
 
 Builds an ECCAIRS Aviation 5.1.0.0 (RIT) `.e5x` package for a report. Used by the neo "Download E5X (ECCAIRS)" button. The XML is validated against the official XSD; a file that fails validation is never returned.
 
-**Access:** `user_group_id` < 111, or the report's assigned reviewer (`reviewer_id`). **Auditors (250) never**, drafts and deleted reports excluded. A session whose `user_group_id` is missing or not a positive integer is refused (fail closed). No plan gating. The caller must also pass the ACL (`SafetyReports/e5x`, `SafetyReports/eccairs_options`), which needs the V5 `aco_sync`. Served by the V5 API only.
+**Access:** `user_group_id` < 111, or the report's assigned reviewer (`reviewer_id`). **Auditors (250) never**, drafts and deleted reports excluded. A session whose `user_group_id` is missing or not a positive integer is refused (fail closed). No plan gating. The caller's group must also be granted `SafetyReports/e5x` and `SafetyReports/eccairs_options`.
 
 ### What is mapped
 

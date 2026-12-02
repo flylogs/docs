@@ -1,6 +1,16 @@
 # Inventory
 
-Manage maintenance inventory parts, units, and providers. Requires **premium**, **unlimited**, or **club** subscription plan.
+Manage maintenance inventory parts, units, and suppliers. Requires the **club**, **premium** or **unlimited** plan: on the free plan every call answers `404`.
+
+**Who can call it:**
+
+| Endpoints | `user_group_id` |
+|-----------|-----------------|
+| Read: available, index, view, suppliers | Every group except Theory Knowledge Instructor (175), Captain (180), Pilot (190), Student Pilot (200), Cabin Crew (240) and Specialist (245). Auditors (250) can read. |
+| Selectables | As read, without Auditors (250). |
+| Write: edit, delete, supplier create / edit / delete | Managers (1, 100, 105, 110) and Mechanics (300). |
+
+Other groups get `403`. Units are documented in [Inventory Units](inventory-units.md).
 
 ## Available Items (dropdown selector)
 
@@ -8,7 +18,7 @@ Manage maintenance inventory parts, units, and providers. Requires **premium**, 
 
 Returns a flat list of inventory items that have **at least one `InventoryUnit` not yet assigned to a work order** (i.e. `inventory_units.workorder_id IS NULL`). Intended for populating dropdown selectors when picking parts to add to a work order — items whose units are all already attached to some work order are omitted.
 
-Scoped to the authenticated user's company. No request body, no pagination.
+Scoped to the authenticated user's company. Deleted parts are left out. No request body, no pagination.
 
 #### Response
 
@@ -54,16 +64,25 @@ Retrieve every inventory part for the company, ordered by part number. The list 
     {
       "Inventory": {
         "id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
+        "deleted": false,
         "company_id": "c1d2e3f4-a5b6-7890-abcd-ef1234567890",
+        "inventory_provider_id": "f6a7b8c9-d0e1-2345-fghi-j12345678901",
         "part_number": "CH48110-1",
         "name": "Oil filter",
         "mfr_name": "Champion Aerospace",
+        "mfr_model": "CH48110-1",
         "category": "Engine",
         "approval_status": "Approved",
         "certification": "EASA Form 1",
         "ata_chapter": "79",
+        "dimensions": "4x3x3",
+        "weight": "0.55",
         "description": "Standard oil filter for Lycoming engines.",
-        "deleted": false
+        "created": "1780531200"
+      },
+      "InventoryProvider": {
+        "id": "f6a7b8c9-d0e1-2345-fghi-j12345678901",
+        "name": "Aviation Parts Inc."
       },
       "InventoryUnit": [
         {
@@ -71,13 +90,10 @@ Retrieve every inventory part for the company, ordered by part number. The list 
           "aircraft_id": "45",
           "status": "installed",
           "base_id": "b1c2d3e4-f5a6-7890-abcd-ef1234567890",
+          "inventory_id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
           "Base": { "id": "b1c2d3e4-f5a6-7890-abcd-ef1234567890", "name": "Main base" }
         }
-      ],
-      "InventoryProvider": {
-        "id": "f6a7b8c9-d0e1-2345-fghi-j12345678901",
-        "name": "Aviation Parts Inc."
-      }
+      ]
     }
   ],
   "paginate": {
@@ -87,6 +103,7 @@ Retrieve every inventory part for the company, ordered by part number. The list 
     "prevPage": false,
     "nextPage": false,
     "pageCount": 1,
+    "order": "part_number asc",
     "limit": 10000
   }
 }
@@ -94,7 +111,7 @@ Retrieve every inventory part for the company, ordered by part number. The list 
 
 `InventoryUnit` lists the item's units that have not been deleted. The NEO list shows three counts from it: **Units** (all units), **Installed** (`status` = `installed`) and **Available** (`status` = `available`). Units in any other status (`ordered`, `received`, `removed`, `overhauled`, `retired`…) count towards Units only.
 
-Each unit's `Base` is where the unit is kept. NEO's stock schedule export (Excel / PDF, built in the browser from this response) shows it as **Stock location**: the available units per base, e.g. `Main base (12)`. `InventoryProvider` is the part's supplier (`null` when none).
+Each unit's `Base` is where the unit is kept. NEO's stock schedule export (Excel / PDF, built in the browser from this response) shows it as **Stock location**: the available units per base, e.g. `Main base (12)`. `InventoryProvider` is the part's supplier; when the part has none, its `id` and `name` are `null`. `created` is Unix time.
 
 `certification` is the release document the part comes with (`EASA Form 1`, `FAA 8130-3`, `JAA Form 1`, `TCCA Form 24-0078`, `ANAC SEGVOO 003`, `Certificate of Conformity`, `Other`), or `null`. The same values are accepted for `InventoryUnit.certificate_type`. NEO labels `description` as **Notes**.
 
@@ -104,7 +121,7 @@ Each unit's `Base` is where the unit is kept. NEO's stock schedule export (Excel
 
 <mark style="color:blue;">`GET`</mark> `/maintenance/inventory/selectables.json`
 
-Retrieve available status, category and certification values for building forms.
+Retrieve the approval status, category and certification values for building forms. Each object maps a value to its label.
 
 #### Response
 
@@ -117,7 +134,7 @@ Retrieve available status, category and certification values for building forms.
     "Quarantined": "Quarantined",
     "Certified": "Certified",
     "Non-certified": "Non-certified",
-    "Under-review": "Under review",
+    "Under review": "Under review",
     "Expired": "Expired",
     "Unapproved": "Unapproved"
   },
@@ -156,13 +173,15 @@ Retrieve available status, category and certification values for building forms.
 }
 ```
 
+In `status` the keys are the labels. The stored value of "Under review" is `Under-review`: send that in `Inventory[approval_status]` and in the `status` filter of [List Inventory](#list-inventory). See [Approval Status](#approval-status).
+
 ---
 
 ## View Inventory Part
 
 <mark style="color:blue;">`GET`</mark> `/maintenance/inventory/view/{id}.json`
 
-Retrieve full details for a single inventory part, including units, providers, and change history.
+Retrieve full details for a single inventory part, including its supplier, units (each with its own supplier and aircraft) and change history. The object is returned at the top level (no wrapper key). A deleted part, or one of another company, answers `404`.
 
 `InventoryChange` is the history of the part **and of its units** (added `ADD`, edited `CNG`, deleted `DEL`, `INSTALL`, `REMOVE`), newest first, up to 500 rows. `model` tells whether a row is about the part (`Inventory`) or a unit (`InventoryUnit`, with its `serial_number` kept even after the unit is deleted). `INSTALL`/`REMOVE` rows carry the aircraft and its airframe time (`aircraft_seconds`, whole seconds) and landings at that moment.
 
@@ -178,83 +197,115 @@ Each unit's `Aircraft` carries its current `hours` (decimal) and `landings`, so 
 
 ```json
 {
-  "inventory": {
-    "Inventory": {
-      "id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
-      "company_id": "c1d2e3f4-a5b6-7890-abcd-ef1234567890",
-      "part_number": "CH48110-1",
-      "name": "Oil filter",
-      "mfr_name": "Champion Aerospace",
-      "category": "Engine",
-      "approval_status": "Approved",
-      "description": "Standard oil filter for Lycoming engines."
-    },
-    "InventoryProvider": {
-      "id": "f6a7b8c9-d0e1-2345-fghi-j12345678901",
-      "name": "Aviation Parts Inc.",
-      "email": "parts@example.com",
-      "phone": "+1234567890"
-    },
-    "InventoryChange": [
-      {
-        "id": "912",
-        "model": "InventoryUnit",
-        "foreign_key": "e5f6a7b8-c9d0-1234-efgh-i12345678901",
-        "inventory_id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
-        "serial_number": "SN-001234",
-        "action": "INSTALL",
-        "aircraft_id": "45",
-        "aircraft_seconds": "16273800",
-        "aircraft_cycles": "11230",
-        "created": "1714003200",
-        "Aircraft": { "id": "45", "registration": "EC-ABC" },
-        "User": {
-          "id": "123",
-          "UserDetail": {
-            "name": "John",
-            "surname": "Doe"
-          }
-        }
-      }
-    ],
-    "InventoryUnit": [
-      {
-        "id": "e5f6a7b8-c9d0-1234-efgh-i12345678901",
-        "serial_number": "SN-001234",
-        "status": "installed",
-        "condition": "SV",
-        "Base": {
-          "name": "LEBL"
+  "Inventory": {
+    "id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
+    "deleted": false,
+    "company_id": "c1d2e3f4-a5b6-7890-abcd-ef1234567890",
+    "inventory_provider_id": "f6a7b8c9-d0e1-2345-fghi-j12345678901",
+    "part_number": "CH48110-1",
+    "name": "Oil filter",
+    "mfr_name": "Champion Aerospace",
+    "mfr_model": "CH48110-1",
+    "category": "Engine",
+    "approval_status": "Approved",
+    "certification": "EASA Form 1",
+    "ata_chapter": "79",
+    "dimensions": "4x3x3",
+    "weight": "0.55",
+    "description": "Standard oil filter for Lycoming engines.",
+    "created": "1780531200"
+  },
+  "InventoryProvider": {
+    "id": "f6a7b8c9-d0e1-2345-fghi-j12345678901",
+    "company_id": "c1d2e3f4-a5b6-7890-abcd-ef1234567890",
+    "name": "Aviation Parts Inc.",
+    "contact_name": "Jane Doe",
+    "email": "parts@example.com",
+    "phone": "+1234567890",
+    "address": "Hangar 3, Main Airport",
+    "website": "www.example.com",
+    "vat": "IE1234567X",
+    "account_number": "FL-0042",
+    "notes": null,
+    "deleted": false,
+    "created": "1793025958",
+    "modified": "1793025958"
+  },
+  "InventoryUnit": [
+    {
+      "id": "e5f6a7b8-c9d0-1234-efgh-i12345678901",
+      "workorder_id": null,
+      "inventory_id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
+      "aircraft_id": "45",
+      "base_id": "b1c2d3e4-f5a6-7890-abcd-ef1234567890",
+      "deleted": false,
+      "status": "installed",
+      "condition": "SV",
+      "serial_number": "SN-001234",
+      "batch_number": null,
+      "lot_number": null,
+      "certificate_type": "EASA Form 1",
+      "certificate_number": "F1-70017",
+      "certificate_date": "2026-01-10",
+      "supplier_id": "f6a7b8c9-d0e1-2345-fghi-j12345678901",
+      "alternate_part_numbers": null,
+      "installation_date": "2026-01-15",
+      "installed_aircraft_seconds": "16273800",
+      "installed_aircraft_cycles": "11230",
+      "used_seconds": "0",
+      "used_cycles": "0",
+      "last_inspection_date": "2026-01-15",
+      "next_due_inspection": null,
+      "life_limit_cycles": null,
+      "life_limit_hours": "500.00",
+      "expiration": null,
+      "remarks": null,
+      "created": "1780531200",
+      "modified": "1780531200",
+      "Base": { "name": "Main base" },
+      "InventoryProvider": {
+        "id": "f6a7b8c9-d0e1-2345-fghi-j12345678901",
+        "name": "Aviation Parts Inc."
+      },
+      "Aircraft": {
+        "id": "45",
+        "registration": "EC-ABC",
+        "active": true,
+        "maintenance": "htime",
+        "flight_count": "1200",
+        "AircraftModel": {
+          "name": "C172",
+          "AircraftManufacturer": { "name": "Cessna" }
         },
-        "InventoryProvider": {
-          "id": "f6a7b8c9-d0e1-2345-fghi-j12345678901",
-          "name": "Aviation Parts Inc."
-        },
-        "life_limit_hours": "500.00",
-        "installed_aircraft_seconds": "16273800",
-        "installed_aircraft_cycles": "11230",
-        "used_seconds": "0",
-        "used_cycles": "0",
-        "Aircraft": {
-          "id": "45",
-          "registration": "EC-ABC",
-          "active": true,
-          "maintenance": true,
-          "flight_count": "1200",
-          "hours": "4560.50000",
-          "landings": "11290",
-          "AircraftModel": {
-            "name": "C172",
-            "AircraftManufacturer": {
-              "name": "Cessna"
-            }
-          }
-        }
+        "hours": "4560.50000",
+        "landings": "11290"
       }
-    ]
-  }
+    }
+  ],
+  "InventoryChange": [
+    {
+      "id": "912",
+      "user_id": "123",
+      "action": "INSTALL",
+      "model": "InventoryUnit",
+      "foreign_key": "e5f6a7b8-c9d0-1234-efgh-i12345678901",
+      "inventory_id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
+      "serial_number": "SN-001234",
+      "aircraft_id": "45",
+      "aircraft_seconds": "16273800",
+      "aircraft_cycles": "11230",
+      "created": "1714003200",
+      "User": {
+        "id": "123",
+        "UserDetail": { "name": "John", "surname": "Doe" }
+      },
+      "Aircraft": { "id": "45", "registration": "EC-ABC" }
+    }
+  ]
 }
 ```
+
+A part with no supplier returns `InventoryProvider` with every field `null`. A unit that is not on an aircraft, or has no supplier, returns an empty array (`[]`) for `Aircraft` or `InventoryProvider`. `Aircraft.maintenance` is the aircraft's airframe hours clock (`btime`, `ftime`, `ttime`, `htime`, see [Aircraft → Clocks](aircraft.md#clocks)). `InventoryChange[].Aircraft` is `null` when the row is not about an aircraft.
 
 ---
 
@@ -262,7 +313,11 @@ Each unit's `Aircraft` carries its current `hours` (decimal) and `landings`, so 
 
 <mark style="color:green;">`POST`</mark> `/maintenance/inventory/edit.json`
 
-Create or update an inventory part. When creating, an initial inventory unit is also created.
+Create or update an inventory part. Managers (1, 100, 105, 110) and Mechanics (300) only.
+
+When `InventoryUnit[base_id]` is sent, a new unit of the part is also created from the `InventoryUnit[...]` fields (to edit an existing unit, use [Edit Unit](inventory-units.md#edit-unit)). Without it no unit is created.
+
+A part id of another company, or a deleted part, answers `404`; so does an `inventory_provider_id` that is not one of the company's suppliers.
 
 #### Request Body
 
@@ -272,8 +327,11 @@ Create or update an inventory part. When creating, an initial inventory unit is 
 | Inventory[part_number] | string | yes (create) | Part number (unique per company) |
 | Inventory[name] | string | yes (create) | Part name |
 | Inventory[mfr_name] | string | yes (create) | Manufacturer name |
-| Inventory[category] | string | yes (create) | Part category (see categories list) |
-| Inventory[approval_status] | string | no | Approval status |
+| Inventory[mfr_model] | string | no | Manufacturer model |
+| Inventory[category] | string | yes (create) | Part category (see [Category](#category)); any other value is refused with `errors.category` |
+| Inventory[approval_status] | string | no | Approval status (see [Approval Status](#approval-status)) |
+| Inventory[dimensions] | string | no | Dimensions |
+| Inventory[weight] | number | no | Weight |
 | Inventory[ata_chapter] | string | no | ATA chapter (up to 10 characters) |
 | Inventory[certification] | string | no | Release document the part comes with, one of `certifications` from Selectables; send an empty value to clear it |
 | Inventory[description] | string | no | Part notes (shown as **Notes** in NEO) |
@@ -282,31 +340,27 @@ Create or update an inventory part. When creating, an initial inventory unit is 
 | InventoryUnit[serial_number] | string | no | Initial unit serial number |
 | InventoryUnit[status] | string | no | Unit status |
 | InventoryUnit[condition] | string | no | Unit condition |
-| InventoryUnit[base_id] | string | no | Base UUID |
+| InventoryUnit[base_id] | string | no | Base UUID. Sending it creates a unit |
 | InventoryUnit[aircraft_id] | number | no | Aircraft ID |
 
 #### Response
 
 ```json
 {
-  "result": {
-    "Inventory": {
-      "id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
-      "part_number": "CH48110-1",
-      "name": "Oil filter"
-    }
-  },
+  "result": true,
   "message": "Inventory item saved",
   "errors": null,
-  "data": { ... }
+  "data": { "Inventory": { "part_number": "CH48110-1", "name": "Oil filter", "...": "..." } }
 }
 ```
+
+`data` echoes the request as saved (with `company_id` filled in). The new part's id is not returned: read it from [List Inventory](#list-inventory). An empty request answers `result: false` with `"message": "Missing post data"`.
 
 On validation failure:
 
 ```json
 {
-  "result": null,
+  "result": false,
   "message": "Could not save the inventory item due to validation errors",
   "errors": {
     "part_number": ["This part number is already registered"]
@@ -321,7 +375,7 @@ On validation failure:
 
 <mark style="color:green;">`POST`</mark> `/maintenance/inventory/delete.json`
 
-Delete an inventory part. Requires manager role.
+Delete an inventory part. Managers (1, 100, 105, 110) and Mechanics (300) only. The part is kept as a deleted record so its history still resolves. A part that still has units (not deleted) cannot be deleted: delete its units first. Missing `id` answers `400`; a part of another company or already deleted, `404`.
 
 #### Request Body
 
@@ -334,13 +388,16 @@ Delete an inventory part. Requires manager role.
 ```json
 {
   "result": true,
-  "part": {
-    "Inventory": {
-      "id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
-      "part_number": "CH48110-1",
-      "name": "Oil filter"
-    }
-  }
+  "message": "Item deleted"
+}
+```
+
+Units still attached (`409`):
+
+```json
+{
+  "result": false,
+  "message": "Cannot delete: this item has 3 unit(s) attached. Remove all units first."
 }
 ```
 
@@ -352,7 +409,7 @@ Delete an inventory part. Requires manager role.
 
 The company's parts suppliers, ordered by name. Deleted (merged) suppliers are not listed. Each supplier carries how many parts and units point at it.
 
-Available to every group that inherits the default allow (managers 1/100/105/110, staff 120–170, mechanics 300) and to auditors (250). Pilots and students (190, 200) and the default-deny groups (180, 240, 245) get `403`. The maintenance section needs the Club, Premium or Unlimited plan.
+Available to managers (1, 100, 105, 110), staff (120–170), mechanics (300) and auditors (250). Theory Knowledge Instructors (175), pilots and students (190, 200) and the default-deny groups (180, 240, 245) get `403`. The maintenance section needs the Club, Premium or Unlimited plan.
 
 #### Request Body (optional)
 
@@ -542,6 +599,6 @@ Still in use, no `merge_into` (`409`):
 | `Quarantined` | Held pending further investigation |
 | `Certified` | Officially certified (e.g. FAA 8130-3, EASA Form 1) |
 | `Non-certified` | Lacks necessary certification |
-| `Under-review` | Being evaluated, no decision yet |
+| `Under-review` | Being evaluated, no decision yet (labelled "Under review" in Selectables) |
 | `Expired` | Certification lapsed or shelf life ended |
 | `Unapproved` | Explicitly not suitable for use |

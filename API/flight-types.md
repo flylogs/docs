@@ -4,6 +4,16 @@
 
 Company-specific flight type definitions. Used to classify flights by purpose and determine logbook time allocation.
 
+## Who can call what
+
+| Endpoint | Roles (`user_group_id`) |
+|----------|-------------------------|
+| `index`, `view`, `compliance` | Every role |
+| `manager/flight_types/index` | 1, 100, 105, 110, 135, 150, 170 |
+| `manager/flight_types/add`, `edit`, `delete`, `reorder` | 1, 100, 105 (Company Administrator, Operations Manager) |
+
+A role without the permission gets `403 ACL_DENIED`. All endpoints only see the caller's own company.
+
 ---
 
 ## Flight Classification Values
@@ -40,31 +50,39 @@ These values apply to `pic_flight_time`, `sic_flight_time`, and `supervisor_flig
 
 <mark style="color:blue;">`GET`</mark> `/flight_types/index/true.json`
 
-List active (non-deleted) flight types for the company, ordered by `order` field. Pass `true` to filter only types with `booking: true`.
+List active (non-deleted) flight types for the company, ordered by `order` field, up to 100. Pass `true` to filter only types with `booking: true`.
 
 #### Response
 
+A bare array, not wrapped in a key:
+
 ```json
-{
-  "flightTypes": [
-    {
-      "FlightType": {
-        "id": "5",
-        "company_id": "42",
-        "name": "Training",
-        "color": "#3498db",
-        "booking": true,
-        "require_frat": false,
-        "order": "0",
-        "deleted": false
-      },
-      "Aircraft": {
-        "12": "EC-KMH",
-        "18": "EC-JMZ"
-      }
+[
+  {
+    "FlightType": {
+      "id": "5",
+      "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
+      "deleted": false,
+      "name": "Training",
+      "description": "",
+      "color": "#3498db",
+      "order": "0",
+      "pic_flight_time": "fi",
+      "sic_flight_time": "dual",
+      "supervisor_flight_time": "none",
+      "default_flight_condition": null,
+      "fuel_duty_recoverable": true,
+      "booking": true,
+      "require_frat": false,
+      "modified": "2026-07-27 11:25:18",
+      "eccairs_operation_type": null
+    },
+    "Aircraft": {
+      "12": "EC-KMH",
+      "18": "EC-JMZ"
     }
-  ]
-}
+  }
+]
 ```
 
 `Aircraft` is the [fleet restriction](#aircraft-restriction-optional) as `id → registration`. It is **always present**, and an **empty** value (`[]`) means the type is unrestricted — see below.
@@ -73,13 +91,27 @@ List active (non-deleted) flight types for the company, ordered by `order` field
 
 ## List Flight Types (Manager)
 
-<mark style="color:blue;">`GET`</mark> `/flight_types/manager_index.json`
+<mark style="color:blue;">`GET`</mark> `/manager/flight_types/index.json`
 
-List all flight types including soft-deleted ones. Intended for management views.
+List all flight types including soft-deleted ones. Intended for management views. Roles 1, 100, 105, 110, 135, 150 and 170.
 
 #### Response
 
-Same structure as `index` (including `Aircraft`), includes all records regardless of `deleted` status.
+Wrapped in `flightTypes` (unlike `index`). Each row has the same `FlightType` and `Aircraft` as `index`, plus `FlightTypeRequiredCertificate`, the type's [required certificates](#required-certificates-optional) (`id`, `flight_type_id`, `role`, `certificate_type`). Paginated (20 per page, `page:{n}`); deleted types are included.
+
+```json
+{
+  "flightTypes": [
+    {
+      "FlightType": { "id": "5", "name": "Training", "deleted": false, "…": "…" },
+      "FlightTypeRequiredCertificate": [
+        { "id": "31", "flight_type_id": "5", "role": "pic", "certificate_type": "licence" }
+      ],
+      "Aircraft": []
+    }
+  ]
+}
+```
 
 ---
 
@@ -102,24 +134,28 @@ Retrieve a single flight type by ID.
   "result": {
     "FlightType": {
       "id": "5",
-      "company_id": "42",
+      "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
       "name": "Training",
       "color": "#3498db",
       "booking": true,
+      "require_frat": false,
       "order": "0",
-      "deleted": false
+      "deleted": false,
+      "…": "every field listed under List Flight Types"
     }
   }
 }
 ```
 
+An id outside your company returns `404 Invalid flight type`.
+
 ---
 
 ## Create Flight Type
 
-<mark style="color:green;">`POST`</mark> `/flight_types/manager_add.json`
+<mark style="color:green;">`POST`</mark> `/manager/flight_types/add.json`
 
-Create a new flight type. Also returns the `flightClassification` reference data.
+Create a new flight type. Roles 1, 100, 105. A `GET` to the same URL returns only the `flightClassification` reference data (see the response below).
 
 #### Request Body
 
@@ -127,7 +163,10 @@ Create a new flight type. Also returns the `flightClassification` reference data
 |-------|------|----------|-------------|
 | FlightType.name | string | Yes | Display name |
 | FlightType.color | string | No | Hex color code |
+| FlightType.description | string | No | Free text |
 | FlightType.booking | boolean | No | Available for booking scheduling |
+| FlightType.default_flight_condition | string | No | `VFR` or `IFR`, preset on new flights of this type |
+| FlightType.fuel_duty_recoverable | boolean | No | Fuel excise duty on flights of this type can be reclaimed (see [Excise Reclaim Report](refuelings.md#excise-reclaim-report)). Defaults to `true` |
 | FlightType.pic_flight_time | string | No | PIC time classification key |
 | FlightType.sic_flight_time | string | No | SIC time classification key |
 | FlightType.supervisor_flight_time | string | No | Supervisor time classification key. Defaults to `none` |
@@ -170,7 +209,7 @@ data[FlightType][name]=OPC Simulator
 data[Aircraft][Aircraft][]=
 ```
 
-> **Advisory:** the restriction is **not** enforced by the API. `POST /flights/add.json`, `/flights/edit.json` and the schedule endpoints all accept an aircraft outside the list. The warning lives in the web client only, so an API integration that needs the rule applied must check it itself — read `Aircraft` from this endpoint and compare.
+> **Advisory:** the restriction is **not** enforced by the API. `POST /flights/create.json` and the schedule endpoints accept an aircraft outside the list. The warning lives in the web client only, so an API integration that needs the rule applied must check it itself — read `Aircraft` from this endpoint and compare.
 
 #### Required certificates (optional)
 
@@ -203,9 +242,23 @@ data[RequiredCertificate][2][certificate_type]=medical_class_2
 
 #### Response
 
+`POST`:
+
 ```json
 {
   "result": true,
+  "message": "The flight type has been saved.",
+  "id": "27",
+  "errors": []
+}
+```
+
+A validation failure answers HTTP `400` with `result: false`, `id: null` and the field messages in `errors`.
+
+`GET`:
+
+```json
+{
   "flightClassification": {
     "pic": "Pilot in Command",
     "picus": "Pilot in Command Under Supervision",
@@ -228,11 +281,11 @@ data[RequiredCertificate][2][certificate_type]=medical_class_2
 
 ## Edit Flight Type
 
-<mark style="color:green;">`POST`</mark> `/flight_types/manager_edit/{id}.json`
+<mark style="color:green;">`POST`</mark> `/manager/flight_types/edit/{id}.json`
 
-<mark style="color:orange;">`PUT`</mark> `/flight_types/manager_edit/{id}.json`
+<mark style="color:orange;">`PUT`</mark> `/manager/flight_types/edit/{id}.json`
 
-Update a flight type. A `GET` to this endpoint returns the current record data plus usage count.
+Update a flight type. Roles 1, 100, 105. A `GET` to this endpoint returns the current record plus its usage count. The id in the URL is the one saved: an `id` or `company_id` in the body is ignored. An id outside your company returns `404`.
 
 #### Path Parameters
 
@@ -249,11 +302,16 @@ Same fields as create (including `FlightType.eccairs_operation_type`), wrapped u
 ```json
 {
   "result": true,
-  "message": "The flight type has been saved."
+  "message": "The flight type has been saved.",
+  "errors": []
 }
 ```
 
+A validation failure answers HTTP `400` with `result: false` and the field messages in `errors`.
+
 #### Response (GET)
+
+`FlightType` is the record (same fields as [List Flight Types](#list-flight-types)). `flights` is the number of flights that use this type.
 
 `requiredCertificates` is the flat list of the flight type's per-seat requirements (see [Required certificates](#required-certificates-optional) above).
 
@@ -261,6 +319,7 @@ Same fields as create (including `FlightType.eccairs_operation_type`), wrapped u
 
 ```json
 {
+  "FlightType": { "id": "5", "name": "Training", "…": "…" },
   "flights": 42,
   "flightClassification": { ... },
   "requiredCertificates": [
@@ -279,11 +338,11 @@ Same fields as create (including `FlightType.eccairs_operation_type`), wrapped u
 
 ## Delete Flight Type
 
-<mark style="color:green;">`POST`</mark> `/flight_types/manager_delete/{id}.json`
+<mark style="color:green;">`POST`</mark> `/manager/flight_types/delete/{id}.json`
 
-<mark style="color:red;">`DELETE`</mark> `/flight_types/manager_delete/{id}.json`
+<mark style="color:red;">`DELETE`</mark> `/manager/flight_types/delete/{id}.json`
 
-Soft-delete a flight type (sets `deleted = 1`). Only flight types belonging to the authenticated company can be deleted.
+Soft-delete a flight type (sets `deleted = 1`). Roles 1, 100, 105. Only flight types belonging to the authenticated company can be deleted (`404` otherwise). Flights already recorded with the type keep it.
 
 #### Path Parameters
 
@@ -295,7 +354,8 @@ Soft-delete a flight type (sets `deleted = 1`). Only flight types belonging to t
 
 ```json
 {
-  "result": true
+  "result": true,
+  "message": "The flight type has been deleted."
 }
 ```
 
@@ -303,9 +363,9 @@ Soft-delete a flight type (sets `deleted = 1`). Only flight types belonging to t
 
 ## Reorder Flight Types
 
-<mark style="color:green;">`POST`</mark> `/flight_types/manager_reorder.json`
+<mark style="color:green;">`POST`</mark> `/manager/flight_types/reorder.json`
 
-Set the display order of flight types. Restricted to managers (`user_group_id ≤ 110` — Compliance & Safety Manager and above).
+Set the display order of flight types. Roles 1, 100, 105 (Company Administrator, Operations Manager). Ids of other companies are skipped; a missing or empty `items` returns `400`.
 
 #### Request Body
 
@@ -343,8 +403,9 @@ What counts: that exact type, or the coarse type of its family (`medical` for an
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| user_id | number | No | Target pilot. Defaults to the authenticated user. Allowed for **staff** (`user_group_id ≤ 170` — Flight Instructor and above); a regular pilot or student (Captain and below) passing another user's id gets `403 Forbidden`. The target must belong to the caller's company. |
+| user_id | number | No | Target pilot. Defaults to the authenticated user. Allowed for `user_group_id ≤ 180` (Captain and above); a Pilot, Student Pilot or lower role (`user_group_id > 180`) passing another user's id gets `403 Forbidden`. The target must belong to the caller's company. |
 | at | number | No | Unix seconds at which to evaluate certificate validity. Defaults to now. Pass a future time (e.g. a planned flight start) so forward scheduling reflects validity **at that moment**. |
+| schedule_id | string | No | A booking of your company. Returns the reason a manager gave on it for booking this user as PIC without valid documents, in `docs_override`. |
 
 #### Response
 
@@ -382,17 +443,21 @@ Per-seat breakdown. For each seat: `compliant` is `false` when any required type
         "expired": [],
         "limit": null
       }
-    }
+    },
+    "docs_override": null,
+    "can_override_docs": true
   }
 }
 ```
+
+`docs_override` is `null`, or `{ "reason", "user_id", "created" }` when a manager booked this user as PIC on `schedule_id` without valid documents and gave a reason (`user_id` is the manager). `can_override_docs` is `true` when the caller may give such a reason (`user_group_id ≤ 110`). Both are present whenever a flight type id is given.
 
 #### Errors
 
 | Status | When |
 |--------|------|
 | 404 | Flight type not found in the caller's company, or `user_id` is not a member of the company |
-| 403 | A user with `user_group_id > 170` (Captain and below) passed a `user_id` other than their own |
+| 403 | A user with `user_group_id > 180` passed a `user_id`, `pic_id`, `sic_id` or `supervisor_id` other than their own |
 
 #### Type rating
 

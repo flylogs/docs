@@ -11,19 +11,23 @@ plan: api
 
 <mark style="color:blue;">`GET`</mark> `/companies/settings.json`
 
-Retrieve the full company profile, theme, operational settings, and billing configuration.
+Retrieve the company profile, theme, operational settings and billing configuration of the caller's company. Every role may call it; the Flylogs apps load it once at sign-in.
 
 #### Response
 
 ```json
 {
   "Company": {
-    "id": "42",
+    "id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
     "name": "Acme Flight School",
+    "slug": "acme",
     "disabled": false,
     "api": true,
     "plan": "premium",
-    "type": "school"
+    "type": "school",
+    "rules": "easa",
+    "plan_effective": "premium",
+    "trial": false
   },
   "CompanyTheme": {
     "logo": "https://...",
@@ -34,6 +38,8 @@ Retrieve the full company profile, theme, operational settings, and billing conf
     "id": "42",
     "currency": "EUR",
     "icao": "LEMD",
+    "phone": "+34 910 000 000",
+    "city": "Madrid",
     "timezone_id": "85",
     "country_id": "195",
     "zip": "28001",
@@ -46,6 +52,7 @@ Retrieve the full company profile, theme, operational settings, and billing conf
       "country_iso": "ES"
     },
     "Country": {
+      "id": "195",
       "name": "Spain",
       "iso2": "ES"
     }
@@ -78,7 +85,7 @@ Retrieve the full company profile, theme, operational settings, and billing conf
     "id": "42",
     "company_id": "42",
     "enabled": true,
-    "billed_person": "PIC",
+    "billed_person": "pic",
     "tax": "21",
     "send_notification": true,
     "bill_notes": "Account holder: My FTO\nIBAN: NL00 BANK 0123 4567 89",
@@ -87,6 +94,11 @@ Retrieve the full company profile, theme, operational settings, and billing conf
   }
 }
 ```
+
+* `Company.plan` is the plan the company pays for (`free`, `club`, `premium`, `unlimited`). `plan_effective` is the plan features are unlocked by: during a trial it is `premium`, and `trial` is `true`.
+* `Company.slug` is the company's own sign-in address (`/login/{slug}`, see [Branding](#branding)). `Company.rules` is the regulatory framework the company works under: `easa`, `faa`, `caa` or `oaci`.
+* `Company.api` is `true` once the API add-on was bought (or enabled on Unlimited). It stays `true` on a downgrade; whether keys work right now also depends on the plan (see [Authentication](authentication.md#error-responses)).
+* Integration tokens are never returned by this endpoint.
 
 `CompanyBillingSetting.send_notification` is no longer used: receipts are emailed according to the kind of bill, not a company setting.
 
@@ -108,7 +120,7 @@ Retrieve the full company profile, theme, operational settings, and billing conf
 
 `gen` and `aoc` behave the same way, and so do `school` and `club`: wherever this documentation says a rule applies to schools, it applies to clubs too. `club` was added in December 2026; a client that switches on `type` should treat an unknown value like `gen`.
 
-#### CompanyDetail — training organisation fields (task #967)
+#### CompanyDetail — training organisation fields
 
 Present on both `GET /companies/settings.json` and `GET /manager/companies/preferences.json`, saved through `POST /manager/companies/preferences.json` as `data[CompanyDetail][...]` (Company Administrators / Operations Managers only, like the rest of the preferences form).
 
@@ -148,11 +160,122 @@ Present on both `GET /companies/settings.json` and `GET /manager/companies/prefe
 
 <mark style="color:blue;">`GET`</mark> `/manager/companies/settings.json`
 
-Retrieve company settings from the manager perspective (admin access required).
+<mark style="color:green;">`POST`</mark> `/manager/companies/settings.json`
 
-#### Response
+The **Company Settings** page: operational settings, training settings, billing settings, flight permissions per role and the integrations stored with them. Company Administrators, Operations Managers and Compliance & Safety Managers (`user_group_id` 100, 105, 110).
 
-Same structure as `/companies/settings.json` with additional administrative fields.
+#### Response (GET)
+
+```json
+{
+  "CompanySetting": {
+    "id": "42",
+    "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
+    "date_format": "DD-MM-YYYY",
+    "time_format": "24",
+    "schedule_self_default_slot_time": "1:00",
+    "airbly_enabled": false,
+    "airbly_group_key": "",
+    "airbly_has_key": false,
+    "airbly_allowed": true,
+    "flysto_enabled": false,
+    "flysto_token": "",
+    "flysto_has_key": false,
+    "flysto_allowed": true,
+    "cloudahoy_enabled": false,
+    "cloudahoy_token": "",
+    "cloudahoy_has_key": false,
+    "cloudahoy_allowed": true,
+    "spidertracks_enabled": false,
+    "spidertracks_connected": false,
+    "spidertracks_allowed": true,
+    "training_exam_score": "75"
+  },
+  "TrainingOrganisation": {
+    "legal_name": "Acme Flight School S.L.",
+    "approval_type": "ATO",
+    "approval_reference": "ES.ATO.123",
+    "regulatory_basis": null,
+    "certificate_prefix": "ACME",
+    "certificate_pattern": "{prefix}{year}-{seq:4}",
+    "certificate_next_number": "18"
+  },
+  "CompanyBillingSetting": {
+    "enabled": true,
+    "billed_person": "pic",
+    "stripe_public_key": "pk_live_...",
+    "stripe_private_key": "••••••••",
+    "stripe_secret_set": true,
+    "stripe_secret_rejected": false,
+    "bill_notes": "IBAN: NL00 BANK 0123 4567 89"
+  },
+  "CompanyIpAddress": { "id": "3", "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad", "address": "192.0.2.10" },
+  "CompanyPermissionFlightCreate": { "190": true, "200": true },
+  "CompanyPermissionFlightConfirm": { "190": true },
+  "CompanyPermissionFlightEdit": {}
+}
+```
+
+(`CompanySetting` is trimmed here: it carries every company setting.)
+
+* `CompanySetting` is the whole settings row. The self-booking slot lengths (`schedule_self_default_slot_time`, `schedule_self_min_slot_time`, `schedule_self_max_slot_time`) come back as `hours:minutes`.
+* Integration secrets are never returned: `airbly_group_key`, `flysto_token` and `cloudahoy_token` come back as a mask (`••••`) when one is stored, with `*_has_key: true`. `*_allowed` says whether the company's plan includes the integration (Airbly and Spidertracks: Premium and Unlimited).
+* `TrainingOrganisation` is the block described under [training organisation fields](#companydetail-training-organisation-fields).
+* `CompanyIpAddress` is the first entry of the IP whitelist, absent when the list is empty.
+* `CompanyPermissionFlightCreate`, `…Confirm` and `…Edit` list the roles (`user_group_id`) allowed to create, confirm and edit flights.
+
+#### Saving (POST)
+
+Post any of these blocks; each block that is present is saved, the others are left alone.
+
+| Block | Notes |
+|-------|-------|
+| `CompanySetting[...]` | Company settings. Ignored keys: `id`, the accountable manager and audit documents (saved by the [audit settings](audits.md#settings)), Spidertracks tokens (set by the [Spidertracks connection](#spidertracks)). The Airbly key, FlySto token and CloudAhoy token are write-only: post the mask back (or nothing) to keep the stored value, a new value to replace it. A new FlySto or CloudAhoy token is checked with that service before anything is saved; `flysto_token_clear` / `cloudahoy_token_clear` remove the token. Integrations the plan does not include are switched off |
+| `TrainingOrganisation[...]` | The training organisation fields, validated before saving (`certificate_pattern` must contain `{seq}`) |
+| `CompanyBillingSetting[...]` | Billing settings and the Stripe keys for card payments, see [Company Settings](#company-settings) |
+| `CompanyPermissionFlightCreate[<group>]`, `CompanyPermissionFlightConfirm[<group>]`, `CompanyPermissionFlightEdit[<group>]` | `1`/`0` per `user_group_id`. Each posted block replaces that permission for every role |
+| `CompanyIpAddress[]` | The IP whitelist, replaced as a whole |
+| `Company[disabled]` | `1` restricts employee access to the company (see [Organizations](users.md#organizations)) |
+
+```json
+{ "save": true }
+```
+
+A refused Stripe key, FlySto or CloudAhoy token, or training organisation block answers `{ "save": false, "message": "..." }` and nothing is saved.
+
+---
+
+## Company Information
+
+<mark style="color:blue;">`GET`</mark> `/manager/companies/preferences.json`
+
+<mark style="color:green;">`POST`</mark> `/manager/companies/preferences.json`
+
+The **Company Information** page: name, type, address, timezone, currency, VAT number, logo and theme colour, and the [training organisation fields](#companydetail-training-organisation-fields). Company Administrators and Operations Managers (`user_group_id` 100, 105).
+
+`GET` answers `{ "company": { "Company": {...}, "CompanyDetail": {...}, "CompanyTheme": {...} } }`.
+
+`POST` accepts, as form data (`multipart/form-data` when a logo is sent):
+
+| Block | Fields |
+|-------|--------|
+| `Company` | `name`, `type`, `rules`, `locale` |
+| `CompanyDetail` | `description`, `url`, `address`, `zip`, `city`, `state`, `country_id`, `timezone_id`, `currency`, `icao`, `phone`, `vat_number`, `legal_name`, `approval_type`, `approval_reference`, `regulatory_basis`, `certificate_prefix`, `certificate_pattern`, `certificate_next_number` |
+| `CompanyTheme` | `color`, and `logo` as an uploaded file (PNG, JPEG or GIF) |
+
+Other fields are ignored. Success answers `{ "result": true, "message": "Changes were saved" }`. A validation error answers `422` with `result: false` and `errors` keyed `Model.field`:
+
+```json
+{ "result": false, "message": "The changes could not be saved.", "errors": { "CompanyDetail.certificate_pattern": ["The certificate number pattern must contain {seq} or {seq:N}."] } }
+```
+
+An unsupported logo file answers `422` with `The uploaded file as a non supported format.`
+
+### Validate VAT number
+
+<mark style="color:green;">`POST`</mark> `/manager/companies/validate_vat.json`
+
+Body: `vat_number`. Checks the number against the official register of the company's country. Answers `{ "check": true }` or `{ "check": false }`. `user_group_id` 100–130.
 
 ---
 
@@ -160,7 +283,7 @@ Same structure as `/companies/settings.json` with additional administrative fiel
 
 <mark style="color:blue;">`GET`</mark> `/manager/companies/operating_hours.json`
 
-The company's opening windows: the recurring weekly rows for every scope (the company default and each base) plus the date overrides between 7 days ago and 365 days ahead. Manager access required — the same ACL permission as `/manager/companies/settings.json`.
+The company's opening windows: the recurring weekly rows for every scope (the company default and each base) plus the date overrides between 7 days ago and 365 days ahead. Every role may read it (booking screens need it); only Company Administrators and Operations Managers may change it.
 
 Kept out of `/companies/settings.json` on purpose: overrides accumulate indefinitely and that payload is cached client-side on every login.
 
@@ -177,9 +300,18 @@ Kept out of `/companies/settings.json` on purpose: overrides accumulate indefini
   ],
   "bases": [{ "id": "17", "name": "Valencia Airport", "default": "1" }],
   "range": { "from": "2026-08-06", "to": "2027-08-13" },
+  "updated_at": 1786000000,
   "sun": { "17": { "2026-08-03": [405, 1275], "2026-08-10": [412, 1268] } }
 }
 ```
+
+`updated_at` is the Unix time of the last change to the company's hours (`0` when none were ever saved).
+
+### Operating hours version
+
+<mark style="color:blue;">`GET`</mark> `/manager/companies/operating_hours_version.json`
+
+Only the `updated_at` above: `{ "updated_at": 1786000000 }`. A client that keeps the hours cached calls this cheap endpoint to know when to load them again. Every role may call it.
 
 #### Row fields
 
@@ -214,7 +346,7 @@ A day with no resulting windows is closed. A company with no rows at all is trea
 
 <mark style="color:green;">`POST`</mark> `/manager/companies/save_operating_hours.json`
 
-Replaces the **entire** row set of one scope. The posted rows become the complete truth for that scope, so a window is removed by leaving it out, and posting no rows at all for a base clears its customisation and drops it back to inheriting the company week. Manager access required.
+Replaces the **entire** row set of one scope. The posted rows become the complete truth for that scope, so a window is removed by leaving it out, and posting no rows at all for a base clears its customisation and drops it back to inheriting the company week. Company Administrators and Operations Managers (`user_group_id` 100, 105). Only `POST` is accepted (`400` otherwise).
 
 The whole set is validated before anything is deleted, and the replacement runs in a transaction: a rejected save leaves the stored hours untouched.
 
@@ -253,23 +385,29 @@ Rejections cover a row that sets both `weekday` and `override_date` (or neither)
 
 <mark style="color:blue;">`GET`</mark> `/companies/permissions.json`
 
-Retrieve permission flags for the authenticated user within the current company.
+<mark style="color:blue;">`GET`</mark> `/companies/permissions/{action}.json`
+
+The flight permissions the company gives the caller's role, set by managers in [Company Settings](#manager-company-settings). The permissions are `Flight.create`, `Flight.confirm` and `Flight.edit`; with `{action}` only that one is returned. Every role may call it.
 
 #### Response
 
-Returns a flat map of permission keys to boolean values:
+A flat map of permission keys. For `user_group_id` below 110 all three are always granted and come back as `1`; for other roles the stored values come back as booleans:
 
 ```json
 {
   "Flight.create": true,
-  "Flight.confirm": true,
-  "Flight.edit": false,
-  "Schedule.create": true,
-  "Schedule.edit": true
+  "Flight.confirm": false,
+  "Flight.edit": false
 }
 ```
 
 Missing keys should be treated as `false`.
+
+### Check one permission
+
+<mark style="color:green;">`POST`</mark> `/user_groups/permissions.json`
+
+Body: `action` (for example `Flight.create`) and optional `user_group_id` (default: the caller's group). Answers `true` or `false`: always `true` for `user_group_id` ≤ 105, always `false` for a deactivated caller, otherwise the company's stored value. Without `action` it answers a list of permission names grouped by area. Every role may call it.
 
 ---
 
@@ -381,3 +519,345 @@ Array of alert objects, sorted by `date` ascending.
 | `text-danger` | Expired |
 | `text-warning` | Expires within 1 month |
 | `text-muted` | Expires within 3 months |
+
+---
+
+## Branding
+
+<mark style="color:blue;">`GET`</mark> `/companies/branding/{slug}.json`
+
+Public, no key needed. The name, theme colour, logo and description behind a company's own sign-in address (`/login/{slug}`), so the sign-in screen can show the company's colours. Only active companies answer; anything else answers `result: false` with every other field `null`.
+
+```json
+{
+  "result": true,
+  "name": "Acme Flight School",
+  "color": "#3498db",
+  "logo": "https://static.flylogs.com/companies/logoacme.1718000000.jpg",
+  "description": "Flight training since 1998"
+}
+```
+
+---
+
+## Subscription
+
+These endpoints back the **Subscription** page, where the company manages its Flylogs plan. Payments are taken by Stripe; the card details never pass through Flylogs. Unless stated otherwise they are for `user_group_id` 100–130 (Company Administrator, Operations Manager, Compliance & Safety Manager, Human Resources Manager, Financial Manager). See [Account limitations](../company-management/account-limitations.md) for what each plan includes.
+
+### Plans
+
+<mark style="color:blue;">`GET`</mark> `/home/plans.json`
+
+Public, no key needed. The plans with their prices and limits, keyed `free`, `club`, `premium`, `unlimited`:
+
+```json
+{
+  "premium": {
+    "name": "Premium",
+    "pricing": {
+      "eu": { "annual": 990, "monthly": 99, "currency": "EUR" },
+      "default": { "annual": 1190, "monthly": 119, "currency": "USD" }
+    },
+    "aircraft": 30,
+    "maintenance": true,
+    "billing": true,
+    "schedule": true,
+    "trainings": true,
+    "safety": true,
+    "cloud": true,
+    "legs": true,
+    "currency_items": true,
+    "forms": true,
+    "documents": 0,
+    "storage": 53687091200,
+    "emails": 5000,
+    "sms": 10000
+  }
+}
+```
+
+`eu` prices apply to companies in Europe and Africa, `default` to everyone else. Limits are counts (aircraft, documents, emails and text messages per month; `0` means no limit) or bytes (`storage`); `true`/`false` says whether the plan includes a module.
+
+### Subscription overview
+
+<mark style="color:blue;">`GET`</mark> `/manager/companies/services.json`
+
+Everything the Subscription page shows: the current plan and the plan list, usage (`users` by kind, `aircraft`, `flights`, `bases`, storage in `files` and `fileTypes`, `emails` and `notifications` sent this month, `monthlyEmails`), account activity (`userLogins`, `monthlyLogins`), the last 10 `payments`, the auto-renew `subscription` (`billing_interval`, `status`, `plan`, `next_charge`) or `false`, the billing `currency`, and `signedUrl`, a download link valid for one hour to the company's latest data backup (paid plans only, otherwise `false`).
+
+### Start a payment
+
+<mark style="color:green;">`POST`</mark> `/manager/companies/payment.json`
+
+Buys or renews a plan. `user_group_id` 100–120 and 130.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| plan | string | Yes | `club`, `premium` or `unlimited` |
+| interval | string | No | `year` (default) or `month` |
+| auto_renew | boolean | No | `true` keeps the card and renews automatically |
+| ui | string | No | `embedded` for an in-page card form instead of the Stripe checkout page |
+
+```json
+{
+  "result": { "checkout_url": "https://checkout.stripe.com/c/pay/cs_live_..." },
+  "payment": { "Payment": { "id": "6650f1c2-...", "plan": "premium", "total": 990, "currency": "EUR", "status": "new" } }
+}
+```
+
+With `ui: embedded`, `result` is `{ "client_secret", "publishable_key", "payment_id" }` instead. The price is the plan's price in the company's billing currency, or the company's agreed price, plus the API add-on when it is active. Starting a payment while another one is pending answers `result: false` with `pending` (the pending payment's id) and `There is already a pending payment. Pay it from the Billing History before starting a new one.`
+
+### Activate API access
+
+<mark style="color:green;">`POST`</mark> `/manager/companies/api_payment.json`
+
+Buys the API add-on: a one-time payment of 390 (EUR or USD), after which the same amount is added to every annual renewal (39 on monthly billing). Same answer and `ui` option as [Start a payment](#start-a-payment). On Unlimited, API access is included and is switched on at once: `{ "result": { "enabled": true }, "message": "API access enabled." }`. On Free it answers `result: false`, `API access is not available on the Free plan.` Only `POST` (`405` otherwise). `user_group_id` 100, 105, 130.
+
+### Pay a pending bill
+
+<mark style="color:green;">`POST`</mark> `/manager/companies/paybill/{paymentId}.json`
+
+Pays by card a bill Flylogs issued to the company, or its latest unfinished checkout. Answers `{ "result": { "checkout_url": "..." } }` (or the embedded form, with `ui: embedded`); `{ "result": { "paid": true, "payment_id": "..." } }` when Stripe already took the payment. A bill that is not the company's, or is already paid, is `404`.
+
+### Confirm a payment
+
+<mark style="color:blue;">`GET`</mark> `/companies/checkout/{paymentId}.json`
+
+Called when Stripe sends the user back. Books the payment when Stripe reports it as paid, then answers `{ "result": true, "message": "Payment success!", "payment": { "Payment": { "id": "...", "status": "succeeded" } } }`, or `result: false` while it is not complete. No key needed.
+
+### Cancel auto-renew
+
+<mark style="color:green;">`POST`</mark> `/manager/companies/cancel_subscription.json`
+
+Stops the automatic renewal. The plan stays active until its expiry date. Answers `result: true`, or `result: false` with `No active subscription to cancel.` `user_group_id` 100, 105, 130.
+
+### Update the card
+
+<mark style="color:green;">`POST`</mark> `/manager/companies/billing_portal.json`
+
+Answers `{ "result": { "url": "https://billing.stripe.com/..." }, "message": "" }`, a Stripe page where the saved card is changed, or `result: false` with `There is no card on file to update.` `user_group_id` 100, 105, 130.
+
+### Invoice
+
+<mark style="color:blue;">`GET`</mark> `/companies/bill/{paymentId}`
+
+The invoice of a payment, as a PDF: an invoice once paid, a proforma while pending. The id can be the payment id or the invoice's verification hash, so links in emails open without signing in.
+
+### Service agreement
+
+<mark style="color:blue;">`GET`</mark> `/manager/companies/contract`
+
+The company's Flylogs service agreement as a PDF, with the current plan and payment. Marked **PREVIEW ONLY** while the company has no paid plan.
+
+---
+
+## Integrations
+
+### Airbly aircraft
+
+<mark style="color:blue;">`GET`</mark> `/manager/companies/airbly_aircraft.json`
+
+<mark style="color:green;">`POST`</mark> `/manager/companies/airbly_aircraft.json`
+
+Which aircraft are tracked through Airbly. Premium and Unlimited plans (`403` otherwise); Company Administrators and Operations Managers. The Airbly key itself and the on/off switch are saved with the [company settings](#manager-company-settings) (`airbly_group_key`, `airbly_enabled`).
+
+`GET` answers every aircraft of the company:
+
+```json
+{ "aircraft": [ { "id": "45", "registration": "EC-ABC", "model": "Cessna 172", "active": true, "airbly_enabled": true } ] }
+```
+
+`POST` with `aircraft_ids` (array of aircraft ids) replaces the tracked set; ids that are not active aircraft of the company are ignored. Answers `{ "success": true }`.
+
+### Spidertracks
+
+Spidertracks is connected through Spidertracks' own sign-in (OAuth). Premium and Unlimited plans.
+
+| Endpoint | Description |
+|---|---|
+| <mark style="color:blue;">`GET`</mark> `/manager/companies/spidertracks_connect.json` | Answers the Spidertracks authorization URL as a JSON string; the browser is sent there. The connection is tied to the signed-in session of the Flylogs app, so it is started from **Company Settings → Integrations** and not with an API key |
+| `/companies/oauth_spidertracks_init` | Where Spidertracks starts a connection from its side (`spidertracks_organisation_id`, `return_url`): redirects to the Flylogs app to finish it |
+| `/companies/oauth_spidertracks_callback` | Where Spidertracks sends the browser back. Redirects to the Integrations tab with the outcome |
+| <mark style="color:green;">`POST`</mark> `/manager/companies/spidertracks_disconnect.json` | Removes the connection and switches the import off. Answers `true` |
+
+### Cloud storage
+
+Copies of the company's data are exported as CSV files to the company's own Dropbox or Google Drive, daily, weekly or monthly. Paid plans only (`403` `Cloud storage sync is not available on the Free plan`). Company Administrators and Operations Managers. The company registers its own app with the storage provider and enters its client id and secret; the provider's consent page then gives Flylogs access. User guide: [Cloud storage](../company-management/company-settings/cloud-storage.md).
+
+| Endpoint | Description |
+|---|---|
+| <mark style="color:blue;">`GET`</mark> `/manager/companies/cloud_config.json` | `providers` (`dropbox`, `gdrive`, with setup steps), `datasets` (`flights`, `aircraft`, `pilots`, `trainings`, `safety`, each with its files and whether the plan includes it), the `redirect_uri` to register with the provider, and the current `settings` |
+| <mark style="color:green;">`POST`</mark> `/manager/companies/cloud_credentials.json` | Saves `provider` (`dropbox`, `gdrive` or `none`), `client_id`, `client_secret` (write-only: post the mask back to keep it), `frequency` (`daily`, `weekly`, `monthly`), `datasets` (list or comma-separated) and `history` (keep dated copies). Changing the provider or the app credentials ends the current connection. Answers `{ "save": true, "settings": {...} }` |
+| <mark style="color:blue;">`GET`</mark> `/manager/companies/cloud_connect.json` | `{ "authorize_url": "..." }`, the provider's consent page. Tied to the signed-in session of the Flylogs app, like Spidertracks |
+| `/companies/oauth_cloud_callback` | Where the provider sends the browser back. Redirects to the Cloud tab with the outcome |
+| <mark style="color:green;">`POST`</mark> `/manager/companies/cloud_disconnect.json` | Removes the connection and the stored app credentials. Answers `true` |
+| <mark style="color:green;">`POST`</mark> `/manager/companies/cloud_run.json` | Runs the export now. Answers `{ "result": {...}, "settings": {...} }` |
+
+`settings`:
+
+```json
+{
+  "provider": "dropbox",
+  "frequency": "weekly",
+  "datasets": "flights,aircraft,pilots",
+  "history": false,
+  "account_label": "ops@example.com",
+  "last_sync": 1786000000,
+  "last_status": "Connected — first export runs on the next scheduled sync",
+  "connected": true,
+  "has_credentials": true,
+  "client_id": "••••••••",
+  "client_secret": "••••••••"
+}
+```
+
+---
+
+## FTL Profiles
+
+The Flight Time Limitations schemes the company applies to its crew. Premium and Unlimited plans (`400 Not a premium account` otherwise). Every role except Mechanic can read them; Company Administrators, Operations Managers and Compliance & Safety Managers (`user_group_id` 100, 105, 110) change them. The crew's duty and FTL figures are in [Pilots](pilots.md).
+
+### List
+
+<mark style="color:blue;">`GET`</mark> `/manager/companies/ftl_profiles.json`
+
+```json
+{
+  "profiles": [
+    {
+      "FtlProfile": {
+        "id": "7",
+        "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
+        "name": "EASA ORO.FTL",
+        "scheme": "oro_ftl",
+        "rules": null,
+        "effective_from": "2026-01-01",
+        "active": true,
+        "created": "1767225600",
+        "modified": "1767225600"
+      }
+    }
+  ],
+  "defaults": { "oro_ftl": {...}, "faa_117": {...}, "custom": {...} },
+  "settings": { "enabled": true, "block_overtime": false, "notify_crew": true }
+}
+```
+
+Profiles are ordered by `effective_from`, newest first; a profile applies from that date. `scheme` is `oro_ftl` (EASA ORO.FTL), `faa_117` (FAA Part 117) or `custom`. `rules` holds the company's overrides of the scheme's default limits (JSON text, same keys as in `defaults`), or `null` to use the defaults.
+
+### Save a profile
+
+<mark style="color:green;">`POST`</mark> `/manager/companies/ftl_profile_save.json`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| id | string | No | Profile to update; omit to create one |
+| name | string | Yes | At most 64 characters |
+| scheme | string | Yes | `oro_ftl`, `faa_117` or `custom` (`400 Invalid scheme` otherwise) |
+| effective_from | string | Yes | `YYYY-MM-DD` |
+| active | boolean | No | |
+| rules | string | No | JSON object of overrides (`400 Invalid rules JSON` otherwise) |
+
+Answers `{ "profile": { "FtlProfile": {...} } }`. A profile of another company is `404`.
+
+### Deactivate a profile
+
+<mark style="color:green;">`POST`</mark> `/manager/companies/ftl_profile_delete.json`
+
+Body: `id`. The profile is kept but set inactive. Answers `{ "deleted": true }`.
+
+### FTL settings
+
+<mark style="color:green;">`POST`</mark> `/manager/companies/ftl_settings_save.json`
+
+Any of `enabled` (FTL compliance on), `block_overtime` (schedule slots that would exceed a limit are refused instead of only warned about) and `notify_crew` (the pilot gets an automatic message when a violation is detected), as `1`/`0`. See [Duty limits](../company-management/company-settings/duty-limits.md). Fields left out keep their value. Answers `{ "settings": { "enabled": true, "block_overtime": false, "notify_crew": true } }`.
+
+---
+
+## Support tickets
+
+Reports and requests sent to Flylogs support from the app (**Help → Report**). Every role may file a ticket and read the tickets of their own company. Replies and follow-ups are comments on the ticket: read them with `GET /comments.json?model=Task&key={id}` and add one with `POST /comments/post.json` (`data[Comment][parent_model]=Task`, `data[Comment][parent_id]`, `data[Comment][comment]`).
+
+`status` is one of `New`, `Next` (planned), `Open` (being worked on), `On hold`, `Wont fix`, `Closed`, `Resolved`. `kind` is `Bug`, `Enhancement`, `Proposal` or `Task`; `product` is `Company`, `Aircraft`, `Pilots`, `Flights`, `Trainings`, `Schedule`, `Sms`, `Documents` or `Platform`. `created` and `modified` are UTC.
+
+### List tickets
+
+<mark style="color:blue;">`GET`</mark> `/tasks.json?scope=company`
+
+The tickets filed by anyone in the caller's company, most recently changed first. Without `scope=company` the list is the Flylogs public roadmap plus the caller's own tickets.
+
+| Query | Description |
+|-------|-------------|
+| scope | `company` for the company's tickets |
+| status | One status, a comma-separated list or `status[]=...`. Unknown values are ignored |
+| page, limit | Paging; `limit` defaults to 25, at most 200 |
+
+```json
+{
+  "tasks": [
+    {
+      "Task": {
+        "id": "1482",
+        "user_id": "1234",
+        "title": "Export button does nothing",
+        "description": "<p>...</p>",
+        "product": "Flights",
+        "status": "Open",
+        "kind": "Bug",
+        "priority": "Major",
+        "closing_comments": null,
+        "merged_into_id": null,
+        "created": "2026-11-30 09:12:44",
+        "modified": "2026-12-01 16:03:10",
+        "unread": true,
+        "last_read": 1764600000
+      }
+    }
+  ],
+  "pagination": { "page": 1, "current": 1, "count": 1, "prevPage": false, "nextPage": false, "pageCount": 1, "limit": 25, ... },
+  "filter": { "status": [], "scope": "company" },
+  "unread_count": 1
+}
+```
+
+With `scope=company`, `unread` says whether the ticket changed or got a reply since the caller last opened it, and `unread_count` counts those across the company. `closing_comments` is Flylogs' answer when the ticket is closed.
+
+### View a ticket
+
+<mark style="color:blue;">`GET`</mark> `/tasks/view/{id}.json`
+
+One ticket of the caller's company (or of the public roadmap), with its status history (`StatusLog`), the reporter (`Creator`: name, email, company) and, when tickets were merged, `MergedInto` / `MergedTasks`. Opening it marks it as read for the caller. A ticket of another company answers `404`.
+
+### File a ticket
+
+<mark style="color:green;">`POST`</mark> `/tasks/add.json`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| Task.title | string | Yes | Short summary |
+| Task.description | string | No | What happened, or what is needed |
+| Task.reason_for_request | string | No | Why it matters |
+| Task.user_details | string | No | Context, such as the page the reporter was on |
+| Task.product | string | No | Area, see above |
+| Task.kind | string | No | Defaults to `Bug` |
+
+The status is always `New`, and the reporter is the caller. Answers `{ "result": true, "message": "Your report has been submitted.", "taskId": "1483", "errors": [] }`.
+
+### Before filing
+
+<mark style="color:green;">`POST`</mark> `/tasks/suggest_help.json`
+
+Body: `subject`, `description` and `articles` (`[{ "path", "title" }]`, help articles to choose from). Answers `{ "suggestion": { "ticket": null, "article": null } }`, filled with an open ticket that already describes the problem and the help article most likely to answer it. Advisory only: nothing is saved.
+
+### Ticket types
+
+<mark style="color:blue;">`GET`</mark> `/tasks/types.json`
+
+The `kind` and `product` values with their icons: `{ "taskTypes": {...}, "productTypes": {...} }`.
+
+### Follow a ticket
+
+| Endpoint | Description |
+|---|---|
+| <mark style="color:green;">`POST`</mark> `/tasks/watch/{id}.json` | The caller follows the ticket and is emailed about its replies. Answers `{ "result": true, "message": "Watching.", "watcher": {...} }` |
+| <mark style="color:green;">`POST`</mark> `/tasks/unwatch/{id}.json` | Stops following it (`DELETE` accepted too) |
+| <mark style="color:blue;">`GET`</mark> `/tasks/watchers/{id}.json` | `{ "watchers": [ { "id", "task_id", "user_id", "email" } ], "watching": true }`. Emails are shown only for people of the caller's company |

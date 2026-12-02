@@ -39,10 +39,9 @@ API access depends on a paid plan. If your subscription ends or you switch to th
 
 ### IP whitelist
 
-A list of IP addresses that are trusted for API access. It plays two roles:
+A list of the IP addresses your integrations connect from, kept with your company's API settings for your own records. The list does not limit where requests come from and does not change how users sign in.
 
-* Third-party integrations that log in with a dedicated API user account (flight simulators, crew management tools, etc.) are **only accepted from whitelisted addresses** — a login from any other IP is rejected.
-* Logins from whitelisted addresses skip the two-factor authentication challenge, which machines cannot answer.
+For machine-to-machine access, use an **API key** (below): a key needs no sign-in, so it never meets a two-factor authentication challenge.
 
 Add one entry per address with **Add IP address**. Keep the list short and current: remove addresses you no longer use.
 
@@ -50,7 +49,7 @@ Add one entry per address with **Add IP address**. Keep the list short and curre
 
 API keys are long-lived credentials for server-to-server integrations, an alternative to session tokens that never requires an interactive login. See [API Authentication](../../API/authentication.md) for how to use them in requests.
 
-* Each key **acts as the user who created it** and inherits that user's permissions — a key created by a read-only user cannot write.
+* When you create a key, you choose the **user it acts as**. The key has exactly that user's permissions, no more: it can read and change what that user can.
 * Only managers up to **Human Resources Manager** can hold a key. A key stops working if its user is deactivated, deleted, expires, or is moved to any other role.
 * Keys look like `flk_…` and are sent as a `Bearer` token in the `Authorization` header.
 * The plaintext key is shown **only once**, at creation. Copy it immediately; afterwards only a prefix is displayed.

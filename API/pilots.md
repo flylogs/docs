@@ -13,6 +13,8 @@ plan: api
 
 Minimal, non-paginated list of users in the caller's company. Designed for dropdowns / selection fields. Soft-deleted users (`deleted=1`) are always excluded.
 
+Open to every user group except Cabin Crew (`240`) and Specialist (`245`), who get `403`.
+
 #### Named Parameters
 
 | Parameter | Type | Default | Description |
@@ -22,13 +24,13 @@ Minimal, non-paginated list of users in the caller's company. Designed for dropd
 
 #### Response
 
+The body is the array itself:
+
 ```json
-{
-  "pilots": [
-    { "id": "123", "name": "John", "surname": "Doe", "user_group_id": "150", "active": true, "pilot": true },
-    { "id": "124", "name": "Jane", "surname": "Smith", "user_group_id": "190", "active": true, "pilot": true }
-  ]
-}
+[
+  { "id": "123", "name": "John", "surname": "Doe", "user_group_id": "150", "active": true, "pilot": true },
+  { "id": "124", "name": "Jane", "surname": "Smith", "user_group_id": "190", "active": true, "pilot": true }
+]
 ```
 
 Sorted by `User.user_group_id ASC, UserDetail.name ASC, UserDetail.surname ASC` — managers first, then instructors, then pilots, then students.
@@ -45,7 +47,7 @@ Use this in preference to `/pilots/index` when you only need `{id, name, surname
 
 <mark style="color:blue;">`GET`</mark> `/pilots/index/page:{page}/search:{search}/user_group_id:{groupId}/pilot_group:{groupId}/base_id:{baseId}/active:{active}/pilot:{pilot}/limit:{limit}.json`
 
-Retrieve a paginated, filterable list of pilots with full details. Must be a JSON or AJAX request unless `excel:1` is set.
+Retrieve a paginated, filterable list of the company's crew (NEO's *Flight Crew* list). Must be a JSON or AJAX request unless `excel:1` is set.
 
 #### Path Parameters
 
@@ -55,18 +57,21 @@ All filter parameters are optional — use empty string to skip.
 |-----------|------|-------------|
 | page | number | Page number (starts at 1) |
 | search | string | Matches name, surname, name+surname, surname+name, `companyid`, `passport`, email prefix, or exact `User.id` |
-| user_group_id | string | Filter by user group/role. `150` is treated as `<= 150` (Chief Pilot and above) |
-| pilot_group | string | Filter by pilot group ID |
-| base_id | string | Filter by base |
-| active | boolean | Filter active/inactive users (`active:false` to include only inactive) |
-| pilot | boolean | Filter pilot vs non-pilot accounts |
+| user_group_id | string | Comma list of `user_group_id` values. The word `management` stands for every group below `150` (managers who fly); it can be combined with ids, e.g. `management,150` |
+| pilot_group | string | Comma list of pilot group IDs |
+| base_id | string | Comma list of base IDs |
+| active | boolean | Active users by default; `active:false` lists only inactive users |
+| pilot | boolean | By default (*Flying*) every pilot **plus Cabin Crew (`240`) and Specialists (`245`)**, who are crew even when not flagged as pilots. `pilot:false` lists only the non-flying accounts |
 | limit | number | Page size (default `50`, max `100000`) |
 | excel | boolean | Render the XLS export view (limit forced to `100000`) |
 
+When no `search`, `user_group_id`, `pilot_group` or `base_id` filter is set and the caller is a pilot, the caller's own row comes first on page 1 (and `paginate.count` includes it).
+
 #### Permissions & Field Visibility
 
-- Viewers with `user_group_id > 170` — Captain and below (e.g. students) get a reduced field set and the result is restricted to users with `user_group_id <= 170` — Flight Instructor and above (i.e. they cannot see other students/clients).
-- Billing fields (`User.billing`, `UserBill`, `UserBillPackage`) are only included when the company plan is **not** `free` and billing is enabled. They are flattened into `UserDetail.billing_balance` and `UserDetail.package_balance`.
+- Pilot (`190`), Student Pilot (`200`), Cabin Crew (`240`) and Specialist (`245`) get `403 You can only see your own profile`: they have no crew list.
+- Other viewers with `user_group_id > 170` (Theory Knowledge Instructor, Captain, Auditor, Mechanic) get a reduced field set (`User.id`, `active`, `pilot`, `created`; `UserDetail.name`, `surname`, `photo`, `public_phone`, `companyid`, `Country`), and the result is restricted to users with `user_group_id <= 170` (Flight Instructor and above).
+- Billing fields (`User.billing`, `UserBill`, `UserBillPackage`) are only included for viewers with `user_group_id <= 170`, when the company plan is **not** `free` and billing is enabled. They are flattened into `UserDetail.billing_balance` and `UserDetail.package_balance`.
 
 #### Response
 
@@ -81,7 +86,8 @@ All filter parameters are optional — use empty string to skip.
         "email": "john@example.com",
         "email_status": "confirmed",
         "user_group_id": "110",
-        "created": "2023-01-15",
+        "created": "1673740800",
+        "user_credential_id": "5012",
         "billing": true
       },
       "UserDetail": {
@@ -90,6 +96,7 @@ All filter parameters are optional — use empty string to skip.
         "photo": "https://...",
         "phone": "600123456",
         "passport": "AB123456",
+        "nationality": "ESP",
         "city": "Madrid",
         "address": "123 Airport Road",
         "pc": "28001",
@@ -115,7 +122,7 @@ All filter parameters are optional — use empty string to skip.
 }
 ```
 
-`PilotGroup` is reshaped to `{ color: name }`. `email_status` reflects `User.checkConfirmedEmail` outcomes (e.g. `confirmed`, `pending`).
+`PilotGroup` is reshaped to `{ color: name }`. `User.created` is a unix timestamp. `email_status` is one of `unconfirmed`, `confirmed`, `bounced`, `invalid`, `blocked` or `removed`.
 
 ---
 
@@ -129,9 +136,7 @@ There is no `/pilots/create.json` endpoint. Pilot, student and staff accounts ar
 
 <mark style="color:blue;">`GET`</mark> `/pilots/view.json`
 
-Retrieve the authenticated user's own pilot profile. Same payload as [View Pilot](#view-pilot) below.
-
-> Note: passing `userId = 3` is treated as "view self" for legacy reasons.
+Retrieve the authenticated user's own pilot profile. Same payload as [View Pilot](#view-pilot) below, always in full.
 
 ---
 
@@ -149,94 +154,121 @@ Retrieve full pilot details including certificates, pilot groups, attributed air
 
 #### Permissions & Field Visibility
 
-- Viewer `user_group_id > 150` (Flight Instructor and below) viewing another pilot: `User.email`, `User.user_group_id`, `User.user_login_count`, `User.email_status`, `User.expiration`, `UserDetail.phone`, and the entire `UserCertificate` array are stripped.
-- Viewer `user_group_id > 150` (Flight Instructor and below): `UserDetail.notes` and `UserDetail.billing_balance` are always stripped.
-- Viewer `user_group_id < 151` (Chief Pilot and above): gets `UserDetail.notes`, `address`, `pc`, `city`, `emergency_contact`, latest `UserLogin`, and (when billing is enabled) `billing_balance` / `package_balance`.
-- Viewer `user_group_id < 151` (Chief Pilot and above): also gets the notification preferences `User.alerts`, `User.message_alerts`, `User.newsletter` and `User.whatsapp`, read from the shared `user_credentials` row. They are absent for any other viewer.
+Your own profile always comes back in full. For somebody else's profile it depends on your user group:
 
-#### Response
+| Viewer | What comes back |
+|--------|-----------------|
+| Theory Knowledge Instructor, Captain, Pilot, Student Pilot, Cabin Crew, Specialist (`175`–`245`) | The **basic card** only (see below) |
+| Auditor (`250`), Mechanic (`300`) | The full payload without `User.email`, `User.user_group_id`, `User.user_login_count`, `User.email_status`, `User.expiration`, `UserDetail.phone`, `UserCredential`, the `UserCertificate` array, `UserDetail.notes` and `UserDetail.billing_balance`. Auditors also get personal details masked, as on every endpoint |
+| Flight Instructor (`170`) | The full payload without `UserDetail.notes` and `UserDetail.billing_balance` |
+| Chief Pilot and above (`user_group_id <= 150`) | Everything, plus `UserDetail.notes`, `address`, `pc`, `city`, `emergency_contact`, the latest `UserLogin`, `billing_balance` / `package_balance` (when billing is enabled), and the notification preferences `User.alerts`, `User.message_alerts`, `User.newsletter` and `User.whatsapp`, read from the shared `user_credentials` row |
+
+The **basic card** is an allowlist, nothing else is returned:
 
 ```json
 {
-  "user": {
-    "User": {
-      "id": "123",
-      "user_group_id": "110",
-      "email": "john@example.com",
-      "email_status": "confirmed",
-      "billing": true,
-      "pilot": true,
-      "active": true,
-      "api": false,
-      "expiration": null,
-      "user_login_count": "42",
-      "created": "2023-01-15"
-    },
-    "UserDetail": {
-      "id": "123",
-      "name": "John",
-      "surname": "Doe",
-      "photo": "https://...",
-      "dob": "1990-05-20",
-      "passport": "AB123456",
-      "phone": "600123456",
-      "phone2": "600654321",
-      "address": "123 Airport Road",
-      "city": "Madrid",
-      "pc": "28001",
-      "country_id": "195",
-      "birthcountry_id": "195",
-      "nationality": "Spanish",
-      "companyid": "EMP-001",
-      "color": "#3498db",
-      "public_phone": true,
-      "notes": null,
-      "emergency_contact": null,
-      "billing_balance": 125.50,
-      "package_balance": 300.00,
-      "Country": { "name": "Spain" },
-      "Timezone": { "name": "Europe/Madrid" },
-      "CountryOfBirth": { "name": "Spain" }
-    },
-    "UserGroup": { "name": "Pilot" },
-    "Company": { "name": "Acme Flight School" },
-    "Base": { "id": "5", "name": "Madrid Base", "airport_id": "100" },
-    "Supervisor": {
-      "id": "101",
-      "UserDetail": { "name": "Maria", "surname": "Garcia" }
-    },
-    "UserCertificate": [
-      {
-        "id": "300",
-        "user_id": "123",
-        "type": "medical_class_1",
-        "name": "Class 1 Medical",
-        "issue": "2024-06-01",
-        "expiration": "2025-06-01",
-        "comments": "",
-        "Upload": {
-          "id": "501",
-          "filename": "med_class1_2024.pdf",
-          "type": "document",
-          "mime": "application/pdf",
-          "size": "245678",
-          "created": "1717232400"
-        }
-      }
-    ],
-    "PilotGroup": [
-      { "id": "1", "name": "Instructors", "color": "#3498db" }
-    ],
-    "AttributedAircraft": { "45": "EC-ABC", "46": "EC-DEF" },
-    "FlightType": [],
-    "UserLogin": [
-      { "id": "9001", "modified": "2026-04-30 08:12:11" }
-    ]
-  }
+  "User": { "id": "123", "user_group_id": "170", "pilot": true, "active": true },
+  "UserDetail": { "id": "123", "name": "John", "surname": "Doe", "photo": "https://...", "color": "#3498db", "public_phone": true },
+  "UserGroup": { "name": "Flight Instructor" },
+  "Base": { "id": "5", "name": "Madrid Base", "airport_id": "100" },
+  "Company": { "name": "Acme Flight School" },
+  "View": { "limited": true }
 }
 ```
 
-`UserCertificate[].Upload` is the newest file of each certificate only, with its upload time (`created`, epoch seconds). For every file and the period each one evidences, use [`GET /pilots/certificates/{userId}.json`](#certificate-revisions).
+#### Response
+
+The body is the profile itself (no wrapper key). Full payload:
+
+```json
+{
+  "User": {
+    "id": "123",
+    "user_group_id": "110",
+    "email": "john@example.com",
+    "email_status": "confirmed",
+    "billing": true,
+    "pilot": true,
+    "self_booking_pic": true,
+    "active": true,
+    "expiration": null,
+    "created": "1673740800",
+    "user_login_count": "42",
+    "alerts": true,
+    "message_alerts": true,
+    "newsletter": false,
+    "whatsapp": false
+  },
+  "UserDetail": {
+    "id": "123",
+    "name": "John",
+    "surname": "Doe",
+    "photo": "https://...",
+    "dob": "1990-05-20",
+    "licence_number": "ESP.FCL.12345",
+    "passport": "AB123456",
+    "phonecode": "34",
+    "phone": "600123456",
+    "phonecode2": null,
+    "phone2": "600654321",
+    "address": "123 Airport Road",
+    "city": "Madrid",
+    "pc": "28001",
+    "country_id": "195",
+    "birthcountry_id": "195",
+    "nationality": "ESP",
+    "companyid": "EMP-001",
+    "crew_code": "JDO",
+    "color": "#3498db",
+    "public_phone": true,
+    "notes": null,
+    "emergency_contact": null,
+    "billing_balance": 125.50,
+    "package_balance": 300.00,
+    "Country": { "name": "Spain" },
+    "Timezone": { "name": "Europe/Madrid" },
+    "CountryOfBirth": { "name": "Spain" }
+  },
+  "UserCredential": { "user_login_count": "42", "alerts": true, "message_alerts": true, "newsletter": false, "whatsapp": false },
+  "UserGroup": { "name": "Company Administrator" },
+  "Company": { "name": "Acme Flight School" },
+  "Base": { "id": "5", "name": "Madrid Base" },
+  "Supervisor": {
+    "id": "101",
+    "UserDetail": { "name": "Maria", "surname": "Garcia" }
+  },
+  "UserCertificate": [
+    {
+      "id": "300",
+      "user_id": "123",
+      "type": "medical_class_1",
+      "name": "Class 1 Medical",
+      "issue": "2024-06-01",
+      "expiration": "2025-06-01",
+      "comments": "",
+      "Upload": {
+        "id": "501",
+        "filename": "med_class1_2024.pdf",
+        "type": "document",
+        "mime": "application/pdf",
+        "size": "245678",
+        "created": "1717232400"
+      }
+    }
+  ],
+  "PilotGroup": [
+    { "id": "1", "name": "Instructors", "color": "#3498db" }
+  ],
+  "AttributedAircraft": { "45": "EC-ABC", "46": "EC-DEF" },
+  "FlightType": [],
+  "UserLogin": [
+    { "id": "9001", "modified": "2026-04-30 08:12:11" }
+  ],
+  "valid": { "result": true, "licence": true, "rating": true, "medical": true, "training": true, "...": "..." }
+}
+```
+
+`UserCertificate[].Upload` is the newest file of each certificate only, with its upload time (`created`, epoch seconds). For every file and the period each one evidences, use [`GET /pilots/certificates/{userId}.json`](#certificate-revisions). `valid` is the [validity check](#validity-check) of those certificates; it is absent when `UserCertificate` is stripped.
 
 Returns `404` if the pilot is not in the viewer's company.
 
@@ -294,6 +326,40 @@ On failure, `errors` is the flattened `User.invalidFields()`.
 
 ---
 
+## Account History
+
+<mark style="color:blue;">`GET`</mark> `/pilots/changes/{userId}.json`
+
+The account history of a pilot: creation, edits (with the fields that changed), activation, role and email changes, password resets, deletion, confirmation and welcome emails. Newest first, at most 200 entries. Shown in the manager tab of NEO's pilot page.
+
+* **Access:** `user_group_id <= 120` (Company Administrator, Operations Manager, Compliance & Safety Manager, Human Resources Manager). Others get `403`.
+* `{userId}` is required (`400` otherwise) and must be a user of your company with `user_group_id >= 150`, otherwise `404`. Staff accounts below 150 have their own history at `/manager/users/changes`.
+
+#### Response
+
+```json
+{
+  "changes": [
+    {
+      "id": "77",
+      "action": "edit",
+      "meta": { "name": "Edited", "color": "#d97706", "bg": "#fef3c7", "icon": "fa-pen" },
+      "fields": { "surname": { "old": "Doe", "new": "Doe-Smith" } },
+      "comments": "",
+      "ip": "203.0.113.10",
+      "actor_id": "2960",
+      "actor_name": "Maria Garcia",
+      "created": 1795400000
+    }
+  ],
+  "fieldLabels": { "user_group_id": "Role", "email": "Email", "surname": "Surname", "...": "..." }
+}
+```
+
+`action` is one of `create`, `edit`, `activate`, `deactivate`, `group`, `email`, `password`, `delete`, `confirm` or `welcome`; `meta` gives its label, colours and icon. `fields` is `null` when the entry has no field diff. `created` is a unix timestamp. `fieldLabels` maps field names to display labels.
+
+---
+
 ## Pilot Totals
 
 <mark style="color:blue;">`GET`</mark> `/pilots/totals/{userId}.json`
@@ -305,6 +371,8 @@ Cumulative flight hour totals (in seconds) for a pilot, broken down by function 
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | userId | string | User ID. Defaults to the authenticated user. |
+
+Pilot (`190`), Student Pilot (`200`), Cabin Crew (`240`) and Specialist (`245`) can read only their own totals; another `userId` returns `403 You can only see your own profile`. A user outside your company returns `404`.
 
 #### Response
 
@@ -367,32 +435,42 @@ Check pilot landings/hours within rolling day windows against the company-config
 | d2 | number | Second window in days (default `90`, max `999`). |
 | d3 | number | Third window in days (default `null`/disabled). |
 
+Not open to Cabin Crew (`240`) or Specialist (`245`) (`403`).
+
 #### Response
+
+The body is the result itself (no wrapper key):
 
 ```json
 {
-  "result": {
-    "day": {
-      "landings1": 8, "landings2": 21, "landings3": 0,
-      "hours1": 14400, "hours2": 36000, "hours3": 0
-    },
-    "night": {
-      "landings1": 1, "landings2": 4, "landings3": 0,
-      "hours1": 1800, "hours2": 7200, "hours3": 0
-    },
-    "ifr": {
-      "landings1": 2, "landings2": 9, "landings3": 0,
-      "hours1": 3600, "hours2": 18000, "hours3": 0
-    },
-    "requirements": {
-      "hours1": 0, "hours2": 0, "hours3": 0,
-      "landings1": 3, "landings2": 6, "landings3": null
-    }
+  "day": {
+    "landings1": 8, "landings2": 21, "landings3": 0,
+    "hours1": 14400, "hours2": 36000, "hours3": 0
+  },
+  "night": {
+    "landings1": 1, "landings2": 4, "landings3": 0,
+    "hours1": 1800, "hours2": 7200, "hours3": 0
+  },
+  "ifr": {
+    "landings1": 2, "landings2": 9, "landings3": 0,
+    "hours1": 3600, "hours2": 18000, "hours3": 0
+  },
+  "requirements": {
+    "hours1": "0", "hours2": "0", "hours3": "0",
+    "landings1": "3", "landings2": "6", "landings3": null
   }
 }
 ```
 
-Hours are in seconds. `requirements` mirrors `CompanySetting.currency{1,2,3}_{flighttime,landings}`.
+Hours are in seconds. `requirements` mirrors the company's three currency levels (`CompanySetting.currency{1,2,3}_{flighttime,landings}`).
+
+---
+
+## Aerodrome Currency Items
+
+<mark style="color:blue;">`GET`</mark> `/pilots/currency_items/{userId}.json`
+
+The pilot's evaluated aerodrome and custom currency items (Premium and Unlimited). Documented with the item management endpoints in [Currency Items](currency-items.md#pilot-status).
 
 ---
 
@@ -414,7 +492,7 @@ Two modes: by default the endpoint reports the **calendar month** the timestamp 
 
 `timestamp` and `user_id` must be numeric and non-empty; `days`, when present, must be numeric and within range, or the request is rejected with `400 Invalid values`.
 
-> Dates are resolved server-side in **GMT** (`date_default_timezone_set('GMT')`), not the company timezone. A client that wants the window to end on the pilot's own local date should send a timestamp at **midday UTC** of that date, so no company offset can push it onto the neighbouring day.
+> The month and the window days are resolved in the **company timezone**. Sending a timestamp at **midday** of the wanted date keeps it on that date whatever the offset.
 
 #### Response — month mode (no `days`)
 
@@ -457,7 +535,7 @@ Flight totals are in **hours** (formatted strings). Duty `totals` come from `Pil
 
 > The daily dictionary is **sparse** — days with no flight/duty time are absent entirely, not present as `0`. Clients drawing a per-day chart must fill the gaps themselves by walking `from`..`to` (or the month) rather than iterating the dictionary's keys. An empty dictionary is serialised by PHP as `[]`, not `{}`.
 
-> The daily dictionary and the totals come from **different queries**: the daily values are raw `block_time` summed for flights where the user is PIC or SIC, while `totals` runs through `Flight::__getPilotFlightTime`, which applies each flight type's per-seat flight-time rules. The daily values will therefore not always add up to the total — show the total, don't compute it client-side.
+> The daily dictionary and the totals come from **different queries**: the daily values are raw `block_time` summed for logged flights on non-simulator aircraft where the user is PIC or SIC, while `totals` runs through `Flight::__getPilotFlightTime`, which applies each flight type's per-seat flight-time rules. The daily values will therefore not always add up to the total — show the total, don't compute it client-side.
 
 ---
 
@@ -560,32 +638,35 @@ Bookings count when their status is `PENDING`, `SCHEDULED`, `DISPATCHED`, `DEPAR
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | days | number | Number of trailing days to return, counting back from today (default `3`). No maximum — e.g. pass `31` for a full month. |
-| user | string | Present in the route but **ignored on GET** — see note below. |
+| user | string | Present in the route but **ignored** — see note below. |
 
 > **Access control / behaviour notes (GET):**
-> - The record lookup is hardcoded to the authenticated user (`Auth->User('id')`). The `{user}` path parameter is **ignored** on GET, so the endpoint always returns the **caller's own** duty records regardless of the value passed — cross-user reads are not supported here. For another pilot's totals use [Pilot Time Limits](#pilot-time-limits) (`get_time_limits`) or the manager duty endpoints.
-> - Records are built one day at a time, with **one database query per day** (N+1). Large `days` ranges are proportionally slower; prefer `get_time_limits` when you only need monthly/yearly totals.
+> - The endpoint always returns the **caller's own** duty records, whatever `{user}` says — cross-user reads are not supported here. For another pilot's figures use [Pilot Time Limits](#pilot-time-limits) (`get_time_limits`) or the manager duty endpoints.
+> - Records are built one day at a time. Large `days` ranges are proportionally slower; prefer `get_time_limits` when you only need monthly/yearly totals.
 > - Days with no saved record are returned with empty-string time fields.
 
+The body is the array itself, newest day first:
+
 ```json
-{
-  "duty": [
-    {
-      "date": "2026-05-03",
-      "label": "03 May",
-      "id": "910",
-      "in_duty": "08:00:00",
-      "out_duty": "16:30:00",
-      "in_work": "08:30:00",
-      "out_work": "16:00:00"
-    }
-  ]
-}
+[
+  {
+    "date": "2026-05-03",
+    "label": "03 May",
+    "id": "910",
+    "in_duty": "08:00:00",
+    "out_duty": "16:30:00",
+    "in_work": "08:30:00",
+    "out_work": "16:00:00"
+  }
+]
 ```
 
 #### POST — bulk save duty records
 
-Body is a numerically-indexed array of `PilotDutyRecord` objects (flat, no model alias). Each record needs `date`; `in_duty`/`out_duty`/`in_work`/`out_work`/`in_flight`/`out_flight` are optional time fields (`HH:MM` or `HH:MM:SS`). `user_id` and `company_id` are auto-filled from the session when omitted. Existing row for `(company, user, date)` is replaced.
+Body is a numerically-indexed array of `PilotDutyRecord` objects (flat, or wrapped in `PilotDutyRecord`). Each record needs `date`; `in_duty`/`out_duty`/`in_work`/`out_work`/`in_flight`/`out_flight` are optional time fields (`HH:MM` or `HH:MM:SS`). Existing row for `(company, user, date)` is replaced; a posted `id` is ignored.
+
+- Records are written for the **caller**. `company_id` is always the caller's company.
+- Managers (`user_group_id < 150`) may write a record for another user of their company by setting its `user_id`. A user outside the company returns `404`. For everyone else a posted `user_id` is ignored.
 
 Each record is validated and saved independently in a loop; an invalid record does not block the rest.
 
@@ -656,7 +737,9 @@ Returns the canonical certificate type catalogue used across the app.
 <mark style="color:blue;">`GET`</mark> `/pilots/certificates/{userId}.json`
 <mark style="color:blue;">`GET`</mark> `/pilots/certificates/{userId}.json?on=YYYY-MM-DD`
 
-Retrieve all certificates for a pilot plus the validity summary. JSON-only. With `on`, the certificates **valid on that day** instead (see [Certificates valid on a date](#certificates-valid-on-a-date)).
+Retrieve all certificates for a pilot plus the validity summary. JSON-only. With `on`, the certificates **valid on that day** instead (see [Certificates valid on a date](#certificates-valid-on-a-date)). `{userId}` defaults to the caller.
+
+Pilot (`190`), Student Pilot (`200`), Cabin Crew (`240`) and Specialist (`245`) can read only their own certificates; another user returns `403 You can only see your own profile`. The same rule applies to [View Certificate](#view-certificate).
 
 {% hint style="info" %}
 **Callers with `user_group_id` 250 (External Auditor)** get the full certificate list, but each `Uploads` entry has `url` (and `thumb_url` for photos) omitted — the file itself cannot be fetched, only its metadata (filename, mime, size). This applies to this endpoint and to `GET /uploads/index/UserCertificate/{certId}.json`.
@@ -667,6 +750,8 @@ Retrieve all certificates for a pilot plus the validity summary. JSON-only. With
 `AircraftModel` (the aircraft models a Type Rating, TRI or TRE covers) is present on every certificate, for everyone who can read the list. It is `[]` for the other types. See [Aircraft models](#aircraft-models).
 
 `Uploads` holds **every** file of the certificate, newest first (until November 2026 only the newest one was returned). Each file carries `period`, what it evidences (current, previous or not recorded), and `protected`; each certificate carries `revision_count`. See [Certificate revisions](#certificate-revisions).
+
+Each file also carries `user_name`, the name of the person who uploaded it (`null` when it cannot be shown, for example a deleted account). It is present on this list, with or without `on`, and on [View Certificate](#view-certificate).
 
 #### Response
 
@@ -682,7 +767,7 @@ Retrieve all certificates for a pilot plus the validity summary. JSON-only. With
       "expiration": "2025-06-01",
       "revision_count": 1,
       "Uploads": [
-        { "id": "502", "filename": "...", "display_name": "Class 1 medical 2024.pdf", "type": "document", "mime": "application/pdf", "size": "245678", "created": "1717232400", "url": "https://cdn.../signed...",
+        { "id": "502", "filename": "...", "display_name": "Class 1 medical 2024.pdf", "type": "document", "mime": "application/pdf", "size": "245678", "created": "1717232400", "user_name": "Maria Garcia", "url": "https://cdn.../signed...",
           "period": { "state": "current", "source": "recorded", "revision": null, "issue": "2024-06-01", "expiration": "2025-06-01", "uploaded": "2024-06-01", "entered": null }, "protected": false },
         { "id": "501", "filename": "...", "display_name": "Class 1 medical 2023.pdf", "type": "document", "mime": "application/pdf", "size": "198112", "created": "1685610000", "url": "https://cdn.../signed...",
           "period": { "state": "unknown", "source": null, "revision": null, "issue": null, "expiration": null, "uploaded": "2023-06-01", "entered": null }, "protected": true }
@@ -757,7 +842,7 @@ Retrieve a single certificate with all its uploads (each with `period` and `prot
   "cert": {
     "UserCertificate": { "id": "300", "name": "Class 1 Medical", "revision_count": 1, "...": "..." },
     "Uploads": [
-      { "id": "502", "filename": "...", "display_name": "Class 1 medical 2024.pdf", "type": "document", "mime": "application/pdf", "size": "245678", "created": "1717232400",
+      { "id": "502", "filename": "...", "display_name": "Class 1 medical 2024.pdf", "type": "document", "mime": "application/pdf", "size": "245678", "created": "1717232400", "user_name": "Maria Garcia",
         "period": { "state": "current", "source": "recorded", "revision": null, "issue": "2024-06-01", "expiration": "2025-06-01", "uploaded": "2024-06-01", "entered": null }, "protected": false },
       { "id": "501", "filename": "...", "display_name": "Class 1 medical 2023.pdf", "type": "document", "mime": "application/pdf", "size": "198112", "created": "1685610000",
         "period": { "state": "unknown", "source": null, "revision": null, "issue": null, "expiration": null, "uploaded": "2023-06-01", "entered": null }, "protected": true }
@@ -920,7 +1005,7 @@ The medical limitations of the crew (PIC, SIC, supervisor) of one booking or fli
 
 <mark style="color:green;">`POST`</mark> `/pilots/read_certificate.json`
 
-Reads an uploaded certificate (PDF or photo) and suggests what to put in the [Add Certificate](#add-certificate) form. **Nothing is saved**: the file is not stored and no certificate is created. Send it with `multipart/form-data`.
+Reads an uploaded certificate (PDF or photo) and suggests what to put in the [Add Certificate](#add--edit-certificate) form. **Nothing is saved**: the file is not stored and no certificate is created. Send it with `multipart/form-data`.
 
 #### Request Body
 
@@ -976,7 +1061,7 @@ On a licence, `ratings` lists what it endorses, each one a certificate the form 
 
 #### Authorization
 
-Same audience as [Add Certificate](#add-certificate): anyone for their own profile; Flight Instructors and above (`user_group_id <= 170`) for any user of their company. Others get `403`, and a user outside the caller's company `404`. One read every 3 seconds per session (`400` otherwise).
+Same audience as [Add Certificate](#add--edit-certificate): anyone for their own profile; Flight Instructors and above (`user_group_id <= 170`) for any user of their company. Others get `403`, and a user outside the caller's company `404`. One read every 3 seconds per session (`400` otherwise).
 
 The document is sent to the installation's AI processor (OpenCode Zen, an OpenAI model) with `store: false`. Setting `documentModel` to `''` in `app/Config/ai.php` turns the endpoint off (`reason: "disabled"`).
 
@@ -1082,7 +1167,7 @@ Returns `404` if the certificate is not found in the caller's scope.
 
 <mark style="color:blue;">`GET`</mark> `/pilots/attributions/{userId}.json`
 
-Returns the aircraft and flight types attributed to a pilot. `{userId}` is optional; when omitted, the authenticated user is used. Callers with `user_group_id > 170` (Captain and below) can only query themselves.
+Returns the aircraft and flight types attributed to a pilot. `{userId}` is optional; when omitted, the authenticated user is used. Pilot (`190`), Student Pilot (`200`), Cabin Crew (`240`), Specialist (`245`), Auditor (`250`) and Mechanic (`300`) can only query themselves; a non-numeric id returns `400`.
 
 For each category, the response is an `id => label` map of the pilot's explicit attributions. If the pilot has no attribution set for a given category, the full active company list for that category is returned instead.
 
@@ -1101,7 +1186,7 @@ For each category, the response is an `id => label` map of the pilot's explicit 
 }
 ```
 
-Returns `404` if the pilot is not in the caller's company and `403` when a non-manager queries another user.
+Returns `404` if the pilot is not in the caller's company and `403` when one of the groups above queries another user.
 
 ---
 
@@ -1111,7 +1196,7 @@ Returns `404` if the pilot is not in the caller's company and `403` when a non-m
 
 <mark style="color:green;">`POST`</mark> `/manager/pilots/notes.json`
 
-Persist a private (manager-only) note onto a pilot's `UserDetail.notes`. Requires `user_group_id <= 170` (Flight Instructor and above).
+Persist a private (manager-only) note onto a pilot's `UserDetail.notes`. Requires `user_group_id <= 150` (Chief Pilot and above); others get `403`. Both fields are required (`400` otherwise) and the pilot must belong to your company (`404` otherwise). Send an empty `notes` to clear it.
 
 #### Request Body
 
@@ -1126,9 +1211,9 @@ Persist a private (manager-only) note onto a pilot's `UserDetail.notes`. Require
 
 ### Delete Pilot
 
-<mark style="color:green;">`POST`</mark> `/manager/pilots/delete/{id}.json`
+<mark style="color:green;">`POST`</mark> <mark style="color:red;">`DELETE`</mark> `/manager/pilots/delete/{id}.json`
 
-Soft-delete a pilot. The caller cannot delete themselves.
+Soft-delete a pilot: the account is deactivated and marked deleted, its sessions are signed out, and a `delete` entry is written to its [Account History](#account-history). Open to `user_group_id` 100, 105, 110, 120, 130 and 135; others get `403`. `GET` returns `405`. A user outside your company returns `404`. Deleting yourself is refused with `result: false`.
 
 ```json
 { "result": true }
@@ -1138,7 +1223,7 @@ Soft-delete a pilot. The caller cannot delete themselves.
 
 <mark style="color:blue;">`GET`</mark> `/manager/pilots/recalculate_duties/{date}.json`
 
-Re-runs `PilotDutyRecord::autoCalc` for every PIC/SIC/Supervisor on flights logged on `{date}` (format `YYYY-MM-DD`). Existing duty rows for that date are cleared first. Up to 100 flights are processed per call.
+Re-runs `PilotDutyRecord::autoCalc` for every PIC/SIC/Supervisor on flights logged on `{date}` (format `YYYY-MM-DD`; anything else returns `400`). Existing duty rows of the company for that date are cleared first. Up to 100 flights are processed per call. Open to `user_group_id <= 150`, Flight Instructors (`170`) and Mechanics (`300`).
 
 ```json
 {
@@ -1153,7 +1238,7 @@ Re-runs `PilotDutyRecord::autoCalc` for every PIC/SIC/Supervisor on flights logg
 
 Returns instructor → supervised-pilot trees for the company in a tree-view friendly shape (icon, color, href, text, nodes). Branches with more than 6 supervised pilots are flagged with `backColor = "#ff9900"`.
 
-For caller `user_group_id <= 150` (Chief Pilot and above), also returns `unAssignedStudents` — students whose `supervisor_id` is empty or points to an inactive instructor.
+Open to `user_group_id <= 150`, Flight Instructors (`170`) and Auditors (`250`). Callers above 150 get only their own branch. For caller `user_group_id <= 150` (Chief Pilot and above), also returns `unAssignedStudents` — students whose `supervisor_id` is empty or points to an inactive instructor.
 
 ```json
 {
@@ -1179,7 +1264,7 @@ For caller `user_group_id <= 150` (Chief Pilot and above), also returns `unAssig
 
 <mark style="color:blue;">`GET`</mark> `/manager/pilots/audit/from:{from}/to:{to}/group:{group}/pilot_group:{pilot_group}/pilot:{pilot}/all_certs:{all_certs}.json`
 
-Paginated audit view of pilots and instructors with their latest flight, training status, certificates, and supervisor.
+Paginated audit view (300 per page) of active pilots, plus the active non-pilot accounts between groups 170 and 300, with their latest flight, training status, certificates, and supervisor. Open to `user_group_id <= 150` and Auditors (`250`).
 
 #### Path Parameters
 
@@ -1187,7 +1272,7 @@ Paginated audit view of pilots and instructors with their latest flight, trainin
 |-----------|-------------|
 | from | Lower bound on `latest_flight_date` (`YYYY-MM-DD` or epoch seconds) |
 | to | Upper bound on `latest_flight_date` |
-| group | `user_group_id` (or `150` for `<= 150`, i.e. Chief Pilot and above) |
+| group | One `user_group_id`, or `management` for the pilots below group 150 |
 | pilot | Truthy to restrict to pilots only |
 | pilot_group | Pilot group ID |
 | all_certs | If absent or false, certificates are filtered to `licence`, `rating`, `medical` only |
@@ -1210,13 +1295,14 @@ With `on`, `filters.on` echoes the day and each `UserCertificate` is `{id, type,
 
 <mark style="color:blue;">`GET`</mark> `/manager/pilots/duties/month:{month}/year:{year}/group:{group}/data:{data}.json`
 
-Per-pilot daily breakdown of duty / FDP / work time for a single month. **Premium and unlimited plans only**; lower plans return the upgrade view.
+Per-pilot daily breakdown of duty / FDP / work time for a single month, for the company's active pilots. **Premium and Unlimited plans only**; other plans get `400 Not a premium account`. Callers with `user_group_id > 170` get only their own row, whatever the filters.
 
 | Parameter | Description |
 |-----------|-------------|
 | month | 1–12 (default current month) |
 | year | YYYY (default current year) |
-| group | `user_group_id` (`150` for `<= 150`, i.e. Chief Pilot and above) |
+| group | One `user_group_id`, or `management` for the pilots below group 150 |
+| pilot_group | Pilot group ID |
 | data | `duty` (default), `flight` (flight period: first off-blocks → last on-blocks), `fdp` (FTL FDP: report → last on-blocks), or `work` |
 
 ```json
@@ -1238,13 +1324,31 @@ Per-pilot daily breakdown of duty / FDP / work time for a single month. **Premiu
 
 `Flight.block_time` is total block time in seconds for the selected month, computed via `Flight->__getPilotsBlockTime()` on non-simulator aircraft (respects company `FlightType` PIC/SIC rules). Only the PIC and SIC seats count: flights where the pilot is the supervisor are excluded even when the flight type credits supervisor time, matching the per-day `PdfDaily.block_time`.
 
-`/manager/pilots/duties/{export}.json` with a truthy `export` segment renders the XLS view instead.
+On a `.json` request each pilot also carries `PdfDaily`: a `Y-m-d`-keyed map with the same fields as `daily` in [Pilot Monthly Duty](#pilot-monthly-duty), so a client can print every pilot's monthly sheet from one call.
 
-### Manager — Pilot Duty PDF
+### Pilot Monthly Duty
 
-<mark style="color:blue;">`GET`</mark> `/manager/pilots/duty/{user}/{year}/{month}`
+<mark style="color:blue;">`GET`</mark> `/manager/pilots/duty/{user}/{year}/{month}.json`
 
-Renders a duty/flight report as a PDF (not JSON). Listed here for completeness.
+One person's duty and flight figures for one month, day by day (NEO builds the monthly duty PDF from it). Callers with `user_group_id >= 150` always get their own figures, whatever `{user}` says. `{year}` and `{month}` must be digits (`400` otherwise); a user outside your company returns `404`.
+
+```json
+{
+  "pilot": { "name": "John", "surname": "Doe", "passport": "AB123456", "dob": "1990-05-20" },
+  "daily": {
+    "2026-05-03": {
+      "in_duty": "08:00", "out_duty": "16:30", "in_work": "08:30", "out_work": "16:00",
+      "duty_total": 30600, "flight_total": 0, "work_total": 27000,
+      "fdp_time": 25200, "fdp_limit": 46800, "wocl_infringed": 0,
+      "flights_count": 3, "block_time": 14400
+    }
+  },
+  "year": "2026",
+  "month": "05"
+}
+```
+
+Days with no duty record and no logged flight are left out (`daily` is `[]` when the month is empty). Times are `HH:MM` as recorded on the duty record; totals are whole seconds. `flights_count` and `block_time` count logged flights on non-simulator aircraft where the person is PIC or SIC.
 
 ---
 
