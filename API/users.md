@@ -33,40 +33,51 @@ plan: api
 
 Note that a numerically **higher** `user_group_id` means **less** access. See [Account types](../company-management/account-types.md) for what each role can do in the application.
 
+
+The endpoints on this page act on **the caller's own account** (the user an API key is bound to). Every role may call them unless stated otherwise. To manage other people's accounts see [Manager Users](manager-users.md) and [Pilots](pilots.md). All of them must be called with the `.json` extension; any other request is refused with `400 Only JSON requests allowed`.
+
 ## User Profile
 
 <mark style="color:blue;">`GET`</mark> `/users/view.json`
 
-Retrieve the authenticated user's profile, including personal details and user group.
+<mark style="color:blue;">`GET`</mark> `/users/view/{userId}.json`
+
+Retrieve the authenticated user's profile, including personal details, notification preferences and user group. With a `userId`, users with `user_group_id` ≤ 170 (Flight Instructor and above) read the profile of another user of their company; for every other role the id is ignored and their own profile is returned. A user that does not exist in the company answers `404`.
 
 #### Response
 
 ```json
 {
   "User": {
-    "id": "123",
+    "id": "1234",
+    "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
     "active": true,
     "pilot": true,
+    "self_booking_pic": true,
+    "schedule_notify_all": false,
     "billing": true,
-    "user_group_id": "110",
+    "user_group_id": "190",
     "base_id": "5",
     "supervisor_id": null,
     "email": "pilot@example.com",
+    "created": "1673778600",
+    "expiration": null,
+    "two_factor_onboarded": true,
+    "two_factor": "EMAIL",
     "language": "en",
-    "api": true,
-    "two_factor": "OFF",
+    "whatsapp": false,
     "newsletter": true,
     "alerts": true,
-    "message_alerts": true,
-    "created": "2023-01-15 10:30:00",
-    "expiration": null
+    "message_alerts": true
   },
   "UserDetail": {
-    "id": "123",
+    "id": "1234",
     "name": "John",
     "surname": "Doe",
+    "licence_number": "ES.FCL.12345",
     "passport": "AB123456",
     "companyid": "EMP-001",
+    "crew_code": "JDO",
     "dob": "1990-05-20",
     "phonecode": "+34",
     "phone": "600123456",
@@ -81,17 +92,22 @@ Retrieve the authenticated user's profile, including personal details and user g
     "timezone_id": "85",
     "nationality": "Spanish",
     "birthcountry_id": "195",
-    "photo": "https://...",
-    "flight_hours": "1250.5",
+    "photo": "https://static.flylogs.com/users/1234_1718000000.jpg",
+    "flight_hours": "1250:30",
     "color": "#3498db",
-    "modified": "2025-03-10 14:22:00"
+    "lock_screen": true,
+    "modified": "1741616520",
+    "Timezone": { "id": "85", "name": "Europe/Madrid" }
   },
-  "UserGroup": {
-    "name": "Pilot",
-    "id": "110"
-  }
+  "UserGroup": { "name": "Pilot", "id": "190" },
+  "UserCredential": { "id": "13580", "two_factor": "EMAIL", "language": "en", "whatsapp": false, "newsletter": true, "alerts": true, "message_alerts": true }
 }
 ```
+
+* `created`, `expiration` and `UserDetail.modified` are Unix timestamps; `expiration` is `null` for an account that never expires.
+* `UserDetail.flight_hours` (flight hours before Flylogs) is returned as `hours:minutes`.
+* `UserDetail.photo` is a full URL, or a placeholder image when the user has no photo.
+* `User.two_factor` is the second sign-in step: `OFF`, `EMAIL`, `TOTP` (authenticator app) or `PASSKEY`. `two_factor`, `language`, `whatsapp`, `newsletter`, `alerts` and `message_alerts` belong to the person's login, which is shared by every company the email address belongs to; they are copied into `User` for convenience. `two_factor_onboarded` is only returned on the caller's own profile.
 
 ---
 
@@ -99,15 +115,14 @@ Retrieve the authenticated user's profile, including personal details and user g
 
 <mark style="color:green;">`POST`</mark> `/users/edit.json`
 
-Update the authenticated user's profile.
+Update the authenticated user's own profile. A deactivated user gets `404` (`Inactive users cannot edit their profile, please contact your administrator.`).
 
 #### Request Body
 
 ```json
 {
   "UserDetail": {
-    "name": "John",
-    "surname": "Doe",
+    "phonecode": "+34",
     "phone": "600123456",
     "address": "456 New Street",
     "city": "Barcelona",
@@ -115,26 +130,48 @@ Update the authenticated user's profile.
     "timezone_id": "85"
   },
   "User": {
-    "email": "john.doe@example.com",
     "language": "en",
-    "newsletter": true,
-    "alerts": true,
-    "message_alerts": true,
-    "schedule_notify_all": false,
+    "newsletter": 1,
+    "alerts": 1,
+    "message_alerts": 1,
+    "schedule_notify_all": 0,
     "two_factor": "EMAIL"
   }
 }
 ```
 
-All fields are optional — only include fields you want to update.
+A `User` object is required (it may be empty); every field is optional — only include fields you want to update.
 
-`UserDetail.crew_code` (the 3-letter crew code) is always ignored here, for every user group: it is assigned by the operator, so only managers can set it, through [`POST /pilots/edit.json`](pilots.md#edit-pilot) or [`POST /manager/users/edit.json`](manager-users.md#edit-user).
+* **`UserDetail`** fields written: `name`, `surname`, `dob`, `licence_number`, `passport`, `phonecode`, `phone`, `phonecode2`, `phone2`, `public_phone`, `address`, `city`, `pc`, `flight_hours`, `country_id`, `timezone_id`, `nationality`, `birthcountry_id`, `lock_screen`. Anything else is ignored. For `user_group_id` > 150, `name`, `surname`, `passport`, `companyid` and `flight_hours` are ignored too: those are set by the company.
+* **`UserDetail.crew_code`** (the 3-letter crew code) is written only when the caller is a Company Administrator, Operations Manager, Compliance & Safety Manager, Human Resources Manager or Chief Pilot (`user_group_id` 100, 105, 110, 120, 150), who may set their own code here. For everyone else it is ignored: the code is assigned by the operator through [`POST /pilots/edit.json`](pilots.md#edit-pilot) or [`POST /manager/users/edit.json`](manager-users.md#edit-user).
+* **`User.email`** is not changed here; use [Change Email](#change-email).
+* **`User.language`, `newsletter`, `alerts`, `message_alerts`** are saved on the login. A preference left out keeps its value.
+* **`User.whatsapp`**: `0` or `false` turns WhatsApp notifications off. Turning them on needs a confirmation code, see [WhatsApp notifications](#whatsapp-notifications).
+* **`User.self_booking_pic`** (pilots with `user_group_id` ≤ 170 only; ignored otherwise).
+* **`User.schedule_notify_all`** (managers only, `user_group_id` < 151; ignored for other groups): when `1`, the user also receives the push/WhatsApp/email roster notification for every schedule booking, change and cancellation in their company, not only the ones where they are PIC, SIC or supervisor. It is stored per company account and defaults to `0`.
+* **`User.two_factor`**: `EMAIL` is always accepted. `OFF` is stored as `EMAIL` for managers (`user_group_id` ≤ 150) and mechanics (300), who cannot turn two-factor authentication off. `PASSKEY` needs at least one registered passkey, otherwise `EMAIL` is stored. `TOTP` is only kept when the authenticator app is already set up; it is switched on through [Authenticator app](#authenticator-app). External Auditors are always kept on `EMAIL`.
 
-`User.schedule_notify_all` (managers only, `user_group_id` < 151; ignored for other groups): when `1`, the user also receives the push/WhatsApp/email roster notification for every schedule booking, change and cancellation in their company, not only the ones where they are PIC, SIC or supervisor. It is stored per company account, defaults to `0`, and is returned as `User.schedule_notify_all` by the profile endpoint.
+Changes to personal details are recorded in the account history.
 
 #### Response
 
-Returns the updated `UserProfileResponse` (same shape as GET `/users/view.json`).
+```json
+{
+  "result": true,
+  "data": { "language": "en", "newsletter": 1, "alerts": 1, "message_alerts": 1, "two_factor": "EMAIL" },
+  "message": "Changes saved successfully"
+}
+```
+
+`data` holds the login preferences as stored. On a validation failure:
+
+```json
+{
+  "result": false,
+  "message": "Changes could not be saved, try again please.",
+  "errors": { "dob": ["Invalid date"] }
+}
+```
 
 ---
 
@@ -152,13 +189,6 @@ Change the authenticated user's email address. After success, `email_status` is 
 | new_email_repeat | string | Yes | Must match `new_email` |
 | password | string | Yes | Current account password |
 
-#### Frontend Validation
-
-- `new_email` is a valid email format
-- `new_email` ≠ current user email
-- `new_email` === `new_email_repeat`
-- `password` is not empty
-
 #### Response
 
 ```json
@@ -173,6 +203,7 @@ Change the authenticated user's email address. After success, `email_status` is 
 | Status | Condition |
 |--------|-----------|
 | 400 | Missing fields, same email as current, or emails don't match |
+| 403 | The address already belongs to another person's account (`That email address is already in use by another account.`) |
 | 404 | Wrong password |
 | 500 | Save failed |
 
@@ -182,14 +213,14 @@ Change the authenticated user's email address. After success, `email_status` is 
 
 <mark style="color:green;">`POST`</mark> `/users/password.json`
 
-Change the authenticated user's password.
+Change the authenticated user's password. The password belongs to the login, so it changes for every company the email address belongs to. Every other session of the login is closed, and the user is told by email (and WhatsApp, when enabled).
 
 #### Request Body
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | password | string | Yes | Current password |
-| newpassword | string | Yes | New password |
+| newpassword | string | Yes | New password: at least 5 characters, at least one digit, different from the current one |
 | newpasswordrepeat | string | Yes | Confirm new password |
 
 #### Response
@@ -197,9 +228,142 @@ Change the authenticated user's password.
 ```json
 {
   "result": true,
-  "message": "Password changed successfully"
+  "currentUser": {
+    "User": { "id": "1234", "email": "pilot@example.com" },
+    "UserDetail": { "name": "John", "phonecode": "+34", "phone": "600123456" },
+    "UserCredential": { "whatsapp": false }
+  }
 }
 ```
+
+#### Errors
+
+`400` with a message for a missing field, a new password equal to the current one, a confirmation that does not match, a password that is too short or has no digit, or a wrong current password (`Incorrect password!`).
+
+---
+
+## Check Password
+
+<mark style="color:green;">`POST`</mark> `/users/check.json`
+
+Confirms the current password before a sensitive step, without signing in again. Body: `password`. Answers `{ "result": true }` or `{ "result": false }`; a missing password is `400`.
+
+---
+
+## Signature
+
+<mark style="color:blue;">`GET`</mark> `/users/signature.json`
+
+Returns the caller's stored signature image (a data URL string), or `null`.
+
+<mark style="color:green;">`POST`</mark> `/users/signature.json`
+
+Saves it. Body: `signature` (string, or `null` to clear it). Answers `{ "result": true, "message": "Signature saved successfully" }`.
+
+---
+
+## Profile Photo
+
+<mark style="color:green;">`POST`</mark> `/users/photo.json`
+
+<mark style="color:green;">`POST`</mark> `/users/photo/{userId}.json`
+
+Uploads a profile photo as `multipart/form-data`, file field **`logo`**: PNG, JPEG or GIF, at most about 8 MB. It is rotated to its EXIF orientation and resized to 160 × 160. With a `userId`, users with `user_group_id` ≤ 170 change the photo of another user of their company; for other roles the id is ignored.
+
+```json
+{ "result": { "url": "https://static.flylogs.com/users/1234_1718000000.jpg", "expiration": null, "encryption": "AES256" }, "file": "https://static.flylogs.com/users/1234_1718000000.jpg", "error": null, "face": null }
+```
+
+On failure `result` is `false` and `error` holds the reason. `face` is the detected face position, for JPEG uploads to the caller's own profile.
+
+<mark style="color:green;">`POST`</mark> `/users/removePhoto.json`
+
+<mark style="color:green;">`POST`</mark> `/users/removePhoto/{userId}.json`
+
+Removes the photo. With a `userId`, users with `user_group_id` ≤ 150 remove another user's photo; for other roles the id is ignored. Answers `{ "result": true, "error": null }`.
+
+---
+
+## Menu Badges
+
+<mark style="color:blue;">`GET`</mark> `/users/badges.json`
+
+What is waiting on the caller, one count per section of the app menu. Always about the caller only.
+
+```json
+{
+  "badges": {
+    "flight_drafts": 2,
+    "schedule_pending": 1,
+    "signatures_pending": 0,
+    "safety_actions_open": 3,
+    "flight_authorizations_pending": 0,
+    "documents_to_read": 1
+  }
+}
+```
+
+| Field | Counts |
+|-------|--------|
+| flight_drafts | The caller's flights still in draft |
+| schedule_pending | Bookings waiting for the caller to accept them |
+| signatures_pending | Records waiting for the caller's signature, unsigned class registers included |
+| safety_actions_open | Open safety actions assigned to the caller (`0` on plans without Safety) |
+| flight_authorizations_pending | Flight authorization requests waiting for the caller as a signer |
+| documents_to_read | Documents the caller still has to read |
+
+---
+
+## Two-factor authentication
+
+### Authenticator app
+
+<mark style="color:blue;">`GET`</mark> `/users/authenticator.json`
+
+Starts setting up an authenticator app for the caller's own login. A new secret is generated, the login is moved to `EMAIL` until the setup is confirmed, and the answer carries the secret and a QR code image URL:
+
+```json
+{ "secret": "JBSWY3DPEHPK3PXP", "qrCodeUrl": "https://..." }
+```
+
+<mark style="color:green;">`POST`</mark> `/users/authenticator.json`
+
+Finishes it. Body: `code` (6 digits from the app) and `secret` (from the `GET`). A valid code switches the login to `TOTP` and answers `{ "result": true }`; a wrong one is `400 Invalid code`. External Auditor logins stay on `EMAIL`.
+
+### First sign-in choice
+
+<mark style="color:green;">`POST`</mark> `/users/two_factor_setup.json`
+
+Stores the method chosen on the first-sign-in screen and marks it as done. Body: `two_factor` = `EMAIL`, `TOTP` or `PASSKEY`. `TOTP` and `PASSKEY` are accepted only once they work (authenticator set up, a passkey registered); otherwise the answer is `400` with `result: false`, `Finish setting up this method first, or choose the email code.` and the current `two_factor`. Two-factor authentication cannot be turned off here.
+
+```json
+{ "result": true, "message": "Your sign-in protection is set up.", "two_factor": "PASSKEY" }
+```
+
+### Passkeys
+
+| Endpoint | Description |
+|---|---|
+| <mark style="color:blue;">`GET`</mark> `/users/webauthn_register_options.json` | WebAuthn creation options for a new passkey on the caller's login. The challenge is valid for 5 minutes |
+| <mark style="color:green;">`POST`</mark> `/users/webauthn_register_verify.json` | Body `clientDataJSON`, `attestationObject` (base64url) and optional `nickname` (64 characters). Answers `true`; a failed check is `400` |
+| <mark style="color:blue;">`GET`</mark> `/users/webauthn_credentials.json` | The caller's passkeys: array of `{ "id", "nickname", "last_used", "created", "attestation_fmt" }` (Unix timestamps) |
+| <mark style="color:green;">`POST`</mark> `/users/webauthn_revoke/{id}.json` | Deletes one of the caller's passkeys (`DELETE` accepted too). Answers `true` |
+
+Passkey registration needs a browser or device that performs the WebAuthn ceremony; it cannot be completed from a server-side integration.
+
+---
+
+## WhatsApp notifications
+
+<mark style="color:green;">`POST`</mark> `/users/whatsapp.json`
+
+Turns on WhatsApp notifications in two calls. Without a body, a confirmation code is sent by WhatsApp to the phone number in the profile (`phonecode` + `phone`); with no phone number on file the answer is `result: false`. Then post `code` to confirm:
+
+```json
+{ "result": true, "message": "WhatsApp notifications enabled successfully." }
+```
+
+A wrong code answers `result: false`, `Invalid code, please try again.` To turn them off, post `User.whatsapp = 0` to [Edit Profile](#edit-profile).
 
 ---
 
@@ -207,7 +371,7 @@ Change the authenticated user's password.
 
 <mark style="color:blue;">`GET`</mark> `/users/logins.json`
 
-Retrieve recent sign-in history and active sessions.
+Recent sign-ins (10 per page, newest first; `?page=2` for more) and the sessions still open on the caller's account.
 
 #### Response
 
@@ -216,29 +380,30 @@ Retrieve recent sign-in history and active sessions.
   "logins": [
     {
       "UserLogin": {
-        "id": "456",
-        "city": "Madrid",
-        "browser": "Chrome 120",
-        "country": "Spain",
-        "provider": "Google",
-        "ip": "192.168.1.1",
-        "modified": "2025-03-10 08:00:00"
+        "id": "626649",
+        "city": "Barcelona",
+        "browser": "Google Chrome 152.0.0.0 - Mac",
+        "country": "ES",
+        "provider": "AS12479 Example ISP",
+        "ip": "192.0.2.10",
+        "modified": "1788513386"
       }
     }
   ],
   "sessions": [
     {
       "UserSession": {
-        "id": "abc123token",
-        "api": false,
+        "id": "2a943ea564d015bedb10b7a8ab90b4e8",
         "device": "Chrome / macOS",
-        "ip": "192.168.1.1",
-        "expires": "2025-03-24 08:00:00",
-        "modified": "2025-03-10 08:00:00"
+        "ip": "192.0.2.10",
+        "expires": "1796767339",
+        "modified": "1796162539",
+        "city": "Barcelona",
+        "country": "ES"
       }
     }
   ],
-  "currentSession": "abc123token"
+  "currentSession": "2a943ea564d015bedb10b7a8ab90b4e8"
 }
 ```
 
@@ -246,9 +411,9 @@ Retrieve recent sign-in history and active sessions.
 
 | Field | Type | Description |
 |-------|------|-------------|
-| logins | array | Recent sign-in audit entries |
-| sessions | array | Currently active sessions |
-| currentSession | string | Session ID matching the current token |
+| logins | array | Recent sign-ins. `country` is the ISO code, `provider` the network the sign-in came from, `modified` a Unix timestamp |
+| sessions | array | Sessions that have not expired. `expires` and `modified` are Unix timestamps; `city` and `country` come from an earlier sign-in from the same IP, or `null` |
+| currentSession | string | Session id of the current request (with an API key, an id that matches none of the sessions) |
 
 ---
 
@@ -256,7 +421,7 @@ Retrieve recent sign-in history and active sessions.
 
 <mark style="color:green;">`POST`</mark> `/users/closesession/{sessionId}.json`
 
-Terminate a specific active session (remote logout).
+Terminate one of the caller's own sessions (remote logout). Answers `{ "result": true }`; a session that is not the caller's is `404`.
 
 #### Path Parameters
 
@@ -270,21 +435,24 @@ Terminate a specific active session (remote logout).
 
 <mark style="color:blue;">`GET`</mark> `/users/user_groups.json`
 
-List all user groups (roles) in the company.
+All user groups (roles) except Flylogs Administrator, as a map of `id → name`.
 
 <mark style="color:blue;">`GET`</mark> `/users/user_groups/1.json`
 
-List staff-only user groups.
+Staff groups only (`user_group_id` < 150).
+
+The list depends on the company type: 175 (Theory Knowledge Instructor) is only listed for `school` and `club` companies, 245 (Specialist) only for `spo` companies and 240 (Cabin Crew) for the others.
 
 #### Response
 
 ```json
-[
-  { "id": "100", "name": "Administrator" },
-  { "id": "105", "name": "Manager" },
-  { "id": "110", "name": "Pilot" },
-  { "id": "120", "name": "Student" }
-]
+{
+  "100": "Company Administrator",
+  "105": "Operations Manager",
+  "110": "Compliance & Safety Manager",
+  "190": "Pilot",
+  "200": "Student Pilot"
+}
 ```
 
 ---
@@ -293,7 +461,7 @@ List staff-only user groups.
 
 <mark style="color:blue;">`GET`</mark> `/users/countries.json`
 
-List all countries. Returns a map of `id → name`.
+List all countries. Returns a map of `id → name`. Public: no key needed.
 
 #### Response
 
@@ -311,7 +479,7 @@ List all countries. Returns a map of `id → name`.
 
 <mark style="color:blue;">`GET`</mark> `/users/timezones.json`
 
-List all timezones. Returns a map of `id → IANA timezone name`.
+List all timezones, sorted by name. Returns a map of `id → IANA timezone name`. Public: no key needed.
 
 #### Response
 
@@ -325,11 +493,19 @@ List all timezones. Returns a map of `id → IANA timezone name`.
 
 ---
 
+## Languages
+
+<mark style="color:blue;">`GET`</mark> `/users/languages.json`
+
+The languages a user can choose, as a map of `locale → name` (for example `{ "en": "English", "es": "Español" }`). Public: no key needed.
+
+---
+
 ## Organizations
 
 <mark style="color:blue;">`GET`</mark> `/users/organizations.json`
 
-List all companies/organizations the authenticated user belongs to.
+List all companies the authenticated person belongs to (every company where their email address has an account).
 
 #### Response
 
@@ -337,17 +513,19 @@ Returns a map keyed by company ID:
 
 ```json
 {
-  "42": {
-    "id": "42",
-    "company_id": "42",
+  "5eb83b98-16a8-4e19-aa62-603bb22030ad": {
+    "id": "1234",
+    "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
     "active": true,
-    "group": "premium",
+    "group": "Pilot",
     "name": "Acme Flight School",
     "color": "#3498db",
-    "logo": "https://..."
+    "logo": "https://static.flylogs.com/companies/logo.jpg"
   }
 }
 ```
+
+`id` is the person's user id in that company and `group` the name of their role there. `active` is `false` for a deactivated company, and for a company that has restricted employee access when the person's role is below Operations Manager.
 
 ---
 
@@ -355,25 +533,30 @@ Returns a map keyed by company ID:
 
 <mark style="color:blue;">`GET`</mark> `/users/switch/{companyId}.json`
 
-Switch the active company context. Returns a new session token for the target company.
+Moves the current session to another company the person belongs to. The session token stays the same: keep using it. Applies to session tokens of the Flylogs apps; an API key is always bound to one user of one company.
 
 #### Path Parameters
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| companyId | string | Target company ID |
+| companyId | string | Target company ID, one of the keys of [Organizations](#organizations) |
 
 #### Response
 
 ```json
 {
   "result": true,
-  "company_id": "42",
-  "token": "new_session_token_here",
-  "message": null
+  "two_factor": "OFF",
+  "message": "",
+  "email_status": "confirmed",
+  "user_id": 5678,
+  "active": true,
+  "token": "2a943ea564d015bedb10b7a8ab90b4e8"
 }
 ```
 
+`user_id` is the person's user id in the target company. Switching to the company the session is already in answers `false`. A company the person does not belong to is `400` (`Company not found in user organizations`), and a session whose login changed since it signed in is `403` (`Please log in again to switch organizations.`).
+
 {% hint style="warning" %}
-After switching, you must use the **new token** for all subsequent requests. The previous token is invalidated.
+The company belongs to the session, not to the browser tab: every tab or device that shares the token follows the switch.
 {% endhint %}

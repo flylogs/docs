@@ -38,4 +38,4 @@ Available on the Premium and Unlimited plans (trial included). Only Company Mana
 
 ***
 
-See [Pilots settings](../company-management/company-settings/pilots.md#aerodrome-and-custom-currency), [Pilot currency checks](../crew-management/pilot-currency-checks.md) and the [Currency items API](../API/reference/currency-items.md).
+See [Pilots settings](../company-management/company-settings/pilots.md#aerodrome-and-custom-currency), [Pilot currency checks](../crew-management/pilot-currency-checks.md) and the [Currency items API](../API/currency-items.md).

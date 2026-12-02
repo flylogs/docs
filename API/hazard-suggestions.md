@@ -52,7 +52,7 @@ Newest first. An empty array when there is nothing to show (including before the
       "description": "Two reports describe a vehicle without lights crossing the apron near the fuel point.",
       "department_id": 2,
       "reports": [
-        { "id": "…", "idn": "SR-2026-014", "name": "Vehicle on apron", "status": "open" }
+        { "id": "…", "idn": "2026/00014", "name": "Vehicle on apron", "status": "open" }
       ],
       "remark_refs": [
         { "ref": "R1", "digest_id": "…", "flight_id": "…", "quote": "vehicle crossed without lights", "flight_date": "2026-11-03", "aircraft": "EC-ABC" }
@@ -75,7 +75,7 @@ Newest first. An empty array when there is nothing to show (including before the
 | `kind` | `new` (propose a hazard) or `link` (link the cited reports to an existing hazard). |
 | `hazard` | For `kind=link`: `{ "id", "idn", "title", "status" }` of the target hazard, or `null` when it no longer exists. A `closed` or `null` target cannot be accepted (`hazard_unavailable`). Always `null` for `new`. |
 | `department_id` | Suggested `safety_report_department_id`, or `null`. |
-| `reports` | The cited reports that are still live (not drafts, not deleted). |
+| `reports` | The cited reports that are still live (not drafts, not deleted): `id`, `idn`, `name`, `status`. |
 | `remark_refs` | Cited flight remarks: `ref`, `digest_id`, `flight_id`, verbatim `quote`, and the flight's `flight_date` (`YYYY-MM-DD`) and `aircraft` registration (both `null` when the flight is no longer found in the company). |
 | `quote` | A passage copied verbatim from the cited text. |
 | `confidence` | 0.5 to 1. Suggestions below 0.5 are discarded and never stored. |

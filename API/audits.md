@@ -343,7 +343,7 @@ Access: managers. Created as `planned`.
 | `start_date`, `end_date` | no | `end_date` cannot be before `start_date`. |
 | `auditor_independence_confirmed`, `auditor_independence_statement`, `auditor_competence` | no | The auditor declaration. |
 | `auditor_declaration_na` | no | `1` only on an `authority` audit ("authority inspector: not applicable"); otherwise `400`. |
-| `area_ids` | no | Array of live area ids of the company. |
+| `area_ids` | no | Array of live area ids of the company. On edit it replaces the audit's areas; removing an area that already has an assessment on this audit is `400` `An area that has an assessment cannot be removed from the audit.` |
 
 Response: `{ "result": true, "audit": { … } }`.
 
@@ -392,13 +392,13 @@ Access: managers. Both fields are required, the date must differ from the curren
 
 <mark style="color:green;">`POST`</mark> `/audits/cancel/{id}.json`
 
-Body `{ "reason": "…" }` (required). Allowed from `planned`, `postponed` and `in_progress`. Response: `{ "result": true, "audit": { … } }`.
+Access: managers. Body `{ "reason": "…" }` (required). Allowed from `planned`, `postponed` and `in_progress`; otherwise `400` `This audit can no longer be cancelled.` Response: `{ "result": true, "audit": { … } }`.
 
 ### Change Audit Status
 
 <mark style="color:green;">`POST`</mark> `/audits/status/{id}.json`
 
-Body `{ "status": "in_progress" }`.
+Access: managers. Body `{ "status": "in_progress" }`.
 
 | From | To |
 |------|----|
@@ -406,7 +406,7 @@ Body `{ "status": "in_progress" }`.
 | `postponed` | `planned`, `in_progress` |
 | `in_progress` | `completed` |
 
-Any other move is `400`. Response: `{ "result": true, "audit": { … } }`.
+Any other move is `400` `This status change is not allowed.` (an unknown status is `400` `Invalid status.`). Response: `{ "result": true, "audit": { … } }`.
 
 ### Approve the Audit Report
 
@@ -418,7 +418,7 @@ Access: managers. Sets `approved_by` and `approved_at`. Refused with `400` and `
 
 <mark style="color:green;">`POST`</mark> `/audits/assessment_save/{auditId}.json` (create) · `/audits/assessment_save/{auditId}/{assessmentId}.json` (edit)
 
-Access: managers, or the conducting auditor of the audit. An assessment covers one area of the audit and optionally one process within it; there is one per (audit, area, process), so saving an existing combination updates it.
+Access: managers, or the conducting auditor of the audit. An assessment covers one area of the audit and optionally one process within it; there is one per (audit, area, process), so creating an existing combination updates it. Editing an assessment onto the area and process of another assessment of the audit is `400` `An assessment for this area and process already exists.`
 
 | Field | Required | Description |
 |-------|----------|-------------|
@@ -595,7 +595,7 @@ The endpoints below return, or embed, this payload:
 * `origin` is `checklist`, `bank` or `on_the_spot`. `text`, `requirement`, `reference` and `guidance` are the audit's own copy.
 * `answer` is `null`, `yes`, `no` or `na`.
 * `evidence_count` is the files plus the live links. Files are uploads tagged `AuditCheckItem` ([Files](#files)).
-* `links[].label` is a snapshot taken when the record was linked. `available` is `false` when the record no longer exists; `can_open` is `true` only when it exists and the caller may open it (flights and documents: managers only).
+* `links[].label` is a snapshot taken when the record was linked. `available` is `false` when the record no longer exists; `can_open` is `true` only when it exists and the caller may open it (flights and documents: managers only). `can_remove` follows the rule of [Remove a Link](#remove-a-link): `true` for a manager on any link, and for the conducting auditor only on the links they added.
 * `can` tells what the caller may do now, on the item and on the audit; the server decides again on every write.
 
 ### View an Audit's Questions
@@ -981,7 +981,27 @@ Returns `{ "documents": [ … ] }` ordered by kind, then newest version first, w
 
 <mark style="color:blue;">`GET`</mark> `/audit_documents/view/{id}.json`
 
-Access: managers, auditors and the accountable manager. Returns `{ "document": { …, "snapshot": { … } } }`. The snapshot envelope is `{ "format", "kind", "subject_model", "subject_id", "version", "company": { "name", "logo", "date_format", "time_format", "timezone" }, "issued_by", "issued_at", "note", "data": { … } }`; `data` depends on the kind and is exactly what the PDF is rendered from.
+Access: managers, auditors and the accountable manager. Returns `{ "document": { …, "snapshot": { … } } }`. The snapshot envelope is `{ "format", "kind", "subject_model", "subject_id", "version", "company": { "name", "logo", "date_format", "time_format", "timezone" }, "issued_by", "issued_at", "note", "data": { … } }`; `data` depends on the kind and is exactly what the PDF is rendered from:
+
+| `kind` | `data` keys |
+|--------|-------------|
+| `programme` | `year`, `as_of`, `audits` (as in [List the Programme](#list-the-programme)), `areas` (with `coverage`), `settings` |
+| `audit_report` | `audit`, `areas`, `assessments`, `findings`, `checklist`, `settings` |
+| `cap_response` | `audit` (header, `null` for a finding without an audit), `finding`, `actions` |
+| `decision_proposal` | as `cap_response`, plus `decision_id`, `decision` and `hazards` |
+| `management_report` | see [The report](#the-report) |
+
+`settings` holds `accountable_manager_name`, `procedure_document`, `reporting_document`, `followup_document` and `programme_notes`. In an audit report, `checklist` is the audit's questions as the report prints them:
+
+```json
+{ "applied": [ { "name": "Phase A", "revision": "Rev 3" } ],
+  "counts": { "total": 12, "answered": 7, "yes": 4, "no": 2, "na": 1 },
+  "items": [ { "section": "A. Staff", "number": "A.1", "text": "…", "requirement": "…", "reference": "…",
+               "answer": "no", "comment": "List dated 2024.", "evidence_count": 2,
+               "links": ["SR-2026-014 Late list"], "findings": ["AU-2026-004-2"] } ] }
+```
+
+`links` are the labels stored when each record was linked, never the record itself. Audit reports issued before checklists existed have no `checklist` key.
 
 ### Preview
 

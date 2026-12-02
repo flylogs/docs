@@ -65,6 +65,16 @@ plan: api
 > `created`, `modified`) backs **Classwork Grades** / **Rate Classwork**
 > below.
 
+## Access
+
+Three checks apply to every endpoint on this page:
+
+- **Permissions.** Each action is granted per role. A role without the grant gets `403 ACL_DENIED`. The **Who can call this** line of each endpoint names the roles.
+- **Manager endpoints** (paths starting `/manager/trainings/`) need the **Premium** or **Unlimited** plan. On another plan they answer `404` *"Your company subscription plan does not allow access to this section."*
+- **Manager endpoints** also refuse Student Pilot (200), Cabin Crew (240) and Specialist (245) with `404` *"You are not authorized to access the manager functions."*, whatever their permissions.
+
+Records of another company answer `404`.
+
 ## Theory Knowledge Instructors (175)
 
 `user_group_id = 175` is the ground-school teacher of a flight school (offered by `GET /users/user_groups.json` to `companies.type` `school` and `club` only). It sits **between Flight Instructor (170) and Captain (180)**, so every rule written as `user_group_id <= 170` ("Flight Instructor and above") leaves it out. A Theory Knowledge Instructor never has more access than a Flight Instructor.
@@ -505,6 +515,65 @@ Retrieve subjects assigned to the authenticated user (as student).
 ]
 ```
 
+### Subjects of a course
+
+<mark style="color:blue;">`GET`</mark> `/trainings/subjects/index/{trainingId}.json`
+
+The subjects of a course of the caller's company as an id-to-name map, in course order.
+
+**Who can call this:** any user of the company.
+
+```json
+{
+  "a1…": "Air Law",
+  "b2…": "Meteorology"
+}
+```
+
+The map is returned bare, with no wrapping key.
+
+| Status | Reason |
+|--------|--------|
+| 400 | `Missing training Id` |
+| 404 | `Training not found` — unknown id or another company's course |
+
+### Restart a failed subject (student self-service)
+
+<mark style="color:green;">`POST`</mark> `/trainings/subjects/reset.json`
+
+Lets a student start a subject again after running out of attempts on an online exam. Only for `DISTANCE` courses that allow it (`allow_auto_restart`).
+
+**Who can call this:** the enrolled student only (the enrolment must be the caller's own).
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| enrollmentId | string | Yes | The caller's enrolment id |
+| subjectId | string | Yes | Subject of that course |
+
+The subject must be failed: at least one online exam of the subject (subject exam or lesson exam) has a set number of attempts, no passed attempt and every attempt used. On success, every activity of the subject is set back to not done, with its attempt count cleared. Earlier exam attempts are kept as history; only attempts made after the restart count.
+
+#### Response
+
+```json
+{
+  "result": true,
+  "message": "You can now restart the subject."
+}
+```
+
+#### Errors
+
+| Status | Reason |
+|--------|--------|
+| 400 | `Missing enrollmentId or subjectId` |
+| 400 | `This training does not allow subject resets` — not a `DISTANCE` course, or `allow_auto_restart` is off |
+| 400 | `Subject has no exam to reset` — the subject has no online exam |
+| 400 | `Subject is not in a failed state — reset not allowed` |
+| 404 | `Enrollment not found` — not the caller's enrolment, or another company |
+| 404 | `Subject not found in this training` |
+
+---
+
 ---
 
 ## Subject View
@@ -641,32 +710,247 @@ Authorization: caller's company must own the training the entity belongs to. The
 
 When every count is `0` the UI may skip the impact block and show the regular destructive warning.
 
+### Add / Edit Subject
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/subjects/edit.json`
+
+Creates a subject in a course, or edits one. Fields are sent as `data[TrainingSubject][<field>]`.
+
+**Who can call this:** `user_group_id <= 170` (Flight Instructor and above), on the Premium or Unlimited plan. Captain (180) and Pilot (190) hold the ACL grant but are refused with `404`. The course must belong to the caller's company.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| training_id | string | Yes | Course id |
+| id | string | No | Subject id. Present = edit, absent = create |
+| name | string | Yes | Subject name |
+| hours | number or `H:MM` | Yes | Planned hours. `H:MM` text is converted to decimal hours |
+| code | string | No | Short code, e.g. `010` (max 15 characters) |
+| teacher_id | integer | No | Teacher (user id) |
+| description | string | No | Rich text |
+| lessons | integer | No | **Create only.** Number of lessons to create at once (max 100). The planned hours are split evenly between them; they are named `Lesson 1`, `Lesson 2`, … |
+
+A new subject is placed last in the course. When an edit sends `hours`, the planned hours are split evenly over the subject's existing lessons, which overwrites each lesson's own minutes. Every save is written to the course change log.
+
+#### Response
+
+```json
+{
+  "save": {
+    "TrainingSubject": {
+      "id": "a1…",
+      "training_id": "6750e1a2-…",
+      "name": "Air Law",
+      "code": "010",
+      "hours": "10",
+      "teacher_id": "512",
+      "order": 3
+    }
+  },
+  "errors": null
+}
+```
+
+On a validation failure `save` is `false` and `errors` lists the fields, for example `{ "hours": ["Please provide a numeric value for subject hours"] }`. An empty request answers `{ "save": false, "errors": null }`.
+
+| Status | Reason |
+|--------|--------|
+| 404 | `Training not found` |
+
+### Reorder Subjects
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/subjects/reorder.json`
+
+Sets the order of a course's subjects.
+
+**Who can call this:** `user_group_id <= 170` (Flight Instructor and above), on the Premium or Unlimited plan. Captain (180) holds the ACL grant but is refused with `404`.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| id | string | Yes | Course id |
+| items[] | string[] | Yes | Subject ids in the wanted order. Ids that are not subjects of the course are skipped but still take a position |
+
+When the order changes, it is written to the course change log and can be undone from there.
+
+```json
+{
+  "result": true
+}
+```
+
+| Status | Reason |
+|--------|--------|
+| 400 | `id` or `items` missing |
+| 404 | Unknown course, or another company's course |
+
+### Delete Subject
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/subjects/delete.json`
+
+Removes a subject from a course together with its lessons, exams and their place in the activity order. The rows are marked deleted, not erased, so students' past results stay in their records. A subject linked to other courses leaves its family (see **Unlink / Make Source**).
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), on the Premium or Unlimited plan. The course must belong to the caller's company.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| subject_id | string | Yes | Subject id |
+| training_id | string | Yes | Course the subject belongs to |
+
+```json
+{
+  "result": true
+}
+```
+
+| Status | Reason |
+|--------|--------|
+| 400 | `Missing POST data`, `Missing subject data`, `Missing training data` |
+| 404 | `Subject not found` — not in that course, or another company |
+
+---
+
 ---
 
 ### Add / Edit Exam
 
-<mark style="color:green;">`POST`</mark> `/manager/trainings/subjects/add_exam.json`
+<mark style="color:green;">`POST`</mark> `/manager/trainings/exams/add_exam.json`
 
-Create or update an exam on a subject. Send `id` to edit, omit to create (a `TrainingActivity` of `kind=EXAM` is seeded for new exams).
+Create or update a subject exam, online or on-site. Send `id` to edit; omit it to create. A new exam gets its own activity row at the end of the subject's activity list, so it can be ordered and scheduled like a lesson.
+
+**Who can call this:** Trainings Manager and above (`user_group_id <= 135`) on any subject of their company. Chief Pilot (150), Flight Instructor (170) and Mechanic (300) hold the grant too, but only on a subject they teach (`training_subjects.teacher_id`). Other groups get `403 ACL_DENIED`.
+
+Form-encoded body:
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| training_subject_id | string | Yes | Subject UUID. |
-| id | string | No | Exam UUID — present = edit, absent = create. |
-| type | enum | No | `ONLINE` \| `ONSITE` (default `ONSITE`). |
+| training_subject_id | string | Yes | Subject UUID. It must belong to a course of the caller's company. |
+| id | string | No | Exam UUID. Present = edit. The exam must belong to the same subject. |
 | name | string | Yes | Exam name. |
-| reference, description, minutes, mandatory, caa_exam | mixed | No | Common fields. |
-| questions, attempts, score, instructions, show_answers, expiration | mixed | No | **ONLINE only.** |
-| access_mode | enum | No | **ONLINE only.** `FREE` \| `SCHEDULED` (default `FREE`). `SCHEDULED` gates the exam behind a session. Ignored / forced `FREE` for `ONSITE`. |
-| access_window_days | int | No | **ONLINE + `SCHEDULED` only.** Days the window stays open after session start. Default `10` (used when omitted or `<= 0`). |
+| type | string | No | `ONLINE` or `ONSITE`. Any other value, or none, saves `ONSITE`. |
+| reference | string | No | Free reference, up to 64 characters. |
+| description | string | No | Rich text. |
+| minutes | number or `HH:MM` | No | Duration. `HH:MM` is converted to minutes. If sent, it must be a number. |
+| mandatory | `0`/`1` | No | Counts toward course progress. Also written to the exam's activity row. Default `0`. |
+| caa_exam | `0`/`1` | No | Marks an authority exam. Default `0`. |
+| questions | int | No | **ONLINE only.** Questions drawn per attempt. |
+| attempts | int | No | **ONLINE only.** Attempt limit. On create, defaults to the company's training settings. |
+| score | int | No | **ONLINE only.** Pass mark (%). On create, defaults to the company's training settings. |
+| show_answers | `0`/`1` | No | **ONLINE only.** Show the answer key to the student after an attempt. On create, defaults to the company's training settings. |
+| instructions | string | No | **ONLINE only.** Text shown before the student starts. |
+| access_window_days | int | No | **ONLINE only.** Days a scheduled exam stays open after its class starts. Missing or `<= 0` saves `10`. |
 
-Authorization: caller's company must own the training; non-admin users (`user_group_id > 135` — Crew Scheduling and below) must be the subject's teacher.
+The fields always written on save are `training_id`, `training_subject_id`, `type`, `name`, `reference`, `description`, `minutes`, `mandatory` and `caa_exam`. An edit that omits `reference`, `description` or `minutes` clears them. Whether an online exam is gated by a class depends on the course type, not on a stored value; see [Access mode](#access-mode-online-exams).
+
+#### Response
+
+```json
+{
+  "result": true,
+  "message": "Exam saved successfully.",
+  "save": {
+    "Exam": {
+      "training_id": "6f1c…",
+      "training_subject_id": "a12b…",
+      "type": "ONLINE",
+      "name": "Meteorology progress test",
+      "reference": null,
+      "description": null,
+      "minutes": "30",
+      "mandatory": 1,
+      "caa_exam": 0,
+      "questions": "20",
+      "attempts": 2,
+      "score": 75,
+      "show_answers": 0,
+      "access_window_days": 10,
+      "id": "c3d4…"
+    }
+  },
+  "subject": {
+    "TrainingSubject": { "id": "a12b…", "training_id": "6f1c…", "teacher_id": "512", "name": "Meteorology", "…": "…" },
+    "Training": { "id": "6f1c…", "company_id": "5eb8…", "active": true }
+  }
+}
+```
+
+`save` echoes the values written, not a re-read of the row. On a validation failure `result` is `false`, `message` is `"Could not save the exam. Please, try again."` and `save` is `false`.
+
+#### Errors
+
+| Status | Message | When |
+|--------|---------|------|
+| 400 | `Missing POST params` / `Missing training_subject_id param` | Empty body or no subject. |
+| 400 | `Not Authorized` | Caller above 135 who does not teach the subject (also returned when the subject id is unknown to such a caller). |
+| 404 | `Subject not found` | The subject is not in the caller's company. |
+| 404 | `Exam not found` | `id` is not an exam of this subject in the caller's company. |
 
 ### List Schedulable Exams
 
 <mark style="color:blue;">`GET`</mark> `/manager/trainings/exams/list/{subjectId}.json`
 
-Exams in a subject that can be **scheduled into a session**: all `ONSITE` exams, **plus** `ONLINE` exams with `access_mode='SCHEDULED'`. `FREE` online exams are never scheduled and are excluded. Each row carries `type` and `access_mode` (plus `access_window_days`) so the UI can badge them.
+Exams of a subject that can be **scheduled into a class**: every `ONSITE` exam, plus the subject's `ONLINE` exams (not lesson tests) when the course is `ONSITE`. Online exams of a `DISTANCE` course are taken freely and are never listed. Oldest first. Each row carries `id`, `name`, `minutes`, `type`, `reference`, `description` and `access_window_days`.
+
+Response: `{ "exams": [{ "Exam": {…} }], "subjectId": "…" }`. `404 Subject not found` when the subject is not in your company.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), Chief Pilot (150), Flight Instructor (170) and Auditor (250).
+
+### Delete Subject Exam
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/exams/delete_exam/{examId}.json`
+
+Soft-deletes a subject exam (online or on-site) and its activity row. The exam id can also be sent in the body as `id`. A lesson's own test cannot be deleted here; delete it from the lesson (see **Delete Exam** under Exams).
+
+**Who can call this:** Trainings Manager and above (`user_group_id <= 135`); Chief Pilot (150), Flight Instructor (170) and Mechanic (300) only on a subject they teach.
+
+#### Response
+
+```json
+{ "delete": true }
+```
+
+#### Errors
+
+- `404 Exam not found`: unknown id, another company's exam, a lesson test, or an exam with no subject.
+- `400 You are not authorized to do this`: caller above 135 who does not teach the subject.
+
+### Reorder Subject Exams
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/exams/reorder.json`
+
+Reorders a subject's exams inside its activity list. The lessons keep their places; the exams are moved into the order given.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), Chief Pilot (150) and Flight Instructor (170). Any subject of the caller's company; there is no teacher check.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| id | string | Yes | Subject UUID. |
+| items[] | string[] | Yes | Exam UUIDs in the wanted order. Ids that are not exams of this subject are skipped. |
+
+#### Response
+
+`exams` lists the subject's on-site exam ids. It is not in the new order; re-read the subject to show it.
+
+```json
+{ "exams": { "c3d4…": "c3d4…", "e5f6…": "e5f6…" } }
+```
+
+#### Errors
+
+- `400 Invalid request data`: `id` or `items` missing or empty.
+- `404 Subject not found`: the subject is not in the caller's company.
+
+### On-site Exams of a Subject
+
+<mark style="color:blue;">`GET`</mark> `/trainings/exams/subject/{subjectId}.json`
+
+Names of the on-site exams of one subject, oldest first, as an id-to-name map. Deleted and recovery exams are left out.
+
+**Who can call this:** any signed-in user.
+
+```json
+{ "exams": { "c3d4…": "Air Law written exam", "e5f6…": "Air Law oral" } }
+```
+
+---
 
 ---
 
@@ -899,6 +1183,140 @@ Applies the push, **one transaction per target**, in place (ids and student prog
 
 ## Lessons
 
+Every endpoint under `/trainings/lessons/` and `/manager/trainings/lessons/` needs a **Premium** or **Unlimited** plan; on any other plan they answer `404` *"Trainings System not available for your plan"*. Records of another company answer `404`.
+
+### List Lessons of a Subject
+
+<mark style="color:blue;">`GET`</mark> `/trainings/lessons/index/{subjectId}.json`
+
+The subject's lessons as a map of lesson id to lesson name, in course order. Deleted lessons are left out.
+
+**Who can call this:** any user of the subject's company.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| subjectId | string | Yes | Subject UUID. Anything that is not a UUID answers `404` *"Subject not found"*. |
+
+```json
+{
+  "4f1c2b9e-8a7d-4c1e-9b3a-2f6d5e8c1a01": "Air law: rules of the air",
+  "7a2d9c4b-1e3f-4b8a-8c5d-6e7f8a9b0c12": "Air law: airspace"
+}
+```
+
+### Subject Outline
+
+<mark style="color:blue;">`GET`</mark> `/trainings/lessons/all/{subjectId}.json`
+
+The subject with its lessons (name and description) and each lesson's text slides (id and name), in course order. Question slides are not listed. Used to print or preview a subject's syllabus.
+
+**Who can call this:** any user of the subject's company.
+
+```json
+{
+  "TrainingSubject": {
+    "id": "d1c3…",
+    "training_id": "116d…",
+    "code": "010",
+    "name": "Air Law",
+    "description": "<p>…</p>",
+    "hours": "3.00"
+  },
+  "Training": { "id": "116d…", "company_id": "5eb8…", "name": "PPL(A)" },
+  "Lesson": [
+    {
+      "id": "e601…",
+      "training_subject_id": "d1c3…",
+      "name": "Rules of the air",
+      "description": "<p>…</p>",
+      "LessonSlide": [ { "id": "3120", "name": "Right-of-way rules" } ]
+    }
+  ]
+}
+```
+
+Errors: `400` *"Missing Subject ID in request headers"* when the id is missing; `404` when the subject is not in your company.
+
+### Learning Objective
+
+<mark style="color:blue;">`GET`</mark> `/trainings/lessons/objective/{objectiveId}.json`
+
+One learning objective with the lesson it belongs to.
+
+**Who can call this:** any user of the objective's company except Cabin Crew (240), Specialist (245) and Auditor (250).
+
+```json
+{
+  "LearningObjective": {
+    "id": "57",
+    "training_id": "116d…",
+    "training_subject_id": "d1c3…",
+    "training_subject_lesson_id": "e601…",
+    "name": "Explain the right-of-way rules",
+    "description": "<p>…</p>",
+    "deleted": false,
+    "created": "1795612336",
+    "modified": "1795612336"
+  },
+  "Lesson": {
+    "id": "e601…",
+    "name": "Rules of the air",
+    "TrainingSubject": { "id": "d1c3…" }
+  }
+}
+```
+
+Errors: `400` *"Missing Objective ID"*; `404` *"Objective Not Found"*. A lesson's full objective list comes with **Edit Lesson** (`LearningObjective[]`).
+
+### Save Learning Objective
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/lessons/edit_objective.json`
+
+Create a learning objective on a lesson, or edit one. Form-encoded, top-level field names.
+
+**Who can call this:** `user_group_id <= 150` (Chief Pilot and above).
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| training_subject_lesson_id | string | Yes | Lesson UUID |
+| name | string | Yes | Objective text (max 255) |
+| description | string | No | Longer description |
+| id | integer | No | Objective id to edit. When it is not an objective of that lesson, a new objective is created instead. |
+
+```json
+{
+  "result": {
+    "LearningObjective": {
+      "id": "57",
+      "name": "Explain the right-of-way rules",
+      "description": "",
+      "training_subject_lesson_id": "e601…"
+    }
+  },
+  "invalidFields": []
+}
+```
+
+`result` is `false` when validation fails; `invalidFields` then names the fields. Errors: `400` *"Missing required training_subject_lesson_id"* / *"Missing required objective name"*; `404` *"Training Lesson Not Found"*.
+
+### Delete Learning Objective
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/lessons/delete_objective.json`
+
+Remove a learning objective.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above) and Chief Pilot (150).
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| id | integer | Yes | Objective id |
+
+```json
+{ "delete": true }
+```
+
+Errors: `400` *"Missing required objective ID"*; `404` when the objective is not in your company.
+
 ### View Lesson
 
 <mark style="color:blue;">`GET`</mark> `/trainings/lessons/view/{lessonId}/{enrollmentId}.json`
@@ -1042,6 +1460,282 @@ The enrollment row is **not** touched. If the enrollment was `status='COMPLETED'
 
 Retrieve attendance records for all lessons in a subject.
 
+### Manager: List Lessons
+
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/lessons/list/{subjectId}.json`
+
+The subject's lessons with the fields a lesson picker needs, in course order.
+
+**Who can call this:** `user_group_id <= 170` (Flight Instructor and above) except Flight Dispatcher (145), plus Auditor (250).
+
+```json
+{
+  "lessons": [
+    {
+      "Lesson": {
+        "id": "e601…",
+        "name": "Rules of the air",
+        "code": "010-01",
+        "description": "<p>…</p>",
+        "minutes": "180"
+      }
+    }
+  ]
+}
+```
+
+Errors: `404` when the subject is not in your company.
+
+### Manager: Add Lesson
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/lessons/add/{subjectId}.json`
+
+Add a new lesson at the end of a subject. The call always creates a lesson: an `id` in the body is ignored. A lesson sent without `code` gets `<subject code>-<NN>` when the subject has a code (see **Lesson code** under *Question bank and recovery exams*).
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above) and Chief Pilot (150).
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| data[Lesson][name] | string | Yes | Lesson name |
+| data[Lesson][code] | string | No | Lesson code, at most 30 characters, unique in the subject |
+| data[Lesson][description] | string | No | Rich text |
+| data[Lesson][goals] | string | No | Rich text |
+| data[Lesson][evaluation] | string | No | Rich text |
+| data[Lesson][minutes] | integer | No | Planned duration in minutes. A `H:MM` value is converted to minutes. |
+| data[Lesson][mandatory] | `0`\|`1` | No | Default `1` |
+
+The fields may also be sent without the `data[Lesson]` wrapper.
+
+```json
+{
+  "save": {
+    "Lesson": {
+      "id": "8b0e…",
+      "training_subject_id": "d1c3…",
+      "name": "Airspace classes",
+      "code": "010-03",
+      "order": 3
+    }
+  },
+  "validationErrors": []
+}
+```
+
+`save` is `false` when validation fails, and `validationErrors` lists the reasons (for example *"This lesson code is already used in this subject."*). Errors: `400` *"Missin POST params"* when the body is empty; `404` when the subject is not in your company.
+
+### Manager: Edit Lesson
+
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/lessons/edit/{lessonId}.json`\
+<mark style="color:green;">`POST`</mark> `/manager/trainings/lessons/edit/{lessonId}.json`
+
+`GET` returns the lesson for the editor: the lesson, its learning objectives, its subject (with teacher), the course (with its enrolled students), its uploaded files and its slides. `POST` saves the lesson.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above) on any lesson of the company. Chief Pilot (150) only on lessons of a subject they teach; otherwise `400` *"You are not authorized to do this"*.
+
+`GET` response (trimmed):
+
+```json
+{
+  "lesson": {
+    "Lesson": {
+      "id": "e601…",
+      "training_subject_id": "d1c3…",
+      "name": "Rules of the air",
+      "code": "010-01",
+      "description": "<p>…</p>",
+      "goals": "",
+      "evaluation": "",
+      "minutes": "180",
+      "order": "1",
+      "mandatory": true,
+      "created": "1795612336",
+      "modified": "1795615858"
+    },
+    "LearningObjective": [ { "id": "57", "name": "Explain the right-of-way rules", "description": "" } ],
+    "TrainingSubject": {
+      "id": "d1c3…",
+      "name": "Air Law",
+      "teacher_id": "4860",
+      "template_subject_id": null,
+      "Teacher": { "id": "4860", "UserDetail": { "name": "Ana", "surname": "Ruiz" } },
+      "Training": {
+        "id": "116d…",
+        "name": "PPL(A)",
+        "type": "ONSITE",
+        "template_id": null,
+        "company_id": "5eb8…",
+        "Student": [
+          { "id": "8385", "UserDetail": { "name": "Leo", "surname": "Marsh" }, "UserGroup": { "name": "Student Pilot" } }
+        ]
+      }
+    },
+    "Upload": [ { "id": "…", "filename": "airspace.pdf", "filesize": "120400", "filetype": "application/pdf", "created": "…" } ],
+    "LessonSlide": [ { "id": "3120", "type": "TEXT", "name": "Right-of-way rules" } ]
+  }
+}
+```
+
+`POST` body: `data[Lesson][id]` (the lesson id) plus any of the fields of **Add Lesson**. The lesson always stays in its subject. Changing `mandatory` also updates the lesson's activity, so progress counts follow.
+
+```json
+{
+  "result": true,
+  "message": "Lesson saved successfully.",
+  "save": { "Lesson": { "id": "e601…", "name": "Rules of the air" } },
+  "subject_id": "d1c3…"
+}
+```
+
+On a validation failure: `{ "result": false, "message": "Could not save the lesson changes. Please, try again." }`. Errors: `400` *"Missing subject id"* when the URL has no lesson id; `404` when the lesson is not in your company.
+
+### Manager: Delete Lesson
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/lessons/delete/{lessonId}.json`
+
+Delete a lesson. The lesson's gate exams and its place in the activity list are removed with it. Students' recorded history is kept.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above). Chief Pilot (150) only on a subject they teach; otherwise `400` *"You are not authorized to do this"*.
+
+```json
+{ "delete": true }
+```
+
+Errors: `404` when the lesson does not exist.
+
+### Manager: Reorder Lessons
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/lessons/reorder.json`
+
+Set the order of a subject's lessons. The subject's activity list follows: exams that are not tied to a lesson keep their relative place, and gate exams stay with their lesson. Use **Manager Reorder Activities** to order lessons and exams together.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above). Chief Pilot (150) only on a subject they teach.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| id | string | Yes | Subject UUID |
+| items[] | string[] | Yes | Lesson ids in the new order. Ids that are not lessons of this subject are skipped, but still take up a position. |
+
+```json
+{ "result": { "Lesson": { "id": "7a2d…", "order": 2 } } }
+```
+
+`result` is `false` when none of the ids is a lesson of the subject. Errors: `400` *"Missing required POST data"*; `404` when the subject is not in your company, or the caller is a Chief Pilot who does not teach it.
+
+### Manager: Save Text Slide
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/lessons/slide.json`
+
+Create a text slide at the end of a lesson, or edit one. The slide content is rich text and is cleaned on save. Question slides are created through **Create / Update Question**.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), Chief Pilot (150) and Flight Instructor (170).
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| training_subject_lesson_id | string | Yes (create) | Lesson UUID |
+| name | string | No | Slide title (max 255) |
+| content | string | Yes | Slide body, HTML |
+| id | integer | No | Slide id to edit |
+
+```json
+{
+  "slide": {
+    "LessonSlide": {
+      "id": "3121",
+      "training_subject_lesson_id": "e601…",
+      "type": "TEXT",
+      "name": "Airspace classes",
+      "order": 4
+    }
+  },
+  "error": null
+}
+```
+
+`slide` is `false` when the slide could not be saved; `error` then says why. Errors: `400` when the body is empty.
+
+### Manager: Reorder Slides
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/lessons/reorder_slides.json`
+
+Set the order of a lesson's slides.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above) on any lesson of the company. Chief Pilot (150) and Flight Instructor (170) only on a subject they teach.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| id | string | Yes | Lesson UUID |
+| items[] | integer[] | Yes | Slide ids in the new order. Ids that are not slides of this lesson are skipped, but still take up a position. |
+
+```json
+{ "i": 5 }
+```
+
+`i` is the number of ids sent plus one. Errors: `400` when `id` or `items` is missing; `404` when the lesson is not in your company or the caller may not edit it.
+
+### Manager: Delete Slide
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/lessons/delete_slide.json`
+
+Delete a slide from a lesson and renumber the remaining slides. Deleting a question slide also removes its question, which stays recoverable and is kept in students' past attempts.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above) and Chief Pilot (150).
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| id | integer | Yes | Slide id |
+| lesson | string | Yes | Lesson UUID the slide belongs to |
+
+```json
+{
+  "delete": true,
+  "slide": {
+    "LessonSlide": { "id": "3121", "training_subject_lesson_id": "e601…", "type": "TEXT", "question_id": null, "name": "Airspace classes", "order": "4" },
+    "Lesson": { "id": "e601…", "name": "Rules of the air", "TrainingSubject": { "id": "d1c3…", "name": "Air Law", "Training": { "id": "116d…", "name": "PPL(A)", "company_id": "5eb8…" } } }
+  }
+}
+```
+
+Errors: `400` when the request is not a `POST`; `404` when the slide is not on that lesson or not in your company.
+
+### Manager: Exam Detail (legacy editor)
+
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/lessons/exam/{examId}.json`
+
+One exam with its activity and every student's result on it (`TrainingActivity.ActivityProgress[]`). The response is the exam record itself, with no wrapper key.
+
+**Who can call this:** `user_group_id <= 170` (Flight Instructor and above) except Flight Dispatcher (145).
+
+```json
+{
+  "Exam": {
+    "id": "09da…",
+    "training_id": "297b…",
+    "training_subject_id": "c0a1…",
+    "training_subject_lesson_id": null,
+    "type": "ONSITE",
+    "name": "Meteorology",
+    "reference": "",
+    "description": "<p>…</p>",
+    "minutes": "25",
+    "mandatory": true,
+    "caa_exam": false,
+    "access_window_days": "10",
+    "modified": "2026-10-19 23:27:26"
+  },
+  "TrainingSubject": { "training_id": "297b…" },
+  "TrainingActivity": {
+    "id": "0821…",
+    "ActivityProgress": [
+      { "id": "0cb5…", "trainings_user_id": "1815…", "user_id": "15043", "value": true, "score": "100.00", "attempts_count": "2", "source": "NORMAL", "modified": "1778803431" }
+    ]
+  }
+}
+```
+
+The same URL also accepts a `POST` with `training_subject_id`, `name` and the exam fields to create (no `id`) or update an exam, for `user_group_id <= 135` only; other groups get the exam back unchanged. Prefer **Add / Edit Exam**, which supports every exam setting. A failed save answers `{ "result": false, "validationErrors": {…} }`. Errors: `404` when the exam is not in your company.
+
+---
+
 ---
 
 ## Class Sessions
@@ -1062,7 +1756,7 @@ Response `class` payload contains:
 - `TrainingActivity` — the bound activity (`id`, `kind`, `lesson_id`, `exam_id`, `training_subject_id`) with its nested children:
   - `TrainingActivity.TrainingSubject` including `Training` and `Training.Metric[]` — competency metrics defined on the training (`id`, `name`, `training_id`), ordered by name. Used to render the metric grid alongside attendance without an extra request.
   - `TrainingActivity.Lesson` (when `kind=LESSON`) with `LearningObjective[]` — objectives attached to the lesson (`id`, `name`, `description`, `training_subject_lesson_id`), ordered by name.
-  - `TrainingActivity.Exam` (when `kind=EXAM`) — includes `type` and `access_mode`, so the session page knows to render the student exam-taking panel for a `SCHEDULED` online exam.
+  - `TrainingActivity.Exam` (when `kind=EXAM`) — includes `type`, so the session page knows to render the student exam-taking panel for a class-gated online exam (see [Access mode](#access-mode-online-exams)).
 - `attendances` — `ActivityProgress` rows for the session (scoped to the requesting user unless teacher/manager).
 
 Alongside `class`, the response carries:
@@ -1127,9 +1821,100 @@ A Theory Knowledge Instructor (`175`) may only create or edit classes of a cours
 | classwork_description | string | No | Classwork brief shown to students |
 | justification_deadline | int | No | Unix timestamp — deadline for a student to submit an absence justification for this session. Sent on every save; absent or empty clears it to `NULL` (unlike the three classwork fields below, this one is **not** preserve-when-omitted). |
 
-A `training_activity_id` may be the activity of a `SCHEDULED` online exam (`kind=EXAM`, online). No special handling is needed beyond the standard access gate — the roster (`students`) defines who may take the exam during the window that opens at `start`.
+A `training_activity_id` may be the activity of a class-gated online exam (`kind=EXAM`, online; see [Access mode](#access-mode-online-exams)). No special handling is needed beyond the standard access gate — the roster (`students`) defines who may take the exam during the window that opens at `start`.
 
 **Classwork fields are preserved when omitted.** `allow_classwork_upload`, `classwork_deadline`, and `classwork_description` are normally set via **Request Classwork** below, not this endpoint. When editing an existing session, any of the three that is absent from the payload keeps its currently stored value rather than being reset to off/empty — an unrelated edit (date, teacher, location) never silently cancels a teacher's already-saved homework request. A field is only changed when the caller explicitly includes it. A brand-new session has nothing to preserve and defaults to off/no-deadline/no-description.
+
+### Add a Student to a Class
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/onsite/add_student.json`
+
+Adds one enrolled student to a class roster and emails them. Attendance is not marked; the teacher records it later. When the student has no progress row for this lesson or exam yet, an empty one (`value` 0) is created. Progress the student already earned in another class of the same lesson is left as it is.
+
+**Who can call this:** `user_group_id <= 150` (Chief Pilot and above) for any class of their company. Flight Instructors (170), Theory Knowledge Instructors (175), Captains (180), Pilots (190) and Mechanics (300) only for a class they teach (`sessions.teacher_id`). Student Pilots, Cabin Crew, Specialists and Auditors get `403 ACL_DENIED`.
+
+Form-encoded body:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| lesson_id | string | Yes | Class (session) UUID. Must be a class of a subject lesson or exam. |
+| student_id | int | Yes | User id. The user must be in the caller's company and enrolled in the course. |
+
+#### Response
+
+```json
+{
+  "result": {
+    "SessionStudent": { "session_id": "5b6c…", "user_id": "512", "invited": 1, "attended": 0, "id": "8812" }
+  }
+}
+```
+
+When the student is already on the roster nothing is written, no email is sent, and `result` is their existing roster row.
+
+#### Errors
+
+- `400`: not a POST, empty body, or no `lesson_id`.
+- `404 Lesson or training not found in your company.`: the class is not in the caller's company, or it belongs to a course-level activity.
+- `404 Not authorized to add students to this class`: caller above 150 who is not the class teacher.
+- `404 Student not found`: the user is not in the caller's company.
+- `404 Student is not enrolled in this training`.
+
+### Remove a Student from a Class
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/onsite/remove_student.json`
+
+Takes one student off a class roster. It is refused once the class has become a record: signed or closed, attendance recorded for the student (any status, `absent` included), or the student signed their own attendance. To change a signed register, unsign the class first (**Unsign Class**).
+
+The student's progress on the lesson is not deleted. When their progress row points to this class, it is moved to another class of the same lesson they attended, or cleared when there is none.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above) and Chief Pilot (150), for a class of their company. Teachers cannot remove students. Crew Scheduling (140) and Flight Dispatcher (145) get `403 ACL_DENIED`.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| lesson_id | string | Yes | Class (session) UUID. |
+| student_id | int | Yes | User id. |
+
+#### Response
+
+The body is the bare result, not an object:
+
+```json
+true
+```
+
+#### Errors
+
+| Status | Message |
+|--------|---------|
+| 400 | `Missing required params` |
+| 400 | `This class is signed or closed. Unsign it before changing the roster.` |
+| 400 | `Attendance has been recorded for this student. Clear it before removing them from the class.` |
+| 400 | `This student has signed their attendance for this class.` |
+| 404 | `Class not found` / `Lesson or training not found in your company.` |
+| 404 | `Not authorized to remove students from this class` (caller above 150) |
+| 404 | `That student is not on this class roster` |
+
+### Delete an Exam Result
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/onsite/delete_exam_result/{id}.json`
+
+Deletes one exam result of a student.
+
+- `{id}` is an exam attempt id (the usual case): that attempt is deleted and the student's result for the exam is recalculated from the attempts left. When no attempt is left, the exam's progress row is removed too, so the exam shows as not taken.
+- For older results recorded before attempts were kept, `{id}` can be the progress row id; that row is deleted.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), and Mechanic (300) through the ACL. The enrollment must be in the caller's company.
+
+#### Response
+
+The body is the bare result:
+
+```json
+true
+```
+
+`false` when the id is unknown or belongs to another company.
 
 ### Request Classwork
 
@@ -1345,7 +2130,7 @@ Digitally sign class attendance (teacher confirmation). This is the **teacher** 
 
 **Side effect — missed-class email.** Distinct from the notification below: for every roster row newly resolved to `absent` (enrolled students only), a separate templated email (`trainings/missed_class`) is sent once per student per session, guarded by `session_students.missed_email_sent_at` (claimed with a conditional `UPDATE ... WHERE missed_email_sent_at IS NULL` before sending, so concurrent sign calls can't double-send). A re-sign does not re-send it to a student already marked absent on a prior sign.
 
-**Side effect — scheduled-exam window.** Signing sets `Session.status='closed'` and `Session.signed_at` (unix). For a `SCHEDULED` online exam this closes the access window from that moment (earlier than the `access_window_days` cutoff). New attempts are then rejected (`403`); an already-open attempt may still be submitted.
+**Side effect — scheduled-exam window.** Signing sets `Session.status='closed'` and `Session.signed_at` (unix). For a class-gated online exam this closes the access window from that moment (earlier than the `access_window_days` cutoff). New attempts are then rejected (`403`); an already-open attempt may still be submitted.
 
 **Side effect — attendance notification.** Runs on every successful sign — first or repeat, since signing itself is repeatable — but is idempotent per student via `session_students.attendance_notified_at` (claim-before-send: a conditional `UPDATE ... WHERE attendance_notified_at IS NULL` before sending, same pattern as `missed_email_sent_at` above), so each student with an `activity_progress` row for the session receives at most one non-urgent in-app message via `Messages.Message::fastSave` (sender = signing teacher), no matter how many times the class is (re-)signed. Per-recipient body includes:
 
@@ -1823,6 +2608,52 @@ Per-field semantics for `objectives` and `metrics` in the response:
 | 404 | `Training not found or inactive` | Training inactive or belongs to another company |
 | 404 | `Attendance record not found` | No `ActivityProgress` row for `(class_id, student_id)` — call `get_student_evaluation` first |
 
+## Competency Metrics
+
+A course with `competencies` on can define its own competency metrics (for example *Airmanship*, *Radio*). Instructors rate them in a student's evaluation (see **Save Evaluation**, `metrics`). The course view returns them as `Training.Metric[]`.
+
+Both endpoints need a **Premium** or **Unlimited** plan and `user_group_id <= 135` (Trainings Manager and above).
+
+### Save a Metric
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/metrics/create.json`
+
+Create a metric on a course, or rename one. Form-encoded, top-level field names.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| training_id | string | Yes | Course UUID |
+| name | string | Yes | Metric name, at most 32 characters |
+| id | integer | No | Metric id to rename |
+
+```json
+{
+  "Metric": {
+    "id": "2417",
+    "training_id": "116d…",
+    "name": "Airmanship",
+    "created": 1796300000,
+    "modified": 1796300000
+  }
+}
+```
+
+The response is the saved metric, or `false` when validation fails. Errors: `400` *"Incorrect request"* / *"Missing training id"*; `404` *"Training not found"*.
+
+### Delete a Metric
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/metrics/delete.json`
+
+Remove a metric from a course. Ratings already given are kept on the students' records.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| metric_id | integer | Yes | Metric id |
+
+The response is the saved metric (truthy) or `false`. Errors: `400` *"Incorrect request"* / *"Missing metric id"*; `404` *"Training not found"* when the metric is not in your company.
+
+---
+
 ---
 
 ## Exams (ONLINE + ONSITE)
@@ -1858,24 +2689,24 @@ Auth / scoping:
 - `Exam.deleted = false` (soft-deleted exams never returned).
 - `Training.active` is **not** enforced — exams on archived trainings are returned so managers can still maintain them. The per-row `available` flag reflects archived state.
 
-Each `Exam` row carries `available: true|false`. `available` is `false` when any of: exam expired, exam deleted, training not active, or the question bank holds fewer questions than `Exam.questions` (insufficient pool to compose an attempt).
+Each `Exam` row carries `available: true|false`. `available` is `false` when any of: exam deleted, training not active, or the exam has fewer linked questions than `Exam.questions` (insufficient pool to compose an attempt).
 
 #### Access mode (online exams)
 
-Online exams carry `access_mode`:
+There is no stored access-mode field: whether an online exam is gated by a class is decided from the course.
 
-- `FREE` (default) — current behaviour: takeable freely once the prerequisites above are met.
-- `SCHEDULED` — gated behind a scheduled session. `available` additionally requires an **active session** for this exam *and the requesting student*, where:
+- **Free** — lesson tests, recovery exams, and every online exam of a `DISTANCE` course: takeable freely once the prerequisites above are met.
+- **Class-gated** — a subject or course online exam of an `ONSITE` course. `available` additionally requires an **active session** for this exam *and the requesting student*, where:
   - the session's `TrainingActivity` points at this exam (`kind=EXAM`, `exam_id=this`), and
   - the requesting student is on the session roster (`session_students`), and
   - the session is **not signed**, and
   - `Session.datetime <= now <= Session.datetime + access_window_days * 86400`.
 
-  All the FREE checks (expiration, deleted, active, question pool) still apply — `available` requires passing **all** of them. When several sessions exist (re-scheduled), the most recent in-window unsigned session wins. `access_window_days` defaults to `10`.
+  All the free-exam checks (deleted, active, question pool) still apply — `available` requires passing **all** of them. When several sessions exist (re-scheduled), the most recent in-window unsigned session wins. `access_window_days` defaults to `10`.
 
-`available_until` (online exams): the `YYYY-MM-DD HH:MM:SS` timestamp when the current student's window closes — `min(session.datetime + access_window_days, session signed-at)`. `null` for `FREE` exams or when there is no active session.
+`available_until` (online exams): the `YYYY-MM-DD HH:MM:SS` timestamp when the current student's window closes — `min(session.datetime + access_window_days, session signed-at)`. `null` for free exams or when there is no active session.
 
-`TrainingQuestion` is included with `TrainingSubject.name`, `TrainingSubject.code`, `Lesson.name` per question. For `user_group_id <= 135` (Trainings Manager and above) each question also includes `TrainingQuestionOption` (the answer options). For `user_group_id > 150` (Flight Instructor and below) the `TrainingQuestion` list is stripped.
+`TrainingQuestion` lists the linked questions. For `user_group_id <= 135` (Trainings Manager and above) each question is the full question row with its `TrainingQuestionOption` answer options. For 140–150 each question carries `id`, `name`, `TrainingSubject` (`name`, `code`) and `Lesson` (`name`). Above 150 (Flight Instructor and below) the list is removed.
 
 Errors:
 
@@ -1896,12 +2727,10 @@ Response shape:
         "score": 75,
         "questions": 20,
         "minutes": 30,
-        "expiration": null,
         "training_id": "...",
         "training_subject_id": "...",
         "training_subject_lesson_id": null,
         "deleted": false,
-        "access_mode": "FREE",
         "access_window_days": 10,
         "available": true,
         "available_until": null
@@ -1938,7 +2767,7 @@ Create a new question (and link it to an exam) or update an existing one. `Conte
 
 Lesson-slide question variant: send `data[LessonSlide][training_subject_lesson_id]` (and `data[TrainingQuestion][training_subject_lesson_id]`) **instead of** `data[Exam][id]` to create/update a question that lives on a lesson slide.
 
-Response: `{ "result": true, "question": { "TrainingQuestion": { "id": "…" } }, "slide": … }`.
+Response: `{ "result": true, "question": { "TrainingQuestion": { "id": "…" } }, "slide": …, "error": null, "data": … }`. On edit, the question's options are replaced by the options sent; an option sent with an empty name is dropped. A lesson slide is created or updated only when the `data[LessonSlide][id]` key is present (empty for a new slide). A question of another company answers `404 The requested question was not found`.
 
 #### Delete Question
 
@@ -1957,7 +2786,222 @@ Behavior:
 - **Without `exam_id`** — the lesson slide surfacing the question is removed.
 - The underlying `TrainingQuestion` is **soft-deleted** (`deleted=1`, hidden everywhere via `beforeFind`, recoverable) **only once nothing references it** — no remaining exam links and no lesson slides. A shared question is never destroyed by deleting it from one exam.
 
-Response: `{ "result": true }`.
+Response: `{ "result": true, "slide": … }`.
+
+#### View Question
+
+<mark style="color:blue;">`GET`</mark> `/trainings/questions/view/{questionId}.json`
+
+One question with its options and attached files. The correct answer (`TrainingQuestionOption[].value`) and the answer statistics (`ExamAttemptDetail.correct` / `failed`, the number of recorded right and wrong answers) are only returned to `user_group_id <= 135` (Trainings Manager and above).
+
+**Who can call this:** any user of the company that owns the question. A question shared with another company's course answers `404`.
+
+```json
+{
+  "question": {
+    "TrainingQuestion": {
+      "id": "1381…",
+      "training_subject_id": "d1c3…",
+      "training_subject_lesson_id": null,
+      "lesson_code": null,
+      "deleted": false,
+      "name": "What is autokinesis?",
+      "required": false,
+      "created": "2026-11-27 20:47:17",
+      "modified": "2026-11-27 20:47:17"
+    },
+    "TrainingQuestionOption": [
+      { "id": "195364", "name": "An illusion of movement of a fixed light", "value": true, "training_question_id": "1381…" }
+    ],
+    "Upload": [],
+    "ExamAttemptDetail": { "correct": 14, "failed": 3 }
+  }
+}
+```
+
+Errors: `400` *"Missing params"*; `404` *"The requested question was not found"*.
+
+#### Check a Practice Answer
+
+<mark style="color:green;">`POST`</mark> `/trainings/questions/answer/{questionId}.json`
+
+Check the answer a student picked on a lesson's practice question (a question slide). Returns the question with every option's `value`, so the slide can show the right answer. Only practice questions work here: a question that any exam uses answers `404`, so an exam's answers are never revealed.
+
+**Who can call this:** any user of the company that owns the question.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| answer | integer | Yes | The chosen `TrainingQuestionOption.id` |
+
+```json
+{
+  "question": {
+    "TrainingQuestion": { "id": "1381…", "name": "What is autokinesis?" },
+    "TrainingQuestionOption": [
+      { "id": "195364", "name": "An illusion of movement of a fixed light", "value": true, "training_question_id": "1381…" },
+      { "id": "195365", "name": "A form of hypoxia", "value": false, "training_question_id": "1381…" }
+    ]
+  },
+  "answer": true
+}
+```
+
+`answer` is the chosen option's `value`, or `0` when the id is not one of the question's options. Errors: `400` *"Bad request type"* when the request is not a `POST` or the body is empty; `404` *"The requested question was not found"*.
+
+### Save Exam Settings
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/exams/save.json`
+
+Create or update an exam's settings. NEO uses it for a lesson's online test (`training_subject_lesson_id`), and it accepts subject and course exams too. Fields are written as sent.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), Chief Pilot (150), Flight Instructor (170) and Mechanic (300). The exam, when `id` is sent, must belong to the caller's company. There is no teacher check.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| id | string | No | Exam UUID. Present = edit. |
+| training_id | string | On create | Course UUID. |
+| training_subject_id | string | No | Subject UUID. Empty = none. |
+| training_subject_lesson_id | string | No | Lesson UUID. Set = the lesson's own test (it gates the lesson). Empty = none. |
+| type | string | No | `ONLINE` or `ONSITE`. Empty saves `ONLINE`. |
+| name, reference, description, instructions | string | No | Text fields. |
+| minutes | number or `HH:MM` | No | Duration. If sent, it must not be empty. |
+| questions, attempts, score | int | No | Questions per attempt, attempt limit, pass mark (%). |
+| show_answers | `0`/`1` | No | Show the answer key after an attempt. |
+| mandatory | `0`/`1` | No | Also written to the exam's activity row. |
+| access_window_days | int | No | Days a scheduled online exam stays open after its class starts. |
+
+On create, only one live exam is allowed per lesson, per subject (subject level) and per course (course level).
+
+A subject or course exam created here gets no activity row, so it is not ordered with the lessons. To create one of those, use **Add / Edit Exam** (`/manager/trainings/exams/add_exam.json`).
+
+#### Response
+
+```json
+{
+  "result": { "Exam": { "id": "c3d4…", "training_id": "6f1c…", "training_subject_lesson_id": "9a8b…", "minutes": "20", "questions": "10", "attempts": "3", "score": "70", "show_answers": "1" } },
+  "errors": []
+}
+```
+
+`result` is `false` on a validation failure, with `errors` keyed by field, for example `{"training_id": ["Missing or invalid training id"]}` or `{"minutes": ["Minutes is required and must be a number"]}`.
+
+#### Errors
+
+- `400 Invalid request data`: not a POST, or empty body.
+- `400 An exam already exists for this entity`: create for a lesson, subject or course that already has one.
+- `404 Exam not found`: `id` is not an exam of the caller's company.
+
+### Delete Exam
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/exams/delete.json`
+
+Soft-deletes an exam of any scope (lesson test, subject or course exam) and its activity row. Calling it again on an exam already deleted is harmless and finishes the clean-up. Attempts and results are kept.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), Chief Pilot (150) and Flight Instructor (170), on an exam of their company. There is no teacher check.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| id | string | Yes | Exam UUID. Sent in the body (form or JSON). A path segment such as `/delete/{id}.json` is ignored. |
+
+#### Response
+
+```json
+{ "result": true }
+```
+
+#### Errors
+
+- `400 Invalid request data`: not a POST, or no `id`.
+- `404 Exam not found`: not an exam of the caller's company.
+
+### Import Questions
+
+<mark style="color:green;">`POST`</mark> `/trainings/exams/import.json`
+
+Adds questions to an exam from a spreadsheet. `multipart/form-data`.
+
+**Who can call this:** `user_group_id <= 150` (Chief Pilot and above), on an exam of their company. The ACL also admits Flight Instructors (170), but the action answers them `404`.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| exam_id | string | Yes | Exam UUID. |
+| file | file | Yes | `.xlsx` or `.xls`, up to about 8 MB. Only the first sheet is read. |
+
+Sheet layout, one row per line, blank rows skipped:
+
+- **Question row:** column A = question text, column B = `?`, column C = optional lesson code. The code is kept only when it matches a lesson code of the exam's subject (case ignored); attempts use it to spread questions across lessons.
+- **Option rows** (after their question): column A = option text, column B = anything non-empty for a correct option, empty for a wrong one.
+
+A question with no correct option is not imported; it is returned in `ignored`. Imported questions are new questions linked to this exam and to its subject.
+
+#### Response
+
+```json
+{
+  "result": true,
+  "error": null,
+  "questions": [
+    {
+      "Exam": { "id": "c3d4…" },
+      "TrainingQuestion": {
+        "training_subject_id": "a12b…",
+        "name": "What is the transition altitude?",
+        "lesson_code": "MET-02",
+        "TrainingQuestionOption": [
+          { "name": "The altitude at which…", "value": 1 },
+          { "name": "The level at which…", "value": 0 }
+        ]
+      }
+    }
+  ],
+  "ignored": []
+}
+```
+
+`error` is `"No file received"`, `"Incorrect file type"` or `"Invalid content format"` (no valid question found) when `result` is `false`.
+
+#### Errors
+
+- `404`: caller above 150, no `exam_id`, or the exam is not in the caller's company.
+
+### Attempt Answers
+
+<mark style="color:blue;">`GET`</mark> `/trainings/exams/detail/{attemptId}.json`
+
+One finished attempt with every question drawn and the option the student chose. A started attempt is not returned.
+
+**Who can call this:** the student who sat it; or, in the exam's company, `user_group_id <= 150` (Chief Pilot and above) or the subject's teacher. Anyone else gets `404 Exam attempt not found.`
+
+The answer options (`TrainingQuestionOption`, with `value` = correct) are included for staff. A student gets them only when the exam has `show_answers` on.
+
+```json
+{
+  "attemp": {
+    "ExamAttempt": {
+      "id": "77aa…", "user_id": "512", "trainings_user_id": "1d2e…", "exam_id": "c3d4…",
+      "training_subject_id": "a12b…", "session_id": null, "ip": "203.0.113.7",
+      "start": 1764670000, "finish": 1764671500, "status": "FINISHED",
+      "notes": null, "score": "80", "passed": true, "created": 1764670000, "modified": 1764671500
+    },
+    "Exam": { "id": "c3d4…", "name": "Meteorology progress test", "type": "ONLINE", "score": "75", "show_answers": true, "training_subject_id": "a12b…", "training_subject_lesson_id": null },
+    "ExamAttemptDetail": [
+      {
+        "id": "9001", "exam_attempt_id": "77aa…", "training_question_id": "q1…",
+        "training_question_option_id": "o2…", "result": true,
+        "TrainingQuestion": {
+          "id": "q1…", "name": "What is the transition altitude?",
+          "TrainingQuestionOption": [
+            { "id": "o1…", "name": "…", "value": false },
+            { "id": "o2…", "name": "…", "value": true }
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+The response key is spelled `attemp`.
 
 ### Preview Exam
 
@@ -1965,33 +3009,58 @@ Response: `{ "result": true }`.
 
 Preview exam details and previous attempts before starting.
 
+**Who can call this:** the enrolled student only (the enrollment must be the caller's own).
+
+Response: `{ "result": null, "message": null, "exam": {…}, "previousAttemps": […], "enrollment": "<enrollment id>" }`. `previousAttemps` (spelled so) lists this enrollment's attempts since the last lesson reset, oldest first; an expired `STARTED` attempt is closed as `ABANDONED` here.
+
+On a `DISTANCE` course a prerequisite can refuse the exam with `200` and `result: false`:
+
+- the lesson of a lesson test is not completed: `{ result: false, message: "You must complete the lesson \"…\" before taking this exam.", enrollment, exam, subject_id }`;
+- an earlier mandatory lesson test is not passed: `{ result: false, message: "Denied because exam \"…\" of lesson \"…\" is not passed.", enrollment, exam, blocking }`.
+
+Errors: `404` unknown exam, another company's exam or inactive course; `404 Training enrollment not found` (not the caller's enrollment); `403 This enrollment is closed`; `404 Exam not available. Not enough questions.`
+
 ### Start Exam
 
 <mark style="color:green;">`POST`</mark> `/trainings/exams/start/{enrollmentId}/{examId}.json`
 
 Begin an exam attempt.
 
-**Scheduled exams (server-side enforcement).** For an online exam with `access_mode=SCHEDULED`, starting a **new** attempt requires an active, in-window, unsigned session the student is rostered on (same condition as `available` above). Otherwise the request is rejected with:
+**Scheduled exams (server-side enforcement).** For a class-gated online exam (see [Access mode](#access-mode-online-exams)), starting a **new** attempt requires an active, in-window, unsigned session the student is rostered on (same condition as `available` above). Otherwise the request is rejected with:
 
 - `403 Forbidden` — *"This exam is only available from your scheduled class during its access window."*
 
-This is the real gate: it blocks a direct API hit even when the UI hides the button. An **already-open** attempt (started while the window was open) may still be resumed and submitted after the window closes — only new attempts are blocked. The `attempts` cap and `expiration` still apply within the window.
+This is the real gate: it blocks a direct API hit even when the UI hides the button. An **already-open** attempt (started while the window was open) may still be resumed and submitted after the window closes — only new attempts are blocked. The `attempts` cap still applies within the window.
 
 #### Response
 
 ```json
 {
   "result": true,
-  "message": "Exam started",
+  "message": "Exam attempt created successfully.",
   "attempt_id": "1500"
 }
 ```
+
+Other replies:
+
+- An open attempt still in time is returned instead of a new one: `{ "result": true, "message": "You have an open attempt in progress.", "attempt_id": "…" }`.
+- Attempt limit reached: `200` with `{ "result": false, "message": "Reached max number of attemps.", "exam", "previousAttemps", "enrollment" }`.
+- A recovery exam with no open assignment: `403 This exam has not been opened for you or its availability window is closed.`
+- A closed enrollment: `403 This enrollment is closed`.
 
 ### Take Exam
 
 <mark style="color:blue;">`GET`</mark> `/trainings/exams/do/{attemptId}.json`
 
 Retrieve exam questions for an active attempt.
+
+The body is the attempt itself, not wrapped: `ExamAttempt`, `TrainingSubject` (`id`, `name`, `code`, `Training`), `Exam` (`minutes`, `instructions`, `questions`, `score`, `Training`) and `ExamAttemptDetail[]`, each with its `TrainingQuestion` (`name`, `Upload`, and `TrainingQuestionOption[]` with `id` and `name` only, never the answer key), plus `result: true`.
+
+- Not the caller's attempt, or no longer `STARTED`: `{ "result": false, "message": "Exam attempt not found or already completed.", "attempt_id": "…" }`.
+- Time run out: the attempt is finished and graded, then `{ "result": false, "message": "Time expired. Exam has been finished.", "attempt_id": "…" }`, or `{ "result": true, "message": "Congratulations! You have finished the training.", "training_id": "…" }` when that completed the course.
+
+Errors: `404 Training is not active`, `404 Invalid user` (enrollment not `ACTIVE`).
 
 ### Submit Answer
 
@@ -2001,8 +3070,10 @@ Submit an answer to an exam question.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| attemptDetailId | string | Yes | ExamAttemptDetail ID |
-| questionOptionId | string | Yes | Selected option ID |
+| attemp_detail_id | string | Yes | Id of the question row in the attempt (the field name is spelled `attemp`) |
+| training_question_option_id | string | Yes | Selected option id |
+
+Response: `{ "result": { "ExamAttemptDetail": { "id": "…", "training_question_option_id": "…" } } }`, or `{ "result": null }` when either field is missing. Errors: `404 Exam attempt does not belong to the user`, `404 Exam attempt is not STARTED`, `404 Exam attempt time exhausted`.
 
 ### Finish Exam
 
@@ -2010,13 +3081,19 @@ Submit an answer to an exam question.
 
 Submit the exam for grading. Grades the attempt, then syncs `ActivityProgress` for the exam activity (`value`=best passed, `score`=best score) via `recordExamAttempt`.
 
-**Scheduled exams — auto-record into attendance.** For an online exam with `access_mode=SCHEDULED`, finishing also links that `ActivityProgress` row to the gating session (`session_id`) and sets `session_students.attended=1`. The teacher's session grade view (`attendance()`) then shows the auto-graded result directly — `exam_status` = `value`, `exam_rating` = `score` — with no manual entry. (Re-scheduling the session clears its session-scoped progress as usual; the aggregate is rebuilt from `exam_attempts` on the next finish.)
+**Class-gated exams — auto-record into attendance.** For a class-gated online exam, finishing also links that `ActivityProgress` row to the gating session (`session_id`) and sets `session_students.attended=1`, plus `attendance_status = attended` when the teacher has not chosen a status yet (a status already chosen is never overwritten). The teacher's session grade view (`attendance()`) then shows the auto-graded result directly — `exam_status` = `value`, `exam_rating` = `score` — with no manual entry. (Re-scheduling the session clears its session-scoped progress as usual; the aggregate is rebuilt from `exam_attempts` on the next finish.)
+
+Any method works (`GET` or `POST`). Response: `{ "result": true, "message": "Exam attempt finished.", "attempt_id": "…" }`. On a `DISTANCE` course, when a passed exam (not a recovery exam) completes the course: `{ "result": true, "message": "Congratulations! You have finished the training.", "training_id": "…", "attempt_id": "…" }`. Finishing an attempt that is not the caller's, or not `STARTED`, changes nothing and still answers `Exam attempt finished.`
 
 ### View Result
 
 <mark style="color:blue;">`GET`</mark> `/trainings/exams/view/{attemptId}.json`
 
 Retrieve exam results and (when enabled) correct answers.
+
+**Who can call this:** the student who sat it; or, in the exam's company, `user_group_id <= 150` (Chief Pilot and above) or the subject's teacher. Anyone else gets `404 You can not see this exam result.`
+
+Response: `{ attempt, enrollment, next }`. `attempt` holds `ExamAttempt`, `User` (`id`, `UserDetail.name`, `UserDetail.surname`), `Exam` (with `Lesson`, `TrainingSubject` + `Training`, and `Training`) and `ExamAttemptDetail[]` with `TrainingQuestion` + `TrainingQuestionOption`. While the attempt is still `STARTED`, `time_left` (seconds) is added, `score` and `passed` are `null`, and `ExamAttemptDetail` is left out. Staff always get the answer options; a student gets them only when the exam has `show_answers` on. `next` is the student's next activity after a passed attempt they view themselves, otherwise `null`.
 
 ---
 
@@ -2202,6 +3279,166 @@ A map keyed by **user ID**, with the new **enrollment ID** (`TrainingsUser.id`) 
 <mark style="color:green;">`POST`</mark> `/manager/trainings/students/notes.json`
 
 Update notes for a student enrollment.
+
+### Edit an Enrollment
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/students/edit.json`
+
+Changes the enrollment details of one student on one course: flight phase, supervisor, enrollment date and target completion date. Only the fields you send are written.
+
+**Who can call this:** `user_group_id <= 150` (Chief Pilot and above), on a course of their own company. Premium or Unlimited plan.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| training | string | Yes | Course id |
+| user_id | integer | Yes | The student's user id |
+| flight_phase | integer | No | Current flight phase number. Written only when the course has flight training (`flights = true`) |
+| supervisor_id | integer | No | User id of the student's supervisor |
+| created | integer | No | Enrollment date, unix seconds (send the company-timezone midnight of the chosen day). Ignored when empty |
+| finish_before | integer | No | Target completion date, unix seconds. Send an empty value to clear it |
+
+#### Response
+
+`action` is `true` when every requested change was saved. `training` is the course with the student's enrollment row.
+
+```json
+{
+  "training": {
+    "Training": {
+      "id": "6f1c2d3e-0000-4000-8000-000000000010",
+      "active": true,
+      "start": "2026-09-01",
+      "end": "2027-06-30",
+      "name": "PPL(A) Integrated",
+      "flights": true
+    },
+    "Student": {
+      "id": "490",
+      "TrainingsUser": {
+        "id": "6f1c2d3e-0000-4000-8000-000000000101",
+        "training_id": "6f1c2d3e-0000-4000-8000-000000000010",
+        "user_id": "490",
+        "supervisor_id": "212",
+        "finish_before": "1798675200",
+        "flight_phase": "2",
+        "status": "ACTIVE",
+        "created": "2026-09-01 00:00:00"
+      }
+    }
+  },
+  "action": true
+}
+```
+
+#### Errors
+
+| Status | Reason |
+|--------|--------|
+| 400 | Not a POST, or `training` / `user_id` missing |
+| 404 | `Training not found` (not a course of your company) or `Student not found` (not enrolled on it) |
+
+---
+
+### Transfer Record
+
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/students/transfer/{enrollmentId}.json`
+
+Shows how a student's progress was carried onto this enrollment when they were moved from another course or credited from an earlier enrollment (see [Moving a student to another course](#moving-a-student-to-another-course)). It returns the two course outlines as they stood at the time, the pairing that was applied, what the student had completed on the source course, and the flight types whose unmatched hours were credited.
+
+Transfers made before this record was kept return a reconstruction built from today's courses, flagged `recorded: false`.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), on an enrollment of their own company. Premium or Unlimited plan.
+
+#### Response
+
+```json
+{
+  "transfer": {
+    "v": 1,
+    "mode": "move",
+    "source": { "id": "…", "name": "PPL(A) 2025", "version": 1, "course": { "subjects": [], "course_activities": [], "missions": [] } },
+    "target": { "id": "…", "name": "PPL(A) 2026", "version": 2, "course": { "subjects": [], "course_activities": [], "missions": [] } },
+    "map": {
+      "subjects": { "<old subject id>": "<new subject id>" },
+      "course_activities": {},
+      "missions": { "<old mission id>": null },
+      "unmatched_target_subjects": [],
+      "unmatched_target_missions": [],
+      "how": { "subjects": { "<old subject id>": "AUTO" }, "activities": {}, "missions": {} }
+    },
+    "progress": { "activities_done": ["…"], "missions_done": ["…"] },
+    "carry_flight_types": [4],
+    "flight_type_names": { "4": "Dual" },
+    "pathway_label": "FCL.210.A(b)",
+    "reason": "Moved to the 2026 syllabus",
+    "recorded": true,
+    "created": 1790000000,
+    "from_id": "6f1c2d3e-0000-4000-8000-000000000099"
+  }
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| mode | `move` (the old enrollment closed as `MIGRATED`) or `credit` (progress copied from a closed enrollment) |
+| map | Old id to new id per subject, course-level activity and mission. `null` = not carried. `how` says why each pair was made: `OVERRIDE` (hand pairing or saved pathway), `FAMILY` (Subject Bank link) or `AUTO` (matching name / position) |
+| progress | Source activities and missions the student had completed |
+| carry_flight_types | Flight types whose unmatched flown hours were credited |
+| reason | The reason given for a move; `null` for a credit |
+| recorded | `true` = the record saved at the time of the transfer; `false` = reconstructed from today's courses |
+| created | When the transfer happened, unix seconds |
+| from_id | The source enrollment id |
+
+#### Errors
+
+| Status | Reason |
+|--------|--------|
+| 400 | `Missing enrollment` |
+| 404 | Caller above group 135, enrollment not in your company, or `No transfer for this student record` (the enrollment was not moved or credited) |
+
+---
+
+### Course Audit (best and worst students)
+
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/students/audit/{trainingId}.json`
+
+Per-student exam and attendance figures for the active students of one course, plus the ten students with the most failed exams (`worst`) and the ten with the highest exam average (`best`).
+
+**Who can call this:** `user_group_id <= 190` except Student Pilot (200), plus Auditor (250) and Mechanic (300), on a course of their own company. Premium or Unlimited plan.
+
+How the figures are counted:
+
+* Only `ACTIVE` enrollments are included.
+* **On-site courses:** `exam_fails` counts on-site exams marked not passed, and `exam_avg` is the average on-site exam score, rounded up.
+* **Distance courses:** `exam_fails` counts finished online exam attempts that did not pass, and `exam_avg` is the average score of finished attempts, rounded up.
+* `exam_avg` is `0` when the student has no graded exam yet, and `null` only when the course has no subjects.
+* `noshows` counts the student's lessons and exams in the course recorded as not completed.
+
+#### Response
+
+```json
+{
+  "training": { "Training": { "id": "6f1c…0010", "name": "PPL(A) Integrated", "type": "ONSITE" } },
+  "audit": [
+    { "user_id": "490", "enrollment_id": "6f1c…0101", "name": "Alex Doe", "exam_fails": 1, "exam_avg": 82, "noshows": 2 }
+  ],
+  "worst": [
+    { "user_id": "490", "enrollment_id": "6f1c…0101", "name": "Alex Doe", "exam_fails": 1, "exam_avg": 82, "noshows": 2 }
+  ],
+  "best": [
+    { "user_id": "490", "enrollment_id": "6f1c…0101", "name": "Alex Doe", "exam_fails": 1, "exam_avg": 82, "noshows": 2 }
+  ]
+}
+```
+
+#### Errors
+
+| Status | Reason |
+|--------|--------|
+| 400 | `Missing training id` |
+| 404 | `Training not found` |
+
+---
 
 ---
 
@@ -2669,44 +3906,387 @@ Frontend implications:
 
 ## Locations
 
+Places where classes are held. Every company has a default location, which cannot be deleted.
+
 ### List Locations
 
 <mark style="color:blue;">`GET`</mark> `/trainings/locations.json`
 
-Retrieve all training locations.
+All locations of your company.
+
+**Who can call this:** any user.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| view | named | No | `view:resources` returns `{ id, title }` pairs for a calendar's resource list: `/trainings/locations/index/view:resources.json` |
+
+```json
+[
+  {
+    "Location": {
+      "id": "6c1e…",
+      "default": true,
+      "deleted": false,
+      "company_id": "5eb8…",
+      "type": "classroom",
+      "name": "Classroom 1",
+      "description": "",
+      "address": "Hangar 3, Main apron",
+      "phone": "",
+      "country_id": "73",
+      "timezone_id": "312",
+      "created": "1704905640",
+      "modified": "1704905640"
+    }
+  }
+]
+```
+
+With `view:resources`: `[ { "id": "6c1e…", "title": "Classroom 1" } ]`.
 
 ### View Location
 
 <mark style="color:blue;">`GET`</mark> `/trainings/locations/view/{id}.json`
 
-Retrieve location details and scheduled classes.
+One location with its upcoming classes (`Session[]`, classes whose date is in the future).
+
+**Who can call this:** any user.
+
+```json
+{
+  "Location": { "id": "6c1e…", "type": "classroom", "name": "Classroom 1", "default": true },
+  "Session": [
+    {
+      "id": "a8f0…",
+      "training_activity_id": "0821…",
+      "datetime": "1796400000",
+      "status": "scheduled",
+      "teacher_id": "4860",
+      "minutes": "90",
+      "location_id": "6c1e…",
+      "remarks": ""
+    }
+  ]
+}
+```
+
+Errors: `404` *"Missing Location Id"* / *"Location Not Found"*.
 
 ### Edit Location
 
 <mark style="color:green;">`POST`</mark> `/manager/trainings/locations/edit.json`
 
-Create or update a training location. Sent as `application/x-www-form-urlencoded`.
+Create or update a location. Form-encoded, with the fields under `data[Location]`.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), Premium or Unlimited plan.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| id | string | No | Location ID (omit to create new) |
-| name | string | Yes | Location name |
-| type | string | Yes | Location type |
-| phone | string | No | Contact phone |
-| address | string | No | Address |
-| country_id | string | Yes | Country ID |
-| timezone_id | string | Yes | Timezone ID |
-| description | string | No | Description |
+| data[Location][id] | string | No | Location to edit; omit to create |
+| data[Location][name] | string | Yes | Location name |
+| data[Location][type] | string | Yes | `classroom`, `auditory` (conference room), `hangar`, `office`, `public`, `parking` or `coworking` |
+| data[Location][phone] | string | No | Contact phone, at most 20 characters |
+| data[Location][address] | string | No | Address |
+| data[Location][description] | string | No | Description |
+| data[Location][country_id] | integer | No | Defaults to the company's country |
+| data[Location][timezone_id] | integer | No | Defaults to the company's timezone |
+
+```json
+{ "result": { "Location": { "id": "6c1e…", "name": "Classroom 1", "type": "classroom" } }, "validationErrors": [] }
+```
+
+`result` is `false` when validation fails; `validationErrors` then holds messages such as *"Name cannot be blank"* or *"Incorrect type: classroom, auditory, hangar, office, public, parking, coworking."*. Errors: `400` *"Missing POST data"*; `404` *"Location Not Found"* when the id is not a location of your company.
+
+### Delete Location
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/locations/delete.json`
+
+Delete a location. Classes already held there keep their history.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), Premium or Unlimited plan.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| id | string | Yes | Location UUID |
+
+```json
+{ "delete": true }
+```
+
+Errors: `400` *"Invalid Request Type"* (not a `POST`), *"Missing Location Id"*, *"Cannot delete the default location"*; `404` *"Location Not Found"*.
 
 ---
 
 ## Flight Missions
 
+### List a Course's Missions
+
+<mark style="color:blue;">`GET`</mark> `/trainings/missions/index/{trainingId}.json`
+
+The flight missions of one course, in course order, each with its flight type.
+
+**Who can call this:** every role except Cabin Crew (240) and Specialist (245), on a course of their own company. `404` otherwise.
+
+```json
+{
+  "missions": [
+    {
+      "TrainingFlight": {
+        "id": "b7c1…0001",
+        "training_id": "6f1c…0010",
+        "flight_type_id": "4",
+        "rules": "VFR",
+        "order": "1",
+        "hours": "1.00",
+        "name": "Effects of controls",
+        "description": "<p>…</p>",
+        "tg": false,
+        "crosscountry": false,
+        "mandatory": true,
+        "training_stage_id": null,
+        "require_authorization": null,
+        "required_lesson_ids": null,
+        "created": "1790000000",
+        "modified": "1790000000"
+      },
+      "FlightType": { "id": "4", "name": "Dual", "color": "#3b82f6" }
+    }
+  ]
+}
+```
+
+`hours` is the planned time in decimal hours.
+
+---
+
+### Course Flight Totals
+
+<mark style="color:blue;">`GET`</mark> `/trainings/missions/totals/{trainingId}.json`
+
+The planned flight time of a course, in total and per flight type.
+
+**Who can call this:** any signed-in user, on a course of their own company. `404` otherwise.
+
+Each mission is rounded to the minute before it is added. `totalSeconds` and `seconds` are exact. `totalHours` and `hours` are the same time in decimal hours (2 decimals), kept for older clients.
+
+```json
+{
+  "totalHours": 45.5,
+  "totalSeconds": 163800,
+  "flightTypes": [
+    { "id": "4", "name": "Dual", "color": "#3b82f6", "missions": 28, "hours": 35.5, "seconds": 127800 },
+    { "id": "5", "name": "Solo", "color": "#22c55e", "missions": 8, "hours": 10, "seconds": 36000 }
+  ]
+}
+```
+
+---
+
+### View Mission
+
+<mark style="color:blue;">`GET`</mark> `/trainings/missions/view/{id}.json`<br>
+<mark style="color:blue;">`GET`</mark> `/trainings/missions/view/{id}/{userId}.json`
+
+One flight mission with its course settings, stage, flight type and exercises. With `{userId}`, each exercise also carries that user's grade from their latest attempt at this mission.
+
+**Who can call this:** any signed-in user, on a mission of a course of their own company. `404` otherwise.
+
+```json
+{
+  "flight": {
+    "TrainingFlight": {
+      "id": "b7c1…0001",
+      "training_id": "6f1c…0010",
+      "name": "Effects of controls",
+      "hours": "1.00",
+      "rules": "VFR",
+      "order": "1",
+      "tg": false,
+      "crosscountry": false,
+      "mandatory": true,
+      "require_authorization": null,
+      "deleteable": true
+    },
+    "Training": {
+      "name": "PPL(A) Integrated",
+      "evaluation_method": "NUMERIC",
+      "competencies": false,
+      "metrics": false,
+      "stage_checks": false,
+      "require_debriefing_signature": true,
+      "Metric": []
+    },
+    "TrainingStage": { "id": null, "code": null, "name": null, "order": null },
+    "FlightType": { "id": "4", "name": "Dual", "color": "#3b82f6" },
+    "TrainingFlightExercise": [
+      { "id": "e1…", "name": "Primary effects of elevator", "type": "EXERCISE", "order": "1", "result": "4" }
+    ]
+  }
+}
+```
+
+* `TrainingFlightExercise[].type` is `TITLE`, `EXERCISE` or `EXPLANATION`. `result` is `null` without `{userId}` or when that user has no grade for the exercise.
+* `deleteable` is present only for `user_group_id <= 135` (Trainings Manager and above): `true` when no student has flown the mission yet.
+
+---
+
+### Create / Edit Mission
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/missions/edit.json`
+
+Creates a flight mission on a course, or edits one, with its exercises. A new mission is added at the end of the course. Each change is written to the [course change log](#course-change-log).
+
+**Who can call this:** Flylogs administrators (1), Company Administrator (100), Operations Manager (105), Compliance & Safety Manager (110), Trainings Manager (135) and Chief Pilot (150), on a course of their own company. Premium or Unlimited plan.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| data[TrainingFlight][id] | string | No | Mission id, to edit. Omit to create |
+| data[TrainingFlight][training_id] | string | Yes | Course id |
+| data[TrainingFlight][name] | string | Yes | Mission name |
+| data[TrainingFlight][hours] | string | Yes on create | Planned time as `HH:mm` (two-digit hours, e.g. `01:30`) |
+| data[TrainingFlight][flight_type_id] | integer | No | Flight type |
+| data[TrainingFlight][rules] | string | No | `VFR` (default) or `IFR` |
+| data[TrainingFlight][description] | string | No | Rich text |
+| data[TrainingFlight][mandatory], [tg], [crosscountry] | `1`/`true` | No | Flags. A flag left out is saved as `false`: send all three on every edit. See [Mission flags](#mission-flags) |
+| data[TrainingFlight][training_stage_id] | string | No | Stage of the mission (see [Stage Checks](#stage-checks)) |
+| data[TrainingFlight][require_authorization] | integer | No | Highest `user_group_id` that may sign the student out for this mission. Empty = no authorization needed. See [Mission Authorizations](#mission-authorizations) |
+| data[TrainingFlight][required_lesson_ids] | string | No | JSON array of lesson ids to complete before booking. See [Mission flags](#mission-flags) |
+| data[TrainingFlightExercise][n][id] | string | No | Exercise id, to keep an existing exercise |
+| data[TrainingFlightExercise][n][name] | string | Yes | Exercise text. Rows with an empty name are dropped |
+| data[TrainingFlightExercise][n][type] | string | No | `TITLE`, `EXERCISE` or `EXPLANATION` |
+| data[TrainingFlightExercise][n][order] | integer | No | Position in the mission |
+
+{% hint style="warning" %}
+On an edit, send **every exercise the mission keeps**. An existing exercise whose id is not in the request is removed from the mission. Students' grades on the exercises you keep are not affected.
+{% endhint %}
+
+#### Response
+
+`flight` is the saved mission with its `FlightType`, or `false` when the mission could not be saved (for example a missing name or a `hours` value not in `HH:mm`).
+
+```json
+{
+  "flight": {
+    "TrainingFlight": { "id": "b7c1…0001", "training_id": "6f1c…0010", "name": "Effects of controls", "hours": "1.50", "order": "12", "tg": false, "crosscountry": false, "mandatory": true },
+    "FlightType": { "id": "4", "name": "Dual", "color": "#3b82f6" }
+  }
+}
+```
+
+#### Errors
+
+| Status | Reason |
+|--------|--------|
+| 400 | `Missing post data` or `Missing training id` |
+| 404 | `Training not found` (course of another company) or `Mission not found` (mission of another company) |
+
+---
+
+### Copy Mission
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/missions/copy.json`
+
+Duplicates a mission and its exercises. The copy is placed right after the original, and every later mission moves down one position. The copy is logged in the course change log.
+
+**Who can call this:** same groups as **Create / Edit Mission**, on a mission of their own company. Premium or Unlimited plan.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| id | string | Yes | Mission id to copy |
+
+Response: `{ "flight": { "TrainingFlight": { … }, "FlightType": { "name": "Dual", "color": "#3b82f6" }, "TrainingFlightExercise": [ … ] } }`. When the copy cannot be saved, `flight` is `false` and `validationErrors` lists the reasons. `400` when not a POST or `id` is missing; `404` for a mission outside your company.
+
+---
+
+### Reorder Missions
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/missions/reorder.json`
+
+Sets the order of a course's missions in one transaction. A changed order is logged in the course change log and can be undone from there.
+
+**Who can call this:** same groups as **Create / Edit Mission**, on a course of their own company. Premium or Unlimited plan.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| id | string | Yes | Course id |
+| items[] | string[] | Yes | Mission ids in the new order. Position = index + 1. Ids that are not missions of this course are skipped, but still take up a position |
+
+Response: `{ "result": true }`. `400 Invalid or missing data for reordering missions` when `id` or `items` is missing; `404 Training not found` for a course outside your company.
+
+---
+
+### Delete Mission
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/missions/delete.json`
+
+Deletes a mission and its exercises. A mission that any student has already flown cannot be deleted. The deletion is logged in the course change log with the full mission, so it can be restored from there.
+
+**Who can call this:** same groups as **Create / Edit Mission**. Premium or Unlimited plan.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| id | string | Yes | Mission id |
+
+Response: `{ "result": true }`. `result` is `false` when the mission has been flown, does not exist, or belongs to another company. `400` when `id` is missing.
+
+---
+
+### Student's Missions (flight form)
+
+<mark style="color:green;">`POST`</mark> `/trainings/missions/user_missions.json`
+
+Every mission of every active course the student is enrolled on (enrollment status `ACTIVE`, course `active`), for the training-mission picker of the flight and booking forms. Each mission says whether the student has completed it, whether it needs a mission authorization and whether one is held, and, when a booking rule is on, whether the student may book it now.
+
+**Who can call this:** any signed-in user. Only courses of the caller's company are returned.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| student | integer | Yes | The student's user id |
+
+#### Response
+
+```json
+{
+  "flights": [
+    {
+      "TrainingFlight": {
+        "id": "b7c1…0003",
+        "training_id": "6f1c…0010",
+        "name": "First solo",
+        "order": "3",
+        "hours": "0.50",
+        "require_authorization": "150",
+        "completed": false,
+        "requires_authorization": true,
+        "authorized": true,
+        "authorization": { "granted_by_name": "Sam Chief", "granted_at": "1790000000", "limitations": "Circuits only, wind below 15 kt" },
+        "bookable": false,
+        "booking_block": "NOT_NEXT_MISSION",
+        "missing_lessons": []
+      },
+      "Training": { "id": "6f1c…0010", "name": "PPL(A) Integrated", "stage_checks": true },
+      "FlightType": { "id": "5", "name": "Solo" }
+    }
+  ],
+  "performedFlightTrainings": ["b7c1…0001", "b7c1…0002"]
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| completed | The student has completed this mission on a confirmed flight, or it was credited as prior experience |
+| requires_authorization | The course uses stage checks and the mission has an authorization level |
+| authorized / authorization | The student holds an open (unused, not revoked) authorization for the mission: who signed it, when (unix seconds) and its limitations. `authorization` is `null` otherwise |
+| bookable, booking_block, missing_lessons | Present only when the company has a booking rule on. See [Company training settings](#company-training-settings) |
+| performedFlightTrainings | Ids of every mission the student has completed, across all courses |
+
+Errors: `400 Missing student id post param`.
+
 ### Unsigned Missions
 
 <mark style="color:blue;">`GET`</mark> `/trainings/missions/unsigned.json`
 
-Returns all flight mission attendance records for the authenticated user that are missing a debriefing signature. Only includes missions from active trainings that have `require_debriefing_signature` enabled.
+Returns all flight mission attendance records for the authenticated user that are missing a debriefing signature. Only includes missions from active trainings that have `require_debriefing_signature` enabled. At most 5 rows, newest first, and only courses of the caller's company.
 
 #### Response
 
@@ -2776,22 +4356,334 @@ List all trainings with student counts (admin view).
 
 <mark style="color:green;">`POST`</mark> `/manager/trainings/trainings/create.json`
 
-Create a new training course.
+Creates a course. It can start blank, as a copy of one of your own courses, or from a Flylogs template.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above) and Chief Pilot (150), on the Premium or Unlimited plan.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| name | string | Yes | Training name |
-| type | string | Yes | Training type |
-| theory | boolean | No | Has theory component |
-| flights | boolean | No | Has flight component |
-| competencies | boolean | No | Uses competency-based evaluation |
-| template_id | string | No | Base on existing template |
+| name | string | Yes | Course name. |
+| type | string | No | `ONSITE` (default) or `DISTANCE`. Ignored when `template_id` is sent: the template's own type is kept. |
+| theory | boolean | No | Course has ground school. Default `false`. |
+| flights | boolean | No | Course has flight missions. Default `false`. |
+| competencies | boolean | No | Course uses competency evaluation. Default `false`. |
+| training_id | string | No | Copy this course of your company: subjects, lessons, exams, missions, stages and metrics. Wins over `template_id`. |
+| template_id | string | No | Copy this template (see **Training Templates**). |
+
+The new course is inactive and its manager is the caller. A blank course takes its evaluation method and enrolment mode from **Settings → Trainings**, and the settings that follow the company are filled from there. A course copied from a template follows the company's settings too.
+
+#### Response
+
+The new course id, or `false` when nothing was created (for example an unknown `training_id`).
+
+```json
+{
+  "training": "6750e1a2-8c3c-4f0e-9d0a-1f2b3c4d5e6f"
+}
+```
+
+#### Errors
+
+| Status | Reason |
+|--------|--------|
+| 400 | `Improperly formed request` — not a POST, or `name` missing |
 
 ### Training Templates
 
 <mark style="color:blue;">`GET`</mark> `/manager/trainings/trainings/templates.json`
 
 List available training templates.
+
+### View Training (manager)
+
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/trainings/view/{trainingId}.json`
+
+The course as the course editor shows it: settings, subjects with their lessons and teacher, flight missions with their flight type and stage, and metrics.
+
+**Who can call this:** `user_group_id <= 150` (Chief Pilot and above) and Auditor (250), on the Premium or Unlimited plan. The course must belong to the caller's company.
+
+#### Response
+
+| Key | Description |
+|-----|-------------|
+| `training` | `Training` (every course column, `certificate_config` and `inherit_settings` as JSON strings), `TrainingSubject[]` (`id`, `name`, `code`, `teacher_id`, `hours`, `subject_family_id`, `family_source`, `Teacher`, `Lesson[]` with `minutes`, `name`, `order`), `Manager`, `TrainingFlight[]` (`id`, `name`, `hours`, `rules`, `tg`, `crosscountry`, `mandatory`, `training_stage_id`, `require_authorization`, `required_lesson_ids`, `FlightType`, `TrainingStage`), `Metric[]`. |
+| `flightTypes` | `{ "<flight_type_id>": "<name>" }` for the company. |
+| `trainingEvaluationMethods` | The evaluation methods a course can use. |
+| `revision` | The open revision waiting for approval, or `null`: `{ revision, summary, changed_at, approval_id, changes[] }`. Each change: `entity`, `entity_name`, `action`, `changes`, `by`, `created` (unix). |
+| `approved_revision` | The last approved revision, or `null`: `{ revision, approved_at, by }`. |
+| `can_approve` | `true` when the caller may approve revisions (`user_group_id <= 135`). |
+| `company_defaults` | The company's value of each course setting that can follow the company, keyed by course column. |
+
+```json
+{
+  "training": {
+    "Training": { "id": "6750e1a2-…", "name": "PPL(A)", "type": "ONSITE", "active": true, "theory": true, "flights": true, "evaluation_method": "STD", "…": "…" },
+    "TrainingSubject": [
+      { "id": "a1…", "name": "Air Law", "code": "010", "teacher_id": "512", "hours": "10.00", "Teacher": { "id": "512", "UserDetail": { "name": "Ana", "surname": "Ruiz" } }, "Lesson": [ { "minutes": "60", "name": "Lesson 1", "order": "1" } ] }
+    ],
+    "Manager": { "id": "3", "UserDetail": { "name": "Carlos", "surname": "Garcia" } },
+    "TrainingFlight": [
+      { "id": "f1…", "name": "First solo", "hours": "1.00", "mandatory": true, "training_stage_id": null, "FlightType": { "name": "Solo", "color": "#3b82f6" }, "TrainingStage": { "id": null } }
+    ],
+    "Metric": []
+  },
+  "flightTypes": { "12": "Dual", "13": "Solo" },
+  "trainingEvaluationMethods": { "STD": "Standard, above or below", "NUMERIC": "1 to 5 scale", "NICE": "NICE grading" },
+  "revision": null,
+  "approved_revision": { "revision": 3, "approved_at": "1764590400", "by": "Carlos Garcia" },
+  "can_approve": true,
+  "company_defaults": { "evaluation_method": "STD" }
+}
+```
+
+`404` when the course does not exist or belongs to another company.
+
+### Edit Training
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/trainings/edit.json`
+
+Saves course settings. Send only the fields you change, as `data[Training][<column>]`; `data[Training][id]` is required.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above) and Chief Pilot (150), on the Premium or Unlimited plan. The course must belong to the caller's company.
+
+Common fields: `name`, `type` (`ONSITE` or `DISTANCE`), `active`, `theory`, `flights`, `competencies`, `metrics`, `evaluation_method`, `manager_id`, `description`, `syllabus`, `start`, `end`, `validity`, `require_debriefing_signature`, `stage_checks`, `attendance_signature`, `attendance_signature_days`, `auto_finish`, `allow_auto_restart`, `show_certificate`, `regulatory_basis`, `certificate_config` (JSON string, see **Certificate fields**), `published`, `enrollment_mode` (`CLOSED`, `REQUEST` or `INSTANT`), `requirements`, `inherit_settings` (see **Company training settings**), `color`, `classwork_deadline_default_days`, `justification_deadline_default_days`.
+
+Every saved change is written to the course change log (see **Course change log**). Only the fields sent are compared, so an omitted field is never logged as cleared.
+
+#### Response
+
+```json
+{
+  "result": true,
+  "message": "The training course has been updated"
+}
+```
+
+On a validation failure: `result: false`, `message: "The training could not be saved. Please, try again."`.
+
+#### Errors
+
+| Status | Reason |
+|--------|--------|
+| 400 | `Training ID is required` |
+| 404 | `Invalid training` — unknown id or another company's course |
+
+### Copy Training
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/trainings/copy/{trainingId}.json`
+
+Duplicates a course of your company, or a Flylogs template, into a new course: subjects, lessons and slides, exams with their questions, missions with their exercises, stages, metrics and the activity order. The copy is inactive and unpublished, with no manager, dates, cover or announcement. Students and results are not copied.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above) and Chief Pilot (150), on the Premium or Unlimited plan.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| name | string | Yes | Name of the new course. Sent empty, the copy is named `<original name> duplicated`. |
+
+#### Response
+
+```json
+{
+  "training": "7a2c90b1-…",
+  "message": null
+}
+```
+
+`training` is the new course id. It is `false` when `name` was not sent or the course was not found; `message` then carries the validation errors, if any.
+
+#### Errors
+
+| Status | Reason |
+|--------|--------|
+| 400 | No `{trainingId}` in the path |
+| 405 | Not a POST or DELETE |
+
+### Delete Training
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/trainings/delete/{trainingId}.json`
+
+Removes a course. The course is marked deleted and disappears from every list; its subjects, enrolments and records are kept.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above) and Chief Pilot (150), on the Premium or Unlimited plan. The course must belong to the caller's company.
+
+```json
+{
+  "result": true
+}
+```
+
+#### Errors
+
+| Status | Reason |
+|--------|--------|
+| 404 | `Invalid training` — unknown id or another company's course |
+| 405 | Not a POST or DELETE |
+
+### Course change log (endpoint)
+
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/trainings/changes/{trainingId}.json`
+
+The latest 500 entries of the course change log, newest first. See **Course change log** for what is recorded.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), on the Premium or Unlimited plan. Chief Pilot (150) and Flight Instructor (170) pass the ACL but get `403`. The course must belong to the caller's company (`404` otherwise).
+
+#### Response
+
+```json
+{
+  "changes": [
+    {
+      "id": "c9d1…",
+      "entity": "SUBJECT",
+      "entity_name": "Air Law",
+      "action": "UPDATED",
+      "changes": { "hours": { "from": "10.00", "to": "12" } },
+      "by": "Carlos Garcia",
+      "created": "1764590400",
+      "revision": 4,
+      "approved": false,
+      "reverted_at": null,
+      "revertable": true
+    }
+  ],
+  "can_approve": true
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| entity | `TRAINING`, `STAGE`, `MISSION`, `SUBJECT` or `ACTIVITY` |
+| action | `CREATED`, `UPDATED` or `DELETED` |
+| changes | `{ field: { from, to } }`, or `null` (for example on `CREATED`) |
+| created | Unix seconds |
+| revision | Revision number the change belongs to, or `null` |
+| approved | `true` when that revision has been approved |
+| reverted_at | Unix seconds when the change was undone, or `null` |
+| revertable | `true` when **Undoing a change** can be offered: not yet reverted, and not a deletion recorded before full snapshots were kept |
+
+### Course list (picker)
+
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/trainings/classes.json`
+
+The company's courses as an id-to-name map, sorted by name. Used to fill course pickers.
+
+**Who can call this:** `user_group_id <= 170` (Flight Instructor and above), Auditor (250) and Mechanic (300), on the Premium or Unlimited plan.
+
+```json
+{
+  "trainings": {
+    "6750e1a2-…": "PPL(A)",
+    "7a2c90b1-…": "Night rating"
+  }
+}
+```
+
+### Course onsite exams
+
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/trainings/teachers/{trainingId}.json`
+
+The company's course list plus one course with its subjects and their on-site exams, oldest first. `{trainingId}` is optional; without it the first course by name is used.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), Chief Pilot (150) and Auditor (250), on the Premium or Unlimited plan.
+
+```json
+{
+  "trainings": { "6750e1a2-…": "PPL(A)" },
+  "training": {
+    "Training": { "id": "6750e1a2-…", "name": "PPL(A)", "…": "…" },
+    "TrainingSubject": [
+      {
+        "id": "a1…",
+        "name": "Air Law",
+        "code": "010",
+        "Exam": [ { "id": "e1…", "name": "Air Law progress test", "type": "ONSITE" } ]
+      }
+    ]
+  }
+}
+```
+
+A course id that is not in the company's list answers `200` with `{ "result": false, "message": "Invalid training selected." }`.
+
+### Active students of a course
+
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/trainings/audit/{trainingId}.json`
+
+The `ACTIVE` enrolments of a course, sorted by the student's first name, each with the student's name, photo and pilot groups. `{trainingId}` is optional; without it the first course by name is used.
+
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), Chief Pilot (150), Flight Instructor (170), Auditor (250) and Mechanic (300), on the Premium or Unlimited plan.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| pilotgroup | named, JSON | No | `/pilotgroup:["<pilot_group_id>",…]` — only students in these pilot groups |
+
+#### Response
+
+A bare array (no wrapping key):
+
+```json
+[
+  {
+    "TrainingsUser": { "id": "9f1…", "training_id": "6750e1a2-…", "user_id": "490", "status": "ACTIVE", "flight_phase": "13", "…": "…" },
+    "User": {
+      "id": "490",
+      "UserDetail": { "name": "Laura", "surname": "Diaz", "photo": "…" },
+      "PilotGroup": [ { "name": "Morning", "color": "#22c55e" } ]
+    }
+  }
+]
+```
+
+A course id that is not in the company's list answers `200` with `{ "result": false, "message": "Invalid training selected." }`.
+
+### Course statistics
+
+Three small read-only endpoints for the course dashboard. Each takes the course id in the path, answers `400` without it and `404` when the course is not in the caller's company. All require the Premium or Unlimited plan.
+
+#### Finished vs in progress
+
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/trainings/stats_finished/{trainingId}.json`
+
+**Who can call this:** `user_group_id <= 150` (Chief Pilot and above) except Flight Dispatcher (145), plus Auditor (250).
+
+```json
+{
+  "finished": 12,
+  "unfinished": 30
+}
+```
+
+`finished` counts `COMPLETED` enrolments; `unfinished` counts `ACTIVE` ones. Other statuses are not counted.
+
+#### Students per flight phase
+
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/trainings/stats_flightphase/{trainingId}.json`
+
+**Who can call this:** `user_group_id <= 170` (Flight Instructor and above) except Flight Dispatcher (145), plus Auditor (250).
+
+Active enrolments grouped by the flight type of their current phase, largest group first. A bare array:
+
+```json
+[
+  { "id": "13", "name": "Solo", "color": "#3b82f6", "total": "8" },
+  { "id": "12", "name": "Dual", "color": "#f97316", "total": "5" }
+]
+```
+
+#### Most failed and most repeated missions
+
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/trainings/stats_missions/{trainingId}.json`
+
+**Who can call this:** `user_group_id <= 170` (Flight Instructor and above) except Flight Dispatcher (145), plus Auditor (250).
+
+The ten missions with the most not-completed attempts (`failed`) and the ten with the most attempts of any result (`repeated`), across every student of the course.
+
+```json
+{
+  "failed": [ { "fails": "4", "id": "f1…", "name": "Stalls" } ],
+  "repeated": [ { "repeats": "9", "id": "f2…", "name": "Circuits" } ]
+}
+```
 
 ### Teaching Report
 
@@ -2801,9 +4693,11 @@ Generate a teaching activity report.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| training | string | Yes | Training ID |
-| from | string | Yes | Start date |
-| to | string | Yes | End date |
+| training | string | No | Course id. Omit to report on every course of the company. |
+| from | integer | No | Classes from this time, unix seconds (UTC). |
+| to | integer | No | Classes up to this time, unix seconds (UTC). |
+
+The response carries `teachers` and `training` (the selected course, or `{ "Training": { "name": "All trainings", "type": "Any type" } }` when several match). A request that is not a POST answers `400`.
 
 ## Stage Checks
 
@@ -2980,7 +4874,49 @@ The stored signature holds the signer, timestamp, IP, browser and a keyed hash b
 
 <mark style="color:blue;">`GET`</mark> `/manager/trainings/mission_authorizations/index.json` — open (unused, unrevoked) grants for the company.
 
-<mark style="color:blue;">`GET`</mark> `/trainings/mission_authorizations/pending/{enrollmentId}.json` — the full history for one enrollment, including used and withdrawn grants. Readable by the student for their own enrollment, and by instructors and above.
+<mark style="color:blue;">`GET`</mark> `/trainings/mission_authorizations/pending/{enrollmentId}.json` — the full history for one enrollment, including used and withdrawn grants. Readable by Flight Instructor and above (`user_group_id <= 170`).
+
+### Authorization document
+
+<mark style="color:blue;">`GET`</mark> `/trainings/mission_authorizations/document/{id}.json`<br>
+<mark style="color:blue;">`GET`</mark> `/trainings/mission_authorizations/document/{id}.json?schedule_id={scheduleId}`
+
+The data for the printable mission authorization, in the same shape as the flight's dispatch document. It can be produced before the flight exists: once the authorization has been used, the flight provides the details; before that, pass the booking in `schedule_id` and its aircraft, times and crew are used.
+
+**Who can call this:** any signed-in user of the company that holds the authorization. `404` otherwise.
+
+| Parameter | In | Required | Description |
+|-----------|----|----------|-------------|
+| id | path | Yes | Authorization id |
+| schedule_id | query | No | Booking the authorization is about to release. Ignored once the authorization has been used by a flight |
+
+#### Response
+
+```json
+{
+  "flight": {
+    "Flight": { "id": null, "date": "1790006400", "callsign": null, "block_time": null, "scheduled_start": "1790006400", "scheduled_end": "1790010000" },
+    "Aircraft": { "id": "12", "registration": "EC-ABC", "AircraftModel": { "id": "3", "name": "Cessna 172" } },
+    "FlightType": { "id": "5", "name": "Solo" }
+  },
+  "dispatch": { "departure_airport": "LEBL", "landing_airport": "LEBL", "alternate_airport": null, "pax": null, "pob": null, "endurance": null },
+  "crew": [
+    { "role": "PIC", "user_id": "490", "name": "Alex", "surname": "Doe", "passport": "X1234567", "phone": "+34 600000000", "companyid": "ST-042" },
+    { "role": "APPROVER", "user_id": "212", "name": "Sam", "surname": "Chief", "passport": null, "phone": null, "companyid": null }
+  ],
+  "auth": {
+    "mission_name": "First solo",
+    "granted_at": "1790000000",
+    "limitations": "Circuits only, wind below 15 kt",
+    "remarks": null,
+    "signature": "{…}"
+  }
+}
+```
+
+* `crew[].role` is `PIC`, `SIC`, `SUPERVISOR` (taken from the flight or booking) or `APPROVER` (the person who signed the authorization). Empty seats are left out.
+* Without a flight and without `schedule_id`, `flight` holds only `id`, `date` and `callsign` set to `null`, `dispatch` is all `null`, and `crew` holds only the approver.
+* When the authorization has been used, `Flight` is the flight row and `scheduled_start` / `scheduled_end` are `null`.
 
 ### Consumption
 
@@ -3096,6 +5032,88 @@ A verdict is a list of per-rule answers, each with a reason **code**: `CERTIFICA
 Certificates with `status = 'revoked'` are dropped before evaluation; everything else is judged on its issue/expiration dates.
 
 A half-saved rule (kind `HOURS` with no `hours_min`, say) is **ignored**, never treated as unmeetable. Unknown kinds are ignored too, so an older backend never blocks everybody on a rule it cannot read.
+
+### Manage entry requirements
+
+The checks a course runs automatically when a student applies or is enrolled. What each kind means and how it is evaluated is described under [Entry requirements](#entry-requirements). A course's free-text `requirements` field is still shown to people, but only these rows are enforced.
+
+**Who can call these:** reading (`index`, `options`) is open to `user_group_id <= 170` (Flight Instructor and above) and Mechanic (300). Creating, editing and deleting (`save`, `delete`) need `user_group_id <= 150` (Chief Pilot and above); others get `403` *"You are not allowed to manage course requirements."* All four work on courses of the caller's own company only, and need the Premium or Unlimited plan.
+
+#### List a course's requirements
+
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/requirements/index/{trainingId}.json`
+
+Returns the course's requirements, ordered by kind and then creation time.
+
+```json
+{
+  "requirements": [
+    {
+      "TrainingRequirement": {
+        "id": "a1b2c3d4-0000-4000-8000-000000000001",
+        "training_id": "6f1c2d3e-0000-4000-8000-000000000010",
+        "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
+        "kind": "HOURS",
+        "certificate_type": null,
+        "hours_function": "pic",
+        "hours_min": "50.00",
+        "required_training_id": null,
+        "min_age": null,
+        "created": "1790000000",
+        "modified": "1790000000"
+      }
+    }
+  ],
+  "training": { "Training": { "id": "6f1c2d3e-0000-4000-8000-000000000010", "name": "CPL(A) Modular", "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad" } }
+}
+```
+
+#### Create or edit a requirement
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/requirements/save.json`
+
+Send the fields at the top level or wrapped in `TrainingRequirement`. Send `id` to edit; omit it to create. Only the value field of the chosen `kind` is kept: the others are cleared on save.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| id | string | No | Requirement id, to edit. A requirement always stays on the course it was created for |
+| training_id | string | Yes | Course id |
+| kind | string | Yes | `CERTIFICATE`, `HOURS`, `COURSE` or `AGE` |
+| certificate_type | string | For `CERTIFICATE` | Exact certificate type key, from `options` |
+| hours_function | string | For `HOURS` | Which hours are counted: `total`, `pic`, `sic`, `dual`, `fi`, `night`, `ifr`, `xc` or `me` |
+| hours_min | number | For `HOURS` | Minimum hours (decimal hours, more than 0) |
+| required_training_id | string | For `COURSE` | A course of the same company that must be completed first. Not the course itself |
+| min_age | integer | For `AGE` | Minimum age in years, 0 to 100 |
+
+Response: `{ "result": true, "validationErrors": [], "requirement": { "TrainingRequirement": { … } } }`. On a validation error, `result` is `false`, `requirement` is empty and `validationErrors` is keyed by field, for example `{"hours_function": ["Flylogs cannot count that kind of hours"]}`.
+
+Validation messages: *"Unknown requirement type"*, *"Choose the certificate this course requires"*, *"Flylogs does not know that certificate type"*, *"Choose which hours are counted"*, *"Flylogs cannot count that kind of hours"*, *"Enter the number of hours required"*, *"A requirement of zero hours requires nothing"*, *"Choose the course that must be completed first"*, *"A course cannot require itself"*, *"Enter the minimum age"*, *"That is not a plausible minimum age"*.
+
+Errors: `400` when not a POST/PUT or the body is empty; `404 Training Not Found` when `training_id` or `required_training_id` is not a course of your company; `404 Requirement Not Found` for an unknown `id`.
+
+#### Delete a requirement
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/requirements/delete/{id}.json`
+
+The id may also be sent in the body as `id`. The requirement is removed for good. Applications already decided keep the requirement check they were judged by. Response: `{ "result": true }`. `404 Requirement Not Found` for an id outside your company.
+
+#### Options for the requirement builder
+
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/requirements/options.json`
+
+What a requirement can be built from: every certificate type Flylogs knows, the hour totals it can count, and the company's other active courses (course templates excluded).
+
+```json
+{
+  "certificate_types": [
+    { "key": "medical_class_1", "name": "Medical Class 1", "abbr": "MED1", "family": "medical", "order": 10 }
+  ],
+  "hours_functions": ["total", "pic", "sic", "dual", "fi", "night", "ifr", "xc", "me"],
+  "courses": { "6f1c2d3e-0000-4000-8000-000000000011": "PPL(A) Integrated" }
+}
+```
+
+`courses` is an object of course id to name, sorted by name.
 
 ### Plan and access
 

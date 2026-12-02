@@ -1,16 +1,30 @@
+---
+audience: [developers]
+plan: api
+---
+
 # Pilot Groups
 
 > Role names and `user_group_id` values are listed in [User groups](users.md#user-groups).
 
-Groups of pilots for bulk operations (activation, welcome emails, billing). All endpoints require manager access (`user_group_id ≤ 150` — Chief Pilot and above), except `manager_do` and `manager_welcomize` which require `user_group_id ≤ 150` (Chief Pilot and above).
+Groups of pilots for bulk operations (activation, welcome emails, billing, message recipients, training filters). Every endpoint is scoped to the caller's company: a group of another company returns `404`.
+
+Who can call them:
+
+| Endpoints | User groups |
+|-----------|-------------|
+| List, View, List Group Pilots | Company Administrator, Operations Manager, Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager, Crew Scheduling, Flight Dispatcher, Chief Pilot and Flight Instructor (`100`–`170`, not `175`), plus Mechanic (`300`). List is also open to Auditor (`250`) |
+| Create, Edit, Delete, Bulk Activate, Welcome Emails | `100`, `105`, `110`, `120`, `130` and `150` |
+
+Any other group gets `403 Forbidden`.
 
 ---
 
 ## List Pilot Groups
 
-<mark style="color:blue;">`GET`</mark> `/pilot_groups/manager_index.json`
+<mark style="color:blue;">`GET`</mark> `/manager/pilot_groups.json`
 
-List all pilot groups for the company. When called as a JSON request, returns groups with a `pilot_count` field. Ordered alphabetically by name.
+All pilot groups of the company, ordered by name, each with a `pilot_count`.
 
 #### Response
 
@@ -19,9 +33,15 @@ List all pilot groups for the company. When called as a JSON request, returns gr
   "pilotGroups": [
     {
       "PilotGroup": {
-        "id": "abc123",
-        "company_id": "42",
+        "id": "6f1c2a7e-0b8d-4c55-9e3a-2d1f0c9b7a10",
+        "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
         "name": "Instructors",
+        "description": "Staff instructors",
+        "color": "#0079cc",
+        "start": null,
+        "end": null,
+        "created": "1750000000",
+        "modified": "1750000000",
         "pilot_count": 5
       }
     }
@@ -29,13 +49,15 @@ List all pilot groups for the company. When called as a JSON request, returns gr
 }
 ```
 
+`start`, `end`, `created` and `modified` are unix timestamps. `pilot_count` counts every membership row of the group.
+
 ---
 
 ## View Pilot Group
 
-<mark style="color:blue;">`GET`</mark> `/pilot_groups/manager_view/{id}.json`
+<mark style="color:blue;">`GET`</mark> `/manager/pilot_groups/view/{id}.json`
 
-Full details for a single group including all member pilots. Each user also shows which other groups they belong to.
+One group with its members (deleted users are left out). Each member also lists the **other** groups they belong to, in `PilotGroups`.
 
 #### Path Parameters
 
@@ -48,36 +70,41 @@ Full details for a single group including all member pilots. Each user also show
 ```json
 {
   "PilotGroup": {
-    "PilotGroup": {
-      "id": "abc123",
-      "company_id": "42",
-      "name": "Instructors"
-    },
-    "User": [
-      {
-        "id": "100",
-        "active": true,
-        "email": "pilot@example.com",
-        "email_status": "confirmed",
-        "user_group_id": "170",
-        "UserGroup": { "name": "Pilot" },
-        "UserDetail": { "name": "John", "surname": "Doe" },
-        "PilotGroups": []
-      }
-    ]
-  }
+    "id": "6f1c2a7e-0b8d-4c55-9e3a-2d1f0c9b7a10",
+    "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
+    "name": "Instructors",
+    "description": "Staff instructors",
+    "color": "#0079cc",
+    "start": null,
+    "end": null,
+    "created": "1750000000",
+    "modified": "1750000000"
+  },
+  "User": [
+    {
+      "id": "100",
+      "active": true,
+      "email": "pilot@example.com",
+      "email_status": "confirmed",
+      "user_group_id": "170",
+      "PilotGroupsUser": { "id": "9001", "user_id": "100", "pilot_group_id": "6f1c2a7e-0b8d-4c55-9e3a-2d1f0c9b7a10" },
+      "UserGroup": { "name": "Flight Instructor" },
+      "UserDetail": { "name": "John", "surname": "Doe" },
+      "PilotGroups": []
+    }
+  ]
 }
 ```
+
+Returns `404 Invalid Pilot group` when the group is not the company's.
 
 ---
 
 ## List Group Pilots (flat)
 
-<mark style="color:blue;">`GET`</mark> `/pilot_groups/manager_pilots/{id}.json`
+<mark style="color:blue;">`GET`</mark> `/manager/pilot_groups/pilots/{id}.json`
 
-Returns the members of a pilot group as a flat array — one object per pilot, with no nested `User`/`UserDetail` wrappers. Useful when you only need the member list (e.g. to populate a picker) without the full group payload. Company-scoped and excludes deleted users.
-
-> **Note:** `email` and `email_status` live on the users table (per-company row), not on `UserCredential`.
+The members of a group as a flat array, one object per pilot, without nested `User` / `UserDetail` wrappers. Deleted users are left out. Useful for pickers and exports.
 
 #### Path Parameters
 
@@ -87,37 +114,50 @@ Returns the members of a pilot group as a flat array — one object per pilot, w
 
 #### Response
 
+The body is the array itself:
+
 ```json
-{
-  "pilots": [
-    {
-      "id": "100",
-      "email": "pilot@example.com",
-      "email_status": "confirmed",
-      "name": "John",
-      "surname": "Doe",
-      "user_group_id": "170",
-      "active": true
-    }
-  ]
-}
+[
+  {
+    "id": "100",
+    "email": "pilot@example.com",
+    "email_status": "confirmed",
+    "name": "John",
+    "surname": "Doe",
+    "user_group_id": "170",
+    "active": true,
+    "passport": "X1234567",
+    "dob": "1990-05-14",
+    "phonecode": "34",
+    "phone": "600000000",
+    "phonecode2": null,
+    "phone2": null,
+    "nationality": "ES",
+    "created": "1750000000"
+  }
+]
 ```
 
-Returns `404` if the group does not exist for the company.
+`email_status` is one of `unconfirmed`, `confirmed`, `bounced`, `invalid`, `blocked` or `removed`. Returns `404 Invalid Pilot group` when the group is not the company's.
 
 ---
 
 ## Create Pilot Group
 
-<mark style="color:green;">`POST`</mark> `/pilot_groups/manager_add.json`
+<mark style="color:green;">`POST`</mark> `/manager/pilot_groups/add.json`
 
-Create a new pilot group.
+Create a group and, optionally, its members. Form-encoded. `POST` only; a request without a name returns `400`.
 
 #### Request Body
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| PilotGroup.name | string | Yes | Group name |
+| data[PilotGroup][name] | string | Yes | Group name, up to 50 characters (trimmed) |
+| data[PilotGroup][description] | string | No | Free text |
+| data[PilotGroup][color] | string | No | Hex colour, e.g. `#0079cc` (the default) |
+| data[PilotGroup][start] | string | No | Start date, `YYYY-MM-DD`. Stored as a unix timestamp |
+| data[PilotGroup][end] | string | No | End date, `YYYY-MM-DD`. Stored as a unix timestamp |
+| data[User][User][] | string | No | User id of a member. Repeat the field once per member. Ids that are not users of your company are dropped |
 
 #### Response
 
@@ -132,24 +172,20 @@ Create a new pilot group.
 
 ## Edit Pilot Group
 
-<mark style="color:green;">`POST`</mark> `/pilot_groups/manager_edit/{id}.json`
+<mark style="color:green;">`POST`</mark> `/manager/pilot_groups/edit/{id}.json`
 
-<mark style="color:orange;">`PUT`</mark> `/pilot_groups/manager_edit/{id}.json`
+<mark style="color:orange;">`PUT`</mark> `/manager/pilot_groups/edit/{id}.json`
 
-Update a pilot group. A `GET` to this endpoint returns the current group data (including its members) for pre-populating a form.
+Update a group. Takes the same fields as [Create Pilot Group](#create-pilot-group). The id can also be sent as `data[PilotGroup][id]` instead of in the path. Any other method returns `400`.
+
+* Fields you leave out are not changed.
+* When `data[User][User][]` is sent, it **replaces** the whole member list. Leave the key out to keep the members as they are. Ids that are not users of your company are dropped.
 
 #### Path Parameters
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | id | UUID | Pilot group ID |
-
-#### Request Body
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| PilotGroup.name | string | Yes | Group name |
-| PilotGroup.User | array | No | Array of `{"id": "..."}` objects to set group membership |
 
 #### Response
 
@@ -160,15 +196,17 @@ Update a pilot group. A `GET` to this endpoint returns the current group data (i
 }
 ```
 
+Returns `404 Invalid Pilot group` when the group is not the company's.
+
 ---
 
 ## Delete Pilot Group
 
-<mark style="color:green;">`POST`</mark> `/pilot_groups/manager_delete/{id}.json`
+<mark style="color:green;">`POST`</mark> `/manager/pilot_groups/delete/{id}.json`
 
-<mark style="color:red;">`DELETE`</mark> `/pilot_groups/manager_delete/{id}.json`
+<mark style="color:red;">`DELETE`</mark> `/manager/pilot_groups/delete/{id}.json`
 
-Delete a pilot group. Members are not deleted — only the group record and memberships.
+Delete a group. Its members are not deleted, only the group and the memberships.
 
 #### Path Parameters
 
@@ -189,9 +227,9 @@ Delete a pilot group. Members are not deleted — only the group record and memb
 
 ## Bulk Activate / Deactivate Group
 
-<mark style="color:blue;">`GET`</mark> `/pilot_groups/manager_do/{pilotGroupId}/{action}.json`
+<mark style="color:blue;">`GET`</mark> `/manager/pilot_groups/do/{pilotGroupId}/{action}.json`
 
-Activate or deactivate all pilots in a group. Only affects users whose current `active` status differs from the target state.
+Activate or deactivate every member of a group (deleted users are skipped). Only users whose `active` state differs from the target are changed. Callers above `user_group_id` 150 get `400`.
 
 #### Path Parameters
 
@@ -213,9 +251,9 @@ Activate or deactivate all pilots in a group. Only affects users whose current `
 
 ## Send Welcome Emails to Group
 
-<mark style="color:green;">`POST`</mark> `/pilot_groups/manager_welcomize/{pilotGroupId}.json`
+<mark style="color:blue;">`GET`</mark> <mark style="color:green;">`POST`</mark> `/manager/pilot_groups/welcomize/{pilotGroupId}.json`
 
-Send welcome / account confirmation emails to all active members of the group who have an email address.
+Sends the welcome / account confirmation email to every active member of the group who has an email address. Callers above `user_group_id` 150 get `400`.
 
 #### Path Parameters
 

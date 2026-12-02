@@ -7,11 +7,20 @@ plan: api
 
 > Role names and `user_group_id` values are listed in [User groups](users.md#user-groups).
 
-## List Schedules
+## My Bookings
 
 <mark style="color:blue;">`GET`</mark> `/schedules.json`
 
-Retrieve upcoming schedule records and status definitions.
+The caller's own bookings (as PIC, SIC or supervisor), oldest first, plus the status definitions. Open to every user group. Same as `/schedules/index.json`.
+
+Included: bookings ending in the last 48 hours or later that are `PENDING`, `SCHEDULED`, `DISPATCHED`, `DEPARTED` or `DELAYED`; `CANCELED` ones that ended in the last 24 hours; `LANDED` ones that ended in the last 12 hours.
+
+#### Named Parameters
+
+| Parameter | Description |
+|-----------|-------------|
+| limit | Maximum bookings returned (default `100`) |
+| skip | A crew status (e.g. `REJECTED`): leaves out bookings where the PIC or SIC seat has it, and `DRAFT` bookings |
 
 #### Response
 
@@ -20,13 +29,13 @@ Retrieve upcoming schedule records and status definitions.
   "future": [
     {
       "Schedule": {
-        "id": "789",
-        "status": "confirmed",
-        "title": "Training Flight",
+        "id": "8a1f3c2e-5b7d-4e9a-9c1f-2d3e4f5a6b7c",
+        "status": "SCHEDULED",
+        "title": "EC-ABC",
         "departure_airport": "LEMD",
         "landing_airport": "LEMD",
-        "start": "2025-03-15 08:00:00",
-        "end": "2025-03-15 10:00:00",
+        "start": "1750000000",
+        "end": "1750007200",
         "notes": "Circuit training",
         "aircraft_id": "45",
         "pic_id": "123",
@@ -34,52 +43,101 @@ Retrieve upcoming schedule records and status definitions.
         "supervisor_id": null,
         "flight_type_id": "1",
         "flight_id": null,
-        "pic_status": "accepted",
-        "sic_status": "pending",
-        "user_status": "accepted",
+        "series_id": null,
+        "pic_status": "ACCEPTED",
+        "sic_status": "NONE",
         "notified": true,
-        "borderColor": "#3498db"
+        "user_status": "ACCEPTED"
       },
       "Pic": {
         "id": "123",
-        "email": "john@example.com",
-        "user_group_id": "110",
         "UserGroup": { "name": "Pilot" },
-        "UserDetail": { "name": "John", "surname": "Doe", "id": "123" }
+        "UserDetail": { "name": "John", "surname": "Doe" }
       },
-      "Sic": null,
-      "Supervisor": null,
-      "Flight": null,
+      "Sic": { "id": null },
+      "Supervisor": { "id": null },
+      "Flight": { "status": null },
       "Aircraft": {
         "registration": "EC-ABC",
         "photo": "https://...",
-        "aircraft_model_id": "10",
-        "AircraftModel": {
-          "id": "10",
-          "icao": "C172",
-          "name": "C172",
-          "type": "SEP",
-          "AircraftManufacturer": { "name": "Cessna" }
-        }
+        "AircraftModel": { "AircraftManufacturer": { "name": "Cessna" } }
       },
       "FlightType": { "name": "Training", "color": "#3498db" },
-      "PicTrainingFlight": null,
-      "SicTrainingFlight": null
+      "PicTrainingFlight": { "name": null, "tg": null, "crosscountry": null },
+      "SicTrainingFlight": { "name": null, "tg": null, "crosscountry": null },
+      "Upload": []
     }
   ],
   "canCreate": true,
   "status": {
-    "confirmed": { "color": "#2ecc71", "class": "success", "name": "Confirmed" },
-    "pending": { "color": "#f39c12", "class": "warning", "name": "Pending" },
-    "cancelled": { "color": "#e74c3c", "class": "danger", "name": "Cancelled" }
+    "SCHEDULED": { "color": "#1089e0", "class": "primary", "name": "Scheduled" },
+    "CANCELED": { "color": "#f73c28", "class": "danger", "name": "Canceled" },
+    "...": "..."
   },
   "crewstatus": {
-    "accepted": { "color": "#2ecc71", "class": "success", "name": "Accepted" },
-    "pending": { "color": "#f39c12", "class": "warning", "name": "Pending" },
-    "declined": { "color": "#e74c3c", "class": "danger", "name": "Declined" }
+    "ACCEPTED": { "color": "#30cf4d", "class": "text-success", "name": "Confirmed", "icon": "fa-check-circle" },
+    "...": "..."
   }
 }
 ```
+
+`start` and `end` are unix timestamps. `title` is the booking's callsign (the aircraft registration when none was typed). `user_status` is the caller's own seat status (`NONE` when the caller is only the supervisor). `canCreate` says whether the caller may log flights. `status` and `crewstatus` are the same maps as [Status Legend](#status-legend).
+
+Booking `status` values: `DRAFT` (not yet published to the crew), `PENDING` (student self-booking waiting for an instructor), `SCHEDULED`, `DISPATCHED`, `DEPARTED`, `DELAYED`, `LANDED`, `CANCELED`. Seat statuses (`pic_status`, `sic_status`): `NONE`, `PENDING`, `ACCEPTED`, `REJECTED`, `CANCELED`.
+
+---
+
+## Schedule Board Feed
+
+<mark style="color:blue;">`GET`</mark> `/schedules/get.json?start={unix}&end={unix}[&base_id={uuid}]`
+
+The bookings of the company that overlap `start`–`end`, shaped for the Schedule Manager calendar (one resource row per aircraft). `start` and `end` default to today; non-numeric values or `start >= end` return `400`. `base_id` (a base UUID) limits the board to that base's aircraft.
+
+Who sees what:
+
+* Users at or below the schedule editor limit (`user_group_id <= 135`, or `<= 170` while **ALLOW FI SCHEDULE MANAGEMENT** is on) get every booking, `DRAFT` included, and all of it editable.
+* Everyone else gets a read-only board without `DRAFT` bookings, except their own bookings and bookings on an aircraft they [manage](#aircraft-managers), which stay editable.
+* When the company setting `schedule_allow_see_master` is off, callers above `user_group_id` 170 see only the self-bookable aircraft open to them and only the bookings they are crew on (plus every booking on an aircraft they manage).
+
+#### Response
+
+The body is an array of calendar events:
+
+```json
+[
+  {
+    "id": "8a1f3c2e-5b7d-4e9a-9c1f-2d3e4f5a6b7c",
+    "title": "LMV210 · Traini<br />Jo.Doe<br /> - <br/>LEMD-LEMD",
+    "callsign": "Traini",
+    "description": "Training",
+    "status": "SCHEDULED",
+    "start": 1750000000000,
+    "end": 1750007200000,
+    "resourceId": "45",
+    "user_id": "123",
+    "flight_type_id": "1",
+    "pic_id": "123",
+    "sic_id": null,
+    "supervisor_id": null,
+    "pic_training_flight_id": null,
+    "sic_training_flight_id": null,
+    "departure_airport": "LEMD",
+    "landing_airport": "LEMD",
+    "series_id": null,
+    "icon": "",
+    "crosscountry": false,
+    "className": ["event", "primary"],
+    "borderColor": "#1089e0",
+    "backgroundColor": "#1089e0"
+  }
+]
+```
+
+* `start` and `end` are in **milliseconds**.
+* `title` is HTML for the bar: the booking's callsign when one was typed (not the registration), then the flight type cut to 6 characters, then crew initials with their seat status icons (for viewers up to `user_group_id` 170) and the route.
+* `editable`, `resourceEditable`, `startEditable` and `durationEditable` are present and `false` on read-only bookings.
+* `overlap: true` marks `CANCELED` and `DRAFT` bookings, which no longer hold the slot.
+* `backgroundColor` follows the company setting `schedule_edit_colors` (`pilot`, `flighttype`, or by status).
 
 ---
 
@@ -89,7 +147,7 @@ Retrieve upcoming schedule records and status definitions.
 
 Retrieve full details for a single schedule record, including history.
 
-Users with `user_group_id > 170` (Captain and below) may only view schedules they are involved in (creator, PIC, SIC, supervisor, or owner of the aircraft). Otherwise returns `403 Forbidden`.
+Users with `user_group_id > 170` (Captain and below) may only view schedules they are involved in (creator, PIC, SIC, supervisor, or a [manager of the aircraft](#aircraft-managers)). Otherwise returns `403 Forbidden`. A booking of another company returns `404`.
 
 #### Path Parameters
 
@@ -99,34 +157,125 @@ Users with `user_group_id > 170` (Captain and below) may only view schedules the
 
 #### Response
 
-Same structure as a single item in the `future` array, plus:
+The body is the booking itself (no wrapper key):
 
 ```json
 {
-  "event": { "Schedule": {...}, "Pic": {...}, ... },
+  "Schedule": {
+    "id": "8a1f3c2e-5b7d-4e9a-9c1f-2d3e4f5a6b7c",
+    "status": "SCHEDULED",
+    "title": "EC-ABC",
+    "start": "1750000000",
+    "end": "1750007200",
+    "aircraft_id": "45",
+    "pic_id": "123",
+    "pic_status": "ACCEPTED",
+    "series_id": null,
+    "...": "..."
+  },
   "ScheduleHistory": [
     {
       "id": "100",
-      "schedule_id": "789",
-      "action": "created",
-      "user_id": "123",
-      "reason": null,
+      "schedule_id": "8a1f3c2e-5b7d-4e9a-9c1f-2d3e4f5a6b7c",
+      "action": "CREATED",
       "text": null,
-      "created": "2025-03-10 14:00:00",
-      "User": {
-        "id": "123",
-        "UserDetail": { "name": "John", "surname": "Doe" }
-      }
+      "created": "1749900000",
+      "User": { "id": "2960", "UserDetail": { "name": "Maria", "surname": "Garcia" } }
     }
   ],
-  "status": {...},
-  "crewstatus": {...}
+  "Aircraft": { "id": "45", "company_id": "5eb8…", "registration": "EC-ABC", "photo": null, "AircraftModel": { "name": "C172" } },
+  "FlightType": { "name": "Training", "color": "#3498db" },
+  "Flight": { "id": null, "...": "..." },
+  "Pic": { "id": "123", "email": "john@example.com", "UserDetail": { "name": "John", "surname": "Doe" } },
+  "Sic": { "id": null },
+  "Supervisor": { "id": null },
+  "PicTrainingFlight": { "name": null, "tg": null, "crosscountry": null },
+  "SicTrainingFlight": { "name": null, "tg": null, "crosscountry": null },
+  "SeriesSiblings": []
 }
 ```
 
-Each `ScheduleHistory` row carries a `reason`. Alongside the manual reasons (weather, maintenance, pilot, etc.), `NOT_FLOWN` marks a booking that the system auto-cancelled because it was scheduled but never dispatched or logged past the company's not-flown grace window. Its `user_id` is the PIC (attribution), so it counts against the PIC in the cancellation analytics.
+Each history row also carries a `reason` (returned by [Booking History](#booking-history-managers)). Alongside the manual reasons (weather, maintenance, pilot, etc.), `NOT_FLOWN` marks a booking that the system auto-cancelled because it was scheduled but never dispatched or logged past the company's not-flown grace window. Its `user_id` is the PIC (attribution), so it counts against the PIC in the cancellation analytics.
 
-`action` is one of `CREATED`, `ACCEPTED`, `REJECTED`, `CHANGE`, `NOTIFIED`, `PUBLISHED`, `CANCELED`, `DISPATCHED`, `LANDED` or `DELAYED`. `DELAYED` (since December 2026) marks a booking out of `DRAFT` whose start moved later with the same aircraft, PIC and SIC; see [Delay Schedule](#delay-schedule). The `status` map, here and in `GET /manager/schedules/history/{id}.json`, labels it: `"DELAYED": { "color": "#f59e0b", "class": "text-warning", "name": "Delayed" }`.
+`action` is one of `CREATED`, `ACCEPTED`, `REJECTED`, `CHANGE`, `NOTIFIED`, `PUBLISHED`, `CANCELED`, `DISPATCHED`, `LANDED` or `DELAYED`. `DELAYED` (since December 2026) marks a booking out of `DRAFT` whose start moved later with the same aircraft, PIC and SIC; see [Delay Schedule](#delay-schedule). The `status` map of `GET /manager/schedules/history/{id}.json` labels it: `"DELAYED": { "color": "#f59e0b", "class": "text-warning", "name": "Delayed" }`.
+
+---
+
+## Status Legend
+
+<mark style="color:blue;">`GET`</mark> `/schedules/legend.json`
+
+The colour, CSS class and label of every booking status and crew seat status. Open to every user group.
+
+```json
+{
+  "statusList": {
+    "DRAFT": { "color": "#ccc", "class": "default", "name": "Draft" },
+    "PENDING": { "color": "#a855f7", "class": "warning", "name": "Pending" },
+    "SCHEDULED": { "color": "#1089e0", "class": "primary", "name": "Scheduled" },
+    "CONFIRMED": { "color": "#4CAF50", "class": "success", "name": "Confirmed" },
+    "DELAYED": { "color": "#faa92f", "class": "warning", "name": "Delay" },
+    "DEPARTED": { "color": "#9b32a8", "class": "success", "name": "Departed" },
+    "LANDED": { "color": "#4CeF50", "class": "success", "name": "Landed" },
+    "CANCELED": { "color": "#f73c28", "class": "danger", "name": "Canceled" },
+    "DISPATCHED": { "color": "#5bdec2ff", "class": "info", "name": "Dispatched" }
+  },
+  "crewStatusList": {
+    "NONE": { "color": "#333", "class": "text-default", "name": "", "icon": "" },
+    "PENDING": { "color": "#faa92f", "class": "text-warning", "name": "Awaiting confirmation", "icon": "fa-question-circle" },
+    "ACCEPTED": { "color": "#30cf4d", "class": "text-success", "name": "Confirmed", "icon": "fa-check-circle" },
+    "REJECTED": { "color": "#f71d28", "class": "text-danger", "name": "Rejected", "icon": "fa-times-circle" },
+    "CANCELED": { "color": "#f74c28", "class": "text-danger", "name": "Canceled", "icon": "fa-times" }
+  }
+}
+```
+
+`CONFIRMED` is a display state only (a `SCHEDULED` booking whose crew have all accepted); it is never stored.
+
+---
+
+## Accept or Reject a Booking
+
+<mark style="color:green;">`POST`</mark> `/schedules/acknowledge.json`
+
+The crew member's answer to a booking: accept or reject their seat.
+
+#### Body Parameters (form-encoded)
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| schedule_id | string | Required. Booking id |
+| action | string | Required. `1` / `true` to accept; `0` / `false` to reject |
+| reason | string | Optional, on a rejection: `AIRCRAFT`, `MET`, `MAINT`, `ATC` or `OTHERS`. Without it the history row's reason is the seat (`PIC` / `SIC`); `ME` is treated as no reason |
+| text | string | Optional free text, stored in the schedule history |
+
+#### Who and what changes
+
+* **Caller**: the booking's PIC or SIC, or a user in group 1, 100, 105 or 140. Anyone else, and other companies' bookings, get `404`.
+* **Accept**: the caller's seat becomes `ACCEPTED` and an `ACCEPTED` history row is written.
+* **Reject** (`action` `0`): the booking becomes `CANCELED`. When the caller is the PIC or SIC, their seat becomes `REJECTED`, a `REJECTED` history row is written and the other crew members get a message. A future booking's unconfirmed flight is cancelled with it. The crew are notified.
+
+#### Response
+
+```json
+{ "result": { "Schedule": { "id": "8a1f…", "...": "..." } }, "id": "8a1f…", "action": "1" }
+```
+
+`result` is the saved booking, or `false` when the save failed. `action` echoes the posted value (`false` on a rejection).
+
+---
+
+## Accept All My Bookings
+
+<mark style="color:green;">`POST`</mark> `/schedules/acceptall.json`
+
+Accepts every future `SCHEDULED` booking where the caller's PIC or SIC seat is still `PENDING`, writing an `ACCEPTED` history row for each. Open to every user group; `GET` works too.
+
+```json
+{ "result": true, "message": "3 flights confirmed!" }
+```
+
+`message` is `No flights to confirm`, `Flight confirmed!` or `<n> flights confirmed!`.
 
 ---
 
@@ -141,6 +290,14 @@ Create a flight record from a schedule (dispatch function). Converts the schedul
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | scheduleId | string | Schedule ID to dispatch |
+
+#### Passengers
+
+Operators that are not a school or a club must send `pax`, the number of passengers (`0` is accepted). Without it the dispatch is refused:
+
+```json
+{ "result": false, "message": "Number of passengers (PAX) is required to dispatch this flight." }
+```
 
 #### Flight Risk Assessment (FRAT)
 
@@ -211,6 +368,102 @@ When the aircraft requires a type rating (`Aircraft.require_type_rating`) and a 
 A manager (`user_group_id <= 110`) dispatches anyway by posting `type_rating_override_reason` (text, up to 500 characters). An override already given on the booking for the same aircraft and crew also lets the dispatch through. Validity is judged at the later of now and the booking start, so a rating that lapsed after the booking was made blocks the dispatch.
 
 `GET /schedules/dispatch_check/{scheduleId}.json` reports the same answer in `type_rating` before the dispatch form is filled in: `null` when nothing is required or the crew is covered, otherwise the payload above plus `message` when it would be refused.
+
+---
+
+## Create or Edit a Booking
+
+<mark style="color:green;">`POST`</mark> `/schedules/edit.json`
+
+Creates a booking, or edits one when `data[Schedule][id]` is sent. The same call serves manager bookings, self-bookings, repeats, copy-week and Auto Pilot. Who may edit which booking is described in [Schedule management scope](#schedule-management-scope-scheduleseditjson-schedulesdeletejson) and [Self-booking role behaviour](#self-booking-role-behaviour-scheduleseditjson).
+
+#### Body Parameters (form-encoded)
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| data[Schedule][id] | string | Booking id, to edit. Omit to create |
+| data[Schedule][start] | integer \| string | Required. Unix seconds (UTC), or a date-time string |
+| data[Schedule][end] | integer \| string | Required. Unix seconds (UTC), or a date-time string |
+| data[Schedule][day] | string | Optional `YYYY-MM-DD`. When sent, a non-numeric `start` / `end` is read as a time of that day |
+| data[Schedule][aircraft_id] | integer | Required on create |
+| data[Schedule][pic_id], [sic_id], [supervisor_id] | integer | Crew. Empty for none |
+| data[Schedule][flight_type_id] | integer | Flight type |
+| data[Schedule][title] | string | Callsign, up to 80 characters. Saved as the aircraft registration when empty |
+| data[Schedule][departure_airport], [landing_airport] | string | ICAO codes |
+| data[Schedule][notes] | string | Free text |
+| data[Schedule][status] | string | `DRAFT` keeps the booking hidden from the crew until it is published; `SCHEDULED` publishes it; `CANCELED` cancels it. Self-bookings are always stored as `SCHEDULED` (or `PENDING` for a student without an instructor) |
+| data[Schedule][pic_training_flight_id], [sic_training_flight_id] | string | Training mission of each seat. `training_flight_id` is accepted for a student self-booking |
+| data[Schedule][self_schedule] | `1` | The caller is booking for themselves (see [Self-booking role behaviour](#self-booking-role-behaviour-scheduleseditjson)) |
+| data[Schedule][send_notifications] | `1` | Emails the crew after the save (`SCHEDULED` bookings only) |
+| data[Schedule][series_id] | uuid | See [Repeating series](#repeating-series-series_id) |
+| data[Schedule][type_rating_override_reason] | string | See [Type rating requirement](#type-rating-requirement) |
+| data[Schedule][docs_override_reason] | string | See *PIC documents override* below |
+| data[Schedule][delay_reason], [delay_text] | string | See [Delay Schedule](#delay-schedule) |
+| form_token | string | Token of the booking forms filled in the booking dialog (see *Booking forms* below) |
+
+`user_id` (the creator) and `company_id` are always taken from the session; on an edit the creator is kept.
+
+#### Refusals worth knowing
+
+| Status | When |
+|--------|------|
+| `400` | `start` / `end` missing or unreadable, no aircraft, or self-booking limits: `Exceeding limit of maximum [n] slot reservations per day.`, `Minimum slot duration is [n] hours.`, `Maximum slot duration is [n] hours.` (company settings `schedule_self_max_slots_day`, `schedule_self_min_slot_time`, `schedule_self_max_slot_time`; cancelled and draft bookings do not count towards the daily limit) |
+| `400` | The booking is `DISPATCHED`, its flight is awaiting authorization, and the crew or aircraft changes: `This flight is awaiting authorization. Withdraw the request first to change it.` |
+| `403` | The time frame is taken: another booking, a `PENDING` booking awaiting an instructor (add it to the [watchlist](#watch-a-slot) instead), a maintenance job, an expired CRS, a [grounded aircraft](#grounded-aircraft-on-save), an uncovered [type rating](#type-rating-requirement), unconfirmed crew availability (with `schedule_require_availability`), or a PIC who fails [currency](currency-items.md#blocking) when the company blocks it |
+| `403` | A student's mission is not bookable under the company's training booking rules (*Settings > Trainings > Booking*): `You can only book the next mission of your training.` or `Complete these lessons before booking <mission>: <lessons>` |
+
+#### Booking forms
+
+When the company has mandatory custom forms for bookings, a **new** booking that the caller makes for themselves (self-booking, or the caller in a crew seat) must have those forms filled first, against the `form_token` of the booking dialog. Otherwise nothing is saved and the answer is:
+
+```json
+{ "result": false, "code": "FORM_REQUIRED", "message": "Complete the form \"Pre-booking briefing\" before booking this flight.", "forms": [ { "id": "…", "name": "Pre-booking briefing", "...": "..." } ] }
+```
+
+Bookings made by staff for other people, Auto Pilot and copy-week are not asked.
+
+#### PIC documents override
+
+With the company settings `require_pic_docs` and `block_pic_without_docs`, NEO's schedule editor refuses a PIC whose required certificates for the flight type are not valid on the flight date. A manager (`user_group_id <= 110`) may save the booking anyway by posting `data[Schedule][docs_override_reason]` (up to 500 characters). The reason, the author and the PIC are stored with the booking and returned as `docs_override` by `GET /flight_types/compliance/{id}.json`. Dispatch and flight logging still refuse the PIC on the day. A reason from any other user, or without a PIC and aircraft, is ignored.
+
+#### Response
+
+```json
+{
+  "result": true,
+  "edit": { "Schedule": { "id": "8a1f…", "status": "SCHEDULED", "...": "..." } },
+  "messages": null,
+  "timezone": null,
+  "event": false,
+  "notify": 2,
+  "melWarnings": [],
+  "groundedWarnings": []
+}
+```
+
+`edit` is the saved booking; `event` the booking before the save (`false` on create). `notify` is the number of emails sent (`null` without `send_notifications`). `messages` holds validation errors when `result` is `false`. See [MEL and CDL warnings on save](#mel-and-cdl-warnings-on-save) and [Grounded aircraft on save](#grounded-aircraft-on-save).
+
+---
+
+## Delete a Booking
+
+<mark style="color:green;">`POST`</mark> `/schedules/delete.json`
+
+Deletes a booking. `POST` only.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| id | string | Required. Booking id |
+| notify | `1` | Optional. Tells the crew the booking was cancelled (not for `DRAFT` bookings) |
+
+* Schedule managers (see [Schedule management scope](#schedule-management-scope-scheduleseditjson-schedulesdeletejson)) may delete any booking of the company. Everyone else only bookings they created, not within 12 hours of the start (`403`), and not once another PIC has accepted it (`403`). Unknown ids return `404`.
+* Pilots watching the slot are told it is free when the booking was `SCHEDULED`, `PENDING` or `DISPATCHED`.
+
+```json
+{ "result": true, "message": "The booking has been deleted.", "event": { "Schedule": { "...": "..." } }, "delete": true }
+```
+
+`event` is the deleted booking; `delete` repeats `result` for older clients.
 
 ---
 
@@ -344,90 +597,170 @@ Returns objective signals computed from the **authenticated user's** own flight 
 
 ## Availability
 
+Each person keeps their own availability: `AVAILABLE`, `UNAVAILABLE` and `MAYBE` periods, or one `ALWAYS` record ("always available", valid for one year from when it is set). Open to every user group for their own records.
+
+| Type | Description |
+|------|-------------|
+| `AVAILABLE` | Available for scheduling |
+| `UNAVAILABLE` | Not available |
+| `MAYBE` | May be available. Never used to auto-assign an instructor |
+| `ALWAYS` | Always available, from now until one year later |
+
+### Availability Notes
+
+<mark style="color:blue;">`GET`</mark> <mark style="color:green;">`POST`</mark> `/schedules/availability.json`
+
+Reads the caller's free-text scheduling notes and whether an `ALWAYS` record is active. `POST` `schedule_notes` to replace the notes first.
+
+```json
+{ "user": { "UserDetail": { "id": "123", "schedule_notes": "No flights on Tuesday mornings" } }, "always": false }
+```
+
 ### Get Availability
 
-<mark style="color:blue;">`GET`</mark> `/schedules/get_availability.json`
+<mark style="color:blue;">`GET`</mark> `/schedules/get_availability[/{userId}].json?start={date}&end={date}`
 
-Retrieve pilot availability records within a date range.
+Availability records of a person overlapping the range (widened by one day each side), plus any `ALWAYS` record. Without `{userId}`, the caller's own. Another user of your company may be read by `user_group_id <= 170` and Auditors (`250`); others get `403`, and a user outside your company `404`.
 
 #### Query Parameters
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| start | string | Yes | Start date (YYYY-MM-DD) |
-| end | string | Yes | End date (YYYY-MM-DD) |
-| timeZone | string | Yes | IANA timezone name (e.g. `Europe/Madrid`) |
+| start | string \| integer | Yes | `YYYY-MM-DD` (or any date string) or unix seconds |
+| end | string \| integer | Yes | Same format. Missing or unreadable values return `400` |
 
 #### Response
+
+The body is an array:
 
 ```json
 [
   {
     "id": "500",
     "title": "Available",
-    "color": "#2ecc71",
+    "color": "#b3f542",
     "type": "AVAILABLE",
-    "start": 1710489600,
-    "end": 1710518400
+    "start": 1710489600000,
+    "end": 1710518400000
   }
 ]
 ```
 
-#### Availability Types
-
-| Type | Description |
-|------|-------------|
-| `AVAILABLE` | Pilot is available for scheduling |
-| `UNAVAILABLE` | Pilot is not available |
-| `MAYBE` | Pilot may be available (conditional) |
-| `ALWAYS` | Pilot is always available (default) |
+`start` and `end` are in **milliseconds**. The `ALWAYS` record has `id` `always`. `color` is grey for past records, red for `UNAVAILABLE`, orange for `MAYBE`, green otherwise.
 
 ### Add Availability
 
 <mark style="color:green;">`POST`</mark> `/schedules/add_availability.json`
 
-Create a new availability record.
+Adds a record for the caller.
 
 #### Request Body
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| start | string | Yes | Start datetime |
-| end | string | Yes | End datetime |
-| type | string | Yes | `AVAILABLE`, `UNAVAILABLE`, or `MAYBE` |
+| start | integer | Yes | Unix seconds |
+| end | integer | Yes | Unix seconds |
+| type | string | No | `AVAILABLE` (default), `UNAVAILABLE`, `MAYBE` or `ALWAYS` |
+
+* `ALWAYS` replaces every current and future record of the caller and runs from now to one year later, whatever `start` / `end` say.
+* Overlapping records of the same type are merged; overlapping records of another type are cut back or removed.
+* A record entirely in the past returns `400`.
+* When an instructor adds `AVAILABLE` or `ALWAYS`, matching `PENDING` student bookings are assigned to them; `assignedPending` counts them.
+
+```json
+{ "result": true, "errors": [], "assignedPending": 0 }
+```
 
 ### Edit Availability
 
 <mark style="color:green;">`POST`</mark> `/schedules/edit_availability.json`
 
-Update an existing availability record.
-
-#### Request Body
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| id | string | Yes | Availability record ID |
-| start | string | Yes | Start datetime |
-| end | string | Yes | End datetime |
-| type | string | Yes | `AVAILABLE`, `UNAVAILABLE`, or `MAYBE` |
+Changes one of the caller's records. Same fields as Add, plus `id` (required). An unknown `type` keeps the record's type. Past records cannot be edited (`400`). The response adds `oldOverlapping`, the records that were cut back or removed.
 
 ### Delete Availability
 
 <mark style="color:blue;">`GET`</mark> `/schedules/delete_availability/{id}.json`
 
-Delete a specific availability record.
+Deletes one of the caller's current records (`400` when it is not found or already over).
 
 ### Delete All Availability
 
 <mark style="color:blue;">`GET`</mark> `/schedules/delete_availability/all.json`
 
-Delete all availability records for the authenticated user.
+Deletes all the caller's current and future records.
 
 ### Delete "Always Available"
 
 <mark style="color:blue;">`GET`</mark> `/schedules/delete_availability/always.json`
 
-Remove the "always available" default setting.
+Removes the caller's `ALWAYS` record.
+
+All three answer `{ "result": true }`.
+
+### Available Pilots
+
+<mark style="color:green;">`POST`</mark> `/schedules/available_pilots.json`
+
+Sorts the company's active pilots by availability for a time frame, for the crew pickers of the booking form. Callers above `user_group_id` 170 only get pilots of group 170 and below.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| start, end | integer \| string | Required. Unix seconds or date strings |
+| excluded | string \| string[] | Booking id(s) to ignore when looking for conflicts (the booking being edited) |
+| groups | integer[] | Only these `user_group_id` values |
+| details | any | When present, users come back as `id → "Name Surname"` instead of `id → id` |
+| aircraft_id | integer | Adds `noTypeRating` (see [Type rating requirement](#type-rating-requirement)) |
+| unrecorded | `1` | See [Confirmed-availability gate](#confirmed-availability-gate-on-crew-assignment) |
+
+```json
+{
+  "availableUsers": { "123": "John Doe" },
+  "maybeUsers": {},
+  "unavailableUsers": { "130": "130" },
+  "busyUsers": { "124": "124" },
+  "invalidUsers": { "140": { "name": "Ann Lee", "reason": "invalid certificates: medical" } },
+  "scheduledTeachers": [],
+  "excluded": [],
+  "noTypeRating": [],
+  "unrecordedUsers": []
+}
+```
+
+* `availableUsers`: an `AVAILABLE` or `ALWAYS` record covers the whole slot, or the base roster has them on `DUTY` / `STANDBY`. `maybeUsers`: a `MAYBE` record covers it.
+* `busyUsers`: already on another booking (any status but `CANCELED` / `LANDED`, seat not rejected) or `UNAVAILABLE`; they are removed from the other lists. `unavailableUsers` lists the `UNAVAILABLE` ones.
+* `invalidUsers`: removed because their certificates are not valid at `start` (only when the company setting `require_pic_docs` is on). Without `details` the value is the reason text.
+* `scheduledTeachers`: instructors teaching a ground class at that time.
+
+### Crew Availabilities (managers)
+
+<mark style="color:green;">`POST`</mark> `/manager/schedules/availabilities.json`
+
+Every active pilot with their availability records in a range, their scheduling notes and their last flight. Management ranks only (ACL, `user_group_id <= 150`).
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| start, end | integer | Unix seconds. Without them, `users` is the pilot picker: `{ "<group name>": { "<id>": "Name Surname" } }` |
+| pilot | integer | Optional: one pilot |
+
+```json
+{
+  "users": [
+    {
+      "User": { "id": "123" },
+      "ScheduleAvailability": [ { "id": "500", "type": "AVAILABLE", "start": "1750000000", "end": "1750028800", "...": "..." } ],
+      "UserDetail": { "name": "John", "surname": "Doe", "schedule_notes": null },
+      "MyFlight": [ { "date": "2026-11-28", "aircraft_id": "45", "FlightType": { "name": "Training", "color": "#3498db" }, "Aircraft": { "registration": "EC-ABC" } } ]
+    }
+  ],
+  "params": { "start": "1750000000", "end": "1750604800" }
+}
+```
+
+### Availability Report (PDF)
+
+<mark style="color:blue;">`GET`</mark> `/manager/schedules/download_availability/{userId}/{from}/{to}`
+
+A PDF of one active pilot's `AVAILABLE` and `ALWAYS` records between two unix timestamps. Not JSON. Open to `user_group_id <= 150` and Mechanics (`300`).
 
 ---
 
@@ -747,6 +1080,197 @@ Removes one of the authenticated user's watchlist entries. Users can only delete
 
 ---
 
+## Schedule Review (managers)
+
+<mark style="color:green;">`POST`</mark> `/manager/schedules/review.json`
+
+The company's bookings as a filterable list (at most 600, oldest first), for NEO's Schedule Review page. Management ranks only (ACL, `user_group_id <= 150`). With **ALLOW FI SCHEDULE MANAGEMENT** off the threshold inside is 150, with it on 170; above it a caller sees only bookings they created or crew, and bookings on aircraft they own.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| status | string | One booking status |
+| from, to | string | `YYYY-MM-DD`: bookings starting on or after `from` and ending on or before `to` |
+| aircraft | integer | Aircraft id |
+| flight_type | integer | Flight type id |
+| pilot | integer | PIC or SIC |
+| pilot_group | string | Comma list of pilot group ids: bookings with a member as PIC or SIC |
+
+```json
+{
+  "events": [
+    {
+      "Schedule": { "id": "8a1f…", "status": "DRAFT", "start": "1750000000", "end": "1750007200", "...": "..." },
+      "Aircraft": { "id": "45", "registration": "EC-ABC", "AircraftModel": { "name": "C172", "AircraftManufacturer": { "name": "Cessna" } } },
+      "Flight": { "id": null, "status": null },
+      "FlightType": { "name": "Training", "color": "#3498db" },
+      "Pic": { "id": "123", "UserDetail": { "name": "John", "surname": "Doe" } },
+      "Sic": { "id": null },
+      "Upload": []
+    }
+  ],
+  "canCreate": true,
+  "status": { "DRAFT": { "color": "#ccc", "class": "default", "name": "Draft" }, "...": "..." }
+}
+```
+
+---
+
+## Booking History (managers)
+
+<mark style="color:blue;">`GET`</mark> `/manager/schedules/history/{id}.json`
+
+One booking with its aircraft, PIC, SIC and every `ScheduleHistory` row (with the user who made it). Management ranks only (ACL, `user_group_id <= 150`).
+
+```json
+{
+  "event": {
+    "Schedule": { "id": "8a1f…", "...": "..." },
+    "Aircraft": { "registration": "EC-ABC", "photo": null, "AircraftModel": { "icao": "C172", "AircraftManufacturer": { "name": "Cessna" } } },
+    "Pic": { "id": "123", "UserDetail": { "name": "John", "surname": "Doe" } },
+    "Sic": { "id": null },
+    "ScheduleHistory": [
+      { "id": "100", "action": "CREATED", "reason": null, "text": null, "user_id": "2960", "created": "1749900000",
+        "User": { "id": "2960", "UserDetail": { "name": "Maria", "surname": "Garcia" } } }
+    ]
+  },
+  "status": { "CREATED": { "color": "#2e6da4", "class": "text-info", "name": "Schedule created" }, "...": "..." }
+}
+```
+
+`status` labels every history `action` (see [View Schedule](#view-schedule)).
+
+---
+
+## Publish a Draft Booking
+
+<mark style="color:green;">`POST`</mark> `/manager/schedules/publish/{id}.json`
+
+Turns a `DRAFT` booking into `SCHEDULED`, emails the crew and writes a `PUBLISHED` history row. Body: `action` (required, any value). Open to `user_group_id` 100–140 (Company Administrator to Crew Scheduling); others get `400` or `403`. A booking that is not a `DRAFT` of your company returns `404`.
+
+```json
+{ "result": { "Schedule": { "id": "8a1f…", "status": "SCHEDULED" } }, "id": "8a1f…", "notification": 2 }
+```
+
+`notification` is the number of emails sent.
+
+---
+
+## Notify the Crew
+
+<mark style="color:blue;">`GET`</mark> `/schedules/notify/{id}.json`
+
+Emails the crew of a booking. A `DRAFT` booking is published first (`PUBLISHED` history row); any other gets a `NOTIFIED` history row. Callers above `user_group_id` 150 may notify only bookings they created (`400` otherwise). Not open to Cabin Crew, Specialists or Auditors.
+
+```json
+{ "id": "8a1f…", "result": true, "recipients": 2, "who": null }
+```
+
+`result` is `false` when the booking was not found.
+
+---
+
+## Publish Drafts and Send Reminders (managers)
+
+<mark style="color:green;">`POST`</mark> `/manager/schedules/reminders.json`
+
+Publishes every `DRAFT` booking in a period (`SCHEDULED`, `PUBLISHED` history row) and emails each crew member their schedule for that period. Open to `user_group_id <= 150`, except Flight Dispatcher (`145`).
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| from, to | string | `YYYY-MM-DD`, company timezone. Without them: from now to one month later |
+| recipients | any | When sent, only the crew of the bookings being published are emailed. Without it, the crew of every `SCHEDULED` booking in the period are emailed too |
+
+```json
+{ "start": 1750000000, "end": 1752592000, "recipients": 14 }
+```
+
+`start` and `end` echo the period used (`null` when none was sent); `recipients` is the number of emails sent.
+
+---
+
+## Cancellation Statistics (managers)
+
+<mark style="color:blue;">`GET`</mark> `/manager/schedules/cancellations/month:{m}/year:{y}.json`
+
+Who cancelled and rejected most in a month (company timezone, default the current month), and every cancellation of that month. Management ranks only (ACL, `user_group_id <= 150`).
+
+```json
+{
+  "topCancellingPilots": [ { "0": { "total": "4" }, "User": { "id": "123", "user_group_id": "190", "UserGroup": { "name": "Pilot" }, "UserDetail": { "name": "John", "surname": "Doe" } } } ],
+  "topRejectingPilots": [],
+  "selectedDate": 1764543600,
+  "startYear": "2019",
+  "listOfCancellations": [
+    { "ScheduleHistory": { "id": "900", "action": "CANCELED", "reason": "MET", "text": "", "inferred_reason": null, "inferred_confidence": null, "created": "1765000000", "...": "..." },
+      "User": { "...": "..." }, "Schedule": { "id": "8a1f…", "title": "EC-ABC", "aircraft_id": "45", "start": "1765010000", "end": "1765017200" } }
+  ]
+}
+```
+
+The top lists hold at most 50 people each. To correct a reason, see [Edit Cancellation Reason](#edit-cancellation-reason).
+
+### One person's cancellations
+
+<mark style="color:blue;">`GET`</mark> `/manager/schedules/user_stat/{userId}/{status}/{month}.json`
+
+The `CANCELED` or `REJECTED` history rows of one person (`status`, required; anything else returns `400`), at most 20, plus cancelled bookings they had accepted and left as PIC or SIC. `month` is optional: `YYYY-MM`, `YYYY-MM-DD` or a unix time inside the month. Open to `user_group_id <= 150`, Flight Instructors (`170`) and Mechanics (`300`).
+
+```json
+{ "history": [ { "ScheduleHistory": { "action": "CANCELED", "reason": "PIC", "text": "", "created": "1765000000", "...": "..." }, "Schedule": { "flight_id": null, "title": "EC-ABC", "start": "1765010000", "end": "1765017200" } } ] }
+```
+
+---
+
+## Booking Totals by Month
+
+<mark style="color:blue;">`GET`</mark> `/schedules/reports_by_month/{months}.json`
+
+How many bookings had history activity in each of the last `months` months (default 6) plus the current one, oldest first. Open to `user_group_id <= 150`, Flight Instructors (`170`) and Mechanics (`300`).
+
+```json
+[
+  { "timestamp": "2026 Nov", "all": 120, "accepted": 101, "rejected": 7, "canceled": 12 },
+  { "timestamp": "2026 Dec", "all": 18, "accepted": 16, "rejected": 0, "canceled": 2 }
+]
+```
+
+`accepted` is `all` minus `rejected` minus `canceled`.
+
+---
+
+## FTL Forecast
+
+<mark style="color:blue;">`GET`</mark> `/manager/schedules/ftl_forecast.json?year={yyyy}&month={m}`
+
+The Flight Duty Periods the month's bookings will produce for each crew member, checked against the company's active FTL profile. **Premium and Unlimited** only (`400` otherwise). Open to `user_group_id <= 150`, Flight Instructors (`170`), Theory Knowledge Instructors (`175`) and Mechanics (`300`). `year` and `month` default to the current month.
+
+```json
+{
+  "ftl_enabled": true,
+  "profile_name": "EASA ORO.FTL",
+  "pilots": [
+    {
+      "id": 123,
+      "name": "John",
+      "surname": "Doe",
+      "days": {
+        "2026-12-03": { "type": "flight", "sectors": 4, "fdp_start": "06:15", "fdp_end": "18:40", "fdp_sec": 44700, "fdp_limit_sec": 43200, "violation": true, "wocl": false },
+        "2026-12-04": { "type": "STANDBY", "sectors": 0, "fdp_start": null, "fdp_end": null, "fdp_sec": 0, "fdp_limit_sec": 0, "violation": false, "wocl": false }
+      }
+    }
+  ],
+  "year": 2026,
+  "month": 12
+}
+```
+
+* Each day groups the person's bookings as PIC or SIC that are not `CANCELED` or `DRAFT`: the FDP runs from the first start, minus the company's before-duty commute time, to the last end. `fdp_limit_sec` is the profile's maximum FDP for that report time and number of sectors (`0` = no limit); `violation` is `true` when the FDP exceeds it.
+* Days with only a base-roster `DUTY` or `STANDBY` entry appear with that `type` and no FDP.
+* Without FTL compliance enabled the answer is `{ "ftl_enabled": false, "pilots": [], "year": …, "month": … }`; without an active profile `profile_name` is `null` and `pilots` empty.
+* For each person's day-by-day legality against every limit, see [Duty and FTL limits](pilots.md#duty-and-ftl-limits).
+
+---
+
 ## Schedule management scope (`/schedules/edit.json`, `/schedules/delete.json`)
 
 Who may edit or delete a booking **created by somebody else** depends on the user group and on the **ALLOW FI SCHEDULE MANAGEMENT** company setting (`schedule_allow_fi_management`, under *Company settings > Schedule*, returned by `GET /companies/settings.json`).
@@ -768,9 +1292,9 @@ Users at or below the limit are not subject to any of the crew-level restriction
 
 Company scoping still applies to everyone: a booking belonging to another company is always `404 Not Found`.
 
-The same limit decides who gets the editable master calendar from `GET /schedules/get.json`, so an instructor who can see the whole schedule while the setting is on can also act on it.
+`GET /schedules/get.json` marks other people's bookings editable for `user_group_id <= 135`, or `<= 170` while the setting is on, so an instructor who can see the whole schedule while the setting is on can also act on it (see [Schedule Board Feed](#schedule-board-feed)).
 
-The setting only opens the schedule editor endpoints — `GET /schedules/get.json`, `GET /schedules/view/{id}.json`, `POST /schedules/edit.json` and `POST /schedules/delete.json`. It does **not** grant the `manager_*` schedule actions: `POST /manager/schedules/review.json`, `GET /schedules/notify/{id}.json`, `/manager/schedules/cancel`, `/manager/schedules/history`, `/manager/schedules/availabilities`, `/manager/schedules/cancellations` and `/manager/schedules/reminders` stay ACL-restricted to management ranks and return `403 Forbidden` for group 170 whatever the setting says.
+The setting only opens the schedule editor endpoints — `GET /schedules/get.json`, `GET /schedules/view/{id}.json`, `POST /schedules/edit.json` and `POST /schedules/delete.json`. It does **not** grant the `manager_*` schedule actions: `POST /manager/schedules/review.json`, `/manager/schedules/cancel`, `/manager/schedules/history`, `/manager/schedules/availabilities`, `/manager/schedules/cancellations` and `/manager/schedules/reminders` stay ACL-restricted to management ranks and return `403 Forbidden` for group 170 whatever the setting says. `GET /schedules/notify/{id}.json` stays limited to the booking's creator above group 150.
 
 {% hint style="info" %}
 `/schedules/cancel.json` is the crew-facing cancel endpoint and is **not** affected: it always requires the caller to be the booking's creator, PIC, SIC or supervisor (see [Cancel Schedule](#cancel-schedule)). Managers cancel through `/manager/schedules/cancel.json`, which is ACL-restricted and not granted to group 170.
@@ -861,13 +1385,13 @@ require_pic_docs = 1  AND  schedule_self_allow_nodocs = 0
 
 `schedule_self_allow_nodocs` is the self-booking override: when it is `1`, a pilot whose licence, rating or medical is missing or expired can still create the booking. Both settings are returned by `GET /companies/settings.json` under `CompanySetting`.
 
-The gate applies to pilots with `pilot = true` and `149 < user_group_id <= 190` (Chief Pilots, Flight Instructors, Captains and Pilots). Managers (`user_group_id <= 149` — Flight Dispatcher and above), students (`> 190` — Student Pilot and below) and non-pilots are never gated. Validity is evaluated with the same rule as `checkValidLicence` (a certificate is valid when `issue` is empty or past and `expiration` is empty or future).
+The gate applies to pilots with `pilot = true` and `149 < user_group_id <= 190` (Chief Pilots, Flight Instructors, Captains and Pilots). Managers (`user_group_id <= 149` — Flight Dispatcher and above), students (`> 190` — Student Pilot and below) and non-pilots are never gated. Validity is evaluated at the booking's start, not today, with the same rule as `checkValidLicence` (a certificate is valid when `issue` is on or before that moment and `expiration` is empty or after it).
 
 When the gate rejects the booking:
 
 ```
 HTTP 400 Bad Request
-{ "message": "Self scheduled is blocked because you lack the required pilot certificates. Please contact your administrator." }
+{ "message": "Self scheduled is blocked because your pilot certificates are not valid on the date of this flight. Please contact your administrator." }
 ```
 
 {% hint style="info" %}
@@ -974,7 +1498,7 @@ Where it applies:
 <mark style="color:green;">`POST`</mark> `/manager/schedules/pilot_schedule.json`
 
 Returns a pilot's duty/flight-time totals for the requested day and month, used by the
-Schedule Manager to warn before a booking is saved. When the company has FTL enabled, the
+Schedule Manager to warn before a booking is saved. Open to `user_group_id <= 150` and Flight Instructors (`170`). When the company has FTL enabled, the
 response also carries an `ftl` block with the limits for that pilot's day.
 
 #### Body Parameters

@@ -7,21 +7,31 @@ plan: api
 
 > Role names and `user_group_id` values are listed in [User groups](users.md#user-groups).
 
-## List News
+Company news: articles a manager publishes to chosen user groups, with an optional signed read receipt. Every signed-in user can read the news addressed to their group; managers (`user_group_id` ≤ 135) create, edit and delete articles and see who has read them.
 
-<mark style="color:blue;">`GET`</mark> `/news.json`
+Dates: `created` (the publication time) and `modified` are unix seconds, returned as strings. An article dated in the future stays hidden from users above group 105 until that time.
 
-<mark style="color:blue;">`GET`</mark> `/news/news/index/{base_id}.json`
+Categories (`category`): `product`, `features`, `company`, `aviation`, `events`, `procedures`, or `null`.
 
-Retrieve company news articles. Paginated (10 per page).
+---
 
-When the request is authenticated, results are scoped to the user's company and filtered by recipient `user_group_id` (for users with `user_group_id > 105` — Compliance & Safety Manager and below) and the optional `base_id` segment. Without authentication, only the public Flylogs feed is returned and full `entry` content is included.
+## List Company News
+
+<mark style="color:blue;">`GET`</mark> `/news/company.json`
+
+<mark style="color:blue;">`GET`</mark> `/news/news/company/{base_id}.json`
+
+The news of the caller's company, newest first, 10 per page (`/news/news/company/page:2.json`). Every group may call it.
+
+* Users with `user_group_id` > 105 see only articles addressed to their own group and already published.
+* Users up to 105 (Operations Manager and above) see every article, including future-dated ones.
+* Managers (`user_group_id` ≤ 135) also get `read_users` and `signed_users` on each article.
 
 #### Path Parameters
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| base_id | string | Optional. Restrict to news for a specific base (or no base assigned) |
+| base_id | string | Optional. Articles for this base or for every base |
 
 #### Response
 
@@ -30,22 +40,29 @@ When the request is authenticated, results are scoped to the user's company and 
   "news": [
     {
       "News": {
-        "id": "50",
-        "slug": "winter-operations-update",
+        "id": "616f6674-9931-415b-b1b7-6189e758ad34",
+        "slug": "winter_operations_update",
         "name": "Winter Operations Update",
-        "category": "Operations",
-        "view_count": "42",
+        "category": "procedures",
+        "view_count": "0",
         "sign": true,
-        "created": "2025-03-01 10:00:00"
+        "created": "1794663506",
+        "read_users": 12,
+        "signed_users": 9
       },
+      "NewsRecipient": { "user_group_id": "100" },
+      "Base": { "id": null, "name": null },
+      "NewsRead": [
+        { "id": "187d5b52-81df-4989-9768-f86daa1362d1", "news_id": "616f6674-9931-415b-b1b7-6189e758ad34", "signed": true, "created": "1794670000" }
+      ],
       "NewsSignature": [
-        { "id": "9", "user_id": "100", "news_id": "50" }
+        { "id": "187d5b52-81df-4989-9768-f86daa1362d1", "news_id": "616f6674-9931-415b-b1b7-6189e758ad34", "user_id": "100", "signed": true, "read_count": "2", "created": "1794670000", "modified": "1794680000" }
       ]
     }
   ],
   "pagination": {
     "page": 1,
-    "current": 1,
+    "current": 10,
     "count": 23,
     "prevPage": false,
     "nextPage": true,
@@ -55,12 +72,26 @@ When the request is authenticated, results are scoped to the user's company and 
 }
 ```
 
-| Field | Type | Description |
-|-------|------|-------------|
-| slug | string | URL-friendly identifier |
-| sign | boolean | Whether read-acknowledgment is required |
-| NewsSignature | array | Signature record from the authenticated user (empty if not signed) |
-| pagination | object | Standard CakePHP pagination block |
+| Field | Description |
+|-------|-------------|
+| `sign` | `true` when readers must sign a read receipt |
+| `read_users` / `signed_users` | Managers only: how many people have opened / signed the article |
+| `NewsRead` | The caller's own read of the article (empty when unread). Drives the unread mark |
+| `NewsSignature` | The caller's own signature (empty when not signed) |
+| `NewsRecipient` | Groups up to 105 only |
+| `view_count` | Legacy counter, no longer increased. Use `read_users` |
+
+---
+
+## Unread Count
+
+<mark style="color:blue;">`GET`</mark> `/news/unread_count.json`
+
+How many articles visible to the caller (same rules as the list) they have not opened yet. Every group.
+
+```json
+{ "unread": 3 }
+```
 
 ---
 
@@ -68,11 +99,13 @@ When the request is authenticated, results are scoped to the user's company and 
 
 <mark style="color:blue;">`GET`</mark> `/news/news/view/{slug}.json`
 
-Retrieve a single news article by its slug. Behaviour depends on the viewer:
+One article by its slug. Opening it records a read for the caller (repeated opens increase that person's `read_count`).
 
-- **Manager** (`user_group_id <= 135` — Trainings Manager and above): full `NewsRecipient` group list and `NewsRecipientUsers` total user count are included. The `view_count` is **not** incremented.
-- **Regular user** (`user_group_id > 135` — Crew Scheduling and below): only their own `NewsSignature` is included. `view_count` is incremented on each view.
-- **Unauthenticated**: only the public Flylogs feed is returned.
+- **Managers** (`user_group_id` ≤ 135): the recipient groups (`NewsRecipient`, a list of group ids), the number of people in those groups (`NewsRecipientUsers`), every read (`NewsRead`) and every signature (`NewsSignature`) with the person's name, and `NewsNotificationStats`.
+- **Other users**: only their own signature in `NewsSignature`.
+- **Without a session**: only the public Flylogs news.
+
+Slugs published before slugs stopped carrying a date (`..._2025_03_01`) still resolve to their article.
 
 #### Path Parameters
 
@@ -82,37 +115,69 @@ Retrieve a single news article by its slug. Behaviour depends on the viewer:
 
 #### Response
 
+The article is returned at the top level:
+
 ```json
 {
-  "post": {
-    "News": {
-      "id": "50",
-      "company_id": "42",
-      "user_id": "100",
-      "base_id": "0",
-      "slug": "winter-operations-update",
-      "category": "Operations",
-      "view_count": "43",
-      "sign": true,
-      "notification": "1",
-      "name": "Winter Operations Update",
-      "entry": "<p>Important information about winter ops procedures...</p>",
-      "created": "2025-03-01 10:00:00",
-      "modified": "2025-03-01 10:00:00"
-    },
-    "NewsSignature": {
-      "100": "John Doe",
-      "101": "Jane Smith"
-    },
-    "NewsRecipient": ["110", "120"],
-    "NewsRecipientUsers": 42
+  "News": {
+    "id": "616f6674-9931-415b-b1b7-6189e758ad34",
+    "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
+    "user_id": "100",
+    "base_id": null,
+    "slug": "winter_operations_update",
+    "category": "procedures",
+    "view_count": "0",
+    "sign": true,
+    "notification": "1794663600",
+    "name": "Winter Operations Update",
+    "entry": "<p>Important information about winter operations...</p>",
+    "created": "1794663506",
+    "modified": "1794663506"
+  },
+  "NewsRecipient": ["150", "170", "190"],
+  "NewsRead": [
+    {
+      "id": "187d5b52-81df-4989-9768-f86daa1362d1",
+      "news_id": "616f6674-9931-415b-b1b7-6189e758ad34",
+      "user_id": "190",
+      "signed": true,
+      "read_count": "2",
+      "created": "1794670000",
+      "modified": "1794680000",
+      "User": { "id": "190", "UserDetail": { "id": "190", "fullname": "John Doe" } }
+    }
+  ],
+  "NewsSignature": [
+    {
+      "id": "187d5b52-81df-4989-9768-f86daa1362d1",
+      "news_id": "616f6674-9931-415b-b1b7-6189e758ad34",
+      "user_id": "190",
+      "signed": true,
+      "read_count": "2",
+      "created": "1794670000",
+      "modified": "1794680000",
+      "User": { "id": "190", "UserDetail": { "id": "190", "fullname": "John Doe" } }
+    }
+  ],
+  "NewsRecipientUsers": 42,
+  "NewsNotificationStats": {
+    "sent": 38,
+    "skipped": 4,
+    "total": 42,
+    "skip_by_reason": { "alerts_off": 3, "unconfirmed": 1 },
+    "notified": true,
+    "pending": false
   }
 }
 ```
 
-`NewsSignature` is keyed by `user_id` → user fullname. `NewsRecipient` and `NewsRecipientUsers` are only present for managers.
+| Field | Description |
+|-------|-------------|
+| `notification` | `"0"`: no e-mail requested. `"1"`: e-mail requested, waiting to be sent. A unix time: when the e-mails went out |
+| `NewsNotificationStats.notified` / `pending` | The same state as booleans |
+| `skip_by_reason` | People not e-mailed, by reason: `no_email`, `unconfirmed` (address not confirmed), `no_profile`, `alerts_off` (e-mail alerts turned off) |
 
-Returns `404` if the slug is unknown or the article does not belong to the viewer's company.
+Returns `404` if the slug is unknown or the article belongs to another company.
 
 ---
 
@@ -120,34 +185,37 @@ Returns `404` if the slug is unknown or the article does not belong to the viewe
 
 <mark style="color:green;">`POST`</mark> `/manager/news/news/edit.json`
 
-Create or update a news article. Admin access required.
+Create or update an article. Managers only (`user_group_id` ≤ 135). Saving publishes it: there is no draft state.
 
 #### Request Body
 
 ```json
 {
   "News": {
-    "id": "50",
+    "id": "616f6674-9931-415b-b1b7-6189e758ad34",
     "name": "Winter Operations Update",
     "entry": "<p>Updated content...</p>",
-    "category": "Operations",
-    "sign": true,
-    "notification": "1",
-    "base_id": "0",
-    "created": "2025-03-01",
-    "time": " 10:00:00"
+    "category": "procedures",
+    "sign": "1",
+    "notify": true,
+    "base_id": null,
+    "created": "2026-12-05 08:00:00"
   },
-  "NewsRecipient": {
-    "user_group_id": ["110", "120"]
-  }
+  "NewsRecipient": ["150", "170", "190"]
 }
 ```
 
-- Omit `News.id` to create a new article.
-- `notification` is normalised: any value other than `'0'` / `'false'` / empty becomes `'1'`. Empty/falsy values are stripped from the payload.
-- `News.time`, when present, is appended to `News.created`.
-- `NewsRecipient.user_group_id[]` replaces the recipient set on every save; existing recipients are deleted first.
-- `company_id` and `user_id` are forced to the authenticated user's session.
+| Field | Description |
+|-------|-------------|
+| `News.id` | Omit to create an article. An id of another company's article answers `404` |
+| `News.name` | Required. On create the slug is made from it; the slug never changes afterwards, so published links keep working |
+| `News.entry` | Required. HTML, cleaned on save |
+| `News.sign` | `1` to ask readers for a signed read receipt. Also requests the e-mail notification |
+| `News.notify` / `News.notification` | Truthy to e-mail the recipients. The e-mails are sent shortly after by a background job, once. A falsy value leaves the current state unchanged |
+| `News.created` | Optional publication time (`Y-m-d H:i:s`). On create it defaults to now |
+| `NewsRecipient` | List of `user_group_id` values the article is addressed to. When the key is sent, it replaces the recipient groups; when it is left out, the groups stay as they are |
+
+`company_id` and `user_id` are always taken from the session.
 
 #### Response
 
@@ -159,7 +227,7 @@ Create or update a news article. Admin access required.
 }
 ```
 
-On validation failure: `result = false`, `errors` contains the model validation errors.
+On validation failure: `result` is `false` and `errors` holds the errors per field (for example `{"name": ["Required field"]}`). A request with no body answers `400`.
 
 ---
 
@@ -167,7 +235,7 @@ On validation failure: `result = false`, `errors` contains the model validation 
 
 <mark style="color:green;">`POST`</mark> `/manager/news/news/delete/{id}.json`
 
-Delete a news article. Admin access required.
+Delete an article of the caller's company. Managers only (`user_group_id` ≤ 135).
 
 #### Path Parameters
 
@@ -184,13 +252,15 @@ Delete a news article. Admin access required.
 }
 ```
 
+Returns `404` when the article does not exist in the caller's company.
+
 ---
 
 ## Sign News Article
 
-<mark style="color:green;">`POST`</mark> `/news/news/sign/{id}.json`
+<mark style="color:green;">`POST`</mark> `/news/sign/{id}.json`
 
-Acknowledge a news article that has `sign = true`. Re-authenticates the user with their password before saving the signature.
+Sign the read receipt of an article. The caller confirms with their password. Every group.
 
 #### Path Parameters
 
@@ -202,7 +272,7 @@ Acknowledge a news article that has `sign = true`. Re-authenticates the user wit
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| password | string | Yes | The signing user's account password (verified against their stored credential) |
+| password | string | Yes | The signing user's account password |
 
 #### Response
 
@@ -216,5 +286,33 @@ Acknowledge a news article that has `sign = true`. Re-authenticates the user wit
 
 | Status | Cause |
 |--------|-------|
-| 400 | Not a POST, missing/empty password, or password does not match |
+| 400 | Not a POST, missing password (`Password is required`), or wrong password (`Bad password`) |
 | 404 | Article not found in the user's company |
+
+---
+
+## Public Flylogs News
+
+<mark style="color:blue;">`GET`</mark> `/news.json`
+
+The public news feed of Flylogs itself (the articles shown on www.flylogs.com), newest first, 10 per page. No session needed; the result is the same with one. Use the query string: `?category=features&page=2`. A page past the end answers `404`.
+
+```json
+{
+  "news": [
+    {
+      "News": {
+        "id": "524ba2fb-2660-4d24-8986-09ba0e7e0e48",
+        "slug": "operating_hours_can_now_follow_sunrise_and_sunset",
+        "name": "Operating hours can now follow sunrise and sunset",
+        "category": "features",
+        "created": "1794778481",
+        "entry": "<p>...</p>"
+      }
+    }
+  ],
+  "pagination": { "page": 1, "current": 8, "count": 8, "prevPage": false, "nextPage": false, "pageCount": 1, "limit": 10 }
+}
+```
+
+A public article is read with `GET /news/news/view/{slug}.json` without a session.

@@ -7,6 +7,25 @@ plan: api
 
 > Role names and `user_group_id` values are listed in [User groups](users.md#user-groups).
 
+## Who can call what
+
+Each endpoint first needs the role permission below; a role without it gets `403 ACL_DENIED`. The endpoint's own rules (company permissions such as **Flight.create**, crew membership, company settings) then apply, as described in each section. Every endpoint only sees flights of the caller's company.
+
+| Endpoint | Roles (`user_group_id`) with the permission |
+|----------|---------------------------------------------|
+| `index`, `cancel`, `adsb`, `remark_check`, `change_diff`, `flight_authorizations/withdraw` | Every role |
+| `view`, `link_add`, `link_delete`, `dispatch_document` | Every role except 240 (Cabin Crew) and 245 (Specialist) |
+| `create`, `confirm`, `delete` | Every role except 175 (Theory Knowledge Instructor), 240, 245 and 250 (Auditor) |
+| `kml` | Every role except 240, 245 and 250 |
+| `dispatch` | 1–170, 180 and 190 |
+| `dispatch_edit` | 1–150 (the endpoint refuses anyone above 150) |
+| `preflight_sign` | Every role except 175 and 250 (and only the flight's PIC can sign) |
+| `adsb_preview` | Every role except 180, 240, 245 and 250 |
+| `flight_authorizations/check` | Every role except 250 |
+| `manager/flight_authorizations/index`, `decide` | 1–150 (and only signers, see [Flight authorizations](#flight-authorizations)) |
+| `manager/flights/audit`, `manager/flights/annuals` | 1–135, 150, 170, 180, 250 and 300 |
+| `manager/flights/months` | 1–150, 170, 180 and 250 |
+
 ## Flight status
 
 Every flight carries a single `status` field describing where it sits in its lifecycle.
@@ -20,6 +39,7 @@ accepted in requests.
 | `SCHEDULED` | Unconfirmed flight created from a schedule booking. |
 | `DELAYED` | Computed at read time only, never stored: a `SCHEDULED` flight whose scheduled time is more than one hour past. |
 | `DISPATCHED` | Dispatched through the dispatch/FRAT flow, not yet confirmed. |
+| `PENDING_AUTHORIZATION` | Confirmed by the crew outside the schedule and waiting for a chief pilot's decision (see [Flight authorizations](#flight-authorizations)). Counts as unconfirmed everywhere: not in logbooks, aircraft hours, bills or duty records. Nobody can edit, cancel, delete or dispatch it until it is decided or the request is withdrawn. |
 | `LANDED` | Confirmed flight. Only `LANDED` flights count toward logbooks, aircraft hours, duty records, billing and reports. |
 | `CANCELED` | Removed while still unconfirmed (was `draft = 1`, `deleted = 1`). |
 | `DELETED` | Removed after having been confirmed (was `draft = 0`, `deleted = 1`). |
@@ -29,7 +49,7 @@ Mapping from the old booleans, for clients migrating off them:
 | Old condition | Equivalent status filter |
 |---------------|--------------------------|
 | `draft = 0 AND deleted = 0` | `status = LANDED` |
-| `draft = 1 AND deleted = 0` | `status IN (DRAFT, SCHEDULED, DELAYED, DISPATCHED)` |
+| `draft = 1 AND deleted = 0` | `status IN (DRAFT, SCHEDULED, DELAYED, DISPATCHED, PENDING_AUTHORIZATION)` |
 | `deleted = 0` | `status NOT IN (CANCELED, DELETED)` |
 | `deleted = 1` | `status IN (CANCELED, DELETED)` |
 
@@ -52,13 +72,21 @@ All filter parameters are optional — use empty string to skip a filter.
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | page | number | Page number (starts at 1) |
-| from | string | Start date filter (YYYY-MM-DD) |
-| to | string | End date filter (YYYY-MM-DD) |
-| aircraft | string | Aircraft ID filter |
-| pilot | string | Pilot user ID filter |
+| from | string | Start date filter (YYYY-MM-DD), on the off-blocks time |
+| to | string | End date filter (YYYY-MM-DD), inclusive |
+| aircraft | string | Aircraft ID filter. Several ids can be sent comma-separated |
+| pilot | string | Pilot user ID: flights where they are PIC, SIC or supervisor, plus their own unconfirmed flights |
+| pilot_group | string | Pilot group ID(s), comma-separated: flights whose PIC or SIC is in the group. `user_group_id ≤ 150` only; ignored for others |
 | base | string | Base ID filter |
 | flight_type | string | Flight type ID filter |
+| flight_rules | string | `VFR` or `IFR` |
 | limit | number | Records per page (optional, default 20, max 20000) |
+
+#### Which flights are listed
+
+* Only live flights: cancelled and deleted ones are never listed.
+* Confirmed (`LANDED`) flights of the company are listed to everyone. Unconfirmed flights (draft, scheduled, dispatched, awaiting authorization) are listed only to their creator, PIC, SIC and supervisor, except for `user_group_id ≤ 150`, who see every unconfirmed flight of the company.
+* For `user_group_id` 151–209 (Flight Instructor, Theory Knowledge Instructor, Captain, Pilot, Student Pilot) the `pilot` filter is always their own id when they send none. A deactivated user always gets their own flights only.
 
 #### Example
 
@@ -73,16 +101,16 @@ GET /flights/index/page:1/from:2025-01-01/to:2025-03-31/aircraft:/pilot:/base:/f
   "flights": [
     {
       "Flight": {
-        "id": "5678",
+        "id": "d8341df8-dec4-4e5e-9ee3-74780b3e0f41",
         "date": "2025-03-10",
         "status": "LANDED",
         "callsign": "EC-ABC",
         "departure_airport": "LEMD",
         "landing_airport": "LEBL",
-        "offblocks_time": "08:00:00",
-        "takeoff_time": "08:15:00",
-        "landing_time": "09:15:00",
-        "onblocks_time": "09:25:00",
+        "offblocks_time": "1741593600",
+        "takeoff_time": "1741594500",
+        "landing_time": "1741598100",
+        "onblocks_time": "1741598700",
         "block_time": "5100",
         "flight_time": "3600",
         "rules": "VFR",
@@ -91,6 +119,8 @@ GET /flights/index/page:1/from:2025-01-01/to:2025-03-31/aircraft:/pilot:/base:/f
         "pax": "2",
         "oil": "0.5",
         "fuel": "45",
+        "fuel_start": null,
+        "fuel_end": null,
         "cargo": "0",
         "night_flight_time": "0",
         "ifr_flight_time": "0"
@@ -128,7 +158,10 @@ GET /flights/index/page:1/from:2025-01-01/to:2025-03-31/aircraft:/pilot:/base:/f
           "id": "123"
         }
       },
-      "Sic": null
+      "Sic": null,
+      "Supervisor": null,
+      "UserTrainingFlight": [],
+      "FlightLeg": []
     }
   ],
   "paginate": {
@@ -140,9 +173,11 @@ GET /flights/index/page:1/from:2025-01-01/to:2025-03-31/aircraft:/pilot:/base:/f
     "pageCount": 7,
     "limit": 25
   },
-  "time": "1.23"
+  "time": "804600"
 }
 ```
+
+`time` is the total block time of **every** flight matching the filters (not only this page), in seconds. Each row also carries `Aircraft.fuel_tracking` and `Aircraft.fuel_type`, the flight's training missions (`UserTrainingFlight`, with `TrainingFlight.name` and `completed`) and its legs (`FlightLeg`, see [Flight legs](flight-legs.md)).
 
 #### Pagination
 
@@ -162,7 +197,7 @@ Flight times (`block_time`, `flight_time`, `night_flight_time`, `ifr_flight_time
 
 #### Timezone
 
-The clock fields `offblocks_time`, `takeoff_time`, `landing_time`, `onblocks_time` and the flight `date` are expressed in the company's **flight timezone**. This is `CompanySetting.flight_timezone_id` when set, otherwise the company timezone (`CompanyDetail.timezone_id`) — see [Company Settings](company.md). This applies both to the times returned here and to the wall-clock times you submit when creating or editing a flight. Schedules and trainings use the company timezone regardless.
+The clock fields `offblocks_time`, `takeoff_time`, `landing_time` and `onblocks_time` are unix seconds (UTC). The flight `date`, the `from` / `to` filters and any wall-clock times you submit (`start`, `takeoff`, `landing`, `end`) are read in the company's **flight timezone**. This is `CompanySetting.flight_timezone_id` when set, otherwise the company timezone (`CompanyDetail.timezone_id`) — see [Company Settings](company.md). Schedules and trainings use the company timezone regardless.
 
 ---
 
@@ -172,7 +207,7 @@ The clock fields `offblocks_time`, `takeoff_time`, `landing_time`, `onblocks_tim
 
 Retrieve full details for a single flight, including crew, airports, audit trail, and permissions.
 
-Users with `user_group_id > 170` (Captain and below) may only view flights they are involved in (creator, PIC, SIC, supervisor, or owner of the aircraft). Otherwise returns `403 Forbidden`.
+Users with `user_group_id` 171–249 (Theory Knowledge Instructor, Captain, Pilot, Student Pilot) may only view flights they are involved in (creator, PIC, SIC, supervisor, or a manager of the aircraft). Otherwise returns `403 Forbidden`. Auditors (250) and every group up to 170 see any flight of the company. Cabin Crew (240) and Specialist (245) have no access (`403 ACL_DENIED`). An id outside your company returns `404`.
 
 #### Path Parameters
 
@@ -186,16 +221,16 @@ Users with `user_group_id > 170` (Captain and below) may only view flights they 
 {
   "flight": {
     "Flight": {
-      "id": "5678",
+      "id": "d8341df8-dec4-4e5e-9ee3-74780b3e0f41",
       "date": "2025-03-10",
       "status": "LANDED",
       "callsign": "EC-ABC",
       "departure_airport": "LEMD",
       "landing_airport": "LEBL",
-      "offblocks_time": "08:00:00",
-      "takeoff_time": "08:15:00",
-      "landing_time": "09:15:00",
-      "onblocks_time": "09:25:00",
+      "offblocks_time": "1741593600",
+      "takeoff_time": "1741594500",
+      "landing_time": "1741598100",
+      "onblocks_time": "1741598700",
       "block_time": "5100",
       "flight_time": "3600",
       "night_flight_time": "0",
@@ -212,7 +247,8 @@ Users with `user_group_id > 170` (Captain and below) may only view flights they 
       "remarks": "",
       "pf": "PIC",
       "pic_id": "123",
-      "sic_id": null
+      "sic_id": null,
+      "can_manage_links": true
     },
     "Base": { "id": "5", "name": "Madrid Base", "airport_id": "100" },
     "Aircraft": {
@@ -243,9 +279,11 @@ Users with `user_group_id > 170` (Captain and below) may only view flights they 
       "deleted": false,
       "user_group_id": "110",
       "UserGroup": { "role": "pilot", "name": "Pilot" },
-      "UserDetail": { "name": "John", "surname": "Doe", "photo": null, "id": "123" }
+      "UserDetail": { "name": "John", "surname": "Doe", "photo": null, "id": "123" },
+      "function": "Pilot in Command"
     },
     "Sic": null,
+    "Supervisor": null,
     "DepartureAirport": {
       "id": "100",
       "name": "Adolfo Suárez Madrid–Barajas",
@@ -263,10 +301,10 @@ Users with `user_group_id > 170` (Captain and below) may only view flights they 
         "id": "890",
         "flight_id": "5678",
         "user_id": "123",
-        "action": "created",
+        "action": "create",
         "fields": null,
         "comments": null,
-        "created": "2025-03-10 09:30:00",
+        "created": "1741600200",
         "User": {
           "id": "123",
           "UserDetail": { "name": "John", "surname": "Doe", "id": "123" },
@@ -275,24 +313,61 @@ Users with `user_group_id > 170` (Captain and below) may only view flights they 
       }
     ],
     "Upload": [],
-    "SafetyReport": []
+    "SafetyReport": [],
+    "FlightPassenger": [],
+    "FlightFratResult": [],
+    "FlightLeg": [],
+    "FlightLink": [
+      { "id": 12, "provider": "flysto", "external_id": "os327yac", "url": "https://www.flysto.net/logs/os327yac", "label": null, "source": "auto", "user_id": null, "created": 1741600000, "can_remove": true }
+    ],
+    "PreflightSignature": null
   },
   "distance": 267,
   "canConfirm": true,
   "canEdit": true,
   "canCreate": true,
-  "canDelete": true,
+  "flight_authorization": null,
   "changeNames": {
-    "created": { "icon": "fa-plus", "name": "Created", "class": "text-success" },
-    "confirmed": { "icon": "fa-check", "name": "Confirmed", "class": "text-primary" },
-    "edited": { "icon": "fa-pencil", "name": "Edited", "class": "text-warning" }
+    "create": { "icon": "fa fa-pencil-ruler", "name": "Create", "class": "info" },
+    "confirm": { "icon": "fa fa-check-circle", "name": "Confirmation", "class": "success" },
+    "edit": { "icon": "fa fa-exclamation-triangle", "name": "Modified", "class": "warning" }
   }
 }
 ```
 
+`FlightChange[].action` is one of `create`, `draft`, `dispatch`, `confirm`, `edit`, `cancel`, `delete`, `legs`, `preflight` or `links`; `changeNames` gives the label of each. `created` is unix seconds.
+
 #### Aircraft log row
 
 `flight.AircraftLog` is this flight's row in the aircraft logbook, with `total_time`, `meter` and `time`. The fields are `null` until the flight is confirmed. `meter` is the flight's Hobbs end reading on an aircraft counted on Hobbs time, and `null` otherwise. If `total_time` is above `meter`, the reading was below the recorded hours and was not used: the flight added `time` instead. See [Aircraft logbook](../aircraft/aircraft-logbook.md#when-a-hobbs-reading-is-not-used).
+
+#### Other blocks
+
+* `Pic.function`, `Sic.function`, `Supervisor.function`: the logbook function the flight type gives each seat (for example `Pilot in Command`, `Dual Received`), or `null`.
+* `flight.FlightPassenger`: the passenger list, in boarding order. `flight.FlightFratResult`: the risk assessments given at dispatch (`score`, `band` `LOW`/`MEDIUM`/`HIGH`, `data`, `user_id`), newest first.
+* `flight.UserBill`, `flight.UserBillPackageFlight`, `flight.BillRate`, `flight.BillUser`: how the flight was billed. `flight.Schedule`: the booking the flight came from, if any. `flight.UserTrainingFlight`: training missions flown, each with `enrollment_id`, `requires_authorization` and the mission `authorization` it used (`granted_by_name`, `granted_at`, `limitations`, `used_by_this_flight`), when the course gates missions behind an authorization.
+* `flight.PreflightSignature`: only present when the company has the technical log on; see [Preflight Signature](#preflight-signature).
+* `flight.FlightLink`: links on the flight (a FlySto or CloudAhoy analysis, a video), each with `can_remove`. FlySto and CloudAhoy links are hidden from Student Pilots and the groups after them unless the company lets students see them. `Flight.can_manage_links` tells whether the caller may add links; see [Flight links](#flight-links).
+* `flight_authorization`: the flight's latest [authorization](#flight-authorizations) request, or `null` when it never needed one:
+
+```json
+{
+  "id": "3f0e…",
+  "kind": "CONFIRM",
+  "status": "PENDING",
+  "reason": "SIC_CHANGED",
+  "detail": "Booked: Anna Lee. Flown: Tom Hart.",
+  "previous_status": "DISPATCHED",
+  "decision_reason": null,
+  "decided_by_name": null,
+  "decided_at": null,
+  "can_withdraw": true
+}
+```
+
+#### Previous versions
+
+Each edit of a confirmed flight keeps a copy of the flight as it was. `GET /flights/view/{copyId}/version:1.json`, with the `copy_id` of a `FlightChange` row, returns that copy plus `history`: the change row and `diff`, the fields that differ from the live flight (`label`, `type` — `text`, `number`, `datetime` in unix seconds or `date` — `before`, `after`). For a single change, see [Change Diff](#change-diff).
 
 #### Flight legs
 
@@ -302,10 +377,11 @@ Users with `user_group_id > 170` (Captain and below) may only view flights they 
 
 | Field | Type | Description |
 |-------|------|-------------|
-| canConfirm | boolean | User can confirm/approve this flight |
-| canEdit | boolean | User can edit this flight |
-| canCreate | boolean | User can create new flights |
-| canDelete | boolean | User can delete this flight |
+| canConfirm | boolean | The caller's role holds the **Flight.confirm** company permission |
+| canEdit | boolean | The caller's role holds **Flight.edit** (edit any flight, delete flights) |
+| canCreate | boolean | The caller's role holds **Flight.create** |
+
+These are the company permissions of the caller's role, not a verdict on this flight: the 12-hour self-edit rule, crew membership and the flight's status still apply (see [Authorization](#authorization)).
 
 ---
 
@@ -345,7 +421,7 @@ Send a JSON body with a top-level `Flight` object:
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | aircraft_id | integer | Yes | Aircraft ID. Without it the request is rejected with `400 Missing aircraft`. |
-| flight_type_id | integer | Yes (create) | Flight type ID, from [`/flight_types.json`](#flight-types). |
+| flight_type_id | integer | Yes (create) | Flight type ID, from [`/flight_types/index.json`](flight-types.md#list-flight-types). |
 | date | string | Yes | Flight date, `YYYY-MM-DD`. |
 | callsign | string | Yes | Callsign. Must not be empty. |
 | rules | string | Yes (create) | `VFR` or `IFR`. |
@@ -368,6 +444,15 @@ Send a JSON body with a top-level `Flight` object:
 | fuel_start, fuel_end | number | No | Fuel on board at engine start / shutdown, in the aircraft's gauge unit (`Aircraft.fuel_tracking`). Fuel used is worked out from them and the legs' uplifts, never stored: see [Flight legs → Fuel](flight-legs.md#fuel). |
 | comments | string | No | Free-text change note, stored in the flight's change history. |
 | id | string | No | Include the ID of an existing flight to **update** it instead of creating one. |
+| client_id | string | No | Your own id for the flight, for safe retries. See [Safe retries with `client_id`](#safe-retries-with-client_id). |
+
+Outside the `Flight` object:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| FlightPassenger[n] | object | Passengers: `name`, `surname`, `document`, `dob`, `seat`. Only stored when `FlightPassengerSubmitted` is sent. |
+| FlightPassengerSubmitted | `1` | Send it with the list (even an empty one) to replace the stored passenger list. Leave it out and the stored list is untouched. |
+| UserTrainingFlight[n] | object | Training missions flown on this flight (`training_flight_id`, `user_id`, …), as the NEO flight form sends them. Once the flight has a block time, each mission needs its own time (`MISSION_TIME_REQUIRED` below). |
 
 Fields you send as `HH:MM` strings (`night_flight_time`, `ifr_flight_time`, `flight_time`, `block_time`) are converted to seconds. For the four event times, send unix seconds: this is the form the API returns, and it avoids any time-zone ambiguity. As a convenience the API also accepts the strings `start`, `takeoff`, `landing` and `end` (`HH:MM`), combined with `date` into the off-blocks, take-off, landing and on-blocks times.
 
@@ -394,7 +479,9 @@ When all four event times are present, the API calculates `block_time` (on-block
 
   Branch on `error` and `reason`, never on `message`.
 * To update an **unconfirmed** flight (draft, scheduled, dispatched), the caller needs the **Flight.create** permission.
-* Only flights in the caller's own company can be updated. Cancelled or deleted flights cannot.
+* Only flights in the caller's own company can be updated. Cancelled or deleted flights cannot (`400 You cannot modify a deleted flight`).
+* A flight **awaiting authorization** (`PENDING_AUTHORIZATION`) cannot be changed: `400` "This flight is awaiting authorization. Withdraw the request first to change it." (a `client_id` replay gets the stored flight with `"warning": "edit_not_allowed"` instead).
+* With **Block flights outside the schedule** on, an edit of a confirmed flight that changes its crew, aircraft or block times is checked against the schedule again. When the edited flight no longer matches its booking, the edit is saved and the response carries `authorization` (an `EDIT` request for a chief pilot to review, see [Flight authorizations](#flight-authorizations)). When someone on its crew already has a flight waiting for authorization, the edit is refused with `400` and `"error": "FLIGHT_AUTHORIZATION_PENDING"`.
 
 #### Response
 
@@ -418,6 +505,28 @@ On success the API returns the saved flight with its aircraft and crew:
 ```
 
 Keep `Flight.id`: you need it to confirm, view, update or cancel the flight.
+
+The response can also carry:
+
+| Field | When |
+|-------|------|
+| `type_rating_warning` | A crew seat is not covered by a required type rating (see below). |
+| `grounded_warning` | `{ message, report_id }`: the aircraft was grounded at the flight's time, and the caller may still log it (`user_group_id` 1, 100, 105, 110, 150, 300, or a manager of the aircraft). |
+| `authorization` | `{ id, reason, kind, message }`: the edit opened a flight authorization request. |
+| `warning` | `edit_not_allowed` or `flight_removed`, on a `client_id` replay (see below). |
+
+#### Refusals answered with `result: false`
+
+Some refusals answer HTTP `200` with `{ "result": false, "code": "…", "message": "…" }` and save nothing. Branch on `code`:
+
+| `code` | When |
+|--------|------|
+| `AIRCRAFT_GROUNDED` | A new flight, or a draft moved to another aircraft, on an aircraft that had an open **Grounded** report at the flight's time, when the company enforces grounding. `user_group_id` 1, 100, 105, 110, 150, 300 and the aircraft's managers get `grounded_warning` instead. |
+| `CERTIFICATES_REQUIRED` | The company has **Require pilot documentation** (`require_pic_docs`) and **Block pilots without certificates** (`block_pic_without_docs`) on, the caller's `user_group_id` is 150 or above, and the PIC lacks a certificate the flight type requires for the PIC seat on the flight's date. Unconfirmed flights only. |
+| `MISSION_TIME_REQUIRED` | The flight has a block time and a training mission sent with it has none. |
+| `FORM_REQUIRED` | A new flight still owes a mandatory before-dispatch form (preflight, first flight of the day, solo). `forms` lists them. Send the `form_token` the form was filled against to link it. |
+
+None of these refuse a request that carries a `client_id`: an offline flight is always kept as sent.
 
 #### Type rating warning
 
@@ -514,7 +623,7 @@ The caller must satisfy **at least one** of the following, otherwise the request
 * Is a crew member of the flight — the **PIC** (`pic_id`), **SIC** (`sic_id`), or **Supervisor** (`supervisor_id`), or
 * Is the user who created the flight (`user_id`).
 
-Company Administrators, Operations Managers, and Compliance & Safety Managers hold these permissions by default. Note that the front-end only surfaces the Cancel action for unconfirmed flights; the endpoint itself does not restrict by status.
+Company Administrators, Operations Managers, and Compliance & Safety Managers hold these permissions by default. Note that the front-end only surfaces the Cancel action for unconfirmed flights; the endpoint itself does not restrict by status, except that a flight **awaiting authorization** cannot be cancelled (`400`, withdraw the request first). Cancelling gives back any training mission authorization the flight had used.
 
 Only flights of the API key's company can be cancelled; any other id returns `404 Flight not found`.
 
@@ -528,7 +637,41 @@ Cancelling a flight that is already `CANCELED` or `DELETED` is not an error: the
 
 <mark style="color:green;">`POST`</mark> `/flights/confirm/{id}.json`
 
-Confirm an unconfirmed flight (moves it to `status = LANDED`, updates aircraft books, billing, and duty records). The flight must already have a block time, aircraft, and PIC. Requires the **Flight.confirm** company permission; when `require_flight_password` is enabled on the company, a `pass` field with the caller's password is also required.
+Confirm an unconfirmed flight (moves it to `status = LANDED`, updates aircraft books, billing, and duty records). The flight must already have a block time, aircraft, and PIC, and its on-blocks time must be in the past. Requires the **Flight.confirm** company permission; when `require_flight_password` is enabled on the company, a `pass` field with the caller's password is also required.
+
+#### Request Body
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| pass | string | Conditional | The caller's password, when the company has `require_flight_password` on |
+| client_id | string | No | Confirm by `client_id` instead of the id in the URL (see below) |
+| offline | `1` | No | The confirmation was given on a device without signal and is sent now |
+| paper | `1` | No | A late entry of a paper technical log signed earlier |
+| signed | integer | With `offline` / `paper` | Unix time the confirmation was signed. Must be no more than 5 minutes ahead and no older than 7 days; a `paper` time outside that is refused with `400` |
+
+#### Response
+
+```json
+{
+  "result": {
+    "flight": "d8341df8-dec4-4e5e-9ee3-74780b3e0f41",
+    "block_time": "5100",
+    "flight_time": "3600",
+    "callsign": "EC-ABC",
+    "aircraft_time": "3330.62",
+    "aircraft_landings": null,
+    "status": "LANDED",
+    "change": true,
+    "plan": "premium",
+    "billing": { "…": "…" },
+    "duty": { "…": "…" }
+  },
+  "aircraft": { "…": "the aircraft's updated hours" },
+  "adsb": { "status": "pending" }
+}
+```
+
+`billing` and `duty` are left out on the Free plan.
 
 #### Confirming by `client_id`
 
@@ -544,9 +687,29 @@ Some refusals come back as HTTP `200`: when the aircraft needs a Hobbs or tach r
 
 When the company has the technical log on (`CompanySetting.techlog`) and `CompanySetting.techlog_require_preflight` set, a flight with no preflight signature is refused the same way, with `result.code: "PREFLIGHT_SIGNATURE_REQUIRED"` and a `message`. This applies to every caller, managers included, and to offline confirmations (`offline` / `client_id`). Dispatch the flight and give the [preflight signature](#preflight-signature) first; a late entry signs with `paper: 1` and the time the paper was signed.
 
+Other HTTP `200` answers with a `result.code`:
+
+| `result.code` | Meaning |
+|---------------|---------|
+| `FORM_REQUIRED` | A mandatory form for this flight (before or after the flight) is missing. `result.forms` lists them. |
+| `FLIGHT_AUTHORIZATION_REQUESTED` | The flight does not match the schedule and the company has **Block flights outside the schedule** on. It was **not** confirmed: it is now `PENDING_AUTHORIZATION` (`result.status`) and waits for a chief pilot. `result.authorization` is `{ id, reason, kind: "CONFIRM", message }`. Confirming a flight already waiting answers the same code with `change: false`. See [Flight authorizations](#flight-authorizations). |
+| `FLIGHT_AUTHORIZATION_PENDING` | The flight does not match the schedule and someone on its crew (PIC, supervisor, or the caller) already has a flight waiting for authorization. Nothing changed. |
+
+#### Refusals (`400`)
+
+| Message | When |
+|---------|------|
+| `Flight missing block time, aircraft or Pic.` | One of the three is missing |
+| `Cannot confirm a flight that has not landed yet.` | On-blocks time in the future |
+| `According to your company settings, you are not authorized to confirm flights.` | No **Flight.confirm** permission |
+| `Password is required` / `The entered password was not correct` | `require_flight_password` on |
+| "… cannot be PIC: currency not met (…). Your company blocks pilots who do not meet currency. Add an instructor as supervisor for a requalification flight." | The company has **Block pilots that do not meet established currency** (`block_pilot_no_currency`) on, the caller's `user_group_id` is 150 or above, and the PIC fails the company's currency windows or a blocking aerodrome currency item on the route (expired, lost, not qualified). A supervisor other than the PIC aboard lifts the block. |
+| The flight type's certificate message | **Require pilot documentation** (`require_pic_docs`) and **Block pilots without certificates** (`block_pic_without_docs`) on, caller's `user_group_id` 150 or above, and the PIC lacks a certificate the flight type requires. Not checked when confirming by `client_id`. |
+| `This flight was cancelled or deleted, so it cannot be confirmed.` | Flight removed |
+
 #### Overlap check
 
-Confirmation is blocked when the flight's block times overlap another **confirmed** (`status = LANDED`) flight on the **same aircraft**. The response is `400` with the usual `message`, plus a **`conflicts`** array naming the blocking flight(s) so a client can link to them:
+Confirmation is blocked when the flight's block times overlap another **confirmed** (`status = LANDED`) flight, or one **awaiting authorization**, on the **same aircraft**. The response is `400` with the usual `message`, plus a **`conflicts`** array naming the blocking flight(s) so a client can link to them:
 
 ```json
 {
@@ -601,7 +764,9 @@ The caller must satisfy **at least one** of: the **Flight.create** or **Flight.e
 company permission, or be a crew member of the flight (`user_id`, `pic_id`, `sic_id`, or
 `supervisor_id`) — otherwise `400 Not authorized`. The flight must currently be `DRAFT` or
 `SCHEDULED`, otherwise the call returns `result: false` with `"Only draft or scheduled
-flights can be dispatched."`.
+flights can be dispatched."`. Roles 1–170, 180 and 190 have the permission; Theory Knowledge
+Instructors (175), Student Pilots (200), Cabin Crew, Specialists, Auditors and Mechanics get
+`403 ACL_DENIED`.
 
 #### MEL/CDL hard block
 
@@ -638,6 +803,7 @@ Checked in order, each returning `result: false` with its own message when it fa
 | FRAT required (flight type `require_frat` on, dispatcher is crew) and not completed | "A completed Flight Risk Assessment (FRAT) is required to dispatch this flight." |
 | Non-training company (not `school` or `club`) and no `pax` posted | "Number of passengers (PAX) is required to dispatch this flight." |
 | Departure or destination missing (neither already on the flight nor posted) | "Departure and destination airports are required to dispatch this flight." |
+| A mandatory before-dispatch form (preflight, first flight of the day, solo) is neither submitted nor waived (`code: FORM_REQUIRED`, with `forms`) | "Complete the form "…" before dispatching this flight." |
 
 #### Request Body
 
@@ -649,7 +815,10 @@ Checked in order, each returning `result: false` with its own message when it fa
 | pob | number | no | Persons on board |
 | endurance | string | no | Fuel endurance |
 | alternate_airport | string | no | Alternate airport |
-| frat_score, frat_band, frat_data | — | conditional | Same FRAT fields as [Dispatch Schedule](schedules.md#dispatch-schedule) |
+| frat_score, frat_band, frat_data | — | conditional | Same FRAT fields as [Dispatch Schedule](schedules.md#dispatch-schedule). `frat_band` is `LOW`, `MEDIUM` or `HIGH`; one assessment is kept per flight and dispatcher, a new one replaces it |
+| type_rating_override_reason | string | no | A manager's reason to dispatch despite an uncovered type rating (see above) |
+| data[FlightPassenger][n][name\|surname\|document\|dob\|seat] | string | no | Passenger list, as in [Dispatch Schedule](schedules.md#dispatch-schedule) |
+| data[FlightPassengerSubmitted] | `1` | no | Send with the list (even empty) to replace the stored list; omit to leave it untouched |
 
 #### Response
 
@@ -865,7 +1034,8 @@ flight is the post-flight signature. With `CompanySetting.techlog_require_prefli
 |-----------|------|----------|-------------|
 | pass | string | conditional | The signer's password, when the company has **Require password to confirm flights** (`require_flight_password`) on |
 | offline | bool | no | `1` for a signature given offline and sent now |
-| signed | int | with `offline` | Unix time the signature was given on the device |
+| paper | bool | no | `1` for a late entry of a preflight signed on the paper technical log. Accepted on a `DISPATCHED` or `LANDED` flight |
+| signed | int | with `offline` or `paper` | Unix time the signature was given (on the device, or on paper) |
 | device_snapshot | object | no | What the device showed the pilot (offline only) |
 
 #### Access
@@ -881,6 +1051,7 @@ flight is the post-flight signature. With `CompanySetting.techlog_require_prefli
 | Already signed | "This flight already has its preflight signature." |
 | Flight not `DISPATCHED` (offline: not `DISPATCHED`, `LANDED` or `CANCELED`) | "Only a dispatched flight can be signed. Dispatch it first." |
 | Offline: `signed` missing, in the future or older than 7 days | "The signing time recorded on the device is not valid." |
+| Paper: `signed` missing, in the future or older than 7 days | "The time the paper technical log was signed must be within the last 7 days and not in the future." |
 | Offline and the company requires the password | "Your company requires a password, so the preflight signature must be given online." |
 | Caller is not the PIC | "Only the pilot-in-command can give the preflight signature." |
 | Password missing or wrong | "Password is required" / "The entered password was not correct" |
@@ -907,11 +1078,51 @@ flight is the post-flight signature. With `CompanySetting.techlog_require_prefli
 
 ---
 
-## Audit: Edits After Confirmation
+## Flight Audit
 
 <mark style="color:green;">`POST`</mark> `/manager/flights/audit.json`
 
-Besides `flights` and `totals`, the audit response carries `edits`: for every returned flight that was edited after confirmation, its edits, oldest first.
+Every confirmed flight of the company in a period, with crew, aircraft, legs and the edits made after confirmation. Not paginated. Roles 1–135, 150, 170, 180, 250 and 300. `GET` returns `400`.
+
+#### Request Body
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| dateFilter | string | Yes | Which date `start` / `end` apply to: `offblocks_time`, `created` or `modified`. With `modified`, only flights created before `start` (edited later) are returned |
+| start, end | integer | No | Unix seconds, inclusive |
+| aircraft | string | No | Aircraft id |
+| base | string | No | Base id |
+| flight_type | string | No | Flight type id |
+| crosscountry | string | No | `true` for cross-country flights only |
+| pilot | string | No | User id |
+| userFilter | string | No | How `pilot` is matched: `pic_id` (PIC, SIC or supervisor, the default), `supervisor_id` or `created` (the user who logged the flight) |
+
+#### Response
+
+```json
+{
+  "totals": { "flights": 412, "block_time": 1488600, "flight_time": 1321200 },
+  "flights": [
+    {
+      "Flight": { "id": "7d23…", "date": "2026-10-02", "callsign": "EC-ABC", "offblocks_time": "1790935200", "block_time": "3600", "hobbs_start": null, "tach_start": "1200.50", "crosscountry": false, "created": "1790940000", "…": "…" },
+      "User": { "id": "618", "UserDetail": { "name": "…", "surname": "…" } },
+      "Pic": { "…": "…" }, "Sic": null, "Supervisor": null,
+      "FlightType": { "id": "5", "name": "Dual", "color": "#d72e87", "pic_flight_time": "fi", "sic_flight_time": "dual", "supervisor_flight_time": "none" },
+      "FlightLeg": [],
+      "Base": { "id": "…", "name": "…" },
+      "Aircraft": { "id": "48", "registration": "EC-KMH", "tach": true, "hobbs": false, "simulator": false, "fuel_tracking": "l", "fuel_type": "AVGAS100LL", "AircraftModel": { "…": "…" } }
+    }
+  ],
+  "peakm": 18874368,
+  "edits": {}
+}
+```
+
+Durations in `totals` are seconds. An invalid `dateFilter` or `userFilter` returns `400`.
+
+#### Edits after confirmation
+
+The audit response carries `edits`: for every returned flight that was edited after confirmation, its edits, oldest first.
 
 ```json
 {
@@ -935,41 +1146,267 @@ Besides `flights` and `totals`, the audit response carries `edits`: for every re
 
 ---
 
+## Monthly Totals
+
+<mark style="color:blue;">`GET`</mark> `/manager/flights/months/{type}/{year}/{month}[/{baseId}].json`
+
+Block time per day of one month, per aircraft or per pilot. Confirmed flights only. Roles 1–150, 170, 180 and 250.
+
+| Parameter | Description |
+|-----------|-------------|
+| type | `aircraft` (every aircraft of the company) or `pilots` (pilots, and anyone who flew as PIC or SIC or logged a flight that month; students excluded) |
+| year, month | Numbers. Missing → `404` |
+| baseId | Optional: only aircraft / users of that base. `null` = all |
+
+For `pilots`, users with `user_group_id > 150` get only their own row.
+
+```json
+{
+  "type": "aircraft",
+  "month": { "days": "31", "start": 1790812800, "end": 1793404800 },
+  "records": [
+    { "Aircraft": { "id": "48", "registration": "EC-KMH" }, "AircraftModel": { "name": "C172" },
+      "totals": { "1": 0, "2": 5400, "3": 0 }, "total": 5400 }
+  ]
+}
+```
+
+`totals` is keyed by day of the month; values and `total` are seconds. `pilots` rows carry `User`, `UserDetail` and `UserGroup` instead of `Aircraft`.
+
+---
+
+## Annual Totals
+
+<mark style="color:green;">`POST`</mark> `/manager/flights/annuals/{type}.json`
+
+Block time per month of one year. Confirmed flights only. Roles 1–135, 150, 170, 180, 250 and 300.
+
+| Parameter | Description |
+|-----------|-------------|
+| type (URL) | `aircraft`, `pilots` (everyone except Student Pilots) or `students` |
+| year | Defaults to the current year |
+| base | Optional base id |
+| field | `pilots` / `students` only: what counts as the user's flight. Default PIC or SIC; `creator` = flights they logged; `all` = either |
+
+Users with `user_group_id > 150` get only their own row (and, for `aircraft`, only their own flights on each aircraft).
+
+```json
+{
+  "startYear": "2026",
+  "type": "aircraft",
+  "aircraft": [
+    { "Aircraft": { "id": "48", "registration": "EC-KMH" }, "AircraftModel": { "name": "C172" },
+      "totals": { "1": { "monthname": "January", "time": "36000" }, "2": { "monthname": "February", "time": 0 } },
+      "total": 36000 }
+  ]
+}
+```
+
+The list key is `aircraft`, `pilots` or `students`, matching `type`. Times are seconds.
+
+---
+
+## Delete Flight
+
+<mark style="color:green;">`POST`</mark> `/flights/delete/{id}.json`
+
+Deletes a flight. Needs the **Flight.edit** company permission (`400 You are not authorized to delete a flight` otherwise).
+
+* An unconfirmed flight (draft, scheduled, dispatched) is removed, and any training mission authorization it used is given back.
+* A confirmed flight moves to `DELETED`: it leaves the aircraft log, its bills are removed and the client's balance recalculated, the crew's duty records are recalculated, a `delete` change is logged, and its booking (if any) is cancelled with the text "Flight deleted".
+* A flight awaiting authorization cannot be deleted (`400`).
+
+```json
+{ "result": true, "message": "Flight Deleted", "change": { "…": "the change log row" } }
+```
+
+`message` is `Draft Deleted` for an unconfirmed flight. A flight already cancelled or deleted answers `result: false` with "This flight has already been deleted."; an unknown id answers `result: false` with "Could not delete the flight.".
+
+---
+
+## Flight Authorizations
+
+With the company setting **Block flights outside the schedule** (`flight_outside_schedule_authorization`) on, and on plans that include the schedule (Club and above), a flight confirmed without a matching booking is not logged straight away: it waits as `PENDING_AUTHORIZATION` until a **signer** decides it. See [Flights flown outside the schedule](../company-management/company-settings/flights.md#flights-flown-outside-the-schedule) for the rules.
+
+* **Signer:** an active user with the pilot flag on and `user_group_id ≤ 150`. Nobody can decide a request for a flight they are PIC, SIC or supervisor of, or that they sent (`403`).
+* **Kinds:** `CONFIRM` (the crew confirmed a flight outside the schedule; approving it confirms the flight in the requester's name, rejecting puts it back to its previous status) and `EDIT` (a confirmed flight was edited outside the schedule; deciding only records the decision).
+* **`reason`:** `NO_BOOKING`, `CANCELED_BOOKING` or `SIC_CHANGED`. `detail` says what was booked and what was flown, in plain words.
+* **`status`:** `PENDING`, `APPROVED`, `REJECTED` or `WITHDRAWN`.
+
+Requests left pending after the setting is switched off can still be decided.
+
+### List pending requests
+
+<mark style="color:blue;">`GET`</mark> `/manager/flight_authorizations/index.json`
+
+The company's `PENDING` requests, oldest first, at most 200. Signers only (`403` otherwise).
+
+```json
+{
+  "authorizations": [
+    {
+      "id": "3f0e…",
+      "reason": "SIC_CHANGED",
+      "detail": "Booked: Anna Lee. Flown: Tom Hart.",
+      "status": "PENDING",
+      "kind": "CONFIRM",
+      "requested_at": 1796161200,
+      "can_decide": true,
+      "Requester": { "id": 618, "name": "Sam Chase" },
+      "Flight": { "id": "d834…", "date": "2026-12-01", "status": "PENDING_AUTHORIZATION", "offblocks_time": 1796158500, "onblocks_time": 1796162520, "block_time": 4020, "callsign": "EC-KMH" },
+      "Aircraft": { "id": 48, "registration": "EC-KMH" },
+      "FlightType": { "name": "Dual" },
+      "Crew": { "pic": { "id": 306, "name": "Andrew Flyers" }, "sic": { "id": 178, "name": "Tom Hart" }, "supervisor": null },
+      "Booking": { "id": "a1b2…", "start": 1796158000, "end": 1796165200, "status": "DISPATCHED", "pic_name": "Andrew Flyers", "sic_name": "Anna Lee" }
+    }
+  ]
+}
+```
+
+`can_decide` is `false` when the caller is on the flight's crew or sent it. A request whose flight was deleted shows `Flight.status: "DELETED"`. `Booking` is the nearest booking, or `null`.
+
+### Decide a request
+
+<mark style="color:green;">`POST`</mark> `/manager/flight_authorizations/decide/{id}.json`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| status | string | Yes | `APPROVED` or `REJECTED` |
+| decision_reason | string | For `REJECTED` | Why. Shown to the crew |
+| password | string | Yes | The signer's password; the decision is signed with it |
+
+Fields may also be wrapped as `data[FlightAuthorization][…]`.
+
+```json
+{ "result": { "id": "3f0e…", "status": "APPROVED", "kind": "CONFIRM", "flight_status": "LANDED" } }
+```
+
+`flight_status` is `LANDED` when a `CONFIRM` request is approved, the flight's previous status when it is rejected, and `null` for an `EDIT` request. The crew is told, and the decision is added to the flight's change log.
+
+Errors (`400` unless noted): `403` not a signer or on the flight; "This authorization has already been decided."; "A rejection must record a reason"; `Missing POST params` (no valid `status` or no `password`); "The entered password was not correct"; approving a `CONFIRM` request whose flight was deleted, is no longer waiting, or now overlaps another confirmed or waiting flight of the aircraft; "The flight could not be confirmed. …" when a confirmation check fails (the request stays pending). Unknown id: `404`.
+
+### Withdraw a request
+
+<mark style="color:green;">`POST`</mark> `/flight_authorizations/withdraw/{id}.json`
+
+Takes back a pending `CONFIRM` request: the flight goes back to its previous status (draft, scheduled or dispatched) so it can be corrected. Allowed for whoever sent it, the flight's PIC, or anyone whose role holds **Flight.edit** (`403` otherwise). An `EDIT` request cannot be withdrawn (`400`).
+
+```json
+{ "result": { "id": "3f0e…", "status": "WITHDRAWN", "flight_status": "DISPATCHED" } }
+```
+
+### Check before confirming
+
+<mark style="color:green;">`POST`</mark> `/flight_authorizations/check.json`
+
+Read-only pre-check for a flight form: would confirming this flight (or saving this edit of a confirmed flight) need an authorization, and would it be refused because someone on its crew already has one waiting? Send `data[Flight][aircraft_id]`, `pic_id`, `sic_id`, `supervisor_id`, `offblocks_time`, `onblocks_time` and, for a stored flight, `id`.
+
+```json
+{ "result": { "needs_authorization": true, "reason": "NO_BOOKING", "locked": false, "message": null } }
+```
+
+`locked: true` means confirming would be refused (`message` says why). With the setting off, or without aircraft and both block times, the answer is `needs_authorization: false`. The check never blocks the form: if it cannot run, it answers `false`.
+
+---
+
+## Flight Links
+
+Links on a flight: its FlySto or CloudAhoy analysis, a video, any web page. They are listed in [View Flight](#view-flight) under `flight.FlightLink`.
+
+Who can add or remove: `user_group_id ≤ 170` on any flight of the company; anyone else only on a flight they flew (PIC, SIC, supervisor) or logged (`403` otherwise). Student Pilots and the groups after them can remove only links they added themselves. Deleted flights: `404`.
+
+### Add a link
+
+<mark style="color:green;">`POST`</mark> `/flights/link_add/{id}.json`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| data[FlightLink][url] | string | Yes | A full `http(s)://` address, up to 512 characters |
+| data[FlightLink][label] | string | No | Up to 80 characters |
+
+```json
+{
+  "result": true,
+  "reason": "added",
+  "link": { "id": 13, "provider": "link", "external_id": null, "url": "https://youtu.be/abc", "label": "Landing video", "source": "manual", "user_id": 618, "created": 1796161200, "can_remove": true },
+  "message": null
+}
+```
+
+A FlySto or CloudAhoy address is recognised and stored with that `provider`. When the link is refused, `result` is `false`, `link` is `null` and `reason` is `invalid_url`, `duplicate` (already on the flight), `linked_elsewhere` (that FlySto flight is linked to another flight) or `failed`, with a `message`.
+
+### Remove a link
+
+<mark style="color:green;">`POST`</mark> `/flights/link_delete/{id}/{linkId}.json`
+
+Answers `{ "result": true }`. A removed FlySto link is not linked again by the automatic sync. Unknown link: `404`. Both actions are recorded in the flight's change log.
+
+---
+
+## Change Diff
+
+<mark style="color:blue;">`GET`</mark> `/flights/change_diff/{changeId}.json`
+
+What one entry of the flight's change history (`flight.FlightChange[].id`) changed, field by field. Any role; the change must belong to a flight of your company (`403` otherwise, `404` when unknown).
+
+```json
+{
+  "diff": [
+    { "label": "Landing Time", "type": "datetime", "before": "1796161200", "after": "1796161500" },
+    { "label": "PIC", "type": "text", "before": "Anna Lee", "after": "Tom Hart" }
+  ],
+  "action": "edit",
+  "comments": "Landing time was wrong",
+  "created": "1796163600",
+  "User": { "id": "618", "UserDetail": { "name": "Sam", "surname": "Chase" } }
+}
+```
+
+`type` is `text`, `number` (durations in seconds), `datetime` (unix seconds) or `date`. `diff` is empty when the change kept no snapshot (for example the original creation).
+
+---
+
+## Dispatch Document
+
+<mark style="color:blue;">`GET`</mark> `/flights/dispatch_document/{id}.json`
+
+Everything the printable dispatch document needs: the flight, its dispatch data, the people on it and, for a training flight released under a mission authorization, who signed the student out.
+
+```json
+{
+  "flight": {
+    "Flight": { "id": "d834…", "date": "2026-12-01", "callsign": "EC-KMH", "status": "DISPATCHED", "scheduled_start": "1796158000", "scheduled_end": "1796165200", "…": "…" },
+    "Aircraft": { "id": "48", "registration": "EC-KMH", "AircraftModel": { "id": "6", "name": "C172" } },
+    "FlightType": { "id": "5", "name": "Dual" },
+    "DepartureAirport": { "id": "LELL", "name": "Sabadell", "city": "Sabadell", "country": "ES" },
+    "LandingAirport": { "id": "LELL", "name": "Sabadell", "city": "Sabadell", "country": "ES" }
+  },
+  "dispatch": { "departure_airport": "LELL", "landing_airport": "LELL", "alternate_airport": null, "pax": "0", "pob": "2", "endurance": "14400" },
+  "crew": [
+    { "role": "PIC", "user_id": "306", "name": "Andrew", "surname": "Flyers", "passport": "X1234567", "phone": "+34 600000000", "companyid": "FI-12" }
+  ],
+  "auth": { "mission_name": "Solo circuit", "granted_at": "…", "limitations": "Max crosswind 10 kt", "remarks": null, "signature": "…" }
+}
+```
+
+`crew` lists the `PIC`, `SIC`, `SUPERVISOR` and, when a mission authorization applies, the `APPROVER` who granted it. `auth` is `null` when there is none. `scheduled_start` / `scheduled_end` come from the booking the flight was dispatched from, or are `null`. The risk assessment (FRAT) is not part of the document. Unknown id: `404`.
+
+---
+
+## Flight Track (KML)
+
+<mark style="color:blue;">`GET`</mark> `/flights/kml/{id}`
+
+The flight's recorded track as a KML file for Google Earth (`Content-Disposition: attachment`), with the departure and landing airports as placemarks and altitudes in metres. Confirmed flights only (`404` otherwise). Send the API key in the `Authorization` header.
+
+---
+
 ## Export Flights (XLS)
 
 The server-side `xls:1` export has been removed. The logbook Excel file is now generated client-side by the NEO web app: it pulls the flights from the **List Flights** endpoint above (using the `limit` parameter to fetch all matching rows) and builds the XLSX in the browser.
 
 ---
 
-## Flight Types
+## Flight Types and Bases
 
-<mark style="color:blue;">`GET`</mark> `/flight_types.json`
-
-List all flight types configured for the company.
-
-#### Response
-
-```json
-[
-  { "id": "1", "name": "Training", "color": "#3498db" },
-  { "id": "2", "name": "Charter", "color": "#e74c3c" },
-  { "id": "3", "name": "Private", "color": "#2ecc71" }
-]
-```
-
----
-
-## Bases
-
-<mark style="color:blue;">`GET`</mark> `/bases/index.json`
-
-List all operational bases.
-
-#### Response
-
-```json
-[
-  { "id": "5", "name": "Madrid Base", "airport_id": "100" },
-  { "id": "6", "name": "Barcelona Base", "airport_id": "101" }
-]
-```
+The flight types a flight can use are listed by `GET /flight_types/index.json`, see [Flight Types](flight-types.md#list-flight-types). The company's bases are listed by `GET /bases/index.json`, see [Bases](bases.md).
