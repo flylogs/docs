@@ -5,7 +5,7 @@ plan: club
 
 # Schedule Review page
 
-The **Schedule Review** page is a list‑based companion to the [Schedule Manager calendar](schedule-edit-page.md). Instead of a grid, it shows your schedule records as a filterable, day‑grouped list with per‑flight actions — ideal for checking crew confirmations, publishing rosters, sending reminders, cancelling and dispatching flights.
+The **Schedule Review** page is a list‑based companion to the [Schedule Manager calendar](schedule-edit-page.md). Instead of a grid, it shows your schedule records as a filterable, day‑grouped list with per‑flight actions — ideal for checking crew confirmations, publishing rosters, sending reminders, delaying, cancelling and dispatching flights.
 
 <figure><img src="../.gitbook/assets/flightSchedulesReviewPage.png" alt=""><figcaption><p>Schedule records review page</p></figcaption></figure>
 
@@ -68,15 +68,36 @@ Each row ends with two buttons:
   * **Open booking** and **View flight** (once a flight exists).
   * **Notify crew** — sends an email reminder to the crew of a **Scheduled** flight.
   * **Attachments** — view and add files to the record; the count of files is shown next to it.
-  * **Change history** — the audit trail of status changes, with who made each change, the reason/notes and the timestamp.
+  * **Change history** — the audit trail of status changes, with who made each change, the reason/notes and the timestamp. When a published flight is moved to a later start time on the same aircraft with the same crew, the entry is marked **Delayed** and shows the old and new times, plus the reason and note if one was given. This applies to a flight delayed from this menu and to one dragged to a later time on the [Schedule Manager calendar](schedule-edit-page.md). Other time changes (an earlier start, a new end time only, or a move to another aircraft or crew) are marked **Change**. See [Delaying a flight](#delaying-a-flight).
   * **Export PDFs** — on dispatched and landed flights, the same documents as the flight's own Export menu. See [Exporting the flight's documents](flight-dispatch-function.md#5-exporting-the-flights-documents).
+  * **Delay flight** — moves a **Scheduled** or **Dispatched** flight to a later time, on the same aircraft and with the same crew. See [Delaying a flight](#delaying-a-flight). Not shown while the flight is waiting for authorization.
   * **Cancel booking** — cancels a **Scheduled** flight. You must pick a **cancellation reason**; some reasons require a short explanation. Unlike a crew member cancelling their own booking, this action is not restricted by the company's *Dispatch cancel limit* — staff with scheduling rights can cancel any flight at any time up to departure. See [Schedule cancellations](schedule-cancellations.md).
 
 A record with attachments also shows a green 📎 button with the file count before the other two, so you can see at a glance which flights carry files.
 
-Users with view‑only access to the page see **Open** and the read‑only items of the menu; actions that change a record are not shown to them. Without a connection, the actions that need the server (notify, attachments, history, exports, cancel, edit reason) are hidden.
+Users with view‑only access to the page see **Open** and the read‑only items of the menu; actions that change a record are not shown to them. Without a connection, the actions that need the server (notify, attachments, history, exports, delay, cancel, edit reason) are hidden.
 
 <figure><img src="../.gitbook/assets/manager-review-row-menu.png" alt="Schedule Review rows with Dispatch and Edit dispatch buttons and the more actions menu open on a scheduled flight"><figcaption><p>The next step on each row, and the <strong>⋯</strong> menu of a scheduled flight.</p></figcaption></figure>
+
+### Delaying a flight
+
+Use **⋯ → Delay flight** when a flight leaves later than planned, for example because of weather or a late aircraft. It is available to users with full management access on this page.
+
+<figure><img src="../.gitbook/assets/review-delay-menu.png" alt="The more actions menu of a scheduled flight, with Delay flight above Cancel booking"><figcaption><p><strong>Delay flight</strong> in the <strong>⋯</strong> menu of a scheduled flight.</p></figcaption></figure>
+
+1. Open **⋯** on a **Scheduled** or **Dispatched** flight and choose **Delay flight**.
+2. Pick how much later the flight leaves: **+15m**, **+30m**, **+45m**, **+1h**, **+1h 30m** or **+2h**, or type the number of minutes. The dialog shows the current time and the new time. The whole slot moves, so the flight keeps its duration.
+3. Optionally choose a **reason** (Aircraft late arrival, Weather, Maintenance, ATC or Others) and add a **note**.
+4. For a **Scheduled** flight, keep **Notify crew** ticked to email the crew the new time.
+5. Click **Delay**. The row shows the new time straight away.
+
+<figure><img src="../.gitbook/assets/review-delay-dialog.png" alt="Delay flight dialog: 45 minutes selected, current time 07:00 to 08:30, new time 07:45 to 09:15, reason Weather and a note"><figcaption><p>The <strong>Delay flight</strong> dialog, with the current and the new time.</p></figcaption></figure>
+
+The aircraft, the crew and the flight status do not change: a dispatched flight stays dispatched. The same checks apply as when you move the flight on the calendar, so a delay that would overlap another booking of the aircraft is refused.
+
+The flight's **Change history** records the delay as **Delayed**, with who delayed it, the old and new times, the reason and the note.
+
+<figure><img src="../.gitbook/assets/review-history-delayed.png" alt="Change history of a flight: a Published entry and a Delayed entry with the reason MET and the old and new times"><figcaption><p>A delay in the flight's change history.</p></figcaption></figure>
 
 ### Dispatch form
 

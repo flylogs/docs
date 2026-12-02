@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Delay a flight in one step, and see delays in the history](whats-new/delayed-flights.md)
   * [Company types named after your approval, and aeroclubs](whats-new/company-types.md)
   * [See who uploaded each document](whats-new/who-uploaded-each-file.md)
   * [Flights flown outside the schedule](whats-new/flights-outside-the-schedule.md)

@@ -54,6 +54,8 @@ Click and drag on an aircraft row to select a time slot. The **New Flight** form
 
 When you move, resize or edit a flight that is **not a Draft** (i.e. already published to crew), a confirmation prompt appears first. For moves and resizes you can tick **Notify crew** so the affected pilots are alerted to the change. Overlapping bookings on the same aircraft are not allowed.
 
+Moving a published flight to a later start time, on the same aircraft and with the same crew, is recorded in its change history as **Delayed**, with the old and new times. Any other move or resize is recorded as **Change**. You can also delay a flight by a set number of minutes, with a reason, from the [Schedule Review page](schedule-review-page.md#delaying-a-flight).
+
 ### Base filter
 
 If your company has more than one operational base, a **base selector** appears in the header. Choosing a base limits the calendar to that base's aircraft and loads that base's airport (sunrise/sunset and METAR for kiosk mode). Choose **All bases** to see the whole fleet.
