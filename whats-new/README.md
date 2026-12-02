@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Self-booking no longer offers slots held by a draft](self-booking-respects-drafts.md)** · Schedule\
+A draft booking the schedulers have not published yet now holds the aircraft: Book a Flight no longer offers that time, and only a canceled booking frees it.\
+[Manual →](../schedules/self-scheduling.md#flight-self-booking-for-pilots)
+
 **[The API reference covers every endpoint your integrations can call](api-reference-update.md)** · API\
 Every API page was checked against the current API: new endpoints, who can call each one, real response shapes, and every page in the menu.\
 [Manual →](../API/README.md)
