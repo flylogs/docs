@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Clearer roster PDFs, with your logo](whats-new/roster-pdfs.md)
   * [Self-booking no longer offers slots held by a draft](whats-new/self-booking-respects-drafts.md)
   * [The API reference covers every endpoint your integrations can call](whats-new/api-reference-update.md)
   * [Delay a flight in one step, and see delays in the history](whats-new/delayed-flights.md)
@@ -150,6 +151,7 @@
 * [Schedule Edit page (Schedule Manager)](schedules/schedule-edit-page.md)
 * [Auto Pilot](schedules/auto-pilot.md)
 * [Schedule Review page](schedules/schedule-review-page.md)
+* [Crew roster](schedules/crew-roster.md)
 * [Publishing multiple schedule records](schedules/publishing-multiple-schedule-records.md)
 * [Schedule Views](schedules/schedule-views.md)
 * [Schedules for Pilots & Flight Instructors](schedules/schedules-for-pilots-and-flight-instructors.md)

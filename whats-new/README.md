@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Clearer roster PDFs, with your logo](roster-pdfs.md)** · Schedule\
+The base and personal roster PDFs now carry your company logo and a document control block, show every duty with its times, and the base roster saves all bases in one file.\
+[Manual →](../schedules/crew-roster.md)
+
 **[Self-booking no longer offers slots held by a draft](self-booking-respects-drafts.md)** · Schedule\
 A draft booking the schedulers have not published yet now holds the aircraft: Book a Flight no longer offers that time, and only a canceled booking frees it.\
 [Manual →](../schedules/self-scheduling.md#flight-self-booking-for-pilots)
