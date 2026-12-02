@@ -126,6 +126,8 @@ Same structure as a single item in the `future` array, plus:
 
 Each `ScheduleHistory` row carries a `reason`. Alongside the manual reasons (weather, maintenance, pilot, etc.), `NOT_FLOWN` marks a booking that the system auto-cancelled because it was scheduled but never dispatched or logged past the company's not-flown grace window. Its `user_id` is the PIC (attribution), so it counts against the PIC in the cancellation analytics.
 
+`action` is one of `CREATED`, `ACCEPTED`, `REJECTED`, `CHANGE`, `NOTIFIED`, `PUBLISHED`, `CANCELED`, `DISPATCHED`, `LANDED` or `DELAYED`. `DELAYED` (since December 2026) marks a booking out of `DRAFT` whose start moved later with the same aircraft, PIC and SIC; see [Delay Schedule](#delay-schedule). The `status` map, here and in `GET /manager/schedules/history/{id}.json`, labels it: `"DELAYED": { "color": "#f59e0b", "class": "text-warning", "name": "Delayed" }`.
+
 ---
 
 ## Dispatch Schedule
@@ -280,6 +282,38 @@ Gives or corrects the reason and comment of a booking that is **already cancelle
 ```json
 { "result": true }
 ```
+
+---
+
+## Delay Schedule
+
+<mark style="color:green;">`POST`</mark> `/schedules/edit.json`
+
+There is no separate delay endpoint. A delay is an edit of the booking's `start` and `end`, the same call the Schedule Manager makes when a block is dragged. NEO's Schedule Review page sends it from **Delay flight**.
+
+#### Body Parameters (form-encoded)
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| data[Schedule][id] | string | Booking id |
+| data[Schedule][start] | integer | New start, unix seconds (UTC) |
+| data[Schedule][end] | integer | New end, unix seconds (UTC) |
+| data[Schedule][delay_reason] | string | Optional. `AIRCRAFT`, `MET`, `PIC`, `SIC`, `MAINT`, `ATC` or `OTHERS`, stored as the history row's `reason`. Any other value is ignored |
+| data[Schedule][delay_text] | string | Optional note, at most 500 characters, appended to the history row's `text` |
+| data[Schedule][send_notifications] | `1` | Optional. Emails the crew; only for a `SCHEDULED` booking |
+
+#### What is logged
+
+The history row is written after the save, comparing the stored booking with the saved one:
+
+* **`DELAYED`**: the booking was not `DRAFT` before or after the save, `start` moved later, and `aircraft_id`, `pic_id` and `sic_id` did not change. `text` reads `FLIGHT DELAYED by 45m from 2026-12-01 07:00-2026-12-01 08:30 to 2026-12-01 07:45-2026-12-01 09:15`, in the company timezone, followed by ` - <delay_text>` when a note was sent.
+* **`CHANGE`**: any other change of `start` or `end` (an earlier start, an end-only resize, or a move together with an aircraft or crew change), with `text` `DATE-TIME CHANGED from … to …`. `delay_reason` and `delay_text` are ignored.
+
+The booking keeps its status: a `DISPATCHED` booking stays `DISPATCHED` and linked to its flight when only the times change. Who may edit the booking and the overlap checks are the same as for any edit; see [Schedule management scope](#schedule-management-scope-scheduleseditjson-schedulesdeletejson).
+
+#### Response
+
+The usual `/schedules/edit.json` response: `result`, `edit` (the saved booking), `messages`, `timezone`, `event` (the booking before the save), `notify`, `melWarnings` and `groundedWarnings`.
 
 ---
 

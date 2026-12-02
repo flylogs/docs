@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Delay a flight in one step, and see delays in the history](delayed-flights.md)** · Schedule\
+A Delay flight action on the Schedule Review page moves a flight later by the minutes you choose, with a reason, and the change history now marks every delay as Delayed.\
+[Manual →](../schedules/schedule-review-page.md#delaying-a-flight)
+
 **[Company types named after your approval, and aeroclubs](company-types.md)** · Company\
 The company type now reads Non-commercial operator (NCC / NCO), Commercial air transport (AOC), Training organisation (ATO / DTO), Aeroclub / flying club or Specialised operations (SPO). Aeroclubs are new and work like training organisations.\
 [Manual →](../first-steps/company-sign-up.md#company-type)
