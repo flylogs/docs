@@ -25,7 +25,7 @@ Auto Pilot runs these steps in order:
 2. **Learn from the last three months of bookings.** From your real bookings (drafts and cancellations are ignored) it learns:
    * which aircraft each flight type is flown on;
    * the training **tracks** that follow from that;
-   * who instructs each flight type;
+   * who instructs each flight type (this one looks back 12 months, see [Instructors and supervisors](#instructors-and-supervisors));
    * how long a slot of each flight type usually lasts.
 
    Past weeks are only learned from. They are not copied into the new range.
@@ -34,7 +34,7 @@ Auto Pilot runs these steps in order:
    1. **Mission and flight type.** The lesson sets the flight type and who sits where: the instructor as PIC and the student as SIC, the student as PIC with the instructor beside them, or the student alone. The student's daily, weekly and per-type limits are checked here.
    2. **Aircraft.** An aircraft that flies that flight type, is airworthy, has no maintenance in the way and still has hours left. A maintenance already on the schedule resets the hours. Aircraft with fewer hours booked in this run are tried first, so the work is spread across the fleet.
    3. **Earliest free slot.** Inside the base's operating hours, on a 30-minute grid. The aircraft and the student must both be free, and the student must be available (see [Who counts as available](#who-counts-as-available)).
-   4. **Instructor or supervisor.** A dual lesson needs an instructor who has taught that flight type, is free, and is within their limits. Instructors who already fly that aircraft are preferred. A solo of a flight type set to **Supervisor** needs a supervisor (see [Supervision](#supervision)).
+   4. **Instructor or supervisor.** A dual lesson needs an instructor who teaches that flight type, is free, and is within their limits. Instructors who already fly that aircraft are preferred. A solo of a flight type set to **Supervisor** needs a supervisor (see [Supervision](#supervision)).
    5. **Book it as a draft.** The aircraft, crew and limits are marked as used, and Auto Pilot moves on to the next student.
 
    When nothing fits, Auto Pilot tries the next aircraft, the next slot, then the student's lesson on another track. If none of those works, the lesson waits for a later round or day. The build log ends with the reasons lessons were left unbooked, for example "no instructor free" or "student daily/weekly limit".
@@ -75,7 +75,7 @@ By default Auto Pilot books neither progress checks nor exams, because they need
 
 **Where each flight type is flown.** Auto Pilot learns from your last three months of bookings which aircraft each flight type is really flown on. For example, simulator sessions on the simulator, multi-engine lessons on the twins and instrument lessons on the IFR aircraft. It only places a lesson on those aircraft, or on another aircraft of the same model. This is in addition to any [aircraft restriction set on the flight type](../flights/flight-types.md#aircraft). Drafts and cancelled bookings are not learned from. The build log lists what was learned.
 
-**Crew.** A dual lesson is booked with an instructor in the instructor seat. Auto Pilot picks someone who has taught that flight type before, preferring an instructor who already flies that aircraft. If no instructor is free, the slot stays open.
+**Crew.** A dual lesson is booked with an instructor in the instructor seat. Auto Pilot picks someone who teaches that flight type, preferring an instructor who already flies that aircraft. Examiners and anyone you excluded are never picked (see [Instructors and supervisors](#instructors-and-supervisors)). If no instructor is free, the slot stays open.
 
 ## Criteria
 
@@ -108,6 +108,22 @@ Next to each flight type, the window shows how Auto Pilot reads it from the flig
 | **Max at once** | How many overlapping solo flights one supervisor may cover. |
 
 Limits also count the bookings already on the schedule in the same day and week, not only the ones Auto Pilot creates.
+
+### Instructors and supervisors
+
+The criteria window lists the people Auto Pilot may put in an instructor or supervisor seat. Flylogs learns them from your bookings of the last 12 months. Drafts, cancelled bookings and bookings still in the future are not counted, so Auto Pilot never learns from its own proposals.
+
+| Shown as | Who | What Auto Pilot does |
+| --- | --- | --- |
+| **Instructor** | Taught at least 3 lessons of a flight type in the last 12 months. | Books them as instructor for those flight types, preferring the aircraft they already fly, and as solo supervisor. |
+| **FI** | In the Flight Instructor user group, without 3 lessons of any one flight type yet. | Books them only for a flight type nobody has taught yet, and as solo supervisor. |
+| **Supervisor** | Supervised at least 3 solos, without teaching lessons. | Books them only as solo supervisor. |
+| **Examiner · not used** | Gave more exams than lessons: sat more often in the examiner seat of an exam flight type than in the instructor seat of a lesson. | Never books them. Book their exams by hand. |
+| **Never used** | You ticked **Never use** next to them. | Never books them as instructor or supervisor. |
+
+Each row shows the lessons taught, exams given and solos supervised in the last 12 months. Tick **Never use** next to a person and press **Save** to keep Auto Pilot from booking them as instructor or supervisor, whatever their bookings say. Untick it to let Auto Pilot use them again. People you exclude can still be booked by hand, and they can still be booked as students.
+
+<figure><img src="../.gitbook/assets/autopilot-crew.png" alt="The Instructors and supervisors section of the Auto Pilot criteria. Robert Kessler and Sergi Salvador are Instructors; Tyler Hughes is ticked and shown as Never used; Andrew Flyers, Brianna Coleman and Emily Rhodes are FI; Andre Jackson, with 1 lesson and 6 exams, is shown as Examiner, not used."><figcaption><p>Andre Jackson gave more exams than lessons, so Auto Pilot leaves him out. Tyler Hughes was excluded by hand.</p></figcaption></figure>
 
 ### Supervision
 

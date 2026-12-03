@@ -195,6 +195,8 @@ An area is a process you audit. Areas form a tree with **one level** of sub-area
 
 Access: managers, auditors and the accountable manager. Returns `{ "areas": [ … ] }`, top-level areas in display order, each with its `children`.
 
+Each area also carries `in_use`: `true` when an audit (its area list or an assessment), a finding, a checklist item or a question refers to the area. On a top-level area it is also `true` when one of its sub-areas is in use. Only an area with `in_use: false` can be [deleted](#delete-area).
+
 ### Create Area
 
 <mark style="color:green;">`POST`</mark> `/audit_areas/add.json`
@@ -250,6 +252,16 @@ Access: managers. Two forms:
 Names compare trimmed and case-insensitively against **every** live area of the company: a name the company already uses, at any level, is never created again. An existing top-level area receives the posted sub-areas; a posted top-level area whose name exists only as a sub-area is skipped together with its sub-areas. Malformed input is `400` with a `message`.
 
 Nothing is logged: seeding is creation. The areas are examples to rename or remove. Response: `{ "result": true, "created": 12 }` (`created` is `0` when everything already exists).
+
+### Delete Area
+
+<mark style="color:green;">`POST`</mark> `/audit_areas/delete/{id}.json`
+
+Access: managers. Deletes an area that nothing uses yet, **together with its sub-areas**. An area is in use when a live audit lists it or has an assessment of it, or when a live finding, checklist item or question refers to it. When the area or any of its sub-areas is in use, the call answers `400` with a `message` and nothing is deleted: make the area inactive instead (`active: 0` through [Edit Area](#edit-area)).
+
+Optional body: `{ "reason": "Replaced by our own areas." }`. Each deleted area gets a `deleted` entry (`old` `0`, `new` `1`) with the reason in its change history.
+
+Response: `{ "result": true, "deleted": [117, 118] }`, the ids of the deleted area and its sub-areas. `404` when the area does not exist in the company or is already deleted.
 
 ### Area Change History
 

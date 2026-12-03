@@ -938,7 +938,7 @@ Reads or replaces the company's [Auto Pilot](../schedules/auto-pilot.md) criteri
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| settings | string | Yes | JSON document `{"types": {"<flight_type_id>": rule}, "general": general}`. Replaces the stored document. |
+| settings | string | Yes | JSON document `{"types": {"<flight_type_id>": rule}, "general": general, "excludedCrew": [user_id]}`. Replaces the stored document. |
 
 Each `rule` may contain any of:
 
@@ -957,7 +957,9 @@ Each `rule` may contain any of:
 | instructorDay, instructorWeek | int 0–99 or null | Most lessons per instructor per day / ISO week. Defaults `4` / no limit. |
 | bookChecks, bookExams | bool | Auto Pilot may book progress checks / exams itself. Default `false`. |
 
-Rules for flight types of another company, unknown keys and out-of-range values are dropped. A body that is not a settings document answers `400`. Before the `schedule_autopilot` column exists, `GET` answers empty settings and `POST` answers `409`.
+`excludedCrew` (optional) lists the user ids Auto Pilot must never book as instructor or supervisor (see [Auto Pilot crew](#auto-pilot-crew)).
+
+Rules for flight types of another company, ids of users of another company, unknown keys and out-of-range values are dropped. A body that is not a settings document answers `400`. Before the `schedule_autopilot` column exists, `GET` answers empty settings and `POST` answers `409`.
 
 #### Response
 
@@ -966,6 +968,48 @@ Rules for flight types of another company, unknown keys and out-of-range values 
 ```
 
 `GET` answers `{ "settings": { "types": { … } } }`.
+
+---
+
+## Auto Pilot crew
+
+<mark style="color:blue;">`GET`</mark> `/manager/schedules/autopilot_crew.json`
+
+Who [Auto Pilot](../schedules/auto-pilot.md#instructors-and-supervisors) may put in an instructor or supervisor seat, learned from the company's bookings of the last 12 months. Only bookings with status `PENDING`, `SCHEDULED`, `DISPATCHED`, `DEPARTED`, `DELAYED` or `LANDED` that started before now count; drafts, cancellations and future bookings do not. Only users with `user_group_id <= 140` may call it (`403` otherwise). Every list covers the caller's company only, and only active pilots.
+
+A flight type's seats decide what a booking counts as. A seat that logs `exa` makes the booking an exam given by whoever sits there. Otherwise the seat that logs instruction given (`fi`, `cri`, `iri`, `fifi`, `sfi`, `tri`), or the seat beside one that logs `dual`, is the instructor's.
+
+#### Response
+
+| Field | Description |
+|-------|-------------|
+| crew.instructors | `flight_type_id → [user_id]`: who taught at least 3 lessons of that flight type. |
+| crew.aircraft | `user_id → [aircraft_id]`: the aircraft each of those instructors taught on. |
+| crew.fallback | Instructors plus the Flight Instructor group (170): who may teach a flight type nobody has taught yet. |
+| crew.supervisors | Who may supervise a solo: the fallback list plus anyone who supervised at least 3 solos. |
+| crew.examiners | Who gave more exams than lessons. Never in any other list. |
+| crew.excluded | The `excludedCrew` of the [Auto Pilot criteria](#auto-pilot-criteria). Never in any other list. |
+| crew.people | `user_id → {name, group, lessons, exams, supervised, role}`. `role` is `instructor`, `fi`, `examiner`, `excluded` or `other`. |
+| since, until | The window counted, Unix seconds. |
+
+```json
+{
+  "crew": {
+    "instructors": { "368": ["245", "261"], "524": ["245"] },
+    "aircraft": { "245": ["8", "47"], "261": ["8"] },
+    "fallback": ["245", "261", "700"],
+    "supervisors": ["245", "261", "700"],
+    "examiners": ["1033"],
+    "excluded": [],
+    "people": {
+      "245": { "name": "Ana Ruiz", "group": 105, "lessons": 270, "exams": 45, "supervised": 2, "role": "instructor" },
+      "1033": { "name": "Luis Prieto", "group": 170, "lessons": 2, "exams": 21, "supervised": 0, "role": "examiner" }
+    }
+  },
+  "since": 1733184000,
+  "until": 1764720000
+}
+```
 
 ---
 
