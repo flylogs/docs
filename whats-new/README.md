@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Audit text fields show all their text](audit-text-fields-fit.md)** · Safety\
+The auditor declaration and the other long text fields in audits open tall enough to show all their text, and grow as you type.\
+[Manual →](../sms/audits.md#auditor-independence-and-competence)
+
 **[Clearer audit programme and audit pages](clearer-audit-pages.md)** · Safety\
 The programme shows the year at a glance on a timeline, and each audit shows its progress from plan to issued report.\
 [Manual →](../sms/audits.md#the-programme-page)
