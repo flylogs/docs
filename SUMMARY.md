@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Audit text fields show all their text](whats-new/audit-text-fields-fit.md)
   * [Clearer audit programme and audit pages](whats-new/clearer-audit-pages.md)
   * [Delete hazards you have not used](whats-new/delete-hazards.md)
   * [Delete audit areas you have not used](whats-new/delete-audit-areas.md)

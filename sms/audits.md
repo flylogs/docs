@@ -230,7 +230,11 @@ Every audit, internal or authority, records:
 
 For an **authority audit** you can instead tick *Authority inspector: not applicable*. The option is not offered on an internal audit.
 
+When the audit has more than one auditor, write one paragraph per auditor in each field. Both fields open tall enough to show all their text and grow as you type, so an inspector reads the whole declaration without scrolling inside the box. The long text fields across the audit pages (scope, criteria, area and question texts, assessment notes, findings and decisions) behave the same way.
+
 ![An audit: progress, details and auditor declaration](../.gitbook/assets/audits-audit-view.png)
+
+![Auditor declaration with one paragraph per auditor](../.gitbook/assets/audits-auditor-declaration.png)
 
 ### Results and files
 
