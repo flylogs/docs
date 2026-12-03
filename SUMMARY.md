@@ -7,6 +7,7 @@
 * [Latest updates](whats-new/README.md)
   * [Clearer audit programme and audit pages](whats-new/clearer-audit-pages.md)
   * [Delete audit areas you have not used](whats-new/delete-audit-areas.md)
+  * [Prepaid packages whose rate was deleted](whats-new/package-deleted-rates.md)
   * [Auto Pilot leaves examiners out, and you can exclude anyone](whats-new/auto-pilot-instructors.md)
   * [The personal roster PDF lists the crew member's flights](whats-new/roster-pdf-flights.md)
   * [Clearer roster PDFs, with your logo](whats-new/roster-pdfs.md)
