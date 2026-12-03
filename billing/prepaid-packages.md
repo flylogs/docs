@@ -18,6 +18,16 @@ To view the details of any package, just click on the name, and a new window wil
 
 Every time that a [flight is automatically billed](billing-setup.md), Flylogs will first check if the pilot has a valid package for that type of flight and aircraft. If so, the bill will be first deducted from valid packages, and if no enought credit available, the outstanding balance will be removed from the pilot´s balance.
 
+### Package rates
+
+A package pays for a flight only when the aircraft flown uses one of the package's rates. Choose the rates under **Applied rate(s)** when you create the package. You can change them later: open the package from the pilot's **Billing** tab or from **Billing > Billing packages**, tick or untick rates and press **Save**. You can do this even after the package has paid for flights. Its total cannot be changed then, and the flights it has already paid for keep their own rate and amount.
+
+When you delete a rate, it is also removed from every aircraft. A package that only has deleted rates can therefore not pay for any flight, whatever its balance. The package window shows such a rate crossed out and marked **Deleted**, with a warning. Tick a current rate that is set on the aircraft the pilot flies and press **Save**. The next flights billed are then taken from the package. To charge a flight that was already billed to the package, edit its bill and bill it again with the package.
+
+<figure><img src="../.gitbook/assets/package-deleted-rate.png" alt="The Edit Package window with a deleted rate crossed out and a warning that no flight can be charged to the package"><figcaption><p>A package whose only rate was deleted</p></figcaption></figure>
+
+Managers with access to billing can change a package, on the plans that include billing.
+
 ### Manually billing using packages
 
 If your customer has a valid Prepaid Package available, the billing window will display a checkbox to use it. If you decide to bill using packages, Flylogs will hide and disable the hourly rate input as well as any othe extra expese input.

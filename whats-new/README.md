@@ -34,6 +34,10 @@ The programme shows the year at a glance on a timeline, and each audit shows its
 An audit area that no audit, finding, checklist item or question uses yet can be deleted with its sub-areas, so you can clear areas a template added.\
 [Manual →](../sms/audits.md#deleting-an-area)
 
+**[Prepaid packages whose rate was deleted](package-deleted-rates.md)** · Billing\
+The package window now shows a package's deleted rates and warns when no flight can be charged to it, and you can change the rates of a package that has already been used.\
+[Manual →](../billing/prepaid-packages.md#package-rates)
+
 **[Auto Pilot leaves examiners out, and you can exclude anyone](auto-pilot-instructors.md)** · Schedule\
 Auto Pilot now learns its instructors and solo supervisors from a whole year of real bookings, never books someone who mostly gives exams, and lets you tick anyone it must never use.\
 [Manual →](../schedules/auto-pilot.md#instructors-and-supervisors)
