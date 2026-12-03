@@ -92,7 +92,7 @@ For aircraft that track fuel, four fuel columns follow the meters, with the unit
 
 When you [create a new aircraft](create-your-aircraft.md), you enter its current flight time and landings — this becomes the first Setup log entry.
 
-If the aircraft's totals ever need correcting later (for example after a data entry mistake), staff/admin users can use the **Reset aircraft hours** button on the aircraft edit page. This creates a new log entry with the corrected totals; it does not alter or remove previous entries.
+If the aircraft's totals ever need correcting later (for example after a data entry mistake), staff/admin users can use the **Reset aircraft hours** button on the aircraft edit page. This creates a new log entry (a logbook reference) with the corrected totals at the date you choose, and recalculates every entry after that date from it. Earlier entries, earlier logbook references and the entries Flylogs adds when the aircraft's hour-counting method changes are kept; a logbook reference dated on or after the new one is replaced by it.
 
 ### Entering an old (backdated) flight
 

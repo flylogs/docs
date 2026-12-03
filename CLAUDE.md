@@ -10,7 +10,7 @@ This repo is one of four sibling repos, checked out side by side (`../flylogs`, 
 
 | Repo | What | Stack |
 |---|---|---|
-| `flylogs` | The API, `https://fmc.flylogs.com/v1/`. Backend for NEO, the native apps, `flk_` API keys and the website's forms | CakePHP 5.4, PHP 8.5, MariaDB |
+| `flylogs` | The API, `https://fmc.flylogs.com/v1/`. Backend for NEO, the native apps, `flk_` API keys and the website's forms | CakePHP 5.4, PHP 8.4 in production (8.5 locally), MariaDB + Galera |
 | `neo` | The product UI: web SPA, PWA and Capacitor iOS/Android apps. No backend of its own | React 19, Vite, Bun, Capacitor |
 | `front` | Marketing website, `www.flylogs.com` | React, Vite, Hono, Tailwind, Bun |
 | `docs` | Customer manual (FCOM), `docs.flylogs.com` | GitBook markdown, Astro Starlight |
@@ -20,7 +20,7 @@ How they depend on each other:
 - The API's URLs and JSON shapes are a contract with NEO, native apps already installed on phones, third-party `flk_` integrations and `front` (news, contact form, signup airport search). Change a response only in a backward-compatible way.
 - `flylogs/tests/fixtures/neo_endpoints.json` lists every endpoint NEO calls. Regenerate it with `bun tools/export-api-endpoints.ts` in `neo`. `NeoEndpointsExistGuardTest` in `flylogs` fails when one of them no longer resolves to an action.
 - NEO's in-app help reads the `docs` markdown raw from GitHub `master` (`DOCS_RAW_URL` in `neo/src/web/config/app.config.ts`). `front` shows the docs "What's new" RSS feed. Renaming or moving a docs page breaks both.
-- A feature ships in this order: SQL migration, `flylogs` deploy, ACL sync and grants, `neo` deploy, then the `docs` What's new entry and reference page.
+- A feature ships in this order: `flylogs` deploy (its `update.sh` applies the SQL migration, the ACOs and the grants before serving the new code), `neo` deploy, then the `docs` What's new entry and reference page.
 - Development databases are copies of real customer data. Never use them for screenshots, docs, marketing or demos. Use the Flylogs company (`5eb83b98-16a8-4e19-aa62-603bb22030ad`) or a demo company (`DEMO Company`, `FLYDEMO`, `flylogs_test`), and create the records you need there. Before saving a screenshot, check the company name, logo and people's names in it.
 
 Working rules, all four repos:

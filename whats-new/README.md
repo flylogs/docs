@@ -30,6 +30,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 The programme shows the year at a glance on a timeline, and each audit shows its progress from plan to issued report.\
 [Manual →](../sms/audits.md#the-programme-page)
 
+**[Delete hazards you have not used](delete-hazards.md)** · Safety\
+A hazard with no linked report, audit finding, safety action, review or risk acceptance can now be deleted from the hazard log.\
+[Manual →](../sms/hazard-log.md#deleting-a-hazard)
+
 **[Delete audit areas you have not used](delete-audit-areas.md)** · Safety\
 An audit area that no audit, finding, checklist item or question uses yet can be deleted with its sub-areas, so you can clear areas a template added.\
 [Manual →](../sms/audits.md#deleting-an-area)
@@ -54,6 +58,10 @@ The base and personal roster PDFs now carry your company logo and a document con
 A draft booking the schedulers have not published yet now holds the aircraft: Book a Flight no longer offers that time, and only a canceled booking frees it.\
 [Manual →](../schedules/self-scheduling.md#flight-self-booking-for-pilots)
 
+**[Auto Pilot plans new students, respects classes and plans faster](auto-pilot-new-students-classes.md)** · Schedule\
+Newly enrolled students get their first lesson, nobody is booked during a class they attend or teach, weekly limits count any 7 days in a row, and long ranges plan much faster.\
+[Manual →](../schedules/auto-pilot.md)
+
 **[The API reference covers every endpoint your integrations can call](api-reference-update.md)** · API\
 Every API page was checked against the current API: new endpoints, who can call each one, real response shapes, and every page in the menu.\
 [Manual →](../API/README.md)
@@ -61,6 +69,10 @@ Every API page was checked against the current API: new endpoints, who can call 
 **[Delay a flight in one step, and see delays in the history](delayed-flights.md)** · Schedule\
 A Delay flight action on the Schedule Review page moves a flight later by the minutes you choose, with a reason, and the change history now marks every delay as Delayed.\
 [Manual →](../schedules/schedule-review-page.md#delaying-a-flight)
+
+**[A one-day timeline board, with callsigns on every booking](schedule-timeline-and-callsigns.md)** · Schedule\
+A Timeline button shows a single day as a horizontal board for any fleet, and every booking shows its callsign in front of the flight type.\
+[Manual →](../schedules/schedule-edit-page.md)
 
 **[Company types named after your approval, and aeroclubs](company-types.md)** · Company\
 The company type now reads Non-commercial operator (NCC / NCO), Commercial air transport (AOC), Training organisation (ATO / DTO), Aeroclub / flying club or Specialised operations (SPO). Aeroclubs are new and work like training organisations.\

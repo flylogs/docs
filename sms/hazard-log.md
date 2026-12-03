@@ -20,7 +20,7 @@ The page has two tabs: **Hazards** (opens first) and **Review register**, the li
 
 | Who | Hazard log |
 | --- | --- |
-| Compliance & Safety Manager and above (user group 110 or lower) | Create, edit, review, close, link, unlink, accept risk |
+| Compliance & Safety Manager and above (user group 110 or lower) | Create, edit, review, close, delete an unused hazard, link, unlink, accept risk |
 | **Auditor** (user group 250) | **Read-only** |
 | Assigned reviewer **or author** of a report, any group | On **that report only**: create a hazard from it, or link it to an existing hazard. They find existing hazards by searching, which returns only the ID and title. **Unlinking** a report from a hazard is reserved to safety managers. |
 | Everyone else | No access |
@@ -76,6 +76,16 @@ Managers use **Record review** to update the risk and status as they stand today
 ![Recording a hazard review](../.gitbook/assets/hazard-log-review.png)
 
 A hazard whose next review date has passed counts as an *untracked risk* on the [Safety Assurance dashboard](safety-assurance.md).
+
+### Deleting a hazard
+
+A safety manager can delete a hazard that nothing uses yet, for example one entered twice or by mistake. Open the hazard, press **Edit**, then **Delete**, and confirm.
+
+**Delete** only appears while the hazard has no linked report, no linked audit finding, no safety action, no recorded review and no risk acceptance. Once it has any of these, it is part of your safety records and cannot be deleted: the edit window says so under **Status**. Set its status to **Closed** to retire it instead. To delete a hazard linked by mistake, unlink its reports and findings first.
+
+Pending suggestions to link reports to a deleted hazard (see [Hazards suggested automatically](#hazards-suggested-automatically)) are dismissed with it.
+
+![Deleting an unused hazard](../.gitbook/assets/hazard-delete.png)
 
 ### Risk acceptance
 
