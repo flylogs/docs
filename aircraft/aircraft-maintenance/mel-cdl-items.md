@@ -29,6 +29,15 @@ discovered doesn't count towards the interval.
 | **C** | 10 calendar days | |
 | **D** | 120 calendar days | |
 
+How the counted intervals are measured:
+
+* **Flights** — flights logged on the aircraft after the item was raised.
+* **Flight days** — calendar days (company local time) on which the aircraft logged at least one
+  flight, counted from the start of the interval. Several flights on the same day count as one
+  flight day.
+* **Cycles** — the aircraft's landings since the item was raised, read from its logbook (each
+  landing is one cycle).
+
 A **CDL item** does not require a category at all — when raised with no category it never
 expires on its own (it simply documents a missing/deviated configuration item).
 

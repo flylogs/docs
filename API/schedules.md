@@ -1035,6 +1035,56 @@ A mission is classified once, by Flylogs AI from its name, course and flight typ
 
 ---
 
+## Auto Pilot availability snapshot
+
+<mark style="color:green;">`POST`</mark> `/manager/schedules/autopilot_snapshot.json`
+
+Everything Auto Pilot needs to decide crew availability over a whole planning range, in one request. It returns the facts [Available Pilots](#available-pilots) reads, so a client can apply the same rules to any time window inside the range without one request per window. Only users with `user_group_id <= 140` may call it (`403` otherwise). Every list covers the caller's company only.
+
+#### Body Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| start | int | Yes | Range start, Unix seconds. |
+| end | int | Yes | Range end, Unix seconds. At most 70 days after `start`, else `400`. |
+
+#### Response
+
+| Field | Description |
+|-------|-------------|
+| pilots | Active pilots of the company, `user_id → name`. |
+| availability | `[user_id, type, start, end]` availability rows (`ALWAYS`, `AVAILABLE`, `MAYBE`, `UNAVAILABLE`) that overlap the range. |
+| base | `[pilot_id, type, start, end]` base-schedule rows (`DUTY`, `STANDBY`, `OFF`, `REST`) that overlap the range. |
+| crew | `[start, end, pic_id, sic_id, supervisor_id]` bookings that make their crew busy: status `DRAFT`, `PENDING`, `SCHEDULED`, `DISPATCHED`, `DEPARTED` or `DELAYED`, not rejected by the crew. |
+| classes | `[start, end, teacher_id, [student ids]]` class sittings that are not cancelled. The students are the session roster (group invitations expanded), without students who are excused or announced their absence. A sitting with no length of its own lasts as long as its lesson or exam, else 2 hours, and never less than 1 hour. |
+| invalid | `user_id → [[from, to], …]`: when the pilot's certificates are not valid. Only filled when the company requires pilot documents. |
+| typeRating | `aircraft_id → aircraft_model_id` for aircraft that require a type rating. |
+| unrated | `aircraft_model_id → user_id → [[from, to], …]`: when the pilot holds no valid type rating for that model. |
+| enrolments | `user_id → Unix time` of the pilot's oldest `ACTIVE` course enrolment. |
+| requireAvailability | Company setting `schedule_require_availability`. |
+| requireDocs | Company setting `require_pic_docs`. |
+
+Intervals are half-open (`from` included, `to` excluded) and clipped to the range. A pilot is invalid or unrated for a flight when the flight's start falls inside one of their intervals, which is how [Available Pilots](#available-pilots) judges it.
+
+```json
+{
+  "start": 1796601600, "end": 1797811200,
+  "pilots": { "4857": "Ana Ruiz" },
+  "availability": [["4857", "UNAVAILABLE", 1796640000, 1796670000]],
+  "base": [],
+  "crew": [[1796630400, 1796637600, "4857", "5139", ""]],
+  "classes": [[1796662800, 1796670000, "855", ["4857"]]],
+  "invalid": { "9721": [[1797200000, 1797811200]] },
+  "typeRating": { "312": "77" },
+  "unrated": { "77": { "4857": [[1796601600, 1797811200]] } },
+  "enrolments": { "4857": 1704905640 },
+  "requireAvailability": false,
+  "requireDocs": true
+}
+```
+
+---
+
 ## Flight Instructor Availabilities
 
 <mark style="color:blue;">`GET`</mark> `/schedules/fi_availabilities.json?start={unix}&end={unix}`

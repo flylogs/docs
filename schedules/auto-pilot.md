@@ -21,7 +21,7 @@ Open it from the **Schedule Manager** → **Actions** → **Auto Pilot**. It is 
 
 Auto Pilot runs these steps in order:
 
-1. **Read the criteria and the operation.** It reads your flight types and the Auto Pilot [criteria](#criteria). For each aircraft it reads the maintenance jobs, the documents and the hours left before maintenance. It also reads the operating hours of each base and the bookings already in the range. Existing bookings are never moved.
+1. **Read the criteria and the operation.** It reads your flight types and the Auto Pilot [criteria](#criteria). For each aircraft it reads the maintenance jobs, the documents and the hours left before maintenance. It also reads the operating hours of each base, the bookings already in the range, and everyone's availability, classes and certificates for the whole range. Existing bookings are never moved. If the crew availability cannot be read, Auto Pilot stops and plans nothing.
 2. **Learn from the last three months of bookings.** From your real bookings (drafts and cancellations are ignored) it learns:
    * which aircraft each flight type is flown on;
    * the training **tracks** that follow from that;
@@ -29,11 +29,11 @@ Auto Pilot runs these steps in order:
    * how long a slot of each flight type usually lasts.
 
    Past weeks are only learned from. They are not copied into the new range.
-3. **List every student's due lessons.** The students are everyone who had a lesson booking in the last 13 weeks. For each student, Auto Pilot takes the next mission of every track they are in. Missions are skipped when they are already passed or already booked, when they are ground sessions, or when their flight type is not booked by the criteria. A student's track stops at a progress check or an exam (see [Checks and exams](#checks-and-exams)).
+3. **List every student's due lessons.** The students are everyone who had a lesson booking in the last 13 weeks, and everyone enrolled on a course in the last 13 weeks who has no booking yet. For each student, Auto Pilot takes the next mission of every track they are in. Missions are skipped when they are already passed or already booked, when they are ground sessions, or when their flight type is not booked by the criteria. A student's track stops at a progress check or an exam (see [Checks and exams](#checks-and-exams)).
 4. **Book the lessons, day by day.** For each day of the range, Auto Pilot works in rounds. In every round, each student gets at most one lesson. Students who have been booked least in this run come first, then those who flew longest ago. For each lesson the student is due, it tries:
    1. **Mission and flight type.** The lesson sets the flight type and who sits where: the instructor as PIC and the student as SIC, the student as PIC with the instructor beside them, or the student alone. The student's daily, weekly and per-type limits are checked here.
    2. **Aircraft.** An aircraft that flies that flight type, is airworthy, has no maintenance in the way and still has hours left. A maintenance already on the schedule resets the hours. Aircraft with fewer hours booked in this run are tried first, so the work is spread across the fleet.
-   3. **Earliest free slot.** Inside the base's operating hours, on a 30-minute grid. The aircraft and the student must both be free, and the student must be available (see [Who counts as available](#who-counts-as-available)).
+   3. **Earliest free slot.** Inside the base's operating hours, on a 30-minute grid, never a slot that has already started. The aircraft and the student must both be free, and the student must be available (see [Who counts as available](#who-counts-as-available)).
    4. **Instructor or supervisor.** A dual lesson needs an instructor who teaches that flight type, is free, and is within their limits. Instructors who already fly that aircraft are preferred. A solo of a flight type set to **Supervisor** needs a supervisor (see [Supervision](#supervision)).
    5. **Book it as a draft.** The aircraft, crew and limits are marked as used, and Auto Pilot moves on to the next student.
 
@@ -46,7 +46,7 @@ An operation where no student owes a lesson, such as a non-training operator, ke
 
 Auto Pilot follows the **Require confirmed availability** setting in [Company Settings → Schedule](../company-management/company-settings/schedule.md):
 
-* **Off (the default).** A student or instructor is available unless they are marked **Unavailable** or **Maybe** for the slot, are already booked, are on an OFF or REST day in the base roster, or are teaching a class. They do not need to enter an availability for the slot.
+* **Off (the default).** A student or instructor is available unless they are marked **Unavailable** or **Maybe** for the slot, are already booked, are on an OFF or REST day in the base roster, or are in a class: teaching it, or invited to it as a student. A student who told the school they will miss the class, or whose absence is excused, counts as free. They do not need to enter an availability for the slot.
 * **On.** Only people who entered **Available** or **Always** for the whole slot, or who are on DUTY or STANDBY in the base roster, are booked.
 
 In both cases nobody is booked with expired licences, medicals or ratings, or without a valid type rating for an aircraft that requires one.
@@ -58,7 +58,8 @@ In both cases nobody is booked with expired licences, medicals or ratings, or wi
 * A track the student has not started yet only opens once everything listed before it in the course is done. A new student is not given the multi-engine phase on day one.
 * A **solo** lesson is never booked while a dual lesson before it is still owed (for example the pre-solo check), even if that dual lesson is already booked.
 * Lessons the student has moved past are not booked again. These are lessons listed earlier in the same track that were never logged, for example an opening ground session.
-* A student who has not had a lesson booking for 13 weeks is not planned. Book their next lesson by hand once and Auto Pilot picks them up from then on.
+* A newly enrolled student is planned from their first lesson, even before any booking.
+* A student enrolled more than 13 weeks ago who has not had a lesson booking for 13 weeks is not planned. Book their next lesson by hand once and Auto Pilot picks them up from then on.
 
 ### Checks and exams
 
@@ -86,9 +87,9 @@ Press **Criteria** in the Auto Pilot window.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | **Lessons per student / day** | 1 | The most lessons one student gets in a day. |
-| **Lessons per student / week** | 3 | The most lessons one student gets from Monday to Sunday, or from the **Start of week** your company uses. |
+| **Lessons per student / week** | 3 | The most lessons one student gets in any 7 days in a row. A student who flew Friday, Saturday and Sunday gets nothing on Monday, even though a new week started. |
 | **Lessons per instructor / day** | 4 | The most lessons one instructor teaches in a day. |
-| **Lessons per instructor / week** | no limit | The same per week. |
+| **Lessons per instructor / week** | no limit | The same in any 7 days in a row. |
 | **Book progress checks**, **Book exams** | off | Let Auto Pilot book them itself (see [Checks and exams](#checks-and-exams)). |
 
 The defaults come from a real school's schedule. 95% of its student days had one lesson, and 98% of its student weeks had three or fewer.
@@ -102,12 +103,12 @@ Next to each flight type, the window shows how Auto Pilot reads it from the flig
 | Setting | What it does |
 | --- | --- |
 | **Book** | Whether Auto Pilot may book this flight type at all. Exams (a flight type with an examiner seat) and ground sessions (no seat logs flight time) are off by default. |
-| **PIC / day**, **PIC / week** | How many flights of this type one person may be PIC of per day and per week (Monday to Sunday). Empty = no limit. For example, set DM to 3 per day for the PIC (the instructor). |
+| **PIC / day**, **PIC / week** | How many flights of this type one person may be PIC of per day and in any 7 days in a row. Empty = no limit. For example, set DM to 3 per day for the PIC (the instructor). |
 | **SIC / day**, **SIC / week** | The same for the SIC seat. |
 | **Supervisor** | Only for solo flight types. Solo flights of this type are booked with an instructor in the **supervisor** seat. |
 | **Max at once** | How many overlapping solo flights one supervisor may cover. |
 
-Limits also count the bookings already on the schedule in the same day and week, not only the ones Auto Pilot creates.
+Limits also count the bookings already on the schedule on the same day and in the 7 days around it, not only the ones Auto Pilot creates.
 
 ### Instructors and supervisors
 
@@ -127,7 +128,7 @@ Each row shows the lessons taught, exams given and solos supervised in the last 
 
 ### Supervision
 
-One instructor may supervise several solo flights that overlap, up to **Max at once**. While supervising, they are not booked to fly a lesson at the same time. When you set a supervisor by hand on an existing solo booking, Auto Pilot sees it and can add more overlapping solos for that instructor, up to the limit. If no instructor is free to supervise, the solo is not booked.
+One instructor may supervise several solo flights that overlap, up to **Max at once**. While supervising, they are not booked to fly a lesson at the same time, and an instructor who is in a class is not given a solo to supervise. When you set a supervisor by hand on an existing solo booking, Auto Pilot sees it and can add more overlapping solos for that instructor, up to the limit. If no instructor is free to supervise, the solo is not booked.
 
 The criteria are saved for the whole company, so every manager running Auto Pilot uses the same ones. **Reset to defaults** turns every setting back to its default. Every flight type is booked unless it is an exam or ground session, with no limits and no supervisor. The run-wide limits go back to the defaults in the table above.
 
@@ -135,10 +136,10 @@ The criteria are saved for the whole company, so every manager running Auto Pilo
 
 Auto Pilot never books an aircraft that is grounded, inside a maintenance window, or whose airworthiness, insurance, registration, radio licence, weight and balance or avionics document has expired.
 
-**Hours left before maintenance.** Auto Pilot keeps each aircraft within the flight hours left before its next maintenance. If that maintenance is already on the schedule, Auto Pilot assumes the hours start again from the job's finish and that a new CRS is signed at it. It keeps booking the aircraft after the maintenance, instead of dropping it for the rest of the range once the hours run out. The hours available after the job are the hours set on that job, or otherwise the same interval as the last completed one.
+**Hours left before maintenance.** Auto Pilot keeps each aircraft within the flight hours left before its next maintenance. Bookings already on the schedule that are still to fly, drafts included, count against those hours too. If that maintenance is already on the schedule, Auto Pilot assumes the hours start again from the job's finish and that a new CRS is signed at it. It keeps booking the aircraft after the maintenance, instead of dropping it for the rest of the range once the hours run out. The hours available after the job are the hours set on that job, or otherwise the same interval as the last completed one.
 
 **Skip aircraft maintenance status checks** only relaxes the hours check. It never makes a grounded aircraft bookable.
 
 ## Reviewing the result
 
-The preview lists every planned flight with its flight type, crew and supervisor. **Download PDF** exports it. The build log above the preview says how many students owed lessons, how many got at least one, and why the rest were left unbooked. Press **Create** to save the drafts, then review and publish them from the Schedule Manager.
+The preview lists every planned flight with its flight type, crew and supervisor. **Download PDF** exports it. The build log above the preview says how many students owed lessons, how many got at least one, and why the rest were left unbooked. Press **Create** to save the drafts, then review and publish them from the Schedule Manager. **Stop**, or closing the window, halts the creation: the drafts already saved stay, and the summary shows how many were not sent.

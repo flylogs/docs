@@ -247,10 +247,11 @@ report with no detail row.
 | MelItemLimitation[][value] | string | no | Free value for the code, e.g. an altitude or a passenger count (max 60 chars) |
 | MelItemLimitation[][note] | string | no | Free-text note (max 255 chars) |
 
-The rectification window (`starts`/`expires`) and, for flight-counted intervals, the
-`baseline_flights` snapshot are computed server-side at creation and cannot be posted
-directly. `baseline_cycles` is a known gap: `CYCLES` is a selectable `interval_type`, but
-nothing server-side currently populates a cycles baseline for it.
+The rectification window (`starts`/`expires`) and the counter baselines are computed
+server-side at creation and cannot be posted directly: `baseline_flights` (the aircraft's
+flight count) for `FLIGHTS`/`NEXT_FLIGHT`, and `baseline_cycles` (the aircraft's cumulative
+landings in its logbook) for `CYCLES`. A `FLIGHT_DAYS` item counts the calendar days (company
+timezone) with at least one logged flight from its `starts`.
 
 #### Response
 

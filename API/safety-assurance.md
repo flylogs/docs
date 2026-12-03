@@ -275,7 +275,7 @@ Access: managers and auditors.
 
 ```json
 {
-  "hazard": { "…": "hazard object plus owner_name, description, risk_accepted_by, risk_accepted_by_name, risk_acceptance_note" },
+  "hazard": { "…": "hazard object plus owner_name, description, risk_accepted_by, risk_accepted_by_name, risk_acceptance_note, in_use" },
   "reports": [ { "id": "5d7c…", "idn": "2026/00042", "name": "Bird strike on approach", "status": "closed" } ],
   "actions": [ { "id": "…", "title": "…", "status": "open", "due_date": "2026-12-01" } ],
   "reviews": [
@@ -290,7 +290,7 @@ Access: managers and auditors.
 }
 ```
 
-`reports` lists the linked reports that are submitted and not deleted, newest first. `findings` lists the [audit findings](audits.md#finding-links) linked to the hazard (`id`, `number`, `title`, `status`; empty when there are none). `reviews` is the append-only history, newest first. `actions` holds the raw action rows; use [Safety Actions](#safety-actions) for the full shape. `owner_name` and `risk_accepted_by_name` are looked up inside the company (`null` when the user is no longer in it).
+`reports` lists the linked reports that are submitted and not deleted, newest first. `findings` lists the [audit findings](audits.md#finding-links) linked to the hazard (`id`, `number`, `title`, `status`; empty when there are none). `reviews` is the append-only history, newest first. `actions` holds the raw action rows; use [Safety Actions](#safety-actions) for the full shape. `owner_name` and `risk_accepted_by_name` are looked up inside the company (`null` when the user is no longer in it). `in_use` is `true` when the hazard has a linked report, a linked audit finding, a safety action, a review or a risk acceptance, so it cannot be [deleted](#delete-hazard).
 
 ### Create Hazard
 
@@ -350,6 +350,14 @@ Appends a review to the history. Access: managers only.
 | `note` | Optional, up to 20,000 bytes. |
 
 The hazard's current values are updated, a snapshot is stored, and `next_review_date` becomes the review date plus `review_interval_months`. A changed risk clears a recorded risk acceptance. Response: `{ "result": true, "hazard": { … } }`.
+
+### Delete Hazard
+
+<mark style="color:green;">`POST`</mark> `/safety_hazards/delete/{id}.json`
+
+Access: managers only. Deletes a hazard that nothing uses yet: no linked report (submitted, not deleted), no linked audit finding, no safety action, no review and no risk acceptance (`in_use` `false` in [View Hazard](#view-hazard)). Otherwise `400` `This hazard has linked reports, audit findings, safety actions, reviews or an accepted risk, so it cannot be deleted. Close it instead.` Pending AI suggestions to link reports to the hazard are dismissed with it.
+
+Response: `{ "result": true }`. `404` when the hazard does not exist in the company or is already deleted.
 
 ---
 
