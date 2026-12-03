@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [The personal roster PDF lists the crew member's flights](whats-new/roster-pdf-flights.md)
   * [Clearer roster PDFs, with your logo](whats-new/roster-pdfs.md)
   * [Self-booking no longer offers slots held by a draft](whats-new/self-booking-respects-drafts.md)
   * [The API reference covers every endpoint your integrations can call](whats-new/api-reference-update.md)

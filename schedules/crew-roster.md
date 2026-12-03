@@ -39,15 +39,22 @@ The base roster is a crew × day table, one week per block (a month prints as se
 The PDF icon next to a crew member's name saves their personal roster for the period shown:
 
 * One line per day of the period, with the duty code, activity, base, start, end and duration. A day with nothing rostered stays empty, and a day covered by a longer assignment (several days off, for example) is marked as continued.
-* **Period totals:** duty days, duty time, standby days, days off and rest days.
+* **Their flights:** every flight booked for the crew member in the period, as PIC or SIC, is listed on the day it departs, marked **FLT**, in time order with that day's duty. Each flight line shows the seat (PIC or SIC), the aircraft, the route, the flight type, and the booked start, end and duration. Draft and cancelled bookings, and bookings where the crew member's own seat was cancelled, are left out.
+* **Period totals:** duty days, duty time, standby days, days off and rest days, plus the number of **flights** and their booked **flight time**. Flights are never added to the duty time.
 * A **crew member acknowledgement** box to sign and date.
 
-<figure><img src="../.gitbook/assets/crewRosterPersonalPdf.png" alt=""><figcaption><p>Personal roster PDF</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/crewRosterPersonalPdfFlights.png" alt=""><figcaption><p>Personal roster PDF with the crew member's flights</p></figcaption></figure>
 
-**Notify Crews** sends the same personal roster to each selected crew member by e-mail, as a PDF attachment.
+**Notify Crews** sends the same personal roster, flights included, to each selected crew member by e-mail, as a PDF attachment.
+
+Flight lines appear when the roster is downloaded by a Company Administrator, a management role, Crew Scheduling, a Flight Dispatcher or a Chief Pilot. A personal roster downloaded by a Flight Instructor shows the duty only.
+
+{% hint style="info" %}
+The flights come from the schedule as it stands when you download or send the roster. If you change a booking afterwards, download or send the roster again.
+{% endhint %}
 
 ### What every roster PDF shows
 
 * Your **company logo**, the document title, and a document control block: the period, when it was issued, the time zone of the times, and the page number.
-* The legend of duty codes: **DTY** duty, **SBY** standby, **OFF** day off, **RST** rest.
+* The legend of duty codes: **DTY** duty, **SBY** standby, **OFF** day off, **RST** rest. The personal roster adds **FLT** for flights.
 * A footer reminding readers that a printed copy is uncontrolled: the roster published in Flylogs is the current one.
