@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[The personal roster PDF lists the crew member's flights](roster-pdf-flights.md)** · Schedule\
+A crew member's personal roster now shows the flights they are booked on as PIC or SIC, on the day each departs, next to their duty, with the number of flights and the flight time in the totals.\
+[Manual →](../schedules/crew-roster.md#personal-roster-pdf)
+
 **[Clearer roster PDFs, with your logo](roster-pdfs.md)** · Schedule\
 The base and personal roster PDFs now carry your company logo and a document control block, show every duty with its times, and the base roster saves all bases in one file.\
 [Manual →](../schedules/crew-roster.md)
