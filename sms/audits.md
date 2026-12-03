@@ -100,7 +100,15 @@ Pick a template to see its areas before adding them. Each area comes with:
 * a **safety criticality**, and the **suggested frequency** for it (high every 3 months, medium every 6, low every 12), so no reason is needed;
 * example **applicable requirements**. They are **EASA references**, given as examples: replace them with your own regulations and manuals.
 
-Area names are added in the language you use Flylogs in. A template **never adds a name you already have**, at any level, so you can add a second template later, or the same one again, without duplicates: areas already in your list show as *Already in your list* and are skipped. Sub-areas of a template area you already have are added under your existing area. Templates are examples, not requirements: rename, re-rate or retire whatever does not apply to your approval. Like any new area, nothing is written to the change history when a template adds it.
+Area names are added in the language you use Flylogs in. A template **never adds a name you already have**, at any level, so you can add a second template later, or the same one again, without duplicates: areas already in your list show as *Already in your list* and are skipped. Sub-areas of a template area you already have are added under your existing area. Templates are examples, not requirements: rename, re-rate, retire or [delete](#deleting-an-area) whatever does not apply to your approval. Like any new area, nothing is written to the change history when a template adds it.
+
+### Deleting an area
+
+A manager can delete an area that nothing uses yet, for example areas added from a template you do not want. Open the area with its edit button and press **Delete**, then confirm. Deleting an area also deletes its sub-areas, and it cannot be undone.
+
+**Delete** only appears while the area is unused: no audit, assessment, finding, checklist item or question refers to it or to any of its sub-areas. Once an area has been used, it is part of your audit records and can no longer be deleted. Untick **Active** instead: a retired area stays in the history but is never reported as overdue.
+
+![Deleting an unused audit area](../.gitbook/assets/audit-area-delete.png)
 
 ### Risk-based frequency
 

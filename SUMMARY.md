@@ -5,6 +5,8 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Delete audit areas you have not used](whats-new/delete-audit-areas.md)
+  * [Auto Pilot leaves examiners out, and you can exclude anyone](whats-new/auto-pilot-instructors.md)
   * [The personal roster PDF lists the crew member's flights](whats-new/roster-pdf-flights.md)
   * [Clearer roster PDFs, with your logo](whats-new/roster-pdfs.md)
   * [Self-booking no longer offers slots held by a draft](whats-new/self-booking-respects-drafts.md)

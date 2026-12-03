@@ -26,6 +26,14 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Delete audit areas you have not used](delete-audit-areas.md)** · Safety\
+An audit area that no audit, finding, checklist item or question uses yet can be deleted with its sub-areas, so you can clear areas a template added.\
+[Manual →](../sms/audits.md#deleting-an-area)
+
+**[Auto Pilot leaves examiners out, and you can exclude anyone](auto-pilot-instructors.md)** · Schedule\
+Auto Pilot now learns its instructors and solo supervisors from a whole year of real bookings, never books someone who mostly gives exams, and lets you tick anyone it must never use.\
+[Manual →](../schedules/auto-pilot.md#instructors-and-supervisors)
+
 **[The personal roster PDF lists the crew member's flights](roster-pdf-flights.md)** · Schedule\
 A crew member's personal roster now shows the flights they are booked on as PIC or SIC, on the day each departs, next to their duty, with the number of flights and the flight time in the totals.\
 [Manual →](../schedules/crew-roster.md#personal-roster-pdf)
