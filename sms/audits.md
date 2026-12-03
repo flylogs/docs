@@ -147,10 +147,11 @@ The next due date of an area is the date of its **last completed internal audit*
 
 **Safety > Audits > Programme** opens the programme of one year (year selector at the top).
 
-![Audit programme: audits of the year and area coverage](../.gitbook/assets/audits-programme.png)
+![Audit programme: the year at a glance and the audits of the year](../.gitbook/assets/audits-programme.png)
 
-* **Audits of the year**: internal audits, inspections and authority audits by planned date, with kind, areas, lead auditor, status and the number of findings. An audit that was postponed out of the year stays listed with its original and new dates, so the postponement stays visible.
-* **Area coverage**: for each area its criticality, chosen frequency, suggested frequency, last conclusion, open findings and next due date, with overdue areas flagged. The last conclusion comes from the latest completed internal audit that assessed the area. If that audit has several assessments for the area, the worst conclusion is shown.
+* **The year at a glance**: a timeline from January to December with one marker per audit at its planned date, coloured by status (green completed, blue planned, amber postponed, grey cancelled), and a line for today. Above it, the number of audits in each status. A planned audit whose date has passed gets a red ring. Click a marker to open the audit.
+* **Audits of the year**: internal audits, inspections and authority audits by planned date, with kind, areas, lead auditor, status and the findings by classification. A planned date that has passed while the audit is still planned shows in red. An audit that was postponed shows its new date with the date it was originally planned, so the postponement stays visible, also when it was postponed out of the year. Cancelled audits are dimmed.
+* **Area coverage**: for each area its criticality, chosen frequency, suggested frequency, last conclusion, open findings and next due date, with overdue areas flagged. A non-compliance shows in red, and a conclusion of *not effective* or *improvement opportunity* in amber. The last conclusion comes from the latest completed internal audit that assessed the area. If that audit has several assessments for the area, the worst conclusion is shown.
 * **Procedures and notes**: the audit procedure, the reporting procedure and the follow-up and corrective action procedure, picked from your [document library](../documents/document-library.md) in Audit settings, plus free programme notes.
 * **Issue programme PDF**: see [Issued documents](#issued-documents-and-versions).
 
@@ -214,6 +215,8 @@ An audit or inspection can carry the questions of your own [checklists](audit-ch
 
 An audit moves **Planned > In progress > Completed**.
 
+At the top of the audit page, a progress bar shows where the audit stands: **Planned**, **In progress**, **Completed**, **Approved** and **Report issued**, each step done with its date. The ringed step is where the audit is now or what it waits for, for example the approval once the audit is completed. Below it are the lead auditor and team, the areas and the number of findings. The report approval and the history of the audit are at the side on a wide screen, and below the audit on a smaller one.
+
 * **Postpone** moves the planned date. A new date and a **reason** are required. The first planned date is kept as *Originally planned*, and the audit shows as *Postponed* until it starts.
 * **Cancel** needs a reason and can be done until the audit is completed.
 * A cancelled audit cannot be changed.
@@ -227,7 +230,7 @@ Every audit, internal or authority, records:
 
 For an **authority audit** you can instead tick *Authority inspector: not applicable*. The option is not offered on an internal audit.
 
-![Auditor declaration on an audit](../.gitbook/assets/audits-audit-view.png)
+![An audit: progress, details and auditor declaration](../.gitbook/assets/audits-audit-view.png)
 
 ### Results and files
 
@@ -311,7 +314,7 @@ The flow is the same everywhere:
 
 An issued version is **immutable**: it is never changed or deleted, not even its PDF, and it reproduces exactly what was issued even if the audit, the finding or the area is edited afterwards. To change the content, issue a new version. The PDF carries the company logo, the company date format and time zone, and a footer with the document kind, version, who issued it and when.
 
-![Approval and issued versions of an audit](../.gitbook/assets/audits-audit-versions.png)
+![Issued versions of an audit report](../.gitbook/assets/audits-audit-versions.png)
 
 Flylogs does not send documents to the authority: download the issued PDF and send it yourself.
 
