@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Diagrams in the in-app help](help-diagrams-in-app.md)** · Help\
+Help articles opened inside Flylogs now draw their flow charts instead of showing the text they are drawn from.\
+[Manual →](../sms/audits.md)
+
 **[Audit text fields show all their text](audit-text-fields-fit.md)** · Safety\
 The auditor declaration and the other long text fields in audits open tall enough to show all their text, and grow as you type.\
 [Manual →](../sms/audits.md#auditor-independence-and-competence)

@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Diagrams in the in-app help](whats-new/help-diagrams-in-app.md)
   * [Audit text fields show all their text](whats-new/audit-text-fields-fit.md)
   * [Clearer audit programme and audit pages](whats-new/clearer-audit-pages.md)
   * [Delete hazards you have not used](whats-new/delete-hazards.md)
