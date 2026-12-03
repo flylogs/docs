@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Clearer audit programme and audit pages](whats-new/clearer-audit-pages.md)
   * [Delete audit areas you have not used](whats-new/delete-audit-areas.md)
   * [Auto Pilot leaves examiners out, and you can exclude anyone](whats-new/auto-pilot-instructors.md)
   * [The personal roster PDF lists the crew member's flights](whats-new/roster-pdf-flights.md)
