@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Clearer audit programme and audit pages](clearer-audit-pages.md)** · Safety\
+The programme shows the year at a glance on a timeline, and each audit shows its progress from plan to issued report.\
+[Manual →](../sms/audits.md#the-programme-page)
+
 **[Delete audit areas you have not used](delete-audit-areas.md)** · Safety\
 An audit area that no audit, finding, checklist item or question uses yet can be deleted with its sub-areas, so you can clear areas a template added.\
 [Manual →](../sms/audits.md#deleting-an-area)
