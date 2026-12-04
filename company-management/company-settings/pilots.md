@@ -92,6 +92,7 @@ In a group the worst status wins, and the group is valid until its earliest item
 
 * The crew readiness chips of the training **Approvals** page.
 * An **email** to the pilot (once per item and validity date) when an item starts to expire, if the user is flagged as a pilot, is active, has a confirmed email address and has alerts enabled.
+* The pilot's **calendar subscription**: the day each item (or each qualification, for grouped items) stops being valid, as an all-day entry with reminders 30 and 7 days before. See [Getting Started - Pilots](../../first-steps/getting-started-pilots.md#my-profile).
 
 You can create up to 50 items per company. See the [Currency items API](../../API/currency-items.md) to read and manage them from your own systems.
 
