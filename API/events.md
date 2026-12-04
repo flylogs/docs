@@ -247,7 +247,7 @@ Returns one user's combined calendar: the events they are a recipient of, their 
 
 The signature is the user's id multiplied by the user's account creation time (unix seconds). Calendar apps that append `.ics` to the URL (`sig=7088327317827.ics`) are accepted. A wrong signature, or a deleted user, returns 404 `User not found`. NEO shows each user their own subscription URL.
 
-Called with `.json`, the response is JSON. Without it (the subscription URL), it is an iCalendar file (`text/calendar`, `calendar.ics`, calendar name `FLYLOGS`), with a display alarm 3 hours before each item.
+Called with `.json`, the response is JSON. Without it (the subscription URL), it is an iCalendar file (`text/calendar`, `calendar.ics`, calendar name `FLYLOGS`), with a display alarm 3 hours before each item. The iCalendar file also carries the user's certificate expiries and currency end dates as all-day items with their own alarms (see the last two rows below); the JSON answer does not.
 
 #### Query Parameters
 
@@ -273,6 +273,8 @@ Called with `.json`, the response is JSON. Without it (the subscription URL), it
 | `Scheduled Flight` | Bookings where the user is PIC, SIC or supervisor, starting in the range, not `DRAFT` or `CANCELED`, ending less than 4 hours ago or later; up to 1000 |
 | `Base Schedule` | The user's [base roster](bases.md#base-schedules) blocks overlapping the range: `DUTY` green `#16a34a`, `STANDBY` amber `#f59e0b`, `OFF` red `#ef4444`, `REST` slate `#64748b` |
 | `<TYPE> TRAINING - Lesson` / `<TYPE> TRAINING - Exam` | Training classes the user teaches, or is invited to as a student (directly or through a pilot group). Filtered by `start`/`end` only when they are sent. `end` is the start plus the lesson or exam length, or 2 hours when none is set |
+| `Certificate expiry` | iCalendar only. One all-day item on the expiry date of each of the user's [certificates](pilots.md) that has one, from one month ago up to ten years ahead. Revoked certificates, and certificates replaced by a later-expiring one for the same slot (any medical replaces any medical), are left out. Alarms at the certificate type's e-mail reminder horizon (45 days for medicals, 90 for licences and ratings, 181 for ID, 365 for passports, 90 otherwise) and 30 days before. `URL` is `/account` |
+| `Currency` | iCalendar only, Premium and Unlimited plans. One all-day item per [currency item](currency-items.md) qualification group, and per ungrouped item, on the company-local day its `valid_until` falls on. Items with no `valid_until` (not qualified) or one more than 31 days ago are left out. Alarms 30 and 7 days before. A new qualifying flight moves the date; the item keeps its `UID` |
 
 #### Response
 
