@@ -7,6 +7,8 @@ plan: api
 
 > Role names and `user_group_id` values are listed in [User groups](users.md#user-groups).
 
+> **Staff-only fields.** `UserDetail.notes` (the managers' notes on a person) and certificate `comments` are returned only to Chief Pilot and above (`user_group_id <= 150`). For every other caller, and for requests without a session, they are removed from **every** response of the API: certificate rows, certificate [revisions](#certificate-revisions) (their `comments` and `changes.comments`), and any record that embeds a user's details. Viewing your own profile does not change this.
+
 ## Pilots List (Dropdown)
 
 <mark style="color:blue;">`GET`</mark> `/pilots/list[/active:{1|0|all}][/pilot:{1|0|all}].json`
@@ -160,7 +162,7 @@ Your own profile always comes back in full. For somebody else's profile it depen
 |--------|-----------------|
 | Theory Knowledge Instructor, Captain, Pilot, Student Pilot, Cabin Crew, Specialist (`175`–`245`) | The **basic card** only (see below) |
 | Auditor (`250`), Mechanic (`300`) | The full payload without `User.email`, `User.user_group_id`, `User.user_login_count`, `User.email_status`, `User.expiration`, `UserDetail.phone`, `UserCredential`, the `UserCertificate` array, `UserDetail.notes` and `UserDetail.billing_balance`. Auditors also get personal details masked, as on every endpoint |
-| Flight Instructor (`170`) | The full payload without `UserDetail.notes` and `UserDetail.billing_balance` |
+| Flight Instructor (`170`) | The full payload without `UserDetail.notes`, certificate `comments` and `UserDetail.billing_balance` |
 | Chief Pilot and above (`user_group_id <= 150`) | Everything, plus `UserDetail.notes`, `address`, `pc`, `city`, `emergency_contact`, the latest `UserLogin`, `billing_balance` / `package_balance` (when billing is enabled), and the notification preferences `User.alerts`, `User.message_alerts`, `User.newsletter` and `User.whatsapp`, read from the shared `user_credentials` row |
 
 The **basic card** is an allowlist, nothing else is returned:
@@ -883,7 +885,7 @@ Each entry of `Revisions`:
 |-------|------|-------------|
 | revision | number | 1 = the first state that was replaced; the current values are `revision_count + 1` |
 | action | string | What replaced this state: `renewal` (new validity period; this one was genuine), `correction` (its dates were a typing mistake), `edit` (any other tracked field changed), `delete` |
-| type, status, name, issue, expiration, comments | | The values this state had (`issue`/`expiration` `Y-m-d` or `null`) |
+| type, status, name, issue, expiration, comments | | The values this state had (`issue`/`expiration` `Y-m-d` or `null`). `comments` only for `user_group_id <= 150` |
 | limitations | array | Its medical limitations `{code, detail}`. **Omitted**, together with `changes.limitations`, for callers who may not read limitations (only the owner and `user_group_id <= 170` may) |
 | aircraft_models | array | `{id, name, manufacturer}` it covered |
 | uploads | array | The files attached when it was replaced: `{id, filename, display_name, created}` |
@@ -1118,12 +1120,15 @@ UserCertificate[type]=medical_class_1
 UserCertificate[name]=Class 1 Medical
 UserCertificate[issue]=2024-06-01
 UserCertificate[expiration]=2025-06-01
+UserCertificate[comments]=Renewal checked against the original
 UserCertificate[photo]=@/path/to/scan.pdf
 UserCertificate[limitations]=[{"code":"VML","detail":null},{"code":"SSL","detail":"Not valid for aerobatic flight"}]
 UserCertificate[aircraft_model_ids]=[571,573,574]
 UserCertificate[change_reason]=renewal
 UserCertificate[file_periods]={"501":{"issue":"2023-06-01","expiration":"2024-06-01"}}
 ```
+
+- **Comments** (`UserCertificate[comments]`, staff-only): saved only when the caller's `user_group_id` is 150 or lower. From anyone else the field is ignored and the stored comments stay as they are, so a pilot editing their own certificate cannot blank what a manager wrote. Omit it to leave the stored comments untouched.
 
 - **File periods** (`UserCertificate[file_periods]`, a JSON object, existing certificates only): the period each listed file evidences, by upload id, as `{issue, expiration}` (`Y-m-d`, or empty). Only accepted for files whose `period.source` is not `recorded`, that is files attached before certificate history began; a recorded period cannot be overridden. Each change is kept as a new entry with who entered it and when (the earlier entry stays on record); an unchanged entry is skipped, and both dates empty clears it. A file of another certificate, an invalid date, an issue after the expiry or a recorded file is reported in `errors` and skipped; the rest of the save goes ahead. Entering a period does not change `protected`.
 
