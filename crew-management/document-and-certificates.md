@@ -13,6 +13,8 @@ Using "My Certificates", users can create various types of documents, attach fil
 
 Managers can also keep these certificates up to date for other people. For flight crew, open the profile under **Flight Crew** and go to the **Qualifications** tab. For dispatchers, mechanics and other staff, open the profile under **Home > Staff** (available to the Company Administrator, Operations, Compliance & Safety and HR managers): its **Certificates** section lets them view, add, edit and delete that person's certificates and attach the document. Only management roles up to Chief Pilot can edit someone else's certificates; everyone else manages only their own.
 
+The **Comments** box on a certificate is for staff notes. Only management roles up to Chief Pilot see it and can write in it. Other users, including the certificate's owner, don't see the comments, and saving their own certificate leaves the comments as they are.
+
 ### Certificate types
 
 Besides licences, class and type ratings, medicals, language proficiency, IDs and passports, you can file:
