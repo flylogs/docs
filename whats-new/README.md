@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Renewal dates in your calendar, and a copy of your data](calendar-expiries-and-your-data.md)** · Pilots\
+Your calendar subscription shows certificate expiry and currency end dates with reminders, and you can download your logbook and all your data from your account page.\
+[Manual →](../first-steps/getting-started-pilots.md#my-profile)
+
 **[Diagrams in the in-app help](help-diagrams-in-app.md)** · Help\
 Help articles opened inside Flylogs now draw their flow charts instead of showing the text they are drawn from.\
 [Manual →](../sms/audits.md)

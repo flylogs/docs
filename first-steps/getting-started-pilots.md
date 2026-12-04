@@ -52,7 +52,17 @@ Flylogs will remind you (via email) to renew your certificates 90 days before th
 
 On **My Account** (**Edit My Details**), you will also find a **Calendar Subscription** card — a private feed URL you can add to Google Calendar, Apple Calendar or Outlook, showing your scheduled flights, recorded flights, events and training sessions. It's read-only: you still need to log in to Flylogs to confirm or reject a flight.
 
-![](../.gitbook/assets/calendar-subscription.png)
+The same feed also puts your renewal dates in your calendar, each as an all-day entry with reminders ahead of it:
+
+* **Certificate expiry dates.** Every certificate with an expiry date on your profile (medical, licence, ratings, passport...). The first reminder comes when the Flylogs renewal e-mail does (45 days before for a medical, 90 days for a rating, a year for a passport), the second 30 days before. Once you upload a renewed certificate, the old date leaves your calendar.
+* **Aerodrome currency end dates.** When your company uses [aerodrome and custom currency items](../company-management/company-settings/pilots.md#aerodrome-and-custom-currency), the day each one stops being valid, with reminders 30 and 7 days before. A new qualifying flight moves the date forward by itself. Currency items need a Premium or Unlimited plan.
+
+Under the feed, **Your data** lets you download a copy of your records at any time:
+
+* **Logbook (Excel)**: your flights as an EASA-style logbook spreadsheet, the same file as the export on your profile. Shown to users flagged as pilots.
+* **All my data (JSON)**: one file with your account details, your pilot profile and certificates, your currency status and your flights. Anyone can download it, on every plan; sections that do not apply to you (for example the logbook for a non-pilot account) are left empty.
+
+<figure><img src="../.gitbook/assets/calendar-subscription-your-data.png" alt="The Calendar Subscription card with the Your data downloads"><figcaption><p>Calendar Subscription and Your data on Edit My Details</p></figcaption></figure>
 
 ### Schedule
 

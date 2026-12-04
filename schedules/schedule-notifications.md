@@ -17,9 +17,9 @@ If you require your pilots to confirm, they will have the option to do so — th
 
 ![](../.gitbook/assets/martha-upcoming.png)
 
-Each pilot can subscribe to their Flylogs activity — scheduled flights, recorded flights, events and training sessions — from a private calendar feed URL, addable to Google Calendar, Apple Calendar or Outlook. It's found on the **Calendar Subscription** card on the **My Account** page (**Edit My Details**).
+Each pilot can subscribe to their Flylogs activity — scheduled flights, recorded flights, events and training sessions, plus their certificate expiry dates and aerodrome currency end dates with reminders ahead of each — from a private calendar feed URL, addable to Google Calendar, Apple Calendar or Outlook. It's found on the **Calendar Subscription** card on the **My Account** page (**Edit My Details**). See [Getting Started - Pilots](../first-steps/getting-started-pilots.md#my-profile) for what each entry contains.
 
-![](../.gitbook/assets/calendar-subscription.png)
+<figure><img src="../.gitbook/assets/calendar-subscription-your-data.png" alt="The Calendar Subscription card"><figcaption><p>The Calendar Subscription card on Edit My Details</p></figcaption></figure>
 
 ### Company calendar
 
