@@ -40,11 +40,17 @@ If you did not receive the confirmation email, check your spam folder for emails
 
 If you forget your password, go to the login page and on the lower part of the white box, click the link: [Recover my password](https://neo.flylogs.com/password_recover/)
 
-Enter your email address. If it belongs to a Flylogs account, you will receive a password recovery email. The page shows the same answer for any address, so nobody can use it to find out who has an account. The link in the email is valid for 1 hour.
+Enter your email address. If it belongs to a Flylogs account, you will receive a password recovery email. The page shows the same answer for any address, so nobody can use it to find out who has an account. The link in the email is valid for 1 hour and works once.
 
 In case you do not receive the email, check that you entered the correct email address. Take a look at your SPAM folder and as a last option, contact your company manager or CTKI for help and guidance.
 
 ***
+
+### One-time password renewal after the security upgrade
+
+In September 2026 Flylogs moved every password to a stronger storage format. Passwords are upgraded automatically the next time their owner signs in. If you have not signed in since then, your old password can no longer be upgraded and Flylogs answers **Incorrect email or password**.
+
+Use **Forgot password?** on the login page once to choose a new password. You only need to do this once, and nothing else about your account changes.
 
 ### Login attempt limit
 

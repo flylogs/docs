@@ -274,7 +274,7 @@ Confirms the current password before a sensitive step, without signing in again.
 
 ### Password check limit
 
-Every check of the current password (`/users/check.json`, `/users/email.json`, `/users/password.json`, and lowering `two_factor` in `/users/edit.json`) counts towards one limit per user: after **10 wrong passwords within 15 minutes**, these calls answer `429` with a `Retry-After` header (seconds), even with the right password, until the 15 minutes have passed.
+Every check of the current password (`/users/check.json`, `/users/email.json`, `/users/password.json`, and lowering `two_factor` in `/users/edit.json` or `/users/two_factor_setup.json`) counts towards one limit per user: after **10 wrong passwords within 15 minutes**, these calls answer `429` with a `Retry-After` header (seconds), even with the right password, until the 15 minutes have passed.
 
 ---
 
@@ -348,7 +348,7 @@ What is waiting on the caller, one count per section of the app menu. Always abo
 
 <mark style="color:blue;">`GET`</mark> `/users/authenticator.json`
 
-Starts setting up an authenticator app for the caller's own login. A new secret is generated and returned with a QR code image URL. **Nothing is stored**: the current method stays until the `POST` below confirms a code.
+Starts setting up an authenticator app for the caller's own login. A new secret is generated and returned with a QR code image URL. **Nothing is stored**: the current method stays until the `POST` below confirms a code. Called with an [API key](api-keys.md), both `GET` and `POST` answer `403` (`Sign-in protection cannot be changed with an API key.`).
 
 ```json
 { "secret": "JBSWY3DPEHPK3PXP", "qrCodeUrl": "https://..." }
@@ -356,13 +356,13 @@ Starts setting up an authenticator app for the caller's own login. A new secret 
 
 <mark style="color:green;">`POST`</mark> `/users/authenticator.json`
 
-Finishes it. Body: `code` (6 digits from the app) and `secret` (from the `GET`). A valid code switches the login to `TOTP` and answers `{ "result": true }`; a wrong one is `400 Invalid code`. External Auditor logins stay on `EMAIL`.
+Finishes it. Body: `code` (6 digits from the app) and `secret` (from the `GET`). A valid code switches the login to `TOTP` and answers `{ "result": true }`; a wrong one is `400 Invalid code`. A login whose only profiles are External Auditor stays on `EMAIL`; when the same person also has a non-auditor profile in another company, `TOTP` is kept.
 
 ### First sign-in choice
 
 <mark style="color:green;">`POST`</mark> `/users/two_factor_setup.json`
 
-Stores the method chosen on the first-sign-in screen and marks it as done. Body: `two_factor` = `EMAIL`, `TOTP` or `PASSKEY`. `TOTP` and `PASSKEY` are accepted only once they work (authenticator set up, a passkey registered); otherwise the answer is `400` with `result: false`, `Finish setting up this method first, or choose the email code.` and the current `two_factor`. Two-factor authentication cannot be turned off here. Once the login has finished this screen before, moving to a weaker method (`TOTP` or `PASSKEY` to `EMAIL`) also needs `password` (the current password); without it the answer is `400` with `result: false`, `password_required: true`, `Enter your current password to change your sign-in method.` and the current `two_factor`.
+Stores the method chosen on the first-sign-in screen and marks it as done. Body: `two_factor` = `EMAIL`, `TOTP` or `PASSKEY`. `TOTP` and `PASSKEY` are accepted only once they work (authenticator set up, a passkey registered); otherwise the answer is `400` with `result: false`, `Finish setting up this method first, or choose the email code.` and the current `two_factor`. Two-factor authentication cannot be turned off here, and an [API key](api-keys.md) caller gets `403`. Once the login has finished this screen before, moving to a weaker method (`TOTP` or `PASSKEY` to `EMAIL`) also needs `password` (the current password); without it the answer is `400` with `result: false`, `password_required: true`, `Enter your current password to change your sign-in method.` and the current `two_factor`.
 
 ```json
 { "result": true, "message": "Your sign-in protection is set up.", "two_factor": "PASSKEY" }

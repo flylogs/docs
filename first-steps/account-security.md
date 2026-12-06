@@ -129,6 +129,10 @@ Managers can only reset accounts at their own level or below. For example, an Op
 You cannot reset your own two-factor authentication this way. To change your own method, use your **Security Settings**.
 {% endhint %}
 
+When the person also works for another Flylogs company, the button turns red and reads **Could not reset**, and nothing changes. Ask them to change their method from their own **Security Settings**, or to contact Flylogs support.
+
+<figure><img src="../.gitbook/assets/2fa-reset-refused-shared-account.png" alt="Account security card of a pilot whose Reset to email 2FA button turned red and reads Could not reset" width="563"><figcaption><p>Reset refused: the person also works for another Flylogs company</p></figcaption></figure>
+
 ### Passkeys
 
 Passkeys are the **safest and most convenient** way to access your account. A passkey lets you sign in or unlock your account using your device's **fingerprint, Face ID, or screen lock**, instead of typing a password.
