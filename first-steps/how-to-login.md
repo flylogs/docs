@@ -27,8 +27,10 @@ For each login, your IP address, location and time will be saved to your account
 Your company manager will create your pilot account for you with your email address. When this happens, you will receive an email from atc@flylogs.com with instructions to login.
 
 {% hint style="success" %}
-On your first login, you will be asked to create your account password.
+On your first login, you will be asked to create your account password. It needs at least 6 characters, including a number.
 {% endhint %}
+
+The link in the welcome email is valid for **6 hours**. If it has expired, use **Forgot password?** on the login page to get a new one.
 
 If you did not receive the confirmation email, check your spam folder for emails from atc@flylogs.com. Otherwise, contact your company manager or CTKI; or follow the Password Recovery procedure described below.
 
@@ -38,7 +40,7 @@ If you did not receive the confirmation email, check your spam folder for emails
 
 If you forget your password, go to the login page and on the lower part of the white box, click the link: [Recover my password](https://neo.flylogs.com/password_recover/)
 
-Enter your email address, and if it is in the database, you will receive a password recovery email.
+Enter your email address. If it belongs to a Flylogs account, you will receive a password recovery email. The page shows the same answer for any address, so nobody can use it to find out who has an account. The link in the email is valid for 1 hour.
 
 In case you do not receive the email, check that you entered the correct email address. Take a look at your SPAM folder and as a last option, contact your company manager or CTKI for help and guidance.
 
@@ -75,6 +77,10 @@ Wrong two-factor codes are limited too, so a correct password on its own is neve
 
 This limit is per account, and it is separate from the password limit above: being blocked on codes does not lock your password, and vice versa.
 
+### Password confirmation limit
+
+Actions that ask for your current password again (changing your password or email, lowering your 2FA method, signing records with your password) are limited too. After **10 wrong passwords within 15 minutes**, they are blocked for **15 minutes**. See [Account security](account-security.md#password-confirmation-limit).
+
 ### Multiple company accounts
 
 If the same email address (user) exists in more than one Flylogs company, **the user will have the option to choose which company to operate on every login and logout.**
@@ -94,6 +100,28 @@ Company management accounts need to have an email address. FI, pilot or mechanic
 When a new email is entered for a new or an existing user, the system requires the email address to be confirmed. The confirmation is process is the same used in the sign up process. Just click on the received email with a confirmation link.
 
 **Only confirmed email addresses will be able to login and receive email alerts from Flylogs.**
+
+Confirmation links are valid for **6 hours**. After that, use **Forgot password?** on the login page to get a new link.
+
+### Changing your own email address
+
+Every user can change their own address from **Edit My Details → Security → Change Email**. Enter the new address twice and your current password.
+
+Nothing changes yet: Flylogs sends a link to the **new** address, and you keep signing in with your current email until you click it.
+
+<figure><img src="../.gitbook/assets/email-change-check-mailbox.png" alt="Change Email dialog with a message asking to check the new mailbox and click the link to confirm the change" width="440"><figcaption><p>The change waits for the new address to confirm it</p></figcaption></figure>
+
+Open the email at the new address and click **Confirm new email** within **6 hours**. The link works on any device, even one where you are not signed in.
+
+<figure><img src="../.gitbook/assets/email-change-confirmed.png" alt="Email confirmation page saying the email is now the new address and to sign in with it from now on" width="440"><figcaption><p>The change is done once the new address confirms it</p></figcaption></figure>
+
+Once confirmed:
+
+* You sign in with the new address, with the same password and 2FA method as before.
+* The change applies to every Flylogs company you belong to with that email address.
+* Flylogs emails your **old** address to tell you about the change. If you did not make it, contact Flylogs support straight away.
+
+If the new address already belongs to another Flylogs account, nothing changes. The page answers the same way, and the owner of that address receives an email saying nothing was changed.
 
 
 
