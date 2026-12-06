@@ -70,12 +70,14 @@ These endpoints run the interactive sign-in of the Flylogs apps. They are listed
 | Endpoint | Purpose |
 |---|---|
 | <mark style="color:green;">`POST`</mark> `/users/login.json` | Email and password sign-in, with the second step described below |
-| <mark style="color:green;">`POST`</mark> `/users/webauthn_login_options.json` | Passkey sign-in, step 1: WebAuthn request options. Optional body `email` limits them to that account's passkeys |
+| <mark style="color:green;">`POST`</mark> `/users/webauthn_login_options.json` | Passkey sign-in, step 1: WebAuthn request options. Optional body `email` limits them to that account's passkeys. An address with no account, or with no passkeys, gets one stable made-up entry in `allowCredentials`, so the answer does not show who has an account |
 | <mark style="color:green;">`POST`</mark> `/users/webauthn_login_verify.json` | Passkey sign-in, step 2: the WebAuthn assertion (`id`, `rawId`, `clientDataJSON`, `authenticatorData`, `signature`, base64url). Optional `company` picks the company to open. Returns the login object below (not wrapped in `response`) |
 | <mark style="color:blue;">`GET`</mark> `/users/logout.json` | Ends the current session. Answers `{ "result": true, "message": "Logged out successfully", ... }`, or `result: false` when there was no session. Always allowed, from any client |
-| <mark style="color:green;">`POST`</mark> `/users/password_recover.json` | Body `email`. Emails a password reset link. Answers `result: true` whether or not the address has an account; a second request within 3 minutes answers `result: false` with `Too fast, wait a few minutes and try again please.` |
-| `/users/new_password/{userId}/{code}.json` | Target of the reset link. `GET` checks the code; `POST` with `password` and `newpassword` (identical, at least 5 characters, at least one digit) sets the password, closes every session of the account and signs in |
-| `/users/confirmation/{userId}/{code}.json` | Target of the activation link: confirms the email address and signs in |
+| <mark style="color:green;">`POST`</mark> `/users/password_recover.json` | Body `email`. Emails a password reset link, valid for 1 hour. Always answers `{ "result": true, "message": "WILCO" }`, whether or not the address has an account; within 3 minutes of a previous link, no new one is sent (the previous one is still valid) |
+| `/users/new_password/{userId}/{code}.json` | Target of the reset link. `GET` checks the code; `POST` with `password` and `newpassword` (identical, at least 6 characters, at least one digit) sets the password, closes every session of the account and signs in |
+| `/users/confirmation/{userId}/{code}.json` | Target of the activation link (welcome, confirmation and sign-up emails, valid for 6 hours): confirms the email address and signs in |
+| <mark style="color:green;">`POST`</mark> `/users/confirm_email_change.json` | Target of the email-change link: applies a change of email address. See [Users: Confirm Email Change](users.md#confirm-email-change) |
+| <mark style="color:green;">`POST`</mark> `/users/signup.json` | The company sign-up form of www.flylogs.com. A successful sign-up answers `{ "result": true, "errors": [] }` with no other data, and the answer never says whether the email address already has an account: an existing Company Administrator gets no new company and an email instead; any other existing account gets the new company on its current login (its password is kept, the one sent is not used) |
 
 #### Login
 
@@ -106,7 +108,8 @@ The answer is wrapped in `response`:
 }
 ```
 
-* **Second step.** When the account uses two-factor authentication, the first call answers `result: false` with `two_factor` set to `EMAIL`, `TOTP` or `PASSKEY` and a message such as `Enter the Email Verification Code` (for `EMAIL` the code has just been emailed; for `PASSKEY` the answer also carries `passkey_options`). Send the same email and password again with `code` (or `passkey`). The second step is not asked from an IP address the user signed in from successfully in the last 5 days.
+* **Second step.** When the account uses two-factor authentication, the first call answers `result: false` with `two_factor` set to `EMAIL`, `TOTP` or `PASSKEY` and a message such as `Enter the Email Verification Code` (for `EMAIL` the code has just been emailed; for `PASSKEY` the answer also carries `passkey_options`). Send the same email and password again with `code` (or `passkey`). The second step is not asked from an IP address where the same person (login) completed a full sign-in, password and second step, in the last 5 days.
+* **Mandatory second step.** When any profile of the person, in any company, is a manager (`user_group_id` ≤ 150) or a Mechanic (300), a login stored as `OFF` still gets the `EMAIL` second step.
 * `two_factor` is `OK` after a verified second step and `OFF` when none was needed.
 * An unconfirmed email address answers `Activate your account clicking on the email sent to ...` and sends the activation email again.
 * An expired account, a deactivated company or a company that has restricted employee access answers `result: false` with a message. A deactivated pilot or staff member still signs in, read-only, to their own past records.

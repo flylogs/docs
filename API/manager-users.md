@@ -396,6 +396,7 @@ The login is shared by every company the email address belongs to, so the reset 
 
 * Caller: **Company Administrator (100), Operations Manager (105), Compliance & Safety Manager (110) or Human Resources Manager (120)**. Anyone else gets `403`.
 * Target: any user of the caller's own company (staff or crew) who does **not outrank** the caller (`user_group_id` greater than or equal to the caller's). Otherwise `403`.
+* Refused with `403` (`This person also uses Flylogs with another organisation, ...`) when the target's login also has a profile in another company: one company's manager cannot change it for all of them. The person changes it from their own profile, or Flylogs support resets it.
 * A manager nobody in their company can reset contacts Flylogs support.
 
 #### Request Body
@@ -417,7 +418,7 @@ The login is shared by every company the email address belongs to, so the reset 
 | Status | When |
 |--------|------|
 | 400 | Not a `POST`/`PUT`, or `User.id` missing |
-| 403 | Caller's role not allowed, or the target outranks the caller |
+| 403 | Caller's role not allowed, the target outranks the caller, or the target also has a profile in another company |
 | 404 | No such user in the caller's company |
 
 ---
