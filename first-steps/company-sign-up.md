@@ -30,6 +30,19 @@ Every step is related to a different topic:
 
 Fill in the steps with the relevant information and when finished you will be able to confirm your email address and start using Flylogs!
 
+The confirmation email contains an **Activate your account** link, valid for **6 hours**. If it expires, use **Forgot password?** on the login page to get a new one. Your password needs at least 6 characters, including a number.
+
+### Signing up with an email that already has a Flylogs account
+
+The sign-up page always gives the same answer, whether or not the email address already has a Flylogs account, so nobody can use it to find out who uses Flylogs. Any difference is explained by email, to the owner of the address:
+
+* **The address already administers a company.** An email address can be the Company Administrator of one company only, so no new company is created. The owner receives an email explaining this. To run a second company, contact Flylogs support or sign up with a different email address.
+* **The address already has another Flylogs account** (for example as a pilot or instructor). The new company is created and added to that person's company list. The welcome email explains that they keep signing in with their **current password**: the password typed on the sign-up form is not used.
+
+{% hint style="info" %}
+Students and pilots who want to join their school or club do not need to sign up: ask the school's manager to add you. If you signed up by mistake, ignore the welcome email.
+{% endhint %}
+
 ### Company type
 
 In the first step you choose the type of organisation you run. Flylogs adapts to it: which account types you are offered, which safety departments your crew see, how supervision and simulator sessions count towards duty, and which flight types you start with.

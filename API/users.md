@@ -108,6 +108,8 @@ Retrieve the authenticated user's profile, including personal details, notificat
 * `UserDetail.flight_hours` (flight hours before Flylogs) is returned as `hours:minutes`.
 * `UserDetail.photo` is a full URL, or a placeholder image when the user has no photo.
 * `User.two_factor` is the second sign-in step: `OFF`, `EMAIL`, `TOTP` (authenticator app) or `PASSKEY`. `two_factor`, `language`, `whatsapp`, `newsletter`, `alerts` and `message_alerts` belong to the person's login, which is shared by every company the email address belongs to; they are copied into `User` for convenience. `two_factor_onboarded` is only returned on the caller's own profile.
+* `User.two_factor_mandatory` (own profile only): `true` when two-factor authentication cannot be turned off for this person, because one of their profiles in **any** company is a manager (`user_group_id` ≤ 150) or a Mechanic (300).
+* Called with an [API key](api-keys.md), `User.two_factor` is always `OFF` and `two_factor_mandatory` is `false`: two-factor authentication never applies to API keys.
 
 ---
 
@@ -135,7 +137,8 @@ Update the authenticated user's own profile. A deactivated user gets `404` (`Ina
     "alerts": 1,
     "message_alerts": 1,
     "schedule_notify_all": 0,
-    "two_factor": "EMAIL"
+    "two_factor": "EMAIL",
+    "current_password": "only when lowering two_factor"
   }
 }
 ```
@@ -149,7 +152,11 @@ A `User` object is required (it may be empty); every field is optional — only 
 * **`User.whatsapp`**: `0` or `false` turns WhatsApp notifications off. Turning them on needs a confirmation code, see [WhatsApp notifications](#whatsapp-notifications).
 * **`User.self_booking_pic`** (pilots with `user_group_id` ≤ 170 only; ignored otherwise).
 * **`User.schedule_notify_all`** (managers only, `user_group_id` < 151; ignored for other groups): when `1`, the user also receives the push/WhatsApp/email roster notification for every schedule booking, change and cancellation in their company, not only the ones where they are PIC, SIC or supervisor. It is stored per company account and defaults to `0`.
-* **`User.two_factor`**: `EMAIL` is always accepted. `OFF` is stored as `EMAIL` for managers (`user_group_id` ≤ 150) and mechanics (300), who cannot turn two-factor authentication off. `PASSKEY` needs at least one registered passkey, otherwise `EMAIL` is stored. `TOTP` is only kept when the authenticator app is already set up; it is switched on through [Authenticator app](#authenticator-app). External Auditors are always kept on `EMAIL`.
+* **`User.two_factor`**: `EMAIL` is always accepted. `PASSKEY` needs at least one registered passkey, otherwise `EMAIL` is stored. `TOTP` is only kept when the authenticator app is already set up; it is switched on through [Authenticator app](#authenticator-app).
+  * **Mandatory two-factor.** When any profile of the person, in any company, is a manager (`user_group_id` ≤ 150) or a Mechanic (300), `OFF` is refused with `{ "result": false, "two_factor_mandatory": true, "message": "Two-factor sign-in cannot be turned off. ..." }` and nothing in the request is saved. A login already stored as `OFF` is moved to `EMAIL` on its next save.
+  * **Weaker method.** Moving to a weaker method (`TOTP` or `PASSKEY` to `EMAIL`, `EMAIL` to `OFF`) needs **`User.current_password`**. Without it, or with a wrong one, the answer is `{ "result": false, "password_required": true, "message": "Enter your current password to change your sign-in method." }` and nothing is saved. Wrong passwords count towards the [password check limit](#password-check-limit).
+  * External Auditors stay on `EMAIL`, unless the same person also works for another company as something else and uses `TOTP` or `PASSKEY` there.
+  * Called with an [API key](api-keys.md), `two_factor` is ignored.
 
 Changes to personal details are recorded in the account history.
 
@@ -179,7 +186,7 @@ Changes to personal details are recorded in the account history.
 
 <mark style="color:green;">`POST`</mark> `/users/email.json`
 
-Change the authenticated user's email address. After success, `email_status` is set to `unconfirmed` and a confirmation email is sent to the new address.
+Starts a change of the authenticated user's email address. **Nothing changes yet**: a link is sent to the new address, and the change is applied by [Confirm Email Change](#confirm-email-change) when that link is opened, within 6 hours. Until then the user keeps signing in with the current address.
 
 #### Request Body
 
@@ -191,10 +198,12 @@ Change the authenticated user's email address. After success, `email_status` is 
 
 #### Response
 
+The answer is the same whether or not the new address already belongs to another account. When it does, its owner gets an email saying that nothing was changed, instead of a link.
+
 ```json
 {
   "result": true,
-  "message": "Changes saved, check your mailbox at user@example.com."
+  "message": "Check your mailbox at user@example.com and click the link to confirm the change. Until then you keep signing in with your current email."
 }
 ```
 
@@ -203,9 +212,24 @@ Change the authenticated user's email address. After success, `email_status` is 
 | Status | Condition |
 |--------|-----------|
 | 400 | Missing fields, same email as current, or emails don't match |
-| 403 | The address already belongs to another person's account (`That email address is already in use by another account.`) |
 | 404 | Wrong password |
-| 500 | Save failed |
+| 429 | Too many wrong passwords, see [Password check limit](#password-check-limit) |
+
+---
+
+## Confirm Email Change
+
+<mark style="color:green;">`POST`</mark> `/users/confirm_email_change.json`
+
+Public (no session needed): the target of the link sent by [Change Email](#change-email). Body: `token` (from the link `https://neo.flylogs.com/confirm-email-change/{token}`).
+
+The token is valid for 6 hours, and only while the account still has the old address and the same login. The new address must still be free. On success, every profile of the person (all companies) moves to the new address, marked as confirmed, and the old address is told by email.
+
+```json
+{ "result": true, "message": "Your email is now user@example.com. Sign in with it from now on." }
+```
+
+An expired, altered or already superseded link answers `{ "result": false, "message": "This link is not valid any more. Change your email again from your profile." }`. Opening a link again after it was applied answers `result: true`.
 
 ---
 
@@ -220,7 +244,7 @@ Change the authenticated user's password. The password belongs to the login, so 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | password | string | Yes | Current password |
-| newpassword | string | Yes | New password: at least 5 characters, at least one digit, different from the current one |
+| newpassword | string | Yes | New password: at least 6 characters, at least one digit, different from the current one |
 | newpasswordrepeat | string | Yes | Confirm new password |
 
 #### Response
@@ -238,7 +262,7 @@ Change the authenticated user's password. The password belongs to the login, so 
 
 #### Errors
 
-`400` with a message for a missing field, a new password equal to the current one, a confirmation that does not match, a password that is too short or has no digit, or a wrong current password (`Incorrect password!`).
+`400` with a message for a missing field, a new password equal to the current one, a confirmation that does not match, a password that is too short or has no digit, or a wrong current password (`Incorrect password!`). `429` after too many wrong passwords, see [Password check limit](#password-check-limit).
 
 ---
 
@@ -247,6 +271,10 @@ Change the authenticated user's password. The password belongs to the login, so 
 <mark style="color:green;">`POST`</mark> `/users/check.json`
 
 Confirms the current password before a sensitive step, without signing in again. Body: `password`. Answers `{ "result": true }` or `{ "result": false }`; a missing password is `400`.
+
+### Password check limit
+
+Every check of the current password (`/users/check.json`, `/users/email.json`, `/users/password.json`, and lowering `two_factor` in `/users/edit.json`) counts towards one limit per user: after **10 wrong passwords within 15 minutes**, these calls answer `429` with a `Retry-After` header (seconds), even with the right password, until the 15 minutes have passed.
 
 ---
 
@@ -320,7 +348,7 @@ What is waiting on the caller, one count per section of the app menu. Always abo
 
 <mark style="color:blue;">`GET`</mark> `/users/authenticator.json`
 
-Starts setting up an authenticator app for the caller's own login. A new secret is generated, the login is moved to `EMAIL` until the setup is confirmed, and the answer carries the secret and a QR code image URL:
+Starts setting up an authenticator app for the caller's own login. A new secret is generated and returned with a QR code image URL. **Nothing is stored**: the current method stays until the `POST` below confirms a code.
 
 ```json
 { "secret": "JBSWY3DPEHPK3PXP", "qrCodeUrl": "https://..." }
@@ -334,7 +362,7 @@ Finishes it. Body: `code` (6 digits from the app) and `secret` (from the `GET`).
 
 <mark style="color:green;">`POST`</mark> `/users/two_factor_setup.json`
 
-Stores the method chosen on the first-sign-in screen and marks it as done. Body: `two_factor` = `EMAIL`, `TOTP` or `PASSKEY`. `TOTP` and `PASSKEY` are accepted only once they work (authenticator set up, a passkey registered); otherwise the answer is `400` with `result: false`, `Finish setting up this method first, or choose the email code.` and the current `two_factor`. Two-factor authentication cannot be turned off here.
+Stores the method chosen on the first-sign-in screen and marks it as done. Body: `two_factor` = `EMAIL`, `TOTP` or `PASSKEY`. `TOTP` and `PASSKEY` are accepted only once they work (authenticator set up, a passkey registered); otherwise the answer is `400` with `result: false`, `Finish setting up this method first, or choose the email code.` and the current `two_factor`. Two-factor authentication cannot be turned off here. Once the login has finished this screen before, moving to a weaker method (`TOTP` or `PASSKEY` to `EMAIL`) also needs `password` (the current password); without it the answer is `400` with `result: false`, `password_required: true`, `Enter your current password to change your sign-in method.` and the current `two_factor`.
 
 ```json
 { "result": true, "message": "Your sign-in protection is set up.", "two_factor": "PASSKEY" }

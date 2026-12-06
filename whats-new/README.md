@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Stronger sign-in protection and a safer email change](sign-in-security-december-2026.md)** · Account security\
+Two-factor sign-in follows you across companies, lowering it asks for your password, and an email change waits for the new address to confirm.\
+[Manual →](../first-steps/account-security.md)
+
 **[Renewal dates in your calendar, and a copy of your data](calendar-expiries-and-your-data.md)** · Pilots\
 Your calendar subscription shows certificate expiry and currency end dates with reminders, and you can download your logbook and all your data from your account page.\
 [Manual →](../first-steps/getting-started-pilots.md#my-profile)
