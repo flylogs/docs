@@ -21,6 +21,7 @@ Two-factor sign-in now follows you as a person, lowering it asks for your passwo
 * **Lost-device resets for people in several companies.** When someone works for more than one Flylogs company, a manager of one company can no longer reset their 2FA. They change it themselves, or Flylogs support does.
 * **No more guessing who has an account.** Sign-up, password recovery and email change give the same answer for every address. The owner of an address already in use is told by email.
 * **Password confirmations are limited.** After 10 wrong passwords within 15 minutes, actions that ask for your password are blocked for 15 minutes.
+* **One-time password renewal.** If you have not signed in since the September 2026 security upgrade, your old password no longer works: use **Forgot password?** once to choose a new one. See [User Login](../first-steps/how-to-login.md#one-time-password-renewal-after-the-security-upgrade).
 * **The 5-day "trusted place" skip is per person.** After a full sign-in from a place, Flylogs does not ask for your second step there again for 5 days, in any of your companies.
 
 <figure><img src="../.gitbook/assets/2fa-downgrade-password-prompt.png" alt="Security card asking for the current password before lowering the sign-in method" width="563"><figcaption><p>Lowering your sign-in protection asks for your current password</p></figcaption></figure>
