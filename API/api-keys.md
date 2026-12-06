@@ -166,7 +166,7 @@ A key can only be bound to a user in the **same company** as the administrator c
 | Lifetime | Until revoked (optional expiry) | 7 days without use / until logout |
 | Identity | Bound user | Logged-in user |
 | Best for | Unattended server-to-server integrations | Interactive clients (the Flylogs apps) |
-| Two-factor authentication | Not applicable: `/users/view.json` reports `two_factor` `OFF` and `two_factor_mandatory` `false`, and `two_factor` sent to `/users/edit.json` is ignored | Applies to interactive logins |
+| Two-factor authentication | Not applicable: `/users/view.json` reports `two_factor` `OFF` and `two_factor_mandatory` `false`, `two_factor` sent to `/users/edit.json` is ignored, and `/users/two_factor_setup.json` and `/users/authenticator.json` answer `403` | Applies to interactive logins |
 | Usable from scripts and API tools | Yes | No: refused with 401 unless the company has API access ([details](authentication.md#session-tokens-are-not-an-api-credential)) |
 | Requires API access on the company | Yes | No, but only for the Flylogs apps |
 
