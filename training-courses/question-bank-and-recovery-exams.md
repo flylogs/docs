@@ -11,7 +11,7 @@ A student who missed some classes can sit an **extraordinary (recovery) exam** t
 {% embed url="https://youtu.be/MaAl3OXLsMM" %}
 
 {% hint style="info" %}
-**Who can do this.** Training managers work on every subject of the company. Teachers (and flight instructors) can only generate, assign and grade recovery exams for the **subjects they teach**. Students only see the recovery exams opened for them. 
+**Who can do this.** Training managers work on every subject of the company. Teachers (and flight instructors) can only generate, assign and grade recovery exams for the **subjects they teach**. A teacher who gives a class of a subject assigned to someone else can still [run an exam for that class](#generate-an-exam-straight-from-a-class) from the class page. Students only see the recovery exams opened for them. 
 {% endhint %}
 
 ### 1. Lesson codes
@@ -76,7 +76,7 @@ Every student draws **their own** set of questions (online at the start of each 
 * **Online** (the student takes it in Flylogs within an *available from / until* window, default 10 days) or **Paper** (printed);
 * optionally the **missed class** each student is catching up on.
 
-Teachers can also **open the exam of a lesson to the students of a session** from the session page: the exam becomes available to everyone rostered on that session for its access window.
+Teachers can also **open the exam of a lesson to the students of a session** from the session page: the exam becomes available to everyone rostered on that session for its access window. The teacher of the class can do this even when the subject is assigned to another teacher.
 
 Students see the exam under **Recovery exams** in their course, labelled *Extraordinary*. It never blocks progress or course completion.
 
@@ -95,7 +95,7 @@ On the class page (Lesson tab) press **Generate exam for this class**. The lesso
 * **Online** — the exam is created and **published immediately to the students of the class**. They see it under *Recovery exams* in their course and can start it straight away, for the number of days you set (default 10).
 * **Paper** — the exam is created for the students of the class and the **exam paper, answer key and answer grid PDFs** are downloaded (1–4 versions).
 
-Questions are drawn evenly across the chosen lessons, as described above. Available to managers and to the teacher of the class while the class is not signed. Once an exam is open, the top of the Lesson tab shows its **status**: open until when, and for every student *not started / in progress / passed / failed* with attempts and score (refreshed every 30 seconds).
+Questions are drawn evenly across the chosen lessons, as described above. Available while the class is not signed to training managers, to the teacher of the subject and to the **teacher of the class**, who does not need to be the teacher the subject is assigned to. Once an exam is open, the top of the Lesson tab shows its **status**: open until when, and for every student *not started / in progress / passed / failed* with attempts and score (refreshed every 30 seconds).
 
 <figure><img src="../.gitbook/assets/trainingsClassExamResults.png" alt=""><figcaption><p>The class page while the exam is open: not started, in progress, failed and passed students.</p></figcaption></figure>
 <figure><img src="../.gitbook/assets/trainingsClassExamReviewTop.png" alt=""><figcaption><p>Clicking a student's name opens the exam they took…</p></figcaption></figure>
@@ -121,6 +121,10 @@ Choose the paper assignments and the number of versions (1–4). Versions contai
 
 After marking, press **Record result** on the assignment: type the **score** and **passed / failed**.
 
+**Record the results from the class page.** When a paper exam was created from a class, its status on the class page (Lesson tab) lists every student as *Awaiting result*. Press **Record result** on a student's row, type the score (0–100), tick **Passed** if the student passed and press **Save**. The row then shows *Passed* or *Failed* with the score. Training managers, the teacher of the subject and the teacher of the class can do this while the class is not signed.
+
+<figure><img src="../.gitbook/assets/trainingsClassExamRecordResult.png" alt=""><figcaption><p>Recording a paper result from the class page.</p></figcaption></figure>
+
 ### 6. The enrollment record
 
 <figure><img src="../.gitbook/assets/trainingsRecoveryEnrollment.png" alt=""><figcaption><p>The student record lists every extraordinary exam with its lessons, mode, window, score and result.</p></figcaption></figure>
@@ -138,5 +142,6 @@ Recovery exams are not course content: they do not appear in the subject's regul
 | Action | Who |
 |---|---|
 | Edit lesson codes, tag questions, import/export, generate, assign, record paper results, set post-class attendance | Training managers; teachers only on subjects they teach |
+| From a class page: generate an exam for the class (online or paper), open an exam to the class, follow its status, open a student's exam, record paper results, close or delete it | Training managers; the teacher of the subject; the teacher of that class |
 | Take an online recovery exam | The assigned student, inside the window, up to the attempts allowed |
 | See own recovery exams | The student |

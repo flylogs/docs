@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Class teachers can run the exam of their class](whats-new/class-teachers-run-class-exams.md)
   * [Stronger sign-in protection and a safer email change](whats-new/sign-in-security-december-2026.md)
   * [Renewal dates in your calendar, and a copy of your data](whats-new/calendar-expiries-and-your-data.md)
   * [Diagrams in the in-app help](whats-new/help-diagrams-in-app.md)
