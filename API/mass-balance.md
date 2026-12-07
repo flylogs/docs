@@ -18,13 +18,15 @@ Two checks apply in turn: the role permission (a role without it gets `403 ACL_D
 
 | Endpoint | Roles with the permission | Then allowed when |
 |----------|---------------------------|-------------------|
-| `aircraft` (GET) | `user_group_id` 1, 100, 105, 110, 120, 130, 135, 150 and 300 | Any of these roles can read any aircraft of the company |
-| `aircraft_save`, `aircraft_delete` | Same as `aircraft` | The caller is a manager of the aircraft (`Aircraft.ManagerIds`) or has `user_group_id` 1, 100, 105, 110, 150 or 300 → otherwise `403` |
-| `loadsheet` (GET) | Every role except 240 (Cabin Crew), 245 (Specialist) and 250 (Auditor) | Same rule as `GET /flights/view`: `user_group_id` 171–249 (Captains, Pilots, Student Pilots) only when creator, PIC, SIC, supervisor or a manager of the aircraft → otherwise `403` |
-| `loadsheet_save`, `loadsheet_delete` | Same as `loadsheet` | Creator, PIC, SIC, supervisor, a manager of the aircraft, or `user_group_id` 1, 100, 105, 110, 145, 150 or 170. Never on `CANCELED` / `DELETED` flights → `403` |
-| `loadsheet_sign` | Same as `loadsheet` | PIC or supervisor (the creator when the flight has no PIC). Never on `CANCELED` / `DELETED` flights. Requires the user's password |
+| `aircraft` (GET) | `user_group_id` 1, 100, 105, 110, 120, 130, 135, 150, 250 (Auditor) and 300 | Any of these roles can read any aircraft of the company |
+| `aircraft_save`, `aircraft_delete` | Same as `aircraft`, except 250 (Auditor) | The caller is a manager of the aircraft (`Aircraft.ManagerIds`) or has `user_group_id` 1, 100, 105, 110, 150 or 300 → otherwise `403` |
+| `loadsheet` (GET) | Every role except 240 (Cabin Crew) and 245 (Specialist) | Same rule as `GET /flights/view`: `user_group_id` 171–249 (Captains, Pilots, Student Pilots) only when creator, PIC, SIC, supervisor or a manager of the aircraft → otherwise `403`. An Auditor (250) reads the loadsheet of any flight |
+| `loadsheet_save`, `loadsheet_delete` | Same as `loadsheet`, except 250 (Auditor) | Creator, PIC, SIC, supervisor, a manager of the aircraft, or `user_group_id` 1, 100, 105, 110, 145, 150 or 170. Never on `CANCELED` / `DELETED` flights → `403` |
+| `loadsheet_sign` | Same as `loadsheet`, except 250 (Auditor) | PIC or supervisor (the creator when the flight has no PIC). Never on `CANCELED` / `DELETED` flights. Requires the user's password |
 
 The loadsheet response's `can_edit_profile` tells a client whether to offer profile editing; a caller whose role lacks the `aircraft_save` permission still gets `403 ACL_DENIED` from it.
+
+Auditors (250) are read-only: `can_edit`, `can_sign` and `can_edit_profile` are always `false` for them, and every write endpoint answers `403 ACL_DENIED`.
 
 ## Get aircraft profile
 
