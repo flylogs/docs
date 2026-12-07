@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Class teachers can run the exam of their class](class-teachers-run-class-exams.md)** · Training courses\
+The teacher of a class can generate an exam for it, open it to the students, follow the results and record paper results, even when the subject is assigned to another teacher.\
+[Manual →](../training-courses/question-bank-and-recovery-exams.md#generate-an-exam-straight-from-a-class)
+
 **[Stronger sign-in protection and a safer email change](sign-in-security-december-2026.md)** · Account security\
 Two-factor sign-in follows you across companies, lowering it asks for your password, and an email change waits for the new address to confirm.\
 [Manual →](../first-steps/account-security.md)
