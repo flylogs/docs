@@ -27,7 +27,7 @@ To be told about new features as they are published, add the [What's new RSS fee
 ## December 2026
 
 **[Permissions have their own tab](permissions-tab.md)** · Company\
-Who can create, confirm and edit flights is now set on a Permissions tab in Company Settings, and the lists include Compliance & Safety Managers and Human Resources Managers.\
+Who can create, confirm and edit flights is now set in Settings → Permissions. The lists include Human Resources Managers, and Compliance & Safety Managers are always allowed.\
 [Manual →](../company-management/company-settings/permissions.md)
 
 **[Class teachers can run the exam of their class](class-teachers-run-class-exams.md)** · Training courses\
