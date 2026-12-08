@@ -4,7 +4,7 @@
 
 Fuel uplifts, what they cost, and the excise duty inside that cost.
 
-**Access:** every endpoint below requires `user_group_id ≤ 130` (Financial Manager and above) and a **non-free** company plan. Anything else receives `404`. All results are scoped to the caller's own company.
+**Access:** every endpoint below requires `user_group_id ≤ 130` (Financial Manager and above) and a **non-free** company plan. The free plan receives `402` `PLAN_REQUIRED`; a higher user group receives `404`. All results are scoped to the caller's own company.
 
 **Derived values are server-side.** `quantity_l`, `net_amount`, `vat_amount`, `total_amount`, `excise_amount` and `status` are computed on save and ignored if posted. Do not recompute them in a client: the unit conversion needs the fuel's density, and two implementations of the same tax arithmetic will eventually disagree.
 

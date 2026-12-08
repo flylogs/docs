@@ -2,7 +2,7 @@
 
 > Role names and `user_group_id` values are listed in [User groups](users.md#user-groups).
 
-Billing and wallet management. Requires a **non-free** company plan: on the free plan every endpoint returns `404`. Pilots need `billing: true` on their user record to appear in billing operations.
+Billing and wallet management. Requires a **non-free** company plan: on the free plan every endpoint returns `402` `PLAN_REQUIRED`. Pilots need `billing: true` on their user record to appear in billing operations.
 
 Manager endpoints live under `/manager/bills/` (for example `/manager/bills/index.json`). Calling them as `/bills/manager_index.json` returns `404`.
 

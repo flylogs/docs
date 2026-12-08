@@ -70,7 +70,7 @@ plan: api
 Three checks apply to every endpoint on this page:
 
 - **Permissions.** Each action is granted per role. A role without the grant gets `403 ACL_DENIED`. The **Who can call this** line of each endpoint names the roles.
-- **Manager endpoints** (paths starting `/manager/trainings/`) need the **Premium** or **Unlimited** plan. On another plan they answer `404` *"Your company subscription plan does not allow access to this section."*
+- **Manager endpoints** (paths starting `/manager/trainings/`) need the **Premium** or **Unlimited** plan. On another plan they answer `402` `PLAN_REQUIRED` *"Your company subscription plan does not allow access to this section."*
 - **Manager endpoints** also refuse Student Pilot (200), Cabin Crew (240) and Specialist (245) with `404` *"You are not authorized to access the manager functions."*, whatever their permissions.
 
 Records of another company answer `404`.
@@ -1183,7 +1183,7 @@ Applies the push, **one transaction per target**, in place (ids and student prog
 
 ## Lessons
 
-Every endpoint under `/trainings/lessons/` and `/manager/trainings/lessons/` needs a **Premium** or **Unlimited** plan; on any other plan they answer `404` *"Trainings System not available for your plan"*. Records of another company answer `404`.
+Every endpoint under `/trainings/lessons/` and `/manager/trainings/lessons/` needs a **Premium** or **Unlimited** plan; on any other plan they answer `402` `PLAN_REQUIRED` *"Trainings System not available for your plan"*. Records of another company answer `404`.
 
 ### List Lessons of a Subject
 
@@ -5117,7 +5117,7 @@ What a requirement can be built from: every certificate type Flylogs knows, the 
 
 ### Plan and access
 
-Every endpoint below requires the company to be on the **premium** or **unlimited** plan; any other plan answers `404`.
+Every endpoint below requires the company to be on the **premium** or **unlimited** plan; any other plan answers `402` `PLAN_REQUIRED`.
 
 The plugin's inherited gate only covers `manager_`-prefixed actions, so the three student-facing endpoints (`catalog/*`, `enrollment_requests/submit`, `enrollment_requests/withdraw`) check the plan themselves.
 
