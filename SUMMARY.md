@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [You choose who manages safety, audits and custom forms](whats-new/safety-audit-forms-permissions.md)
   * [SET class ratings name their aircraft, and an STI certificate](whats-new/set-ratings-aircraft-covered.md)
   * [Permissions have their own tab](whats-new/permissions-tab.md)
   * [Class teachers can run the exam of their class](whats-new/class-teachers-run-class-exams.md)

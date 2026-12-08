@@ -18,12 +18,12 @@ Custom forms are available on the **Premium** and **Unlimited** plans. If your c
 
 | Action | Who |
 | --- | --- |
-| Build, publish, archive and delete forms; see every response; send forms to people; reopen a signed copy; delete any draft copy; waive a mandatory form | Flylogs Administrator, Company Administrator, Operations Manager, Compliance & Safety Manager (user groups 1, 100, 105, 110) |
+| Build, publish, archive and delete forms; see every response; send forms to people; reopen a signed copy; delete any draft copy; waive a mandatory form | **Form managers**: Company Administrators, Operations Managers and the user types switched on under **Who can manage custom forms** in [Settings → Permissions](company-settings/permissions.md#custom-forms-permission). Unless you change it, that is the Compliance & Safety Manager |
 | Fill in and sign a form | Whoever the form says fills it in (see below) |
 | Fill in and sign a section signed separately | Only the user groups, the people and/or the person the form is about named on that section. Managers cannot sign it for them |
 | See a filled copy | Managers, the person it is about, whoever filled or signed it, the groups and people a section names as its signers, and the user groups you add as viewers. When the form is filled by *selected user groups*, the person it is about sees it only once every part is signed, or once a section they sign is waiting for them |
 
-Managers find **Forms** under **Home** in the main menu. Every user finds the forms they have to fill under **My forms**, in the menu that opens from their name at the top right.
+On this page, *managers* means the form managers of the first row. Managers find **Forms** under **Home** in the main menu. Every user finds the forms they have to fill under **My forms**, in the menu that opens from their name at the top right.
 
 ## Starting from a template
 
@@ -182,7 +182,7 @@ Some forms are about a person but are filled in by you, not by them — a discip
 
 Unlike **Request**, the person is not asked to fill anything and gets no notification. The exception is a section signed by [the person the form is about](#sections-signed-by-someone-else): they are notified, and can open the copy, once everything above that section is signed. As the person the form is about, they can still read it: once it is signed, the copy appears under their **My forms**, like any form about them. If they already have an open copy of that form, it is opened instead of a second one.
 
-Who can: managers (user groups 1, 100, 105, 110) and the groups the form names under *Who fills it in*. The form must be published.
+Who can: managers and the groups the form names under *Who fills it in*. The form must be published.
 
 ## Course pre-entry forms
 
@@ -271,7 +271,7 @@ Forms for exams, first login, document downloads and certificates will be added 
 
 **Forms → Responses** lists every copy of a form: who it is about, its status, when it was started, submitted and due, and which required answers are still missing. The **Related to** column links to the record each copy belongs to: the flight, the booking, the student's enrolment (or the course, for a pre-entry form filled before enrolment) or the person. The same link is at the top of each filled copy.
 
-Who gets the link: flights and bookings link for everyone who can see the copy, and the flight or booking page still applies its own access. Enrolment, course and person pages link for managers (`user_group_id` ≤ 110); a student also gets a link to their own enrolment. Filter by status or name, open any copy, download a copy as a PDF from the PDF icon on its row, or export the list to Excel.
+Who gets the link: flights and bookings link for everyone who can see the copy, and the flight or booking page still applies its own access. Enrolment, course and person pages link for Compliance & Safety Managers and above (`user_group_id` ≤ 110); a student also gets a link to their own enrolment. Filter by status or name, open any copy, download a copy as a PDF from the PDF icon on its row, or export the list to Excel.
 
 The Excel export has one row per copy and covers every copy matching the current filter, not only the page on screen. It has one column per question, with the question's full wording. When two questions share the same wording, the column header starts with the section title (for example *Credit PPL › Min. t. DL*). Uploaded files are listed by file name, and each part of the form that is signed has a *Signed by* and a *Signed at* column.
 
@@ -298,13 +298,13 @@ Click a copy to open it, or the PDF icon at the end of its row to download it as
 
 <figure><img src="../.gitbook/assets/custom-forms-person-box-pdf.png" alt="Forms box of a pilot with a PDF icon on each copy"><figcaption><p>Each copy in the Forms box can be downloaded as a PDF.</p></figcaption></figure>
 
-The box lists only the copies you are allowed to see: managers (user groups 1, 100, 105 and 110) see them all, and other groups with access to the Manager Area see the copies their own access lets them open. The box appears only on plans that include custom forms.
+The box lists only the copies you are allowed to see: form managers see them all, and other groups with access to the Manager Area see the copies their own access lets them open. The box appears only on plans that include custom forms.
 
 ## Forms on the dashboard
 
 Every dashboard has a **Forms** widget with the five copies changed most recently. Click one to open it.
 
-* Managers (user groups 1, 100, 105 and 110) see the latest copies from the whole company. **View more** opens **Home → Forms**.
+* Form managers see the latest copies from the whole company. **View more** opens **Home → Forms**.
 * Everyone else sees the copies they filled in, signed or are about, plus copies of forms their group fills in or can view. A copy that still has a part for them to fill in is marked **To fill in**. **View more** opens **My forms**.
 
 <figure><img src="../.gitbook/assets/custom-forms-dashboard-widget.png" alt="Forms widget on a manager's dashboard listing the latest submitted copies"><figcaption><p>The Forms widget on a manager's dashboard.</p></figcaption></figure>

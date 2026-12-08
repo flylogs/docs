@@ -111,7 +111,7 @@ After a decision the card shows what happened, with an **Open hazard** link. If 
 
 ### Access
 
-Managers only, user groups **110 and below**, the same as the rest of this page. Auditors, pilots and students cannot see or act on suggestions. Possible hazards require the **Premium** or **Unlimited** plan. API: [Hazard suggestions](../API/hazard-suggestions.md).
+Possible hazards are for the people who can open this page (user groups **110 and below**) and who manage safety: see **Who can manage safety** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Auditors, pilots and students cannot see or act on suggestions. Possible hazards require the **Premium** or **Unlimited** plan. API: [Hazard suggestions](../API/hazard-suggestions.md).
 
 ## Who can see it
 

@@ -17,13 +17,15 @@ Every endpoint requires a **premium** or **unlimited** company plan. On any othe
 
 | Who | Dashboard, items | Hazards | Indicators | Actions |
 |-----|------------------|---------|------------|---------|
-| Manager: `user_group_id` ≤ 110 (Compliance & Safety Manager and above) | read, accept risks | read, create, edit, review, link, unlink | read, create, edit, delete | read all, create, edit, verify, cancel, reopen |
+| Manager: a role that holds the company permission `Safety.manage` | read, accept risks | read, create, edit, review, link, unlink | read, create, edit, delete | read all, create, edit, verify, cancel, reopen |
+| A role that holds `Audit.manage` only (see [Audits](audits.md#access-control)) | no | no | no | on the actions of an `AuditFinding` or a `ManagementReview` only: create, edit, verify, cancel, reopen |
 | Auditor: `user_group_id` = 250 | **read-only** | **read-only** | **read-only** | **read-only** |
 | Assigned reviewer or non-anonymous **author** of a report, any group | no | on **that report only**: create a hazard from it, link (not unlink); hazard search (`q`) returns `id`, `idn`, `title` only | no | on that report only: list its actions and propose one (created `open`) |
 | Action owner, any group | no | no | no | own actions only: list, `mine`, mark done |
 | Accountable manager (named in the company settings), any group | no | no | no | read all; create on a management review (see [Audits](audits.md)) |
 | Everyone else | `403` | `403` | `403` | own actions only |
 
+* `Safety.manage` is set per role in **Settings → Permissions**. While the company has not set it, `user_group_id` 110 (Compliance & Safety Manager) holds it; it can be set for `user_group_id` 110, 120, 130, 135, 140, 145 and 150, and Company Administrators and Operations Managers (`user_group_id` up to 105) always hold it. Read the caller's answer with [`GET /companies/permissions.json`](company.md#company-permissions). "Managers" in the rest of this page are the roles that hold `Safety.manage`.
 * The rules are enforced in the controllers, object by object (company scope plus the group rules above), not only by the ACL. Every write endpoint rejects auditors with `403` (`Auditors have read-only access.`) before anything else runs.
 * The author of an **anonymous** report (no stored author) never gets author rights.
 * Nothing returned by these endpoints identifies the reporter of a report. Action owners see only the title of the source.
@@ -185,7 +187,7 @@ An **action** item has `idn: null`; its `title` is prefixed with the number of i
 
 <mark style="color:green;">`POST`</mark> `/safety_assurance/accept_risk.json`
 
-Records an ICAO Doc 9859 **risk acceptance** (tolerable risk) on reports and hazards. Access: managers only (`user_group_id` ≤ 110); auditors get `403`.
+Records an ICAO Doc 9859 **risk acceptance** (tolerable risk) on reports and hazards. Access: managers only (`Safety.manage`); auditors get `403`.
 
 Only items whose **current risk is in the medium band** can be accepted. High-band risk can never be accepted, and there is no automatic acceptance of existing data. Changing the risk of a report or hazard later clears its acceptance.
 
@@ -429,13 +431,13 @@ The response also carries `can_see_all` (boolean): `true` when `index.json` retu
 | `owner_user_id` | no | Active user of the same company; not an auditor. The owner is notified in-app and by email (not when you assign yourself). |
 | `due_date` | no | `YYYY-MM-DD`. |
 
-Access: managers for every source type; for `SafetyReport` also the report's assigned reviewer or non-anonymous author (a *proposal*); for `AuditFinding` also the finding's owner; for `ManagementReview` also the accountable manager. See [Audits](audits.md#safety-actions-from-findings-and-reviews) for the audit sources. The status is always `open`; completion and verification fields are server-side. Response: `{ "result": true, "action": { … } }`. On a `closed` or `closed_by_decision` finding only a manager may add an action; the finding owner gets `400` `{ "result": false, "error": "finding_closed", "message": … }`.
+Access: for `SafetyReport` a manager, or the report's assigned reviewer or non-anonymous author (a *proposal*); for `SafetyHazard` a manager; for `AuditFinding` a role that holds `Audit.manage`, or the finding's owner; for `ManagementReview` a role that holds `Audit.manage` or `Safety.manage`, or the accountable manager. See [Audits](audits.md#safety-actions-from-findings-and-reviews) for the audit sources. The status is always `open`; completion and verification fields are server-side. Response: `{ "result": true, "action": { … } }`. On a `closed` or `closed_by_decision` finding only a manager may add an action; the finding owner gets `400` `{ "result": false, "error": "finding_closed", "message": … }`.
 
 ### Edit Action
 
 <mark style="color:green;">`POST`</mark> `/safety_actions/edit/{id}.json`
 
-Managers only. Changes `title`, `description`, `owner_user_id` and `due_date` of an `open` or `done` action (a verified or cancelled action is `400`). A new owner is notified.
+Managers only; for an action of an `AuditFinding` or a `ManagementReview` also a role that holds `Audit.manage`. Changes `title`, `description`, `owner_user_id` and `due_date` of an `open` or `done` action (a verified or cancelled action is `400`). A new owner is notified.
 
 ### Change Status
 
@@ -452,7 +454,7 @@ Managers only. Changes `title`, `description`, `owner_user_id` and `due_date` of
 | `open` or `done` → `cancelled` | managers | `note` |
 | `done` → `open` (reopen) | managers | none |
 
-Any other move is `400`; a move another role could make is `403`. A concurrent change returns `400` ("changed by someone else"). A **not effective** verification keeps the action closed and flags it (`effective: 0`); create a follow-up action. Auditors cannot own actions and make no other move (`403`). Response: `{ "result": true, "action": { … } }`.
+In this table a manager is a role that holds `Safety.manage`; for an action of an `AuditFinding` or a `ManagementReview` also a role that holds `Audit.manage`. Any other move is `400`; a move another role could make is `403`. A concurrent change returns `400` ("changed by someone else"). A **not effective** verification keeps the action closed and flags it (`effective: 0`); create a follow-up action. Auditors cannot own actions and make no other move (`403`). Response: `{ "result": true, "action": { … } }`.
 
 Owners receive a reminder email 3 days before the due date and on the due date.
 

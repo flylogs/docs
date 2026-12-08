@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[You choose who manages safety, audits and custom forms](safety-audit-forms-permissions.md)** · Company\
+Settings → Permissions now sets who manages safety, who manages audits, who reads every safety report and who manages custom forms. Safety and audits can go to different user types.\
+[Manual →](../company-management/company-settings/permissions.md#safety-and-compliance-permissions)
+
 **[SET class ratings name their aircraft, and an STI certificate](set-ratings-aircraft-covered.md)** · Crew management\
 An SET Rating now lists the aircraft it covers and counts for the aircraft's class or type rating check. Each SET rating is reminded on its own, and STI Certificate joins the certificate list.\
 [Manual →](../crew-management/document-and-certificates.md#set-class-ratings)

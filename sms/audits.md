@@ -51,13 +51,14 @@ Audit frequencies, finding classifications and finding deadlines are **company c
 
 | Who | Programme, areas, audits and settings |
 | --- | --- |
-| Compliance & Safety Manager and above (user group 110 or lower) | Full: set up areas and settings, plan, record and complete audits, enter assessments, approve and issue reports, record findings (also on behalf of external auditors) |
+| **Audit managers**: Company Administrators, Operations Managers and the user types switched on under **Who can manage audits** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Unless you change it, that is the Compliance & Safety Manager | Full: set up areas and settings, plan, record and complete audits, enter assessments, approve and issue reports, record findings (also on behalf of external auditors) |
 | **Accountable manager** (the user chosen in Audit settings, any group) | **Read-only** on the programme, areas, audits and issued documents. Records the [management review](management-review.md) |
 | **Auditor** (user group 250) | **Read-only** on the programme, areas, every audit, findings, management reviews, attached files and issued PDFs. On an audit they **lead or are on the team of**, while it is not completed or cancelled, they also record their own work: see [When the auditor records the audit](#when-the-auditor-records-the-audit) |
 | Finding owner (any group) | No access to the programme or to audits. Sees their own [findings](audit-findings.md#what-a-finding-owner-sees) only |
 | Everyone else | No access |
 
 * Requires the **Premium** or **Unlimited** plan. On other plans the pages show the usual "disabled on your subscription" message. Files already attached stay readable after a downgrade; nothing new can be written.
+* On this page, *managers* means the audit managers of the first row. Managing audits and managing safety are two separate permissions, so a company can give them to different user types.
 * You can still use **external auditors without an account**: a manager enters the external auditor's name as lead auditor, records their findings (raised by = the auditor's name) and attaches their report.
 * An auditor who has an **Auditor** account (user group 250) can record the audit themselves once you name them as lead auditor or team auditor.
 * The **accountable manager** opens **Safety > Audits** like everyone else. If they are not a manager or an auditor, it opens on **My findings**, and the programme tabs are not shown to them there. They reach the programme and the review from the notification they receive when a management report is issued, or by the address of the page.
@@ -193,7 +194,7 @@ An inspection is recorded exactly like an internal audit: team, auditor independ
 
 An audit that was filed as an internal audit but was really an inspection (or the other way round) can be corrected with **Edit** and the **Kind** field:
 
-* Managers only (Compliance & Safety Manager and above), at **any status except cancelled**. Auditors never change the kind, not even of an audit they conduct.
+* Managers only, at **any status except cancelled**. Auditors never change the kind, not even of an audit they conduct.
 * A **reason** is required. The field and a reminder appear as soon as you switch between audit and inspection.
 * The record gets a **new number** of the other series, and its findings are **renumbered** with the new prefix. The **old number is retired**: it is never given to another record. Issued PDFs keep the number they were issued with.
 * The **approval of the report is withdrawn**, as its title and number change. Approve it again.
@@ -255,13 +256,13 @@ While that audit is **planned, in progress or postponed**, the auditor sees a ba
 
 ![An auditor recording the audit they lead](../.gitbook/assets/audits-auditor-conducts.png)
 
-A finding raised by the auditor records them as *raised by*. They do not choose the owner or the dates: the **owner**, the **action plan due** and the **target** date are set by a safety manager, as are the status, corrective actions and authority decisions.
+A finding raised by the auditor records them as *raised by*. They do not choose the owner or the dates: the **owner**, the **action plan due** and the **target** date are set by a manager, as are the status, corrective actions and authority decisions.
 
 ![Raising a finding as the auditor](../.gitbook/assets/audits-auditor-finding.png)
 
-After the audit, the auditor who raised a finding of an internal audit also **verifies its corrective actions and closes it**, so the safety manager never verifies actions they own: see [Independent verification by the auditor](audit-findings.md#independent-verification-by-the-auditor).
+After the audit, the auditor who raised a finding of an internal audit also **verifies its corrective actions and closes it**, so the manager who owns the actions never verifies them: see [Independent verification by the auditor](audit-findings.md#independent-verification-by-the-auditor).
 
-Everything else stays with your safety managers: the audit's title, scope, dates, areas and team, starting, completing, postponing or cancelling it, approving and issuing the report. On audits they are not assigned to, and once the audit is completed or cancelled, the auditor is read-only again. Everything they record appears in the audit's and the finding's history under their name.
+Everything else stays with your managers: the audit's title, scope, dates, areas and team, starting, completing, postponing or cancelling it, approving and issuing the report. On audits they are not assigned to, and once the audit is completed or cancelled, the auditor is read-only again. Everything they record appears in the audit's and the finding's history under their name.
 
 ![Choosing the audit team](../.gitbook/assets/audits-team-users.png)
 
@@ -335,7 +336,7 @@ Flylogs does not send documents to the authority: download the issued PDF and se
 
 ## Notifications
 
-* Managers are reminded **30 days before** the next due date of an active area.
+* Company Administrators, Operations Managers and the user types that manage audits are reminded **30 days before** the next due date of an active area.
 * Finding owners and managers receive the reminders described in [Audit findings](audit-findings.md#notifications).
 
 ## Safety Assurance dashboard

@@ -16,7 +16,8 @@ A **safety action** is a tracked corrective or preventive measure with an owner,
 
 | Who | Safety actions |
 | --- | --- |
-| Compliance & Safety Manager and above (user group 110 or lower) | Create on reports and hazards, assign, edit, verify, cancel, reopen. See **every action of the company** in [All safety actions](#all-safety-actions) |
+| **Safety managers**: Company Administrators, Operations Managers and the user types switched on under **Who can manage safety** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Unless you change it, that is the Compliance & Safety Manager | Create on reports, hazards and management reviews; assign and edit. Verify, cancel and reopen any action, also the corrective actions of audit findings. See **every action of the company** in [All safety actions](#all-safety-actions) |
+| **Audit managers**: Company Administrators, Operations Managers and the user types switched on under **Who can manage audits** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Unless you change it, that is the Compliance & Safety Manager | On the actions of **audit findings** and **management reviews** only: create, assign, edit, verify, cancel, reopen |
 | **Auditor** (user group 250) | **Read-only**, including [All safety actions](#all-safety-actions). Cannot own actions or mark them done. The one exception: they **verify** the completed corrective actions of an audit finding they raised (see [Independent verification](audit-findings.md#independent-verification-by-the-auditor)) |
 | Assigned reviewer **or author** of a report, any group | **Propose** actions on that report only (created as *open*, owner chosen by them) and see every action on it |
 | **Finding owner** (any group) | **Propose** corrective actions on **their own audit finding** (created as *open*) and see every action on it |
@@ -25,6 +26,7 @@ A **safety action** is a tracked corrective or preventive measure with an owner,
 | Everyone else | No access |
 
 * Requires the **Premium** or **Unlimited** plan.
+* On this page, *managers* means the safety managers, and for the actions of an audit finding or a management review also the audit managers. A company can give the two permissions to different user types.
 * The owner can be any active user of the company except an auditor.
 * Owners see the action's title and description and the title of its source, never the reporter of an anonymous report.
 * The author of an **anonymous** report has no author rights on it.
@@ -69,7 +71,7 @@ Everyone with an active account sees **Safety > My safety actions**: the actions
 
 ## All safety actions
 
-Safety managers (user group 110 or lower), auditors and the company's accountable manager see a second tab on the same page, **All actions**: every safety action of the company, whoever owns it and wherever it was raised. It is the working list for monitoring whether corrective and preventive actions are carried out and effective, and for a Safety Review Board paper. Everyone else sees only the **My actions** list.
+Safety managers, auditors and the company's accountable manager see a second tab on the same page, **All actions**: every safety action of the company, whoever owns it and wherever it was raised. It is the working list for monitoring whether corrective and preventive actions are carried out and effective, and for a Safety Review Board paper. Everyone else sees only the **My actions** list.
 
 ![All safety actions, filtered to open or awaiting verification](../.gitbook/assets/safety-actions-all.png)
 
@@ -78,7 +80,7 @@ Safety managers (user group 110 or lower), auditors and the company's accountabl
 * **Filters**: status (*All statuses*, *Open or awaiting verification*, *Open*, *Overdue*, *Done*, *Verified*, *Cancelled*), owner (including *No owner*), source type and a due date range. Actions without a due date are left out when a date range is set. The filters are kept in the page address, so a filtered view can be bookmarked; **Clear** removes them all.
 * **Export** downloads the list exactly as filtered to Excel: action, description, source type and record, owner, due date, status, done and verified dates, completion note, whether it was effective, verification note and creation date. The header records who exported it, when, and which filters were applied.
 * **From the list**, safety managers mark done, verify, reopen and cancel actions without opening each source; owners mark their own actions done. Editing an action (title, owner, due date) is still done on its source.
-* The source is a link for safety managers and auditors. For an accountable manager who is not a safety manager, audit findings and management reviews are links and reports and hazards are plain text.
+* A report or hazard source is a link for safety managers and auditors. An audit finding or management review source is a link for the people who can open the audit pages. For an accountable manager who is not a safety manager, audit findings and management reviews are links and reports and hazards are plain text.
 * The **Overdue safety actions** tile of the [Safety Assurance dashboard](safety-assurance.md#built-in-indicators) opens this list filtered to *Overdue*.
 
 ## Verifying an action

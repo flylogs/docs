@@ -15,7 +15,7 @@ Flylogs SMS, is an integrated Safety Management System based on the [ICAO recomm
 
 These reports can be specifically related to a flight, or not, allowing any of your users to inform about more other types of risks.<br>
 
-The safety manager and other company managers can see the whole list of events and access to the statistics.\
+The people who read every safety report see the whole list of events and the statistics. Unless you change it, these are your manager user types down to Chief Pilot; auditors always read every report. You choose them in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions).\
 They can also request third parties to complete a report on an existing event, giving you more information of the a single event.
 
 Related events will appear grouped together and will share some common details like date, location, type of event, etc.
@@ -28,7 +28,7 @@ Related events will appear grouped together and will share some common details l
 
 Each report can be associated to a flight. If it is, the flight information will be displayed on the top part of the report, along with the crew names and user types.
 
-All other report information is displayed below and only the safety manager or other, higher level managers can edit or delete the stored information.
+All other report information is displayed below. Only the people who manage safety can edit or delete any report: see [Who can edit a report](#who-can-edit-a-report).
 
 The colours on a report only ever describe the report itself. The header is blue, and its badges show the status (Open, Reviewed, Closed, Published) and the severity (Information, Incident, Accident, Hazard). The header turns red only for an **accident that is still open or under review**. Section icons are neutral; the **Damages** icon is the one exception and takes its colour from the recorded values: amber for light injuries, red for important damage, an aircraft destroyed, serious injuries or loss of life, and neutral for none or minimal damage. Red elsewhere on the page is kept for the high-risk band of the [risk matrix](icao-8951-risk-matrix.md).
 
@@ -40,7 +40,7 @@ Additionally, the person writing the report or any manager can comment on the re
 
 ### Notifying the authority
 
-Managers and the assigned reviewer can export a submitted report as an ECCAIRS **.e5x** file and email it to the authority (for example AESA within 72 hours). See [Send a report to the authority (ECCAIRS / E5X)](eccairs-e5x-export.md).
+The people who manage safety and the assigned reviewer can export a submitted report as an ECCAIRS **.e5x** file and email it to the authority (for example AESA within 72 hours). See [Send a report to the authority (ECCAIRS / E5X)](eccairs-e5x-export.md).
 
 ### Report classification (Occurrence vs Information)
 
@@ -86,7 +86,7 @@ A report can be in the following status.
 * **Closed.** Report is closed and no further actions are expected.
 * **Published.** The report is closed and published to all members in the organization.
 
-A **Compliance & Safety Manager or above** can also **delete** a report, for example one created as a test. Deleting is not a status: a deleted report disappears from the report list and the analytics. Auditors have read-only access and cannot delete reports.
+A user who manages safety (see [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions)) can also **delete** a report, for example one created as a test. Deleting is not a status: a deleted report disappears from the report list and the analytics. Auditors have read-only access and cannot delete reports.
 
 #### Published Reports
 
@@ -112,14 +112,14 @@ The report list supports filters to help you find specific events quickly. Avail
 
 * **Date range** — from / to
 
-**Managers and Safety Officers only** — any manager account, from Company Administrator down to Flight Dispatcher. Chief Pilots, Flight Instructors and pilots never get these filters.
+**People who read every safety report** — the user types switched on under **Who can read every safety report** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions) and auditors. Unless you change it, these are the manager user types from Company Administrator down to Chief Pilot.
 
 * **Status** — Open, Reviewed, Closed, Published
 * **Category** — event classification category
 * **Severity** — Information, Incident, Accident, Hazard
 * **Department** — filter by organisational department
 
-Filters can be combined freely. The date range is the only filter available to standard crew members, who already see only their own reports plus any published ones.
+Filters can be combined freely. The date range is the only filter available to everyone else, who already see only their own reports, the ones they review, those of their flights and the published ones.
 
 ### Pagination
 
@@ -129,13 +129,24 @@ The Excel export always includes **all** reports matching the current filters, n
 
 ***
 
+### Who can open a report
+
+Whether you see every report of the company or only yours is set under **Who can read every safety report** in [Settings → Permissions](../company-management/company-settings/permissions.md#who-can-open-a-safety-report).
+
+* **People who read every safety report** open every submitted report. Unless you change it, these are the manager user types down to Chief Pilot. Auditors, and the people who manage safety, always read every report.
+* **Everyone else** opens their own reports, the ones they are the assigned reviewer of, the reports of flights they were crew of, the reports that name them as an involved person, and the published ones. A related report (a statement added to an existing report) opens for whoever can open the report it belongs to.
+
+A report you cannot open answers as not found, also when you follow a link to it. A draft is always private to its author.
+
+***
+
 ### Who can edit a report
 
 Three roles, and no others:
 
 * **The person who filed it.** Anonymous reports have no reporter, so nobody but a manager can edit them.
 * **The assigned reviewer**, through the Investigation and Management boxes.
-* **Managers** (Administrator, Operations Manager, Compliance & Safety Manager).
+* **The people who manage safety**: Company Administrators, Operations Managers and the user types switched on under **Who can manage safety** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Unless you change it, that is the Compliance & Safety Manager. The rest of this page calls them managers.
 
 Being crew of the flight a report is about is **not** enough. Crew see the report — a pilot sees reports filed against flights they flew — but they cannot change it. A report about a flight is very often a report about the people who flew it, so its subjects do not get to edit it.
 
@@ -155,7 +166,7 @@ One place to change a report's evidence means one place those changes are record
 
 ### Compliance findings
 
-On the **Premium** and **Unlimited** plans, a submitted report shows a **Compliance findings** box to managers (user group 110 or lower) and auditors: the [audit findings](audit-findings.md) linked to the report, with their number, classification and status. Managers raise a new one with **Raise finding**, here or in the **Manage** menu: the finding is recorded with the report as its source and linked to it. See [Raising a finding from a safety report](audit-findings.md#raising-a-finding-from-a-safety-report).
+On the **Premium** and **Unlimited** plans, a submitted report shows a **Compliance findings** box to the people who manage audits (see [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions)) and to auditors: the [audit findings](audit-findings.md) linked to the report, with their number, classification and status. The people who manage audits raise a new one with **Raise finding**, here or in the **Manage** menu: the finding is recorded with the report as its source and linked to it. See [Raising a finding from a safety report](audit-findings.md#raising-a-finding-from-a-safety-report).
 
 ![Compliance findings on a safety report](../.gitbook/assets/safety-report-compliance-findings.png)
 
@@ -166,8 +177,8 @@ On the **Premium** and **Unlimited** plans, a submitted report shows a **Complia
 Every report keeps a record of what was changed on it, by whom, and when. Open a
 report and scroll to **Change history** at the bottom of the page.
 
-**Who can see it:** managers only — Company Administrator, Operations Manager
-and Compliance & Safety Manager. Nobody else sees the section at all, not the
+**Who can see it:** the people who manage safety only (see
+[Who can edit a report](#who-can-edit-a-report)). Nobody else sees the section at all, not the
 person who filed the report and not the reviewer assigned to it.
 
 Each entry names the action and the person behind it, with the date and time in
