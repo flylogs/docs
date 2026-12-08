@@ -75,6 +75,79 @@ Three checks apply to every endpoint on this page:
 
 Records of another company answer `404`.
 
+## Company permissions and student scope
+
+Five [company permissions](company.md#company-permissions) decide part of the access on this page. A company sets them per role in **Settings → Permissions**. `user_group_id` up to 105 (Company Administrators and Operations Managers) always holds all five. A caller reads its own answers with [`GET /companies/permissions.json`](company.md#company-permissions).
+
+| Key | What it decides | While the company has not set it (`user_group_id`) |
+|---|---|---|
+| `Training.students.all` | The caller sees the training records of every student of the company | 110, 120, 130, 135, 140, 145, 150, 170; 250 always has it |
+| `Training.students.taught` | The caller sees the students enrolled in the courses they teach | 175 |
+| `Training.enrollments.manage` | `enroll`, `edit`, `finish`, `status`, `reset` and `unroll` under `/manager/trainings/students/`, each only for a student in the caller's student scope | 110, 120, 130, 135, 150 |
+| `Training.attendance.manage` | The attendance of any class: the full roster, recording, signing outside the teacher's window, changing a closed class, unsigning, the pending signatures, justifications, classwork and the uploads of the other students | 110, 120, 130, 135, 140 |
+| `Training.revisions.approve` | Deciding graduations and course revisions, the approvals queue of every course, undoing a change, and creating, publishing and discarding a course revision | 110, 120, 130, 135 |
+
+Each endpoint below names the permission it asks for, with its default in brackets, or its own fixed rule. The teacher of a class keeps recording and signing its attendance inside the teacher's window, whatever the company set.
+
+A permission never replaces the grant of a role on an action: a role without the grant still gets `403 ACL_DENIED`.
+
+**Naming yourself.** A caller who does not hold `Training.students.all` cannot name themself the supervisor of an enrollment ([Enroll Students](#enroll-students), [Edit an Enrollment](#edit-an-enrollment)), the teacher of a subject ([Add / Edit Subject](#add--edit-subject)) or an instructor of a pilot group ([Pilot Groups](pilot-groups.md#instructors-of-a-group)). They name themself the teacher of a class only as the teacher of its subject, or as a Theory Knowledge Instructor who teaches the course ([Schedule Class](#schedule-class)).
+
+### Student scope
+
+Every endpoint that returns the training data of a student other than the caller answers by the caller's **student scope**. It has three levels:
+
+1. **Every student.** The caller's role holds `Training.students.all`.
+2. **The students of the courses the caller teaches.** The role holds `Training.students.taught`. A course the caller teaches is defined under [Theory Knowledge Instructors](#theory-knowledge-instructors-175).
+3. **The caller's own students.** The students the caller supervises (the `supervisor_id` of the user, or of one of their enrollments in a course of the company) and the members of the pilot groups the caller is an [instructor](pilot-groups.md#instructors-of-a-group) of. This level needs no permission and exists for `user_group_id` up to 175. An own student is in scope with every enrollment they have.
+
+A caller always has their own record. A role above 175 that does not hold `Training.students.all` has only its own record: being named as a supervisor gives it nothing. The course and the student must both belong to the caller's company.
+
+What a caller gets for a student **outside** their student scope:
+
+| Endpoint | Answer for a student outside the scope |
+|---|---|
+| `GET /manager/trainings/students/list/…json` | A shorter list: only the enrollments in scope, possibly `{"students": []}` |
+| `GET /manager/trainings/students/view/{enrollmentId}.json` | `404` |
+| `GET /trainings/students/summary/{enrollmentId}.json` | `403 Not allowed` |
+| `POST /manager/trainings/students/enroll.json` | `404 Student not found` and nobody is enrolled, when one of the students sent, or one member of a pilot group sent, is outside the scope |
+| `POST /manager/trainings/students/edit.json` | `404 Student not found` |
+| `POST /manager/trainings/students/finish/{id}.json`, `status/{id}.json`, `reset/{id}.json`, `unroll/{id}.json` | `404 Student record not found` |
+| `POST /manager/trainings/students/notes.json` | `404 Missing student record` |
+| `GET /trainings/students/report/{enrollmentId}.json` | The verification payload, as for a caller who is not signed in (see [Student Report access](#student-report-access-and-the-verification-payload)) |
+| `GET /trainings/trainings/certificate/{enrollmentId}.json` | `403 You are not allowed to download this certificate` |
+| `GET /manager/trainings/trainings/certificates.json` | A shorter list: only the certificates of the enrollments in scope. `403` for a caller with no scope at all: not every student, a role without `Training.students.taught`, and no own student |
+| `GET /manager/trainings/students/audit/{trainingId}.json`, `GET /manager/trainings/trainings/audit/{trainingId}.json` | A shorter list, possibly empty |
+| `GET /trainings/students/class_report/{subjectId}.json` | A shorter list, possibly empty |
+| `GET /trainings/students/subject_report/{subjectId}/{userId}.json` | The caller's own report for that subject |
+| `GET /trainings/students/stat_noshows/{trainingId}/{userId}.json`, `stats_examsaverage/…`, `stats_flights/…` | `403 Not allowed` |
+| `GET /trainings/trainings/index/{userId}.json` (the enrollments of another user) | `"trainings": []` |
+| `GET /manager/trainings/mission_authorizations/index.json` | A shorter list |
+| `GET /trainings/mission_authorizations/document/{id}.json` | `404`, unless the caller is named on the authorization (see [Authorization document](#authorization-document)) |
+| `GET /trainings/onsite/session_report/{start}/{end}.json` | The classes are all listed; the per-user rows leave the student out, unless the caller teaches a class of the range the student is in |
+| `GET /manager/trainings/lessons/exam/{examId}.json` | The exam is returned without that student's result row |
+| `POST /manager/trainings/onsite/store_exam_result.json`, `POST /manager/trainings/onsite/delete_exam_result/{id}.json` | `404` (store) or `false` (delete), unless the caller teaches the subject, or a class of that exam the student attends |
+| `GET /trainings/exams/view/{attemptId}.json`, `GET /trainings/exams/detail/{attemptId}.json` | `404` for staff, unless the caller teaches the subject or the class the student got the exam from |
+| `GET /manager/trainings/exam_sittings/student/{user_id}.json` | `404 User Not Found` |
+| `GET /manager/trainings/exam_sittings/registrations/{id}.json`, `candidates/{id}.json`, `audit.json` | A shorter list; the audit totals count the listed rows |
+| `POST /manager/trainings/exam_sittings/results/{id}.json`, `registration_status.json` | The row is skipped with the reason `NOT_FOUND` and nothing is saved for it |
+| `POST /manager/trainings/exam_sittings/register.json`, `reset_attempts.json` | `404 Student Not Found` |
+| `GET`/`POST /manager/trainings/exam_sittings/notify/{id}.json` | The student is not counted and not notified |
+| `GET /manager/trainings/question_bank/enrollment/{trainingsUserId}.json` | `404` |
+| `GET /trainings/subjects/view/{enrollmentId}/{subjectId}.json` | `404 Enrollment not found in this training`, unless the caller is the teacher of the subject |
+| `GET /trainings/onsite/get_student_evaluation/{classId}/{userId}.json`, `POST /trainings/onsite/save_student_evaluation.json` | `404 Student not enrolled in training`, unless the caller teaches the class or its subject (see [Student Evaluation](#student-evaluation)) |
+
+A list endpoint never answers an error for a hidden student: it leaves the row out. A single-record endpoint answers as for a record that does not exist, except the summary, the statistics and the certificate, which keep the `403` they always gave.
+
+What the student scope does not change:
+
+- **Course lists.** `GET /manager/trainings/trainings/index.json` and `GET /manager/trainings/students/index.json` return every course of the company to `user_group_id` up to 170, whatever the company set. A role above 170 that holds `Training.students.taught` without `Training.students.all` (Theory Knowledge Instructors, by default) gets the courses the caller teaches plus the courses one of their own students is enrolled in. Any other role above 170 gets `404` from the first, as before.
+- **Recording a training flight.** `POST /trainings/missions/user_missions.json`, the stage status of an enrollment and `GET /trainings/mission_authorizations/pending/{enrollmentId}.json` keep their own rules.
+- **Class rosters.** The roster of a class follows the teacher of the class and `Training.attendance.manage`, not the student scope.
+- **Approvals.** The approvals queue and its decisions go to every holder of `Training.revisions.approve`.
+- **Enrollment administration with a fixed rule.** Prior experience, credit, migration and transfer keep `user_group_id <= 135`, and are not part of `Training.enrollments.manage`.
+- Pilot profiles, the pilot list, certificates of a pilot and flights.
+
 ## Theory Knowledge Instructors (175)
 
 `user_group_id = 175` is the ground-school teacher of a flight school (offered by `GET /users/user_groups.json` to `companies.type` `school` and `club` only). It sits **between Flight Instructor (170) and Captain (180)**, so every rule written as `user_group_id <= 170` ("Flight Instructor and above") leaves it out. A Theory Knowledge Instructor never has more access than a Flight Instructor.
@@ -83,15 +156,17 @@ Records of another company answer `404`.
 
 | Endpoint | What a Theory Knowledge Instructor gets |
 |---|---|
-| `GET /manager/trainings/trainings/index.json` | Only the courses they teach (empty list if none). |
-| `GET /manager/trainings/students/list/training:{id}.json` | The students of a course they teach; `{"students": []}` for any other course. |
-| `GET /manager/trainings/students/view/{enrollmentId}.json` | The record of a student of a course they teach; `404` otherwise. Read-only. |
-| `GET /trainings/students/report/{enrollmentId}.json`, `GET /trainings/trainings/certificate/{enrollmentId}.json` | Full report / certificate download for a student of a course they teach in their company; the verification subset otherwise. |
-| `GET /trainings/students/summary/{enrollmentId}.json`, `GET /trainings/students/subject_report/{subjectId}/{userId}.json` | Any student of a course they teach; otherwise their own only. |
+| `GET /manager/trainings/trainings/index.json` | The courses they teach, plus the courses one of their own students is enrolled in (empty list if none). |
+| `GET /manager/trainings/students/list/training:{id}.json` | The students of a course they teach, and their own students in any course; `{"students": []}` when the course has none of them. |
+| `GET /manager/trainings/students/view/{enrollmentId}.json` | The record of a student of a course they teach, or of one of their own students; `404` otherwise. Read-only. |
+| `GET /trainings/students/report/{enrollmentId}.json`, `GET /trainings/trainings/certificate/{enrollmentId}.json` | Full report / certificate download for a student of a course they teach in their company, or for one of their own students; the verification subset (report) or `403` (certificate) otherwise. |
+| `GET /trainings/students/summary/{enrollmentId}.json`, `GET /trainings/students/subject_report/{subjectId}/{userId}.json` | Any student of a course they teach and any of their own students; otherwise their own only. |
 | `POST /manager/trainings/onsite/class.json` | Create / edit classes of a course they teach; `404` otherwise. |
-| `POST /manager/trainings/onsite/store_exam_result.json` | Record onsite exam results for a course they teach; `404` otherwise. |
+| `POST /manager/trainings/onsite/store_exam_result.json` | Record onsite exam results for a course they teach, for the students they may record a result for (see [Record an Exam Result](#record-an-exam-result)); `404` otherwise. |
 | Class attendance, class signature, homework grading, absence justifications | Same as any teacher: allowed on the sessions where they are the teacher (session or subject teacher). |
 | `GET /manager/trainings/subjects/teachers.json` | Listed as a selectable teacher. |
+
+The rows about students are the role's [student scope](#student-scope) while the company has not changed `Training.students.taught`: the students of the courses they teach, plus the students they supervise and the members of the pilot groups they instruct.
 
 **ACL-denied (`403 ACL_DENIED`):** every mutating `Students/manager_*` action (`enroll`, `edit`, `status`, `notes`, `finish`, `reset`, `unroll`, `migrate*`, `prior`), course and subject editing, stages, stage checks, mission authorizations, approvals, intakes, requirements, `Trainings/manager_certificates`, the flight-instructor pages (`/manager/pilots/fi_assignments`, `/schedules/fi_availabilities`, `/manager/flights/audit`, `/manager/flights/annuals`), `/manager/users/*`, pilot groups and maintenance inventory. Rule: the group copies Flight Instructor's grants and is denied every action a Flight Instructor may use and a Pilot (190) may not, except the read-only student pages above.
 
@@ -107,7 +182,7 @@ Retrieve the authenticated user's training enrollments, teaching assignments, an
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| user_id | string | No | Optional user UUID to list enrollments for. Ignored unless the caller is an API user; non-API callers always see their own enrollments. Defaults to the authenticated user. |
+| user_id | string | No | Optional user id to list the enrollments of, as `/trainings/trainings/index/{user_id}.json`. Defaults to the authenticated user. For another user the list holds only the enrollments in the caller's [student scope](#student-scope): it is empty for a user outside it, for a user of another company and for an unknown id. The caller's own `teacher` and `myClasses` blocks are returned as always. |
 
 #### Per-row enrichment
 
@@ -448,9 +523,9 @@ Compact progress + attendance roll-up for an enrollment. Cheap to call (no neste
 
 #### Access
 
-- Manager-level callers (`user_group_id <= 170` — Flight Instructor and above): any enrollment in caller's company.
-- Theory Knowledge Instructors (`175`): their own enrollment, plus any enrollment in a course they teach — `403` otherwise.
-- Student-level callers (`user_group_id > 170` — Captain and below): only their own enrollment — `403` otherwise.
+- The caller's own enrollment: always.
+- Another student's enrollment: only when it is in the caller's [student scope](#student-scope), `403 Not allowed` otherwise. While the company has not changed the permissions, `user_group_id <= 170` (Flight Instructor and above) and Auditors (`250`) read any enrollment of the company, Theory Knowledge Instructors (`175`) the enrollments of the courses they teach and of their own students, and Captain and below only their own.
+- The course and the student must both belong to the caller's company: `404 Enrollment not found` otherwise, the same answer as for an enrollment that does not exist.
 
 #### Response
 
@@ -491,8 +566,8 @@ Compact progress + attendance roll-up for an enrollment. Cheap to call (no neste
 | Status | Reason |
 |--------|--------|
 | 400    | Missing enrollment id |
-| 403    | Student requesting another user's enrollment |
-| 404    | Enrollment not found / Training not found in caller's company |
+| 403    | `Not allowed`: the enrollment is outside the caller's student scope |
+| 404    | `Enrollment not found`: no such enrollment, or its course or its student is not of the caller's company |
 
 ---
 
@@ -725,7 +800,7 @@ Creates a subject in a course, or edits one. Fields are sent as `data[TrainingSu
 | name | string | Yes | Subject name |
 | hours | number or `H:MM` | Yes | Planned hours. `H:MM` text is converted to decimal hours |
 | code | string | No | Short code, e.g. `010` (max 15 characters) |
-| teacher_id | integer | No | Teacher (user id) |
+| teacher_id | integer | No | Teacher (user id): a user of the caller's company. The teacher the subject already has is accepted as it is. A caller who does not hold `Training.students.all` cannot send their own id, unless they already are the teacher of the subject |
 | description | string | No | Rich text |
 | lessons | integer | No | **Create only.** Number of lessons to create at once (max 100). The planned hours are split evenly between them; they are named `Lesson 1`, `Lesson 2`, … |
 
@@ -754,7 +829,12 @@ On a validation failure `save` is `false` and `errors` lists the fields, for exa
 
 | Status | Reason |
 |--------|--------|
-| 404 | `Training not found` |
+| 400 | `You can name yourself as teacher of a subject only if you see every student. Choose another teacher.` The caller sent their own id as `teacher_id`, does not hold `Training.students.all` and is not already the teacher of the subject. Naming somebody else is not restricted |
+| 400 | `The teacher is not a valid user id.` For a caller who does not hold `Training.students.all`: `teacher_id` is not a plain user id |
+| 404 | `Training not found`: the course is not of the caller's company, or the subject edited belongs to a course of another company |
+| 404 | `Teacher not found`: `teacher_id` is changed to a user who is not of the caller's company, to an unknown id, or is a list |
+
+Nothing is saved when one of these is answered.
 
 ### Reorder Subjects
 
@@ -961,6 +1041,8 @@ Names of the on-site exams of one subject, oldest first, as an id-to-name map. D
 Retrieve subject details with the full unified activity list (lessons + exams) and the enrolled student's progress, attendance and exam attempts.
 
 **Who can call this:** the enrolled student, the subject teacher, and managers (`user_group_id <= 150` — Chief Pilot and above). The endpoint resolves the student via `{enrollmentId}` (the `TrainingsUser.id` URL param), so attempts / progress / attendance always reflect that student regardless of which user is authenticated.
+
+**Another student's enrollment.** When `{enrollmentId}` is not the caller's own enrollment, the student must be a user of the caller's company, and the caller must be the teacher of the subject or have the enrollment in their [student scope](#student-scope). Being enrolled in the same course is not enough. Otherwise the answer is `404 Enrollment not found in this training`, the same as for an enrollment that is not of this course, and nothing is written.
 
 **Activity list:** `subject.TrainingActivity[]` is the canonical ordered list, sorted by `TrainingActivity.order ASC`. Lessons and exams are interleaved as a single sequence — typically `lesson → its gate exam → next lesson → next gate exam → … → subject-scope exams at the end`. Missing `TrainingActivity` rows are backfilled on read (live lesson / subject-scope exam without a TA row gets one inserted; a deleted TA row whose source is live again gets undeleted) so every live lesson and exam in the subject is guaranteed to appear.
 
@@ -1458,7 +1540,12 @@ The enrollment row is **not** touched. If the enrollment was `status='COMPLETED'
 
 <mark style="color:blue;">`GET`</mark> `/trainings/lessons/attendance/{subjectId}.json`
 
-Retrieve attendance records for all lessons in a subject.
+<mark style="color:blue;">`GET`</mark> `/trainings/lessons/attendance/{subjectId}/{lessonId}.json`
+
+Attendance counts for the lessons of a subject, or for one lesson of it: `{ "user": <id or null>, "rec": { "attended", "unattended", "justified", "justified_counted" } }`.
+
+- `user_group_id <= 135` and the teachers of the subject get the counts of every student (`user: null`). Any other caller gets their own counts (`user` is the caller's id).
+- The subject must belong to a course of the caller's company. An unknown subject, and a subject of another company, answer with zero counts and no error, and nothing of that subject is read.
 
 ### Manager: List Lessons
 
@@ -1701,7 +1788,7 @@ Errors: `400` when the request is not a `POST`; `404` when the slide is not on t
 
 <mark style="color:blue;">`GET`</mark> `/manager/trainings/lessons/exam/{examId}.json`
 
-One exam with its activity and every student's result on it (`TrainingActivity.ActivityProgress[]`). The response is the exam record itself, with no wrapper key.
+One exam with its activity and the students' results on it (`TrainingActivity.ActivityProgress[]`). The response is the exam record itself, with no wrapper key. The result rows are those of the enrollments in the caller's [student scope](#student-scope): every row for a caller who sees every student.
 
 **Who can call this:** `user_group_id <= 170` (Flight Instructor and above) except Flight Dispatcher (145).
 
@@ -1749,7 +1836,7 @@ Retrieve class session details including attendance.
 Response `class` payload contains:
 
 - `Session`, `Teacher`, `SessionStudent`, `Location`.
-- `teacher` — `true` when the requester is the session's teacher, the subject's teacher (`TrainingActivity.TrainingSubject.teacher_id`), or a manager (`user_group_id <= 140` — Crew Scheduling and above). Recomputed server-side on every call from the session/subject data — the same definition `attendance()` independently recomputes below, so the two never disagree.
+- `teacher` — `true` when the requester is the session's teacher, the subject's teacher (`TrainingActivity.TrainingSubject.teacher_id`), or a holder of `Training.attendance.manage` (by default `user_group_id <= 140`, Crew Scheduling and above). Recomputed server-side on every call from the session/subject data — the same definition `attendance()` independently recomputes below, so the two never disagree.
 - `enrollment` — the requester's `TrainingsUser.id` for this training, or `null`. Being on the session roster (`session_students`, e.g. a pilot-group invite or manual add with no enrollment) is enough to open the class even without one; `enrollment=null` is what the client uses to explain the missing progress/evaluation in that case. Below `user_group_id 170` (Captain and below), a caller who is neither enrolled, on the roster, nor a teacher/manager gets a 404.
 - `attendances` — the session roster, returned by an internal call to `attendance()`; see **Attendance** below for the full per-row shape and its own access rule.
 - `Session.signature`, when present, has its server-only `statuses` baseline stripped (and the same key inside every `history` entry) — see **Sign Class**'s note on `statuses`. This action has no teacher/student gate on the roster it exposes, so leaving `statuses` in would let any enrolled student read every classmate's attendance baseline.
@@ -1771,7 +1858,7 @@ Alongside `class`, the response carries:
 
 Return the roster and attendance for a class session. Called internally by **View Class** (its `attendances` field is this response), and independently reachable at its own URL/ACO.
 
-The `{teacherParam}` URL segment is accepted for route compatibility only and is **ignored** — whether the caller sees the full roster is always recomputed server-side from the session/subject teacher and `user_group_id <= 140` (Crew Scheduling and above), the same rule **View Class**'s `teacher` field uses. It cannot be used to grant teacher-level access from the URL.
+The `{teacherParam}` URL segment is accepted for route compatibility only and is **ignored** — whether the caller sees the full roster is always recomputed server-side from the session/subject teacher and `Training.attendance.manage` (by default `user_group_id <= 140`, Crew Scheduling and above), the same rule **View Class**'s `teacher` field uses. It cannot be used to grant teacher-level access from the URL.
 
 Company-scoped: the session's `Training.company_id` must match the caller's company, or `404 Training Session not found`.
 
@@ -1797,7 +1884,7 @@ Company-scoped: the session's `Training.company_id` must match the caller's comp
 | can_withdraw_absence | `true` when the caller may withdraw their notice now. Own row only; `null` on everyone else's |
 | exam_status, exam_rating, code, notes | from `activity_progress.value` / `score` / `code` / `notes` — exam activities only |
 
-**Access.** Non-teacher, non-manager callers (`user_group_id > 140` — Flight Dispatcher and below and not the session/subject teacher) see only their own roster row. Teachers and managers see every row. Roster rows with `session_students.user_id IS NULL` (an unexpanded pilot-group placeholder) are excluded entirely.
+**Access.** A caller who is neither the session's or subject's teacher nor a holder of `Training.attendance.manage` (by default `user_group_id <= 140`, Crew Scheduling and above) sees only their own roster row. Teachers and holders of the permission see every row. Roster rows with `session_students.user_id IS NULL` (an unexpanded pilot-group placeholder) are excluded entirely.
 
 ### Schedule Class
 
@@ -1806,6 +1893,10 @@ Company-scoped: the session's `Training.company_id` must match the caller's comp
 Create or update a class session. Sent as `application/x-www-form-urlencoded`.
 
 A Theory Knowledge Instructor (`175`) may only create or edit classes of a course they teach; any other activity or class id answers `404`.
+
+A class that is edited (`id`) must be a class of a course of the caller's company: a class of another company answers `404 class id not found`, like a class that does not exist, and nothing is written.
+
+**Naming yourself teacher.** A caller may send their own id as `teacher_id` when their role holds `Training.students.all`, when they are the teacher of the subject of the class, or, for a Theory Knowledge Instructor, when they teach the course. On an edit, the teacher the class already has passes unchanged while the class stays on its activity; a class moved to another `training_activity_id` is judged like a new one. Anyone else gets `400 You can name yourself as teacher of a class only if you see every student or teach its subject. Choose another teacher.` (`400 The teacher is not a valid user id.` when `teacher_id` is not a plain user id). Naming somebody else is not restricted. While the company has not changed the permissions, `user_group_id <= 170` name themselves freely; a Captain, Pilot or Mechanic names themself only as the teacher of the subject.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
@@ -1895,6 +1986,47 @@ true
 | 404 | `Not authorized to remove students from this class` (caller above 150) |
 | 404 | `That student is not on this class roster` |
 
+### Record an Exam Result
+
+<mark style="color:green;">`POST`</mark> `/manager/trainings/onsite/store_exam_result.json`
+
+Records the result of an on-site exam for one student, or corrects one. Each new result is kept as its own attempt in the student's exam history.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| training_subject_id | string | Yes | Subject of the exam |
+| training_subject_exam_id | string | Yes | The exam: an on-site exam of that subject |
+| user_id | integer | Yes | The student. One id; a list is refused |
+| status | boolean | Yes | Passed (`true`) or not (`false`) |
+| rating | integer | Yes | Score |
+| code | string | Yes | Exam code or reference, stored on the student's result for the exam |
+| created | integer | Yes | Date of the exam, unix seconds |
+| notes | string | No | Comment on this attempt |
+| id | string | No | The attempt to correct. Without it a new attempt is added. An id that is not an attempt is taken as the id of an older result recorded before attempts were kept |
+| notify | boolean | No | Send the student an in-app message with the result |
+
+**Who can call this**, for a subject of a course of the caller's company and a student who is a user of the company with an open enrollment in it:
+
+- the teacher of the subject;
+- the teacher of a class of this exam that the student attends;
+- a caller who has the student's enrollment in their [student scope](#student-scope) and is not that student.
+
+Nobody records their own result, unless they teach the subject or the class. A Theory Knowledge Instructor (175) is also limited to the courses they teach.
+
+#### Response
+
+The student's result row for the exam (`ActivityProgress` fields) with `exam_attempt_id`: the attempt created or corrected, `null` for an older result without attempts.
+
+#### Errors
+
+| Status | Message | Cause |
+|--------|---------|-------|
+| 400 | `Missing required params.` | A required field is missing |
+| 404 | `Training subject not found` | The subject does not exist, or its course is not of the caller's company. For a Theory Knowledge Instructor: a course they do not teach |
+| 404 | `The requested exam does not exist within the specified subject` | Not an on-site exam of that subject |
+| 404 | `The specified user is not enrolled in this training or the enrollment is closed.` | No open enrollment; a student who is not a user of the company; or a caller who may not record this student's result (see above), the student themself included |
+| 404 | `Exam attempt not found` | `id` names an attempt that is not this student's attempt of this exam |
+
 ### Delete an Exam Result
 
 <mark style="color:green;">`POST`</mark> `/manager/trainings/onsite/delete_exam_result/{id}.json`
@@ -1904,7 +2036,7 @@ Deletes one exam result of a student.
 - `{id}` is an exam attempt id (the usual case): that attempt is deleted and the student's result for the exam is recalculated from the attempts left. When no attempt is left, the exam's progress row is removed too, so the exam shows as not taken.
 - For older results recorded before attempts were kept, `{id}` can be the progress row id; that row is deleted.
 
-**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), and Mechanic (300) through the ACL. The enrollment must be in the caller's company.
+**Who can call this:** a role with the grant on the action (`user_group_id <= 135`, Trainings Manager and above, and Mechanic, 300), and then only who may record that result: see [Record an Exam Result](#record-an-exam-result). The enrollment must be in the caller's company.
 
 #### Response
 
@@ -1914,7 +2046,7 @@ The body is the bare result:
 true
 ```
 
-`false` when the id is unknown or belongs to another company.
+`false` when the id is unknown, belongs to another company, or is a result the caller may not record. Nothing is deleted then.
 
 ### Request Classwork
 
@@ -1929,7 +2061,7 @@ Enable, edit, or cancel a classwork upload request for a session. The only write
 | classwork_deadline | int | No | Unix timestamp; empty/absent clears it to `NULL` |
 | classwork_description | string | No | Homework brief. `400 Homework description is too long (2000 characters max)` above 2000 characters (`mb_strlen`) |
 
-**Access.** Company-scoped (`404 Training Session not found`). Caller must be the session's or subject's teacher, or a manager (`user_group_id <= 140` — Crew Scheduling and above), else `404 Not authorized to modify this class`. Blocked once the session is signed: `400 Attendance for this class is already signed.`
+**Access.** Company-scoped (`404 Training Session not found`). Caller must be the session's or subject's teacher, or a holder of `Training.attendance.manage` (by default `user_group_id <= 140`, Crew Scheduling and above), else `404 Not authorized to modify this class`. Blocked once the session is signed: `400 Attendance for this class is already signed.`
 
 **Side effect — roster notification.** On the disabled/never → enabled transition only (never on disable, never on an edit of an already-enabled request), every enrolled roster student gets a non-urgent in-app message with the training/subject/date/location, the homework brief, and the deadline. Guarded by `Session.classwork_notified_at` (claim-before-send, reset to `NULL` on every disable so a later re-enable notifies again). Notification failure does not fail the request.
 
@@ -1950,6 +2082,8 @@ Delete a scheduled class session.
 <mark style="color:blue;">`GET`</mark> `/trainings/onsite/session_report/{start}/{end}[/{training_id}].json`
 
 Report of class sessions in a date range with per-user attendance totals. Company-scoped via `Training.company_id`.
+
+**Scope.** The list of classes is every class of the company in the range. The per-user rows hold only the students in the caller's [student scope](#student-scope) (the caller's own row included), plus the students of the classes of the range that the caller teaches, as teacher of the class or of its subject. A caller who sees every student gets every row. While the company has not changed the permissions, `user_group_id <= 170` get every row; a Theory Knowledge Instructor (175) gets the students of the courses they teach and their own students; Captains, Pilots and Mechanics get their own row and the students of the classes they teach.
 
 #### Path Parameters
 
@@ -2091,11 +2225,11 @@ Only the fields actually present in a row are written — an attendance-only sav
 
 **Empty attendance map is a no-op, not an error.** `data[attendance]` absent, non-array, or `{}` returns `{"store": true, "grades": []}` rather than `400 Missing POST params`. The client drops unenrolled rows before posting, so a session whose entire roster is unenrolled (or has no students at all) legitimately submits nothing — and since **Sign Class** saves attendance before signing, the old 400 blocked signing that class outright.
 
-**Access.** Company-scoped (`404 Training Session not found` if the session's training belongs to another company). `user_group_id <= 140` — Crew Scheduling and above (manager) may always write; above that, the caller must be the session's `teacher_id` or the subject's `teacher_id`, else `404 Not authorized to modify this class attendance`.
+**Access.** Company-scoped (`404 Training Session not found` if the session's training belongs to another company). A holder of `Training.attendance.manage` (by default `user_group_id <= 140`, Crew Scheduling and above) may always write; any other caller must be the session's `teacher_id` or the subject's `teacher_id`, else `404 Not authorized to modify this class attendance`.
 
 **Enrollment guard.** Any row whose `session_students.user_id` has no `trainings_users` row for this training (any status) is refused outright — `400 Cannot record attendance for a student not enrolled in this training.` Checked for every row before anything is written, so one bad row fails the whole request.
 
-**Closed sessions.** Once `Session.status` is no longer `open`/`scheduled`, non-managers (`user_group_id > 140` — Flight Dispatcher and below) may only submit the transition `absent`/`absent_justified` → `attended_post_class`; any other change on a closed session is rejected with `400 Attendance for this class is closed.` Managers are exempt.
+**Closed sessions.** Once `Session.status` is no longer `open`/`scheduled`, a caller who does not hold `Training.attendance.manage` may only submit the transition `absent`/`absent_justified` → `attended_post_class`; any other change on a closed session is rejected with `400 Attendance for this class is closed.` Holders of the permission are exempt.
 
 #### Response
 
@@ -2124,7 +2258,7 @@ Digitally sign class attendance (teacher confirmation). This is the **teacher** 
 
 **Resolves undecided attendance.** Any roster row still `attendance_status=NULL` is resolved to `absent` at sign time — but only for a student actually enrolled in the training (any `trainings_users` status); an unenrolled roster row's status, including `NULL`, is left untouched.
 
-**Sign window.** A teacher (`user_group_id > 140` — Flight Dispatcher and below) may normally only sign within 72h before / 6h after `Session.datetime`. Outside that window a re-sign is still allowed if every change since the LAST signature is exclusively `absent`/`absent_justified` → `attended_post_class` (crediting a late post-class submission); any other change outside the window is rejected with `400 Attendance signature for this class is closed already`. Managers (`user_group_id <= 140` — Crew Scheduling and above) are not window-limited. Above `user_group_id 140`, the caller must additionally be the session's own `teacher_id` (not the subject teacher) or gets `404 Not authorized to sign this class`.
+**Sign window.** A caller who does not hold `Training.attendance.manage` (a teacher) may normally only sign within 72h before / 6h after `Session.datetime`. Outside that window a re-sign is still allowed if every change since the LAST signature is exclusively `absent`/`absent_justified` → `attended_post_class` (crediting a late post-class submission); any other change outside the window is rejected with `400 Attendance signature for this class is closed already`. Holders of `Training.attendance.manage` (by default `user_group_id <= 140`, Crew Scheduling and above) are not window-limited. A caller without the permission must additionally be the session's own `teacher_id` (not the subject teacher) or gets `404 Not authorized to sign this class`.
 
 **Company-scoped.** `404 Class not found` if the session's training belongs to another company.
 
@@ -2162,7 +2296,7 @@ Two sources in one list, distinguished by `type`:
 | type | `attendance` or `debriefing`; both when omitted |
 | days | Recency window, default **90**; `0` for everything. Not cosmetic — the historic debriefing backlog runs to tens of thousands of rows |
 
-**Access.** `user_group_id <= 140` (Crew Scheduling and above), else `403 Not allowed to review pending signatures`. Company-scoped through `Training.company_id`. Capped at 2000 rows.
+**Access.** A role that holds `Training.attendance.manage` (by default `user_group_id <= 140`, Crew Scheduling and above), else `403 Not allowed to review pending signatures`. Company-scoped through `Training.company_id`. Capped at 2000 rows.
 
 #### Response
 
@@ -2236,7 +2370,9 @@ Eligibility is checked **before** the password, so a caller is never asked for a
 
 <mark style="color:green;">`POST`</mark> `/trainings/onsite/unsign_class.json`
 
-Remove digital signature from a class.
+Remove digital signature from a class. Body: `class_id`.
+
+**Access.** A role that holds `Training.attendance.manage` (by default `user_group_id <= 140`, Crew Scheduling and above), else `404 Not authorized to unsign this class`. The teacher of the class cannot unsign it without the permission.
 
 ### Classwork Grades
 
@@ -2244,7 +2380,7 @@ Remove digital signature from a class.
 
 List the homework grades for a session, scoped by role.
 
-**Access.** Company-scoped (`404 Training Session not found`). A reviewer — the session's or subject's teacher, or a manager (`user_group_id <= 140` — Crew Scheduling and above) — sees every grade on the session. Anyone else is scoped to their own roster row.
+**Access.** Company-scoped (`404 Training Session not found`). A reviewer — the session's or subject's teacher, or a holder of `Training.attendance.manage` (by default `user_group_id <= 140`, Crew Scheduling and above) — sees every grade on the session. Anyone else is scoped to their own roster row.
 
 **Students cannot call this endpoint.** On deployments where the Onsite sub-actions are ACL-restricted (the default), a student gets `403 ACL_DENIED` here exactly as they do for **Justifications**. A student's own grade is therefore carried on the **Class** payload instead, as `classwork_grade` — see below. Clients should read a student's mark from there and reserve this endpoint for the teacher's roster view.
 
@@ -2275,7 +2411,7 @@ Grade one student's homework.
 | score | decimal | No | `0`–`10`, one decimal. Rounded to one decimal server-side (`7.46` → `7.5`). Empty clears a previously set score |
 | feedback | string | No | Comment shown to the student |
 
-**Access.** Reviewer only — the session's or subject's teacher, or a manager (`user_group_id <= 140` — Crew Scheduling and above). A non-reviewer gets `404 Not authorized to grade this class`, the same response as a session that does not exist, so a caller cannot probe for sessions in another company.
+**Access.** Reviewer only — the session's or subject's teacher, or a holder of `Training.attendance.manage` (by default `user_group_id <= 140`, Crew Scheduling and above). A non-reviewer gets `404 Not authorized to grade this class`, the same response as a session that does not exist, so a caller cannot probe for sessions in another company.
 
 **Guards.** `400 Score must be a number between 0 and 10` for a non-numeric or out-of-range score (validated before any write, so an invalid value never reaches the `decimal(3,1)` column). `400 A grade needs a score or feedback` when both are empty. `404 Student is not on this session roster` when the `user_id` has no `session_students` row on this session.
 
@@ -2295,7 +2431,7 @@ Grade one student's homework.
 
 List absence-justification rows for a session, scoped by role.
 
-**Access.** Company-scoped (`404 Training Session not found`). A student who is not a reviewer sees only their own roster row's justification(s). A reviewer — the session's or subject's teacher, or a manager (`user_group_id <= 140` — Crew Scheduling and above) — sees every justification for the session. A caller with no roster row on the session (and not a reviewer) gets an empty list rather than an error.
+**Access.** Company-scoped (`404 Training Session not found`). A student who is not a reviewer sees only their own roster row's justification(s). A reviewer — the session's or subject's teacher, or a holder of `Training.attendance.manage` (by default `user_group_id <= 140`, Crew Scheduling and above) — sees every justification for the session. A caller with no roster row on the session (and not a reviewer) gets an empty list rather than an error.
 
 #### Response
 
@@ -2381,7 +2517,7 @@ Approve or reject a pending justification.
 | decision | string | Yes | `approved` or `rejected`. Anything else → `400 Invalid decision` |
 | review_note | string | No | Max 255 characters (`mb_strlen`) — `400 Review note is too long (255 characters max)` above that |
 
-**Access.** Restricted to a manager (`user_group_id <= 140` — Crew Scheduling and above) or the session's/subject's teacher, else `404 Not authorized to review this justification`. Company-scoped via the justification's session (`404 Justification not found`, same message as a genuinely missing id — a manager of another company cannot distinguish the two).
+**Access.** Restricted to a holder of `Training.attendance.manage` (by default `user_group_id <= 140`, Crew Scheduling and above) or the session's/subject's teacher, else `404 Not authorized to review this justification`. Company-scoped via the justification's session (`404 Justification not found`, same message as a genuinely missing id — a manager of another company cannot distinguish the two).
 
 **Re-decision is refused.** The status flip is an atomic conditional update (`pending` → decision); a justification that is already `approved`/`rejected` cannot be re-decided — `400 This justification has already been decided`.
 
@@ -2408,7 +2544,7 @@ A teacher or training manager files an absence justification on a student's beha
 
 \* At least one of `upload_id` / `text` is required, else `400 A justification needs a document or a note`.
 
-**Access.** Same reviewer rule as **Review Justification**: a manager (`user_group_id <= 140` — Crew Scheduling and above) or the session's/subject's teacher, else `404 Not authorized to justify this absence`. Company-scoped via the session (`404 Training Session not found`). A `user_id` with no roster row → `404 Student is not on this session roster`.
+**Access.** Same reviewer rule as **Review Justification**: a holder of `Training.attendance.manage` (by default `user_group_id <= 140`, Crew Scheduling and above) or the session's/subject's teacher, else `404 Not authorized to justify this absence`. Company-scoped via the session (`404 Training Session not found`). A `user_id` with no roster row → `404 Student is not on this session roster`.
 
 **Guards.** The student's `attendance_status` must be exactly `absent`, else `400 Only an unjustified absence can be justified` (read under a `SELECT ... FOR UPDATE` lock on the `session_students` row). A pending student submission does not block it and is left pending — deciding it later never downgrades `absent_justified`.
 
@@ -2430,7 +2566,7 @@ Classwork submissions and absence-justification evidence go through the generic 
 
 | Caller | `SessionClasswork` | `SessionJustification` |
 |--------|--------------------|------------------------|
-| Reviewer — session teacher, subject teacher, or manager (`user_group_id <= 140` — Crew Scheduling and above) | Always | Always |
+| Reviewer — session teacher, subject teacher, or holder of `Training.attendance.manage` (by default `user_group_id <= 140`, Crew Scheduling and above) | Always | Always |
 | The student who submitted the row | Until `sessions.classwork_deadline` passes **or** the work is graded, whichever is first | Until `sessions.justification_deadline` passes **or** an approved/rejected justification covers the file (`reviewed_at >= Upload.created`), whichever is first |
 | Anyone else | Never | Never |
 
@@ -2440,7 +2576,7 @@ A student replaces their homework by deleting it and uploading again. Two indepe
 
 **Justified absence follows its evidence.** When a `SessionJustification` file is deleted and it was the student's last one on the session (files linked to them via `session_justifications.upload_id`, or uploaded by them and linked to nobody else), a `session_students.attendance_status` of `absent_justified` goes back to `absent`; any other status is left alone. The delete response carries `attendance_reverted` (bool). Any `session_justifications.upload_id` pointing at the deleted file is set to `NULL`. When the attendance is reverted, the student's `approved` justification rows on the session become `status = withdrawn` with `withdrawn_by` / `withdrawn_at` (migration `2026-09-29-session-justification-withdrawn.sql`); `GET /trainings/onsite/justifications/{sessionId}.json` returns `withdrawn_at` and `withdrawn_by_name` on each row. The reviewer lookup ignores the ownership narrowing that normally restricts `user_group_id > 170` (Captain and below) to their own rows, so a session teacher who is themselves a line-pilot account can delete a student's submission rather than silently getting `{"result": false}` with HTTP 200.
 
-**Write gate.** The uploader must be on the session roster (`session_students.user_id`), else `403 Uploads are not enabled for this session`. `SessionJustification` has no further condition — several pieces of evidence for one missed class are ordinary — and is also open to reviewers (the session's/subject's teacher, or `user_group_id <= 140`), who upload evidence on a student's behalf and link it with **Record Justification**. `SessionClasswork` additionally requires:
+**Write gate.** The uploader must be on the session roster (`session_students.user_id`), else `403 Uploads are not enabled for this session`. `SessionJustification` has no further condition — several pieces of evidence for one missed class are ordinary — and is also open to reviewers (the session's/subject's teacher, or a holder of `Training.attendance.manage`), who upload evidence on a student's behalf and link it with **Record Justification**. `SessionClasswork` additionally requires:
 
 - `sessions.allow_classwork_upload = true` for that session, and
 - **no active `SessionClasswork` upload of their own on that session** — homework is one file. A student holding a submission must delete it first (subject to the deadline above); a second upload is `403 Uploads are not enabled for this session`.
@@ -2449,7 +2585,7 @@ The deadline does **not** gate uploading: a student who submitted nothing may st
 
 Enforced on every path that can attach one of these tags: `POST /uploads/sign.json` (before the presigned S3 PUT is issued — gating at `complete()` would be too late, the object is already in S3 by then), `POST /uploads/create.json`, and `POST /uploads/confirm/{id}.json`. `POST /uploads/complete/{id}.json` re-runs the same gate at activation: the one-file limit counts active rows, so two `sign()` calls made before either completed would both have seen zero. A row refused there is deleted along with its S3 object.
 
-**Staff-only class files (`SessionStaff`).** A third session-keyed tag, `Upload.model = SessionStaff`, `Upload.foreign_key = sessions.id`, for files only the class's staff may see. Staff = reviewer, same definition as above: the session's teacher, the subject's teacher, or `user_group_id <= 140`.
+**Staff-only class files (`SessionStaff`).** A third session-keyed tag, `Upload.model = SessionStaff`, `Upload.foreign_key = sessions.id`, for files only the class's staff may see. Staff = reviewer, same definition as above: the session's teacher, the subject's teacher, or a holder of `Training.attendance.manage`.
 
 | Action | Reviewer | Anyone else (students included) |
 |--------|----------|----------------------------------|
@@ -2475,7 +2611,7 @@ Unlike the two submission tags, `SessionStaff` rows are ordinary files: not immu
 
 **Uploader identity.** The same listing returns `created` (unix, from the row) and `user_name` (the uploader's full name, or `null` when the user no longer resolves) on every upload row, for all tags — so a roster's submissions can be attributed without a second request.
 
-**Read scope.** Enforced on `GET /uploads/index/{model}/{foreignKey}.json`, `GET /uploads/download/{id}.json` and `GET /uploads/proxy/{id}.json`. A plain student sees only their own uploads for the session. The session's own teacher, the subject's teacher, or a manager (`user_group_id <= 140` — Crew Scheduling and above) see every upload on the session. Company-scoped: a session belonging to another company (or missing) is refused the same way as a genuinely absent one — `404 Training Session not found` from `index`, plain `404` from `download`/`proxy` — so a caller can't distinguish "wrong company" from "doesn't exist".
+**Read scope.** Enforced on `GET /uploads/index/{model}/{foreignKey}.json`, `GET /uploads/download/{id}.json` and `GET /uploads/proxy/{id}.json`. A plain student sees only their own uploads for the session. The session's own teacher, the subject's teacher, or a holder of `Training.attendance.manage` (by default `user_group_id <= 140`, Crew Scheduling and above) see every upload on the session. Company-scoped: a session belonging to another company (or missing) is refused the same way as a genuinely absent one — `404 Training Session not found` from `index`, plain `404` from `download`/`proxy` — so a caller can't distinguish "wrong company" from "doesn't exist".
 
 ---
 
@@ -2505,6 +2641,13 @@ Fetch the attendance row plus stored objective and metric ratings for a student 
 
 - Caller's `company_id` must match `Training.company_id`.
 - `Training.active` must be `true`.
+- The student must be a user of the caller's company and be enrolled in the course.
+- The caller must be one of:
+  - the teacher of the **subject** of the class: every student of the course;
+  - the teacher of the **class**: the students who attend it. A student attends a class when they are on its roster, in person or through an invited pilot group, or hold an attendance row for it. A class with no roster at all counts every student of the course;
+  - anyone with the student's enrollment in their [student scope](#student-scope).
+- Anyone else gets `404 Student not enrolled in training`, before a row is read or created.
+- A student reads their own evaluation. [Save Evaluation](#save-evaluation) applies the same rule with one difference: nobody saves their own evaluation, unless they teach the class or its subject.
 
 **Response 200**
 
@@ -2535,7 +2678,7 @@ Fetch the attendance row plus stored objective and metric ratings for a student 
 | 400 | `Missing url params` / `Invalid url params` | `classId` or `studentId` null/empty |
 | 404 | `Training Session not found` | No `TrainingSession` with that id |
 | 404 | `Training not found or inactive` | Training inactive or belongs to another company |
-| 404 | `Student not enrolled in training` | No `TrainingsUser` row and no existing attendance |
+| 404 | `Student not enrolled in training` | The student is not enrolled in the course, is not a user of the caller's company, or the caller neither teaches the student in this class or subject nor has the enrollment in their student scope |
 
 ### Save Evaluation
 
@@ -2603,9 +2746,10 @@ Per-field semantics for `objectives` and `metrics` in the response:
 |--------|---------|-------|
 | 400 | `Invalid request type` | Non-POST request |
 | 400 | `No data received` | Empty body |
-| 400 | `Missing POST params` / `Invalid POST params` | `class_id` or `student_id` missing/empty |
+| 400 | `Missing POST params` / `Invalid POST params` | `class_id` or `student_id` missing/empty, or `student_id` sent as a list: the evaluation is saved for one student |
 | 404 | `Class not found` | No `TrainingSession` with that id |
 | 404 | `Training not found or inactive` | Training inactive or belongs to another company |
+| 404 | `Student not enrolled in training` | The student is not enrolled in the course, is not a user of the caller's company, or the caller neither teaches the student in this class or subject nor has the enrollment in their student scope. Same rule as [Get Evaluation](#get-evaluation), and the student themself is refused unless they teach the class or its subject |
 | 404 | `Attendance record not found` | No `ActivityProgress` row for `(class_id, student_id)` — call `get_student_evaluation` first |
 
 ## Competency Metrics
@@ -2970,7 +3114,7 @@ A question with no correct option is not imported; it is returned in `ignored`. 
 
 One finished attempt with every question drawn and the option the student chose. A started attempt is not returned.
 
-**Who can call this:** the student who sat it; or, in the exam's company, `user_group_id <= 150` (Chief Pilot and above) or the subject's teacher. Anyone else gets `404 Exam attempt not found.`
+**Who can call this:** the student who sat it; or, in the exam's company, `user_group_id <= 150` (Chief Pilot and above) with the student in their [student scope](#student-scope), the subject's teacher, or the teacher of the class the student got the exam from. Anyone else gets `404 Exam attempt not found.`
 
 The answer options (`TrainingQuestionOption`, with `value` = correct) are included for staff. A student gets them only when the exam has `show_answers` on.
 
@@ -3091,7 +3235,7 @@ Any method works (`GET` or `POST`). Response: `{ "result": true, "message": "Exa
 
 Retrieve exam results and (when enabled) correct answers.
 
-**Who can call this:** the student who sat it; or, in the exam's company, `user_group_id <= 150` (Chief Pilot and above) or the subject's teacher. Anyone else gets `404 You can not see this exam result.`
+**Who can call this:** the student who sat it; or, in the exam's company, `user_group_id <= 150` (Chief Pilot and above) with the student in their [student scope](#student-scope), the subject's teacher, or the teacher of the class the student got the exam from. Anyone else gets `404 You can not see this exam result.`
 
 Response: `{ attempt, enrollment, next }`. `attempt` holds `ExamAttempt`, `User` (`id`, `UserDetail.name`, `UserDetail.surname`), `Exam` (with `Lesson`, `TrainingSubject` + `Training`, and `Training`) and `ExamAttemptDetail[]` with `TrainingQuestion` + `TrainingQuestionOption`. While the attempt is still `STARTED`, `time_left` (seconds) is added, `score` and `passed` are `null`, and `ExamAttemptDetail` is left out. Staff always get the answer options; a student gets them only when the exam has `show_answers` on. `next` is the student's next activity after a passed attempt they view themselves, otherwise `null`.
 
@@ -3105,7 +3249,9 @@ Response: `{ attempt, enrollment, next }`. `attempt` holds `ExamAttempt`, `User`
 
 Retrieve students with filtering. All filter parameters optional (use empty string to skip).
 
-**Access:** staff `user_group_id <= 135`, Chief Pilot (150), Flight Instructors (170), Theory Knowledge Instructors (175) and auditors (250). Crew Scheduling (140) and Flight Dispatcher (145) are ACL-denied. Flight Instructors (170) can read this list, `/manager/trainings/students/index.json` and `/manager/trainings.json` (the course list) but are ACL-denied every mutating `Students/manager_*` action (`enroll`, `edit`, `finish`, `status`, `reset`, `unroll`), which stay `<= 135` / Chief Pilot. Theory Knowledge Instructors (175) get the same read-only access **limited to the courses they teach**: for any other `training` this list answers `{"students": []}`. Any other group gets `403 ACL_DENIED`.
+**Access:** staff `user_group_id <= 135`, Chief Pilot (150), Flight Instructors (170), Theory Knowledge Instructors (175) and auditors (250). Crew Scheduling (140) and Flight Dispatcher (145) are ACL-denied. Flight Instructors (170) can read this list, `/manager/trainings/students/index.json` and `/manager/trainings.json` (the course list) but are ACL-denied every mutating `Students/manager_*` action (`enroll`, `edit`, `finish`, `status`, `reset`, `unroll`), which need `Training.enrollments.manage` (by default `<= 135` and Chief Pilot). Any other group gets `403 ACL_DENIED`.
+
+**Scope.** The list holds only the enrollments in the caller's [student scope](#student-scope): every student for a role that holds `Training.students.all`, otherwise the students of the courses the caller teaches (with `Training.students.taught`) and the caller's own students. A course with none of them answers `{"students": []}`, and so does a `training` that is unknown or of another company.
 
 `status` accepts one of `ACTIVE` (default when omitted), `COMPLETED`, `STOPPED`, `FAILED`, `EXPELLED`, or `ALL` to return every enrollment regardless of status. Anything else returns `400 Unknown status`. Each row carries `TrainingsUser.status`, `TrainingsUser.status_reason` and `TrainingsUser.status_changed`.
 
@@ -3117,7 +3263,7 @@ Retrieve students with filtering. All filter parameters optional (use empty stri
 
 Retrieve full student enrollment details.
 
-A Theory Knowledge Instructor (`175`) gets `404` for an enrollment in a course they do not teach.
+The enrollment must be in the caller's [student scope](#student-scope): `404` otherwise, as for an enrollment that does not exist. A Theory Knowledge Instructor (`175`) therefore gets `404` for a student of a course they do not teach who is not one of their own students.
 
 #### Suggested completion date
 
@@ -3241,7 +3387,7 @@ Enroll one or more students (or whole pilot groups) in a training. Sent as `appl
 |-------|------|----------|-------------|
 | training_id | string | Yes | Training UUID. Must belong to the authenticated user's company. |
 | students | array | Yes | Array of identifiers. Numeric entries are treated as **user IDs**. Non-numeric entries are treated as **pilot group IDs** and expanded server-side to all member users. |
-| supervisor_id | string | No | UUID of the supervisor/instructor assigned to each new enrollment. |
+| supervisor_id | string | No | User id of the supervisor assigned to each new enrollment. A caller who does not hold `Training.students.all` cannot send their own id: `400` |
 | finish_before | integer | No | Deadline as a Unix timestamp. Cast to int; falsy values mean "no deadline". |
 | notify_urgent | boolean | No | Send the enrollment message as urgent: emailed as well as in-app + push. Default `false`. |
 
@@ -3272,13 +3418,18 @@ A map keyed by **user ID**, with the new **enrollment ID** (`TrainingsUser.id`) 
 | Status | When |
 |--------|------|
 | `400 Bad Request` | Not a POST, empty body, missing `training_id`, or `students` is not an array. |
+| `400 Bad Request` | `supervisor_id` is the caller's own id and the caller does not see every student: `You can name yourself as supervisor only if you see every student. Choose another supervisor.` Or, for such a caller, `supervisor_id` is not a plain user id: `The supervisor is not a valid user id.` Nobody is enrolled. |
+| `403 Forbidden` | The caller's role does not hold `Training.enrollments.manage`. |
 | `404 Not Found` | `students` array is empty, or `training_id` does not match a training in the user's company. |
+| `404 Student not found` | The caller does not see every student, and one of the students sent, or one member of a pilot group sent, is outside the caller's student scope. Nobody is enrolled. |
+
+**Who can call this:** a role that holds `Training.enrollments.manage`. A caller whose role does not hold `Training.students.all` enrolls only students already in their [student scope](#student-scope).
 
 ### Save Student Notes
 
 <mark style="color:green;">`POST`</mark> `/manager/trainings/students/notes.json`
 
-Update notes for a student enrollment.
+Update notes for a student enrollment. Body: `id` (the enrollment) and `notes`. The enrollment must be of a course of the caller's company and in the caller's [student scope](#student-scope): `404 Missing student record` otherwise. It does not need `Training.enrollments.manage`.
 
 ### Edit an Enrollment
 
@@ -3286,14 +3437,14 @@ Update notes for a student enrollment.
 
 Changes the enrollment details of one student on one course: flight phase, supervisor, enrollment date and target completion date. Only the fields you send are written.
 
-**Who can call this:** `user_group_id <= 150` (Chief Pilot and above), on a course of their own company. Premium or Unlimited plan.
+**Who can call this:** a role that holds `Training.enrollments.manage` (by default `user_group_id <= 135` and Chief Pilot, 150), on a course of their own company and for a student in their [student scope](#student-scope). Premium or Unlimited plan. A role without the permission gets `403`: this includes Crew Scheduling (140) and Flight Dispatcher (145), which the permission cannot be set for. A student who is not enrolled in the course, is not a user of the company or is outside the caller's student scope answers `404 Student not found`.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | training | string | Yes | Course id |
 | user_id | integer | Yes | The student's user id |
 | flight_phase | integer | No | Current flight phase number. Written only when the course has flight training (`flights = true`) |
-| supervisor_id | integer | No | User id of the student's supervisor |
+| supervisor_id | integer | No | User id of the student's supervisor. A caller who does not hold `Training.students.all` cannot send their own id, unless they already are the supervisor of this enrollment: `400 You can name yourself as supervisor only if you see every student. Choose another supervisor.` |
 | created | integer | No | Enrollment date, unix seconds (send the company-timezone midnight of the chosen day). Ignored when empty |
 | finish_before | integer | No | Target completion date, unix seconds. Send an empty value to clear it |
 
@@ -3404,7 +3555,7 @@ Transfers made before this record was kept return a reconstruction built from to
 
 Per-student exam and attendance figures for the active students of one course, plus the ten students with the most failed exams (`worst`) and the ten with the highest exam average (`best`).
 
-**Who can call this:** `user_group_id <= 190` except Student Pilot (200), plus Auditor (250) and Mechanic (300), on a course of their own company. Premium or Unlimited plan.
+**Who can call this:** `user_group_id <= 190` except Student Pilot (200), plus Auditor (250) and Mechanic (300), on a course of their own company. Premium or Unlimited plan. The figures cover only the students in the caller's [student scope](#student-scope): a caller who sees no student of the course gets empty lists, not an error.
 
 How the figures are counted:
 
@@ -3529,7 +3680,8 @@ Close or reopen an enrollment without deleting any progress. Sent as `applicatio
 
 - `manager` prefix: `user_group_id > 190` — Student Pilot and below (and below 250) is rejected by the plugin, same as every other manager trainings action. External auditors (250) have no ACL grant on this action and cannot call it.
 - The enrollment's training **and** the student must both belong to the caller's company.
-- ACL grants mirror `manager_finish` exactly: allowed for Company Administrators, Trainings Managers and Chief Pilots (`user_group_id` 100/135/150), denied for Crew Scheduling and Flight Dispatchers (140/145) and for every student/pilot group (170/190/200/300).
+- The caller's role must hold `Training.enrollments.manage` (by default `user_group_id <= 135` and Chief Pilot, 150): `403` otherwise. Crew Scheduling (140), Flight Dispatcher (145) and Flight Instructor (170) cannot be given the permission and are refused. `finish`, `reset` and `unroll` apply the same rule.
+- The enrollment must be in the caller's [student scope](#student-scope): `404 Student record not found` otherwise.
 
 #### Side effects
 
@@ -3553,7 +3705,8 @@ Close or reopen an enrollment without deleting any progress. Sent as `applicatio
 | Status | When |
 |--------|------|
 | `400 Bad Request` | Not a POST, missing enrollment id, a `status` outside the five allowed values, or a `completed_at` that is unparseable, in the future, or earlier than the enrollment date. |
-| `404 Not Found` | Enrollment not found, or training/student outside the caller's company. |
+| `403 Forbidden` | The caller's role does not hold `Training.enrollments.manage`. |
+| `404 Not Found` | Enrollment not found, training/student outside the caller's company, or enrollment outside the caller's student scope. |
 
 ---
 
@@ -3580,7 +3733,7 @@ Retrieve training-related calendar events.
 
 Retrieve training completion certificate data. Gated strictly on `TrainingsUser.status = 'COMPLETED'`. If the auto-completion mechanism (below) hasn't fired, this endpoint returns `404 Training not finished yet` regardless of how complete the activities look.
 
-**Access** (`403` otherwise): the student, the enrollment's `supervisor_id`, or a user with `user_group_id <= 170` (Flight Instructor and above) **of the same company** as the training. Managers of other companies are refused. This is the `ReportVisibility::level()` rule (`app/Lib/Trainings/ReportVisibility.php`), shared with the student report.
+**Access** (`403 You are not allowed to download this certificate` otherwise): the student, the enrollment's `supervisor_id`, or a user **of the same company** as the training and as the student who has the enrollment in their [student scope](#student-scope). While the company has not changed the permissions that is `user_group_id <= 170` (Flight Instructor and above), Auditors (250) and a Theory Knowledge Instructor for the courses they teach and their own students. Managers of other companies are refused. The student report shares this rule. Who may **issue** a certificate does not follow the student scope: see **Issuing** below.
 
 **Issuing.** A course with `show_certificate = 1` is **issued on completion**: `CertificateIssuer::issueOnCompletion` runs after both the manual path (`_setEnrollmentStatus` to `COMPLETED`, issuer = the acting user) and the automatic one (`TrainingsUser::checkTrainingFinished`, issuer null), and does nothing when a certificate row already exists (including `PREVIEW` / `REVOKED`) or the course hides certificates; a failure is logged to the `trainings` log and never blocks the completion. Otherwise a manager issues it through the [issue step](#issue-step-preview-and-issue) (`certificate_create`), or — the self-study path — a `DISTANCE` student who completed the whole syllabus issues it with their first download. An administrator's plain `GET` on an enrollment without a certificate still issues for backward compatibility, but NEO never sends one. Issuing works the same way on every path: a sequence number is reserved atomically on `company_details.certificate_next_number`, formatted with `company_details.certificate_pattern` / `certificate_prefix` (tokens `{prefix}` `{year}` `{seq}` `{seq:N}`; see `CertificateNumber`), and a `training_certificates` row is written with a JSON `snapshot` of every printed field. Every later call returns that row unchanged — number and `issued_at` never move. An enrollment has **at most one certificate in force** (`PREVIEW`, `LIVE` or `MODIFIED`): `training_certificates.current_enrolment_id` equals `trainings_user_id` on those rows and is `NULL` once a row is `REVOKED`, and it carries a unique key, so a lost race burns a sequence number, never duplicates one. Withdrawn rows accumulate: a `REVOKED` certificate can be [replaced](#replacing-a-withdrawn-certificate) (task #1444). Every read that asks for "the enrollment's certificate" returns the one in force, else the most recently withdrawn.
 
@@ -3667,7 +3820,7 @@ Every certificate the company has, newest first. Querystring pagination (`page`,
 
 Rows carry the full record including `snapshot`, plus `Editor` and `Revoker` alongside `Issuer`, so a client can render the whole register and open an edit form without a second round trip. Replacement links (task #1444): `replaces_id` / `replaced_by_id` and, resolved for display, `replaces_number` / `replaced_by_number` (`null` when there is no link).
 
-**Access:** `user_group_id <= 170` — Flight Instructor and above (`403` otherwise). ACO `controllers/Trainings/Trainings/manager_certificates` — needs `aco_sync`; inherits the root allow.
+**Access:** a caller with a [student scope](#student-scope): a role that holds `Training.students.all` or `Training.students.taught`, or a caller with own students (`403` otherwise). A caller who does not see every student gets only the certificates of the enrollments in their scope. The role also needs the grant on `controllers/Trainings/Trainings/manager_certificates` (`403 ACL_DENIED` otherwise).
 
 #### Response
 
@@ -3847,7 +4000,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" \
 
 | Caller | `training.verification` | Payload |
 |--------|-------------------------|---------|
-| The student, the enrollment's supervisor, or `user_group_id <= 170` (Flight Instructor and above) of the training's company | `false` | The full report described above, plus `training.TrainingCertificate: { number, issued_at, status, revoked_at, revoke_reason, withdrawn } \| null`. |
+| The student, the enrollment's supervisor, or a signed-in user of the training's and the student's company who has the enrollment in their [student scope](#student-scope) (by default `user_group_id <= 170`, Flight Instructor and above, Auditors, and a Theory Knowledge Instructor for the courses they teach and their own students) | `false` | The full report described above, plus `training.TrainingCertificate: { number, issued_at, status, revoked_at, revoke_reason, withdrawn } \| null`. |
 | Anyone else, including no `Authorization` header | `true` | `training.TrainingsUser { id, training_id, status, status_changed, validity, created }`, `training.Training { id, name, type, Company { id, name, CompanyTheme{logo,color}, CompanyDetail{legal_name, approval_type, approval_reference, city, Country.name} } }`, `training.User.UserDetail { name, surname }` **masked** (first letter of each word + `*` per remaining character: `O******** K********`), `training.TrainingCertificate { number, issued_at, status, revoked_at, revoke_reason, withdrawn } \| null`. No exams, subjects, flights, passport, date of birth, address or phone. |
 
 Reading the report never issues a certificate; only the certificate endpoint allocates numbers.
@@ -4411,7 +4564,7 @@ The course as the course editor shows it: settings, subjects with their lessons 
 | `trainingEvaluationMethods` | The evaluation methods a course can use. |
 | `revision` | The open revision waiting for approval, or `null`: `{ revision, summary, changed_at, approval_id, changes[] }`. Each change: `entity`, `entity_name`, `action`, `changes`, `by`, `created` (unix). |
 | `approved_revision` | The last approved revision, or `null`: `{ revision, approved_at, by }`. |
-| `can_approve` | `true` when the caller may approve revisions (`user_group_id <= 135`). |
+| `can_approve` | `true` when the caller may approve revisions: the role holds `Training.revisions.approve` (by default `user_group_id <= 135`). |
 | `company_defaults` | The company's value of each course setting that can follow the company, keyed by course column. |
 
 ```json
@@ -4611,7 +4764,7 @@ A course id that is not in the company's list answers `200` with `{ "result": fa
 
 The `ACTIVE` enrolments of a course, sorted by the student's first name, each with the student's name, photo and pilot groups. `{trainingId}` is optional; without it the first course by name is used.
 
-**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), Chief Pilot (150), Flight Instructor (170), Auditor (250) and Mechanic (300), on the Premium or Unlimited plan.
+**Who can call this:** `user_group_id <= 135` (Trainings Manager and above), Chief Pilot (150), Flight Instructor (170), Auditor (250) and Mechanic (300), on the Premium or Unlimited plan. Only the students in the caller's [student scope](#student-scope) are listed.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -4703,7 +4856,7 @@ The response carries `teachers` and `training` (the selected course, or `{ "Trai
 
 Ordered blocks of flight missions, each ending in a check the student must pass before flying a later stage.
 
-Every endpoint below is inert unless the training has `stage_checks = 1`. Recording, overriding and voiding additionally require `user_group_id <= 135` (Trainings Manager and above) **or** being the training's `manager_id`; a 403 is returned otherwise.
+Every endpoint below is inert unless the training has `stage_checks = 1`. Listing, creating, editing, deleting and reordering stages and assigning a mission to a stage need a role that holds `Training.revisions.approve` (by default `user_group_id <= 135`, Trainings Manager and above). Recording, overriding and voiding a stage check need that permission or `user_group_id <= 150` (Chief Pilot and above). A `403` is returned otherwise. Being the training's `manager_id` does not allow either.
 
 ### List stages
 
@@ -4872,7 +5025,7 @@ The stored signature holds the signer, timestamp, IP, browser and a keyed hash b
 
 ### List
 
-<mark style="color:blue;">`GET`</mark> `/manager/trainings/mission_authorizations/index.json` — open (unused, unrevoked) grants for the company.
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/mission_authorizations/index.json` — open (unused, unrevoked) grants for the company, for the students in the caller's [student scope](#student-scope).
 
 <mark style="color:blue;">`GET`</mark> `/trainings/mission_authorizations/pending/{enrollmentId}.json` — the full history for one enrollment, including used and withdrawn grants. Readable by Flight Instructor and above (`user_group_id <= 170`).
 
@@ -4883,7 +5036,13 @@ The stored signature holds the signer, timestamp, IP, browser and a keyed hash b
 
 The data for the printable mission authorization, in the same shape as the flight's dispatch document. It can be produced before the flight exists: once the authorization has been used, the flight provides the details; before that, pass the booking in `schedule_id` and its aircraft, times and crew are used.
 
-**Who can call this:** any signed-in user of the company that holds the authorization. `404` otherwise.
+**Who can call this**, in the company that holds the authorization (`404` otherwise, as for an authorization that does not exist):
+
+- the student of the authorization, and the person who signed it;
+- the crew of the flight that used it. Before the flight exists: the crew of the booking passed in `schedule_id`, only when that booking has the student in one of its seats;
+- a caller who has the student's enrollment in their [student scope](#student-scope).
+
+While the company has not changed the permissions, `user_group_id <= 170` and Auditors read every authorization document of the company.
 
 | Parameter | In | Required | Description |
 |-----------|----|----------|-------------|
@@ -4936,11 +5095,11 @@ An hourly cron widens the audience one rung per `company_settings.training_block
 
 Recorded decisions over two subjects: `GRADUATION` (a `trainings_users.id`) and `REVISION` (a `training_revisions.id`). Only `GRADUATION` gates anything, and only while the course has `stage_checks = 1`.
 
-All actions require `user_group_id <= 135` (Trainings Manager and above) or being the training's `manager_id`.
+Deciding requires a role that holds `Training.revisions.approve` (by default `user_group_id <= 135`, Trainings Manager and above): `403` otherwise. Being the training's `manager_id` does not allow a decision.
 
 ### Queue
 
-<mark style="color:blue;">`GET`</mark> `/manager/trainings/approvals/index.json` — everything `PENDING` in the company, oldest request first. A course manager (group > 135) sees only courses they manage.
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/approvals/index.json` — everything `PENDING` in the company, oldest request first, for a role that holds `Training.revisions.approve`. Any other caller sees only the courses they are the `manager_id` of.
 
 ### Decide
 
@@ -4969,7 +5128,7 @@ Two rules worth knowing:
 
 ### Undoing a change
 
-<mark style="color:green;">`POST`</mark> `/manager/trainings/trainings/revert/{changeId}.json` — approvers only.
+<mark style="color:green;">`POST`</mark> `/manager/trainings/trainings/revert/{changeId}.json` — approvers only: a role that holds `Training.revisions.approve`. Any other caller gets `403`, whatever the change id. An approver gets `404` for a change that does not exist or is of another company.
 
 Answers `200` with `result: false` and a plain-language `message` when the change cannot be undone. Those are business answers, not errors:
 
@@ -5627,7 +5786,7 @@ Both this endpoint and the manager's `manager_student` below are shaped by `Exam
 
 <mark style="color:blue;">`GET`</mark> `/manager/trainings/exam_sittings/student/{user_id}.json` (named param `page`; `limit` 100, `maxLimit` 500)
 
-Same payload as `mine` (`registrations`, `standing`, `paging`) for the given student, who must belong to the session company and not be deleted (`404` otherwise). Requires `user_group_id` ≤ 150 (Chief Pilot and above). Needs `aco_sync`; it inherits the root allow like every other `manager_*` action. NEO's enrolment pages (`/trainings/view/{enrolment}` for the student, `/manager/trainings/students/view/{enrolment}` for a manager) render an **Exam sittings** section inside their Exams tab from these two endpoints, filtered to the course's `training_id`. Both pages accept `?tab=exams`, and the manager sittings page accepts `?sitting={id}` to open one sitting's registration list directly.
+Same payload as `mine` (`registrations`, `standing`, `paging`) for the given student, who must belong to the session company, not be deleted and be in the caller's [student scope](#student-scope) (`404 User Not Found` otherwise). Requires `user_group_id` ≤ 150 (Chief Pilot and above). Needs `aco_sync`; it inherits the root allow like every other `manager_*` action. NEO's enrolment pages (`/trainings/view/{enrolment}` for the student, `/manager/trainings/students/view/{enrolment}` for a manager) render an **Exam sittings** section inside their Exams tab from these two endpoints, filtered to the course's `training_id`. Both pages accept `?tab=exams`, and the manager sittings page accepts `?sitting={id}` to open one sitting's registration list directly.
 
 ### Manager: sittings
 
@@ -5650,7 +5809,7 @@ It also takes an optional `requirements` array, `[{ "id": "…optional", "kind":
 
 ### Notifying students of a sitting
 
-`exam_sittings/notify/{id}.json` tells the students who could register that a sitting is open. Recipients are the company's active users with an `ACTIVE` or `COMPLETED` enrolment on a course the sitting offers subjects of, who are:
+`exam_sittings/notify/{id}.json` tells the students who could register that a sitting is open. For a caller who does not see every student, the recipients, and the `audience` count of the preview, are the candidates in the caller's [student scope](#student-scope). Such a send answers its own `notified` count and does not mark the sitting as announced: `notified_at` and `notified_count` of the sitting are written only by a caller who sees every student. Recipients are the company's active users with an `ACTIVE` or `COMPLETED` enrolment on a course the sitting offers subjects of, who are:
 
 * eligible for at least one offered subject, with an attempt `verdict` other than `BLOCK`;
 * meeting the sitting's `requirements`, when it has any;
@@ -5673,7 +5832,7 @@ The `POST` answers `{ "result": true, "notified": 2, "message": "2 student(s) no
 
 <mark style="color:blue;">`GET`</mark> `/manager/trainings/exam_sittings/registrations/{id}.json` (named params `page`, `limit` up to 1000)
 
-This returns every registration with `Applicant` `{ id, name }`, `Subjects` and `counts_as_sitting` (`false` when every subject is `ABSENT` and `exam_absent_counts_sitting` is off). Each subject carries its result, a `verdict` evaluated as of this sitting (only earlier sittings counted), and `counts_as_attempt` (`false` for an `ABSENT` result while `exam_absent_counts_attempt` is off).
+This returns every registration of the students in the caller's [student scope](#student-scope) (every registration for a caller who sees every student; the paging counts the same rows) with `Applicant` `{ id, name }`, `Subjects` and `counts_as_sitting` (`false` when every subject is `ABSENT` and `exam_absent_counts_sitting` is off). Each subject carries its result, a `verdict` evaluated as of this sitting (only earlier sittings counted), and `counts_as_attempt` (`false` for an `ABSENT` result while `exam_absent_counts_attempt` is off).
 
 <mark style="color:green;">`POST`</mark> `/manager/trainings/exam_sittings/registration_status.json`
 
@@ -5688,7 +5847,7 @@ This returns every registration with `Applicant` `{ id, name }`, `Subjects` and 
 | `CANCELED` | `PENDING`, `CONFIRMED`, `ABSENT` |
 | `ABSENT` | `PENDING`, `CONFIRMED` |
 
-`SAT` is never set here. `notify: false` sends the students no message (default `true`). Moving a registration to `ABSENT` stamps every subject whose `result` is still `PENDING` as `ABSENT`, with `sat_at` and `attempt_no` exactly as a `FAIL` would get them (`attempt_no` `NULL` while absences don't count), inside the same transaction; leaving `ABSENT` (to `CONFIRMED`, `PENDING` or `CANCELED`) puts those subjects back to `PENDING` and clears the stamps, so a withdrawn absence never counts. Rows that can't make the requested change are skipped, not failed: `{ "result": true, "updated": [...], "skipped": [{ "id": "…", "reason": "INVALID_TRANSITION" | "SITTING_FULL" | "NOT_FOUND" }] }`. Moving a registration back into a seat-holding status is refused per row once the sitting is full.
+`SAT` is never set here. A registration of a student outside the caller's [student scope](#student-scope) is not changed and comes back in `skipped` with the reason `NOT_FOUND`. `notify: false` sends the students no message (default `true`). Moving a registration to `ABSENT` stamps every subject whose `result` is still `PENDING` as `ABSENT`, with `sat_at` and `attempt_no` exactly as a `FAIL` would get them (`attempt_no` `NULL` while absences don't count), inside the same transaction; leaving `ABSENT` (to `CONFIRMED`, `PENDING` or `CANCELED`) puts those subjects back to `PENDING` and clears the stamps, so a withdrawn absence never counts. Rows that can't make the requested change are skipped, not failed: `{ "result": true, "updated": [...], "skipped": [{ "id": "…", "reason": "INVALID_TRANSITION" | "SITTING_FULL" | "NOT_FOUND" }] }`. Moving a registration back into a seat-holding status is refused per row once the sitting is full.
 
 <mark style="color:green;">`POST`</mark> `/manager/trainings/exam_sittings/results/{id}.json`
 
@@ -5696,13 +5855,13 @@ This returns every registration with `Applicant` `{ id, name }`, `Subjects` and 
 { "results": [{ "id": "<exam_registration_subjects.id>", "result": "PASS", "score": 88 }], "notify": true }
 ```
 
-`PASS`/`FAIL`/`ABSENT` stamps `sat_at` (the sitting's `datetime`) and `attempt_no` (from the student's results in earlier sittings under the same rule), then renumbers the students' later sittings (see *Attempt numbers*). `notify: false` skips the result messages (default `true`). A `PASS` or `FAIL` anywhere marks the registration `SAT`; absences alone mark it `ABSENT`. `PENDING` clears the result; a `SAT` or `ABSENT` registration with nothing sat left returns to `CONFIRMED`. `ABSENT` is never announced to the student. Skip reasons: `NOT_FOUND`, `UNKNOWN_RESULT`, `REGISTRATION_NOT_ACTIVE` (rejected or cancelled), `INVALID`.
+A result posted for a student outside the caller's [student scope](#student-scope) is skipped as `NOT_FOUND` and nothing is saved for it. `PASS`/`FAIL`/`ABSENT` stamps `sat_at` (the sitting's `datetime`) and `attempt_no` (from the student's results in earlier sittings under the same rule), then renumbers the students' later sittings (see *Attempt numbers*). `notify: false` skips the result messages (default `true`). A `PASS` or `FAIL` anywhere marks the registration `SAT`; absences alone mark it `ABSENT`. `PENDING` clears the result; a `SAT` or `ABSENT` registration with nothing sat left returns to `CONFIRMED`. `ABSENT` is never announced to the student. Skip reasons: `NOT_FOUND`, `UNKNOWN_RESULT`, `REGISTRATION_NOT_ACTIVE` (rejected or cancelled), `INVALID`.
 
 ### Manager: register a student
 
 <mark style="color:blue;">`GET`</mark> `/manager/trainings/exam_sittings/candidates/{id}.json`
 
-This returns every live user of the company (`users.deleted = 0`, `active = 1`) with an `ACTIVE` or `COMPLETED` enrolment on a course whose subjects the sitting offers, sorted by name. Each candidate carries `registered` (they already hold a live registration here) and `Subjects`, keyed by `exam_sitting_subjects.id`, each with `eligible`, `eligibility_reason` (`NOT_ENROLLED`, `ENROLMENT_CLOSED`, `EXAMS_NOT_PASSED`, `LESSONS_NOT_COMPLETE`) and `attempt`, the verdict at this sitting. Eligibility is shown here, not enforced.
+This returns every live user of the company (`users.deleted = 0`, `active = 1`) with an `ACTIVE` or `COMPLETED` enrolment on a course whose subjects the sitting offers, sorted by name. A caller who does not see every student gets only the candidates in their [student scope](#student-scope). Each candidate carries `registered` (they already hold a live registration here) and `Subjects`, keyed by `exam_sitting_subjects.id`, each with `eligible`, `eligibility_reason` (`NOT_ENROLLED`, `ENROLMENT_CLOSED`, `EXAMS_NOT_PASSED`, `LESSONS_NOT_COMPLETE`) and `attempt`, the verdict at this sitting. Eligibility is shown here, not enforced.
 
 <mark style="color:green;">`POST`</mark> `/manager/trainings/exam_sittings/register.json`
 
@@ -5712,7 +5871,7 @@ This returns every live user of the company (`users.deleted = 0`, `active = 1`) 
 
 The request is checked by `ExamRegistrationRules::decideForManager()` under the same row lock as a student's registration. A manager is **not** bound by the registration window, the sitting's date (so past sittings can be recorded), `DRAFT`/`CLOSED` status, or eligibility. A manager **is** bound by a `CANCELED` sitting, one live registration per student, `max_subjects`, the offered subjects, seats and the attempt rules (`ATTEMPT_BLOCKED`).
 
-The attempt rules are evaluated as of the sitting's `datetime`, against earlier sittings only. The user must belong to the session company and be live; otherwise the call answers `404`. The registration is created `CONFIRMED` and the student is notified, unless `notify: false`. Subjects the student isn't ready for, attempt warnings and unmet entry requirements come back as `warnings`. Entry requirements are about the student, so that warning has `subject_id` `null` and the number of unmet rules in `detail`:
+The attempt rules are evaluated as of the sitting's `datetime`, against earlier sittings only. The user must belong to the session company, be live and be in the caller's [student scope](#student-scope); otherwise the call answers `404 Student Not Found`. The registration is created `CONFIRMED` and the student is notified, unless `notify: false`. Subjects the student isn't ready for, attempt warnings and unmet entry requirements come back as `warnings`. Entry requirements are about the student, so that warning has `subject_id` `null` and the number of unmet rules in `detail`:
 
 ```json
 {
@@ -5734,7 +5893,7 @@ The attempt rules are evaluated as of the sitting's `datetime`, against earlier 
 { "user_id": 490, "authority_rule_id": "…", "reason": "Restarted the ATPL course" }
 ```
 
-This gives a fresh count for a student under one rule, typically after they restart their training having used up their attempts. It inserts one `exam_attempt_resets` row (`company_id`, `user_id`, `authority_rule_id`, `reset_at`, `reason`, `created_by`). The table is insert-only, and **no result is edited or deleted**.
+This gives a fresh count for a student under one rule, typically after they restart their training having used up their attempts. The student must be in the caller's [student scope](#student-scope) (`404 Student Not Found` otherwise). It inserts one `exam_attempt_resets` row (`company_id`, `user_id`, `authority_rule_id`, `reset_at`, `reason`, `created_by`). The table is insert-only, and **no result is edited or deleted**.
 
 `ExamSittingFacts::history()` then ignores every sat result with `sat_at <= reset_at` for that student and rule, via the latest reset made **before the candidate sitting** (the latest of all for `standing`). That affects every verdict, the `attempt_no` of results, and the student's `standing`. Attempts, sittings and the completion window all start again. Earlier registrations still show their results and attempt numbers; a sitting held before the reset but entered after it is numbered with the results before the reset.
 
@@ -5781,6 +5940,8 @@ The return a school files with its authority: for a date range, how many subject
 papers were sat and how many were passed, failed, missed or resat. Same gate as
 every other manager action here (`user_group_id` **≤ 150**); the action is a new
 ACO, so it needs `aco_sync` before it answers anything but `403 ACL_DENIED`.
+The candidate rows and the totals cover the students in the caller's [student scope](#student-scope);
+the list of sittings is not narrowed. The rows are ordered by the time the paper was sat (`sat_at`), then by id.
 
 Query string (all optional): `from`, `to` (`YYYY-MM-DD`, inclusive, read in the
 company timezone), `type` (`AUTHORITY`|`SCHOOL`), `authority`, `training_id`,
@@ -5904,7 +6065,7 @@ graded yet, and no AI processor is configured on the installation.
 
 ## Course revisions, student moves and prior experience
 
-Task #1050. All endpoints below are manager endpoints limited to staff up to and including Trainings Manager (`user_group_id <= 135`); anyone else gets `404` (`403` for `prior_experience` on enroll). Approving anything in `/manager/trainings/approvals` also requires `user_group_id <= 135` — the course's own `manager_id` no longer grants it. Refusals are answered with HTTP 200 and `{"result": false, "code": "..."}` — the codes are listed per endpoint.
+Task #1050. The student move and prior experience endpoints below are manager endpoints limited to staff up to and including Trainings Manager (`user_group_id <= 135`); anyone else gets `404` (`403` for `prior_experience` on enroll). The course revision endpoints (`new_version`, `publish_version`, `discard_version`, `revision_diff`) need a role that holds `Training.revisions.approve` (by default the same staff); anyone else gets `404`. Approving anything in `/manager/trainings/approvals` requires the same permission — the course's own `manager_id` does not grant it. Refusals are answered with HTTP 200 and `{"result": false, "code": "..."}` — the codes are listed per endpoint.
 
 All times on these endpoints are **whole seconds**; nothing is sent or stored as decimal hours.
 
@@ -5930,6 +6091,8 @@ Progress rows carry a `source`: `NORMAL`, `MIGRATED` (copied from the previous e
 ### Course revisions
 
 A course revision is a `Training` row. The fields keep their database names: `version` (course revision number 1, 2, …), `version_root_id` (id of revision 1; `null` on revision 1) and `version_status`: `CURRENT` (the default for new students), `DRAFT` (being prepared; never enrollable, never in the catalog) or `SUPERSEDED` (an earlier revision; managers may still enrol into it, students cannot apply). `GET /manager/trainings/trainings/index.json` returns the three fields on every row.
+
+The four actions below (create, publish, discard and compare) need a role that holds `Training.revisions.approve` (by default `user_group_id <= 135`); any other caller gets `404`.
 
 <mark style="color:green;">`POST`</mark> `/manager/trainings/trainings/new_version/{trainingId}.json` — copies the CURRENT revision into a new DRAFT (subjects, lessons, exams, missions, stages, entry requirements, settings; `published = 0`, `enrollment_mode = CLOSED`). The course row is locked for the duration, so concurrent calls create one draft and the others answer `DRAFT_EXISTS`. Answer: `{result, code, id}` where `id` is the draft. Codes: `NOT_CURRENT`, `DRAFT_EXISTS`, `SAVE_FAILED`.
 
@@ -6156,7 +6319,7 @@ Lesson codes, subject question bank and extraordinary (recovery) exams. All `man
 
 <mark style="color:green;">`POST`</mark> `/manager/trainings/question_bank/open_to_session.json` — `{ session_id, exam_id }`: opens the session lesson's own exam (or a recovery exam of the subject) online to every active student rostered on the session. `{ result, opened, available_until }`.
 
-<mark style="color:blue;">`GET`</mark> `/manager/trainings/question_bank/assignments/{examId}.json`, `/manager/trainings/question_bank/enrollment/{trainingsUserId}.json` — assignment rows: `{ id, exam_id, trainings_user_id, user_id, session_id, missed_session_id, mode, available_from, available_until, paper_version, paper_score, paper_passed, paper_graded_at, exam, best_attempt, attempts_count, passed, score_value }`.
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/question_bank/assignments/{examId}.json`, `/manager/trainings/question_bank/enrollment/{trainingsUserId}.json` (`404` for an enrollment outside the caller's [student scope](#student-scope)) — assignment rows: `{ id, exam_id, trainings_user_id, user_id, session_id, missed_session_id, mode, available_from, available_until, paper_version, paper_score, paper_passed, paper_graded_at, exam, best_attempt, attempts_count, passed, score_value }`.
 
 <mark style="color:green;">`POST`</mark> `/manager/trainings/question_bank/grade_paper.json` — `{ assignment_id, score (0–100), passed }` for PAPER assignments.
 
@@ -6174,6 +6337,6 @@ Only one online exam can be open per class: `assign` (online, with `session_id`)
 
 <mark style="color:blue;">`GET`</mark> `/trainings/question_bank/my_exams/{trainingsUserId}.json` — student: own ONLINE assignments with `open` (window currently open). Taking the exam uses the normal exam flow (`/trainings/exams/start/{enrollmentId}/{examId}`); starting a **new attempt** of an `extraordinary` exam requires an open assignment, otherwise `403`.
 
-**Viewing an attempt.** `GET /trainings/exams/view/{attemptId}.json` is allowed for the student, for managers (user group ≤ 150) **of the exam's company**, for the teacher of the exam's subject and for the teacher of the class the student received the exam from (an assignment with that `session_id`); anyone else gets `404`. The same applies to `GET /trainings/exams/detail/{attemptId}.json`. Staff always receive the answers (`show_answers = true`).
+**Viewing an attempt.** `GET /trainings/exams/view/{attemptId}.json` is allowed for the student, for managers (user group ≤ 150) **of the exam's company** who have the student in their [student scope](#student-scope) (the student must be a user of that company), for the teacher of the exam's subject and for the teacher of the class the student received the exam from (an assignment with that `session_id`); anyone else gets `404`. The same applies to `GET /trainings/exams/detail/{attemptId}.json`. Staff always receive the answers (`show_answers = true`).
 
 **Balanced draw for every exam.** `exams/start` now draws attempt questions grouped by `lesson_code` (round-robin, shuffled); untagged questions form one more group. With a single group it is a plain random draw, as before.

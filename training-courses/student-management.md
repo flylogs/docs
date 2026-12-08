@@ -10,13 +10,25 @@ Flylogs training allows any existing user in your company to be enrolled as a st
 
 To get started, go to the "**Trainings**" menu tab and click on "**STUDENTS**." On this page, you'll see the students currently enrolled in the selected training. You can choose any of your trainings, and the list will update to display all existing students and their progress.
 
-**Who can see this page:** company managers (Administrator, Operations, Compliance & Safety, HR, Financial and Trainings Manager), Chief Pilot, Flight Instructors and external auditors. Flight Instructors and auditors get a **read-only** view: they can open any student's record but cannot enroll, edit, complete or reset an enrollment — those actions are limited to staff up to and including Chief Pilot. [Theory Knowledge Instructors](../company-management/account-types.md#theory-knowledge-instructors) get the same read-only view, limited to the students of the courses they teach: the course list only shows those courses, and the page header reads *Students of the courses you teach (read only)*.
+**Who can see this page:** company managers (Administrator, Operations, Compliance & Safety, HR, Financial and Trainings Manager), Chief Pilots, Flight Instructors, [Theory Knowledge Instructors](../company-management/account-types.md#theory-knowledge-instructors) and external auditors.
+
+**Which students each of them sees** is your company's choice, in [Settings → Permissions](../company-management/company-settings/permissions.md#trainings-permissions):
+
+* With the starting settings, the user types from Compliance & Safety Manager down to Flight Instructor see **every student**. Company Administrators, Operations Managers and external auditors always do.
+* Theory Knowledge Instructors see **the students of the courses they teach**, and the students they supervise or instruct in a flight crew group. The line under the page title reads *Students of the courses you teach (read only)*, and their course list shows the courses they teach and the courses of their own students.
+* A user type that your company switches off under **Who can see all students** sees **its own students**: the students each person supervises and the members of the [flight crew groups](../crew-management/flight-crew-groups.md#instructors-of-a-group) they are an instructor of. The line under the page title reads *Your students*. The course list stays complete, and each course lists only those students.
+
+[Which students a person sees](../company-management/company-settings/permissions.md#which-students-a-person-sees) explains the three levels with examples.
+
+**Who can enrol students and manage enrolments:** the user types switched on under **Who can manage enrolments** in Settings → Permissions. To start with these are the managers and the Chief Pilot. Everyone else, such as Flight Instructors and auditors, gets a **read-only** view: they open the record of the students they can see but cannot enroll, edit, complete or reset an enrollment.
 
 #### Enrolling new students
 
 First, you'll need to add your students to one of your courses. To do this, click on the blue button labeled "Enroll students" in the top right corner. A small pop-up window will appear. In this window, you can choose students individually, or you can enroll an entire pilot group at once. We recommend creating pilot groups for each academic year and adding them in batches. This will make management easier, especially when you have multiple classes to oversee in the future.
 
-Select the training in which you want to enroll the user(s). Additionally, you have the option to choose a tutor for the newly enrolled users or set a finish-by date if desired.
+Select the training in which you want to enroll the user(s). Additionally, you have the option to choose a tutor for the newly enrolled users or set a finish-by date if desired. The tutor is the supervisor of that enrollment: the student becomes one of the tutor's own students, so the tutor sees the student's training record. You can choose yourself as tutor only when your user type sees every student. Otherwise choose another tutor, or ask someone who sees every student to name you. The same applies to the **Assigned tutor** field of a student's record.
+
+If your user type does not see every student, you can enroll only the students you can see: the students you supervise and the members of the flight crew groups you instruct. A pilot group can be enrolled when you can see every one of its members.
 
 Anyone who is already on the course is left alone: if a selected pilot group includes students who are training on that course right now, they keep the enrollment they have and the pop-up tells you how many were skipped. A student who appears in two selected groups is enrolled once, not twice. Students whose previous enrollment on the course is **closed** — completed, stopped, failed or expelled — are treated as re-takes and do get a new enrollment, with the old record kept alongside it, so take care when you re-add a group whose members have already finished the course.
 
@@ -60,7 +72,7 @@ Once you've enrolled at least one student, the current page will show a report d
 
 <figure><img src="../.gitbook/assets/trainingsUsersEnrolled.png" alt=""><figcaption><p>Students report page</p></figcaption></figure>
 
-**Who can see this:** company managers (training manager, operations manager and above) and external auditors. Flight instructors do not get the **Students** entry in the Trainings menu; they open a student's training record from the pilot profile instead — go to **Pilots**, open the student, and click the course in the **Trainings** box. That record is the same progress page described below, read-only for instructors.
+**Who can see this:** everyone who can open the Students page, for the students they can see (see **Who can see this page** above). A student's training record can also be opened from the pilot profile: open the student and click the course in the **Trainings** box. A viewer who cannot see the student's training records does not get the Trainings box on that profile. That record is the same progress page described below, read-only for everyone who does not manage enrollments.
 #### Student training progress page
 
 You'll find a comprehensive training progress report page for each of your students. This page, as shown in the screenshot below, details progress and attendance in ground school lessons, exams, and flight missions. Additionally, it offers basic analytics to help you understand the strengths and weaknesses of each student.
@@ -139,7 +151,7 @@ The date cannot be in the future, and cannot be earlier than the day the student
 
 The student record shows the same date in its header: **Training completed on …** is the completion date of the enrollment (or, once a certificate exists, the date the certificate prints), never the date the record was last edited.
 
-**Who can do this:** company managers. Instructors, students and external auditors cannot mark an enrollment as completed or change its completion date.
+**Who can do this:** the user types switched on under **Who can manage enrolments** in [Settings → Permissions](../company-management/company-settings/permissions.md#trainings-permissions), for the students they can see. To start with these are the managers and the Chief Pilot. Instructors, students and external auditors cannot mark an enrollment as completed or change its completion date.
 
 #### The course completion certificate
 
@@ -328,7 +340,7 @@ In **Trainings → Audit → Analytics** you get a Stopped card, a pie chart spl
 
 > Stopping is not the same as "**Remove student**". Removing (unrolling) deletes the enrollment together with all of the student's lessons, exams and flight missions, and cannot be undone. Stopping keeps everything.
 
-**Who can do this:** the same staff who can mark a training as completed or reset it — company managers. Instructors, students and external auditors cannot change an enrollment's status.
+**Who can do this:** the same people who can mark a training as completed or reset it: the user types switched on under **Who can manage enrolments** in [Settings → Permissions](../company-management/company-settings/permissions.md#trainings-permissions), for the students they can see. To start with these are the managers and the Chief Pilot. Instructors, students and external auditors cannot change an enrollment's status. **Remove student** is for user types up to and including Trainings Manager.
 
 #### Moving a student to another course
 

@@ -11,6 +11,13 @@ With Flylogs, you can easily schedule these classes, select the teacher and stud
 
 Additionally, a comment box is available, which can be enabled or disabled, and is useful for students who may have questions.
 
+**Choosing the teacher.** You can choose any colleague as the teacher of a class or of a subject. Choosing **yourself** depends on which students you see (see [Which students a person sees](../company-management/company-settings/permissions.md#which-students-a-person-sees)):
+
+* You can name yourself as teacher of a **subject** only if you see every student.
+* You can name yourself as teacher of a **class** only if you see every student or teach its subject. A Theory Knowledge Instructor can also do so on a course they teach.
+
+With the starting settings, the staff who schedule classes see every student, so this changes nothing for them. A teacher who is already named on a subject stays its teacher when it is saved again, and so does the teacher of a class as long as the class keeps its lesson or exam.
+
 ### Student exam results and attendance records
 
 As part of the scheduled lesson management, the teacher or any manager, can access to the class, and mark the students that attended the class.

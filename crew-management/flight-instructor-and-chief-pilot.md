@@ -24,7 +24,7 @@ The Chief Pilot is the highest-level pilot account. It is designed for the perso
 * **View pilot duty times** across the entire crew.
 * **Access the pilot audit page** for a consolidated view of crew activity.
 * **Manage FI assignments** (training organisations and aeroclubs only) — view which Flight Instructors are supervising which students, and identify students with no supervisor assigned.
-* **Access training student and session overviews** (Premium plan required).
+* **Access training student and session overviews** (Premium or Unlimited plan). With the starting settings a Chief Pilot sees the training records of every student, enrols students and manages their enrolments. Your company sets both in [Settings → Permissions](../company-management/company-settings/permissions.md#trainings-permissions).
 * **Manage the company document library** — publish new documents, upload new versions, edit or delete existing ones, and create, rename, move and delete folders.
 * **View the aircraft fleet** — aircraft details, status, and each aircraft's document folder, which they can also upload to and edit. Creating or editing the aircraft themselves, and signing maintenance, stays with administrators, operations managers and mechanics.
 * **Log their own flights** in the same way any pilot would.
@@ -66,18 +66,34 @@ The Flight Instructor (FI) account is designed for instructors who supervise stu
 
 ### Supervisor assignment
 
-Each Flight Instructor can be assigned as a **supervisor** to one or more students. This assignment defines which students the FI can see and manage. A student can only have one supervisor at a time. The Chief Pilot and company managers can view and change these assignments from the FI Assignments page.
+Each Flight Instructor can be assigned as a **supervisor** to one or more students. A student can only have one supervisor at a time. The Chief Pilot and company managers can view and change these assignments from the FI Assignments page.
+
+The supervised students are the instructor's **own students**: they are listed on the instructor's dashboard and in their FI assignment, and they are the students whose training records the instructor always sees (see [What an instructor sees of students](#what-an-instructor-sees-of-students)).
 
 ### What a Flight Instructor can do
 
-* **View their supervised students' profiles** — personal details, logbook, documents and licence status, but only for students assigned to them.
+* **View pilot profiles** — the Flight Crew list and the profile of each pilot and student: personal details, logbook, documents and licence status. The staff notes on a profile are for Chief Pilots and managers.
 * **View their own flights and their students' flights** — not other pilots' flights.
 * **Create and confirm flights** for themselves and their supervised students.
 * **View their own schedule** and the schedules of their assigned students.
 * **View their own FI assignment** — their list of supervised students.
-* **Open the Trainings → Students overview** (Premium plan required) — the same list of enrolled students and their theory/flight progress that managers and the Chief Pilot see, for every student in the company, not only supervised ones. It is read-only for instructors: enrolling, editing, completing or resetting an enrollment stays with staff up to Chief Pilot.
+* **Open the Trainings → Students overview** (Premium or Unlimited plan) — the list of enrolled students and their theory and flight progress, and each student's training record. With the starting settings an instructor sees every student of the company, not only the supervised ones. It is read-only for instructors: enrolling, editing, completing or resetting an enrolment is for the user types switched on under **Who can manage enrolments**, to start with the manager user types down to Trainings Manager and the Chief Pilot.
 * **Submit safety reports** for incidents or hazards they observe.
 * **Log their own flights** in the same way any pilot would.
+
+### What an instructor sees of students
+
+Which students' **training records** a Flight Instructor sees is your company's choice, in [Settings → Permissions](../company-management/company-settings/permissions.md#trainings-permissions) (Premium or Unlimited plan). Training records are the **Trainings → Students** list, a student's training record and training report, and the class evaluations.
+
+* **With the starting settings, an instructor sees every student.** Flight Instructor is switched on under **Who can see all students**.
+* **To limit instructors to their own students**, a Company Administrator or an Operations Manager switches **Flight Instructor** off under **Who can see all students**. Each instructor then sees the students they supervise and the members of the [flight crew groups](flight-crew-groups.md#instructors-of-a-group) they are an instructor of. The line under the title of **Trainings → Students** reads *Your students (read only)*.
+* **To add the students of the courses they teach**, also switch **Flight Instructor** on under **Who can see the students of their courses**. An instructor who teaches a subject or a class of a course then sees everyone enrolled in that course, as well as their own students.
+
+<figure><img src="../.gitbook/assets/company-settings-permissions-trainings-instructor-off.png" alt="The Trainings section of Settings → Permissions with Flight Instructor switched off under Who can see all students"><figcaption>Flight Instructor switched off under Who can see all students</figcaption></figure>
+
+An instructor who does not see every student does not choose their own students: they cannot name themself the tutor of an enrolment, an instructor of a flight crew group or the teacher of a subject, and they can name themself the teacher of a class only when they teach its subject. Someone who sees every student names them.
+
+Whatever is switched on, an instructor keeps their own training record, records and signs the attendance of the classes they teach, and evaluates the students who attend them. The list of courses is not shortened, and neither are the Flight Crew list, the pilot profiles or the flights: this choice is about training records only. [Which students a person sees](../company-management/company-settings/permissions.md#which-students-a-person-sees) has the full rules.
 
 ### Schedule management
 
@@ -96,7 +112,8 @@ The dashboard focuses on day-to-day instructional duties:
 
 ### Limitations
 
-* Can only view profiles and flights of their **directly supervised students** — not other pilots, other FIs or unsupervised students. The Trainings → Students overview is the one exception: it lists every enrolled student's training progress, read-only.
+* Sees the training records your company lets Flight Instructors see: every student with the starting settings, or only their own students and groups once your company narrows it (see [What an instructor sees of students](#what-an-instructor-sees-of-students)).
+* Cannot enrol students or change an enrolment.
 * **Cannot edit confirmed flights** — once a flight is confirmed, only a Chief Pilot or manager can modify it.
 * Cannot create or modify schedule records unless the company setting "Allow FI to manage schedules" is enabled.
 * Cannot send schedule notifications for schedules they did not create.
@@ -127,8 +144,10 @@ Flight Instructors receive the following automatic notifications:
 | Create flights | ✅ | ✅ |
 | Confirm flights | ✅ | ✅ |
 | Edit confirmed flights | — | ✅ |
-| View supervised students' profiles | ✅ | ✅ |
-| View all pilot profiles | — | ✅ |
+| View pilot profiles | ✅ | ✅ |
+| Staff notes on a profile | — | ✅ |
+| See every student's training record | Company setting | Company setting |
+| Enrol students and manage enrolments | — | Company setting |
 | View own schedule | ✅ | ✅ |
 | View all pilots' schedules | — | ✅ |
 | Edit / create schedule records | Company setting | ✅ |

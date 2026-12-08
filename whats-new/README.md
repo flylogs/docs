@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[You choose which students each instructor sees](trainings-permissions.md)** · Training courses\
+Settings → Permissions now sets who sees every student, who sees the students of their courses, and who manages enrolments, attendance and approvals. A flight crew group can name its instructors, and training records follow one rule on every page.\
+[Manual →](../company-management/company-settings/permissions.md#trainings-permissions)
+
 **[You choose who manages safety, audits and custom forms](safety-audit-forms-permissions.md)** · Company\
 Settings → Permissions now sets who manages safety, who manages audits, who reads every safety report and who manages custom forms. Safety and audits can go to different user types.\
 [Manual →](../company-management/company-settings/permissions.md#safety-and-compliance-permissions)

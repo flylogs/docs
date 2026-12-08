@@ -69,7 +69,7 @@ The finding page shows **Audit: No audit (raised on its own)** and the **Source*
 
 ### Raising a finding from a safety report
 
-On a submitted safety report, managers open **Manage > Raise finding**, or use **Raise finding** in the report's **Compliance findings** box.
+On a submitted safety report, the people who manage audits and read every safety report (see [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions)) open **Manage > Raise finding**, or use **Raise finding** in the report's **Compliance findings** box.
 
 ![Raise finding on a safety report](../.gitbook/assets/safety-report-raise-finding-menu.png)
 

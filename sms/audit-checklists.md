@@ -123,7 +123,8 @@ Under **Evidence** a question can have:
 
 | Who | Can link |
 | --- | --- |
-| Managers | Safety reports, flights and documents |
+| Audit managers who read every safety report | Safety reports, flights and documents |
+| Audit managers who do not | Flights and documents |
 | Assigned auditor | **Safety reports only**. For anything else, attach a file |
 
 A link opens the record only for people who can open it. Flights and documents open for managers only; everyone else sees the label as plain text. A record that is no longer available shows as **No longer available**. Managers can remove any link; an auditor removes only the links they added.
@@ -146,7 +147,7 @@ An audit without questions prints no checklist section. Reports issued before th
 
 | Who | Question bank and checklists | The questions of an audit |
 | --- | --- | --- |
-| **Audit managers**: Company Administrators, Operations Managers and the user types switched on under **Who can manage audits** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Unless you change it, that is the Compliance & Safety Manager | Create and change questions and checklists, archive, see the change history | Apply checklists, add questions from the bank or on the spot, answer, comment, attach files, link safety reports, flights and documents, arrange, remove, save to the bank, raise findings from a question and reword the ones written on the spot. Not on a cancelled audit; apply, add and reword only while the audit is planned, in progress or postponed |
+| **Audit managers**: Company Administrators, Operations Managers and the user types switched on under **Who can manage audits** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Unless you change it, that is the Compliance & Safety Manager | Create and change questions and checklists, archive, see the change history | Apply checklists, add questions from the bank or on the spot, answer, comment, attach files, link flights and documents, and safety reports when they also read every safety report, arrange, remove, save to the bank, raise findings from a question and reword the ones written on the spot. Not on a cancelled audit; apply, add and reword only while the audit is planned, in progress or postponed |
 | **Auditor** (user group 250) assigned to the audit as lead or team | Read only | Add questions, answer, comment, attach files, link **safety reports**, reword and remove the questions they added, remove the links they added, raise findings from a question. While the audit is planned, in progress or postponed |
 | Other auditors and the **accountable manager** | Read only | Read only. They see the questions, answers, evidence and findings |
 | **Finding owner** (any group) | No access | No access to the audit. On their own finding they see the question it was raised from (wording, requirement, reference, answer and comment), but not its evidence |

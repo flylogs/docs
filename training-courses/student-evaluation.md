@@ -80,6 +80,8 @@ Once teachers introduce exam results, these are stored in the student syllabus a
 
 When you add or edit an onsite exam result from the student record page (**Exams → Add result**), you can attach files to it — a scanned answer sheet, the examiner's report or any other evidence. Click **Attach files** in the result window, pick one or more files and save. To add or remove files later, click the paperclip next to the result; the number beside it shows how many files are attached.
 
+The staff who add, correct or delete results here do so for the students whose training record they can see. Nobody records their own result, unless they teach the subject or the class of the exam.
+
 These files are private to training management: only managers (Trainings Manager and above) and the Chief Pilot can see, add or remove them. Instructors and the student do not see them, not even on their own training record.
 
 ### Flight debriefing
