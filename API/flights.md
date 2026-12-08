@@ -337,7 +337,7 @@ Users with `user_group_id` 171–249 (Theory Knowledge Instructor, Captain, Pilo
 
 `FlightChange[].action` is one of `create`, `draft`, `dispatch`, `confirm`, `edit`, `cancel`, `delete`, `legs`, `preflight` or `links`; `changeNames` gives the label of each. `created` is unix seconds.
 
-`flight.SafetyReport` lists the safety reports linked to the flight that the caller may view, each with `id`, `idn`, `status`, `severity`, `name` and `flight_id`: every submitted report for a caller who reads every safety report, otherwise the reports the caller may open (see [Safety Reports](safety-reports.md#access-control)). A draft is listed only for its author.
+`flight.SafetyReport` lists the safety reports linked to the flight that the caller may view, each with `id`, `idn`, `status`, `severity`, `name` and `flight_id`: every submitted report for a caller who reads every safety report, otherwise the submitted reports the caller wrote or is the reviewer of, those of a flight the caller was crew of, and the published ones. The reports a caller can open only as an involved person, as the owner of a safety action or through the report they belong to are not in this list: open them from [Safety Reports](safety-reports.md#access-control). A draft is listed only for its author, and a deleted report is not listed.
 
 #### Aircraft log row
 

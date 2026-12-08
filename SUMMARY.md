@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [You choose which students each instructor sees](whats-new/trainings-permissions.md)
   * [You choose who manages safety, audits and custom forms](whats-new/safety-audit-forms-permissions.md)
   * [SET class ratings name their aircraft, and an STI certificate](whats-new/set-ratings-aircraft-covered.md)
   * [Permissions have their own tab](whats-new/permissions-tab.md)
@@ -114,6 +115,7 @@
 * [Pilot accounts](crew-management/pilot-accounts.md)
 * [Flight Instructor & Chief Pilot](crew-management/flight-instructor-and-chief-pilot.md)
 * [Create Pilots or Students](crew-management/create-pilots-or-students.md)
+* [Flight crew groups](crew-management/flight-crew-groups.md)
 * [Messaging System](crew-management/messaging-system.md)
 * [Base management](crew-management/base-management.md)
 * [Pilot currency checks](crew-management/pilot-currency-checks.md)

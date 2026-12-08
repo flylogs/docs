@@ -10,8 +10,9 @@ audience: [managers]
 * **Flights**: who can create, confirm and edit flights.
 * **Safety and compliance**: who can manage safety, who can manage audits and who can read every safety report.
 * **Custom forms**: who can manage custom forms.
+* **Trainings**: who sees which students, who manages enrolments, who manages attendance and who approves.
 
-**Company Administrators** and **Operations Managers** can open Company Settings and change these permissions. The tab is available on every plan. The features a permission is about need their own plan: see [Safety Reports](../../sms/safety-reports.md), [Audits](../../sms/audits.md) and [Custom forms](../custom-forms.md).
+**Company Administrators** and **Operations Managers** can open Company Settings and change these permissions. The tab is available on every plan. The features a permission is about need their own plan: see [Safety Reports](../../sms/safety-reports.md), [Audits](../../sms/audits.md) and [Custom forms](../custom-forms.md). The **Trainings** section is shown on the **Premium** and **Unlimited** plans, which include [trainings](../../training-courses/training-basics.md).
 
 <figure><img src="../../.gitbook/assets/company-settings-permissions-tab.png" alt="Settings → Permissions: the Flights section with the three flight permissions, the user types that are always allowed and a switch per user type"><figcaption>Settings → Permissions</figcaption></figure>
 
@@ -31,8 +32,10 @@ Each permission lists the user types of your company that you can switch on or o
 
 * The **flight** permissions list every user type from Human Resources Manager down to Mechanic.
 * The **safety**, **audit** and **custom forms** permissions list the manager user types, from Compliance & Safety Manager down to Chief Pilot.
+* Each **trainings** permission has its own list, from Compliance & Safety Manager down to Flight Instructor or Theory Knowledge Instructor. The table under [Trainings permissions](#trainings-permissions) gives the list of each one.
 * **Human Resources Manager** is in every list, so you can see and change its permissions like those of every other user type.
 * **Compliance & Safety Managers** always have the three flight permissions. They are not listed there: the **Always allowed** line under each flight permission names them. In the other sections they are listed like every other user type, switched on to start with.
+* **Auditors** always see every student. They are not listed there: the **Always allowed** line under **Who can see all students** names them.
 * **Company Administrators** and **Operations Managers** always have every permission. They are not listed, because there is nothing to switch.
 
 See [Account types](../account-types.md) for what each user type is.
@@ -139,3 +142,66 @@ The **Custom forms** section holds one permission.
 It can be switched on for Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager, Crew Scheduling, Flight Dispatcher and Chief Pilot. Company Administrators and Operations Managers always have it.
 
 A user type with this permission finds **Forms** under **Home** in the main menu. Who fills in, signs and sees each form is still set on the form itself: see [Who fills it in, who sees it](../custom-forms.md#who-fills-it-in-who-sees-it).
+
+### Trainings permissions
+
+The **Trainings** section holds five permissions. Each one is set on its own. Your company sees this section on the Premium and Unlimited plans.
+
+<figure><img src="../../.gitbook/assets/company-settings-permissions-trainings.png" alt="The Trainings section with Who can see all students, Who can see the students of their courses, Who can manage enrolments, Who can manage attendance and Who can approve in trainings, each with a switch per user type"><figcaption>The Trainings section, as it is until you change it</figcaption></figure>
+
+| Permission | What it allows | Switched on to start with | Can be switched on for |
+| --- | --- | --- | --- |
+| **Who can see all students** | See the training records of every student of the company | Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager, Crew Scheduling, Flight Dispatcher, Chief Pilot and Flight Instructor | The same eight user types |
+| **Who can see the students of their courses** | See the training records of everyone enrolled in the courses they teach | Theory Knowledge Instructor | Flight Instructor and Theory Knowledge Instructor |
+| **Who can manage enrolments** | Enrol students, edit an enrolment (tutor, dates and flight phase), mark it completed, stop or reopen it and reset its progress, for the students they can see. **Remove student** is for user types up to and including Trainings Manager. See [Student management](../../training-courses/student-management.md) | Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager and Chief Pilot | The same five user types |
+| **Who can manage attendance** | See the whole register of every class, record and sign the attendance of any class with no time limit, reopen a signed class, open the company's **Pending signatures** list, review absence justifications, and request and grade class work. See [Teacher tools](../../training-courses/teacher-tools.md) | Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager and Crew Scheduling | Those five, plus Flight Dispatcher, Chief Pilot, Flight Instructor and Theory Knowledge Instructor |
+| **Who can approve in trainings** | Approve or reject course revisions and graduations in **Trainings → Approvals**, and see the enrolment requests of every course there (the applications to an [open training](../../training-courses/open-trainings.md)). The staff who edit courses also need it to start, publish, discard and compare course revisions, to undo a change in the course change log and to define the stages of a course. See [Course Approvals](../../training-courses/course-approvals.md) | Compliance & Safety Manager, Human Resources Manager, Financial Manager and Trainings Manager | Those four, plus Crew Scheduling, Flight Dispatcher and Chief Pilot |
+
+Removing a student from a course is offered to user types up to and including Trainings Manager, also where this switch is on.
+
+The buttons and the lists follow these permissions: a user sees the students and the actions their user type is switched on for. A Flight Instructor or a Theory Knowledge Instructor who is switched on under **Who can manage attendance** finds **Sessions** and **Pending signatures** in the Trainings menu.
+
+#### Which students a person sees
+
+The first two permissions decide whose training records a person sees. There are three levels, from the widest to the narrowest:
+
+1. **Every student**: the user type is switched on under **Who can see all students**.
+2. **The students of the courses they teach**: the user type is switched on under **Who can see the students of their courses**. A person teaches a course when they are the teacher of one of its subjects, or of one of its classes that was not cancelled.
+3. **Their own students**: the students they supervise and the members of the flight crew groups they are an instructor of. This level needs no permission. It applies to every user type from Company Administrator down to Theory Knowledge Instructor.
+
+A person supervises a student when they are the **Supervisor** on the student's profile (see [FI assignments](../../crew-management/flight-instructor-and-chief-pilot.md#supervisor-assignment)) or the **Assigned tutor** of one of the student's enrolments. You name the instructors of a group on the group itself: see [Flight crew groups](../../crew-management/flight-crew-groups.md#instructors-of-a-group). A person sees their own students in every course those students are enrolled in.
+
+Three examples:
+
+* **An instructor who sees every student.** With the starting settings, Flight Instructor is switched on under **Who can see all students**. A Flight Instructor opens **Trainings → Students**, picks any course and sees every student enrolled in it.
+* **An instructor who sees the students of their courses.** Theory Knowledge Instructor is switched on under **Who can see the students of their courses**. A Theory Knowledge Instructor who teaches Meteorology in one course sees every student enrolled in that course, and no student of the courses they do not teach. If they also supervise a student of another course, or are an instructor of a flight crew group, they see those students too.
+* **An instructor who sees only their own students and groups.** Switch **Flight Instructor** off under **Who can see all students**. A Flight Instructor who supervises twelve students and is the instructor of one flight crew group then sees those twelve students and the members of that group, and nobody else.
+
+<figure><img src="../../.gitbook/assets/company-settings-permissions-trainings-instructor-off.png" alt="The Trainings section with Flight Instructor switched off under Who can see all students"><figcaption>Flight Instructor switched off under Who can see all students: instructors see their own students and groups</figcaption></figure>
+
+What a person sees applies to training records:
+
+* the **Trainings → Students** list, where the line under the page title says which students are listed: *Students of the courses you teach* or *Your students*;
+* a student's training record, training report and statistics;
+* the course audit;
+* the certificates register;
+* a student's exam attempts, and the recovery exams listed in a student's record;
+* the registrations, candidates and audit of [exam sittings](../../training-courses/exam-sittings.md);
+* the list of mission authorisations and the printable authorisation;
+* the class evaluations and class exam results;
+* the attendance totals per student in the classes export of **Trainings → Sessions**.
+
+It does not change the Flight Crew list, pilot profiles or flights. The list of courses is not shortened either: a Flight Instructor still sees the name of every course, and each course lists only the students they can see.
+
+#### Rules that always apply
+
+* **Company Administrators and Operations Managers** always have the five trainings permissions.
+* **Auditors** always see every student, read-only. They cannot be given another trainings permission.
+* **Everyone sees their own training record**, whatever is switched on.
+* **Managing enrolments covers the students a person sees.** A user type switched on under **Who can manage enrolments** works only on the students it can see.
+* **Teachers keep their classes.** The teacher of a class records and signs its attendance inside the usual time window. The teacher of a class or of its subject reads and saves the evaluation of the students who attend it, records their class exam results and sees their attendance totals, whatever the permissions say.
+* **Nobody records their own result.** A person enrolled in a course does not save their own class evaluation or record their own class exam result, unless they teach that class or its subject.
+* **Naming yourself.** If you do not see every student, you cannot add yourself as the tutor of an enrolment, as an instructor of a flight crew group, or as the teacher of a subject. Ask someone who sees every student to name you. You can name yourself as the teacher of a class only if you teach its subject. A Theory Knowledge Instructor can also do this for a course they teach. Naming a colleague is not restricted.
+* **Only instructors and staff have students of their own.** A Captain, Pilot or Student Pilot who is named as somebody's supervisor sees their own training record only.
+* **Recording a training flight does not change.** The flight form still offers the missions of the student who flies, to every instructor.
+* **The other training tasks keep their own rules**: recording previous experience, moving a student to another course, issuing and correcting certificates, and exam sittings. Each page of [Training courses](../../training-courses/training-basics.md) says who can do them.

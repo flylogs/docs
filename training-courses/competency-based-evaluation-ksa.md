@@ -72,6 +72,7 @@ When a lesson is scheduled and delivered:
 * The **assigned teacher** or **any training manager** can:
   * Mark student attendance
   * Evaluate each attending student
+* A training manager evaluates the students whose training record they can see. The teacher of the class or of its subject evaluates every student who attends it. Nobody evaluates themself.
 
 From the attendance view, an **Evaluate** button is available for each student.
 

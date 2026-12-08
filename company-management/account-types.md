@@ -36,7 +36,7 @@ All staff members require at least the following fields:
 * **Compliance & Safety manager:** Access to reporting tools, docs, flights, trainings and SMS. Unless you change it, this is the user type that manages safety, audits and custom forms. You choose who does in [Settings → Permissions](company-settings/permissions.md).
 * **Human resources manager:** Create and manage any other company user.
 * **Financial manager:** Access to manage company billing and user account balances. Also has the ability to manage the Flylogs Premium subscription and download the bills.
-* **Trainings manager:** Dedicated to managing the trainings module. Can create and edit training programs, schedule sessions, record attendance and manage exams and progress for students.
+* **Trainings manager:** Dedicated to managing the trainings module. Can create and edit training programs, schedule sessions, record attendance and manage exams and progress for students. Who sees which students, who manages enrolments and attendance, and who approves in trainings is set in [Settings → Permissions](company-settings/permissions.md#trainings-permissions).
 * **Crew Scheduling:** Limited access with privilege to manage the flight schedule and pilot info and availability.
 * **Flight Dispatcher:** This profile can edit or cancel scheduled flights. Also can confirm and enter flight details after their landings.
 
@@ -57,8 +57,8 @@ Pilots can also be created with or without flying privileges. This way, you can 
 #### Pilot account types:
 
 * **Chief Pilot:** This pilot has access to view all other pilots, flights, aircraft, SMS and schedules, and can publish and edit company documents and document folders as well as the documents attached to each aircraft. Editing the aircraft themselves and signing maintenance remains with administrators, operations managers and mechanics.
-* **Flight Instructors,** have a more limited access to view all their own flights, schedules and SMS. They can also view all students.
-* **Theory Knowledge Instructor (TKI):** ground-school teacher. Teaches theory classes and sees the students of the courses they teach. Training organisations (ATO / DTO) and aeroclubs only. See [Theory Knowledge Instructors](#theory-knowledge-instructors) below.
+* **Flight Instructors,** have a more limited access to view all their own flights, schedules and SMS. They also see the training records of every student, unless your company limits them to their own students in [Settings → Permissions](company-settings/permissions.md#which-students-a-person-sees).
+* **Theory Knowledge Instructor (TKI):** ground-school teacher. Teaches theory classes and sees the students of the courses they teach, and their own students. Training organisations (ATO / DTO) and aeroclubs only. See [Theory Knowledge Instructors](#theory-knowledge-instructors) below.
 * **Captain:** Own flights and schedule view/edit only. Can also see the company's active aircraft under **Aircraft** (read only, including the aircraft documents, which they can open but not upload, edit or delete), and the **Fleet Maintenance Status** card on the home page.
 * **Pilot:** Own flights and schedule view/edit only. Can also see the company's active aircraft under **Aircraft** (read only, including the aircraft documents, which they can open but not upload, edit or delete), and the **Fleet Maintenance Status** card on the home page.
 * **Student Pilot:** This is the most limited access with view only capabilities and limited access to other pilot profiles.
@@ -69,21 +69,24 @@ Pilots can also be created with or without flying privileges. This way, you can 
 
 The Theory Knowledge Instructor (TKI) account type is for the people who teach ground school: air law, meteorology, human performance and the other theory subjects. It is offered to **training organisations (ATO / DTO) and aeroclubs only**. Other company types do not see it when they create a user.
 
-A TKI never has more access than a Flight Instructor. Everything a TKI can see about students is limited to **the courses they teach**: courses where they are the teacher of a subject, or of a class that was not cancelled.
+A TKI never has more access than a Flight Instructor. What a TKI can see about students is limited to **the courses they teach**: courses where they are the teacher of a subject, or of a class that was not cancelled. Like every instructor, a TKI also sees their **own students**: the students they supervise and the members of the [flight crew groups](../crew-management/flight-crew-groups.md#instructors-of-a-group) they are an instructor of.
+
+Seeing the students of the courses they teach is a permission, **Who can see the students of their courses**, switched on for Theory Knowledge Instructors to start with. See [Settings → Permissions](company-settings/permissions.md#which-students-a-person-sees).
 
 **What a TKI can do:**
 
 * Teach theory classes: take attendance, sign the class, grade homework and review absence justifications on the classes where they are the teacher.
 * Edit the details of the classes they teach (date, duration, location, remarks) with **Edit class**. New classes are still scheduled by the training staff.
 * Record onsite exam results for the students of those courses.
+* Open **Trainings → Sessions** and **Trainings → Pending signatures**, when your company switches Theory Knowledge Instructor on under **Who can manage attendance** in [Settings → Permissions](company-settings/permissions.md#trainings-permissions).
 * Be picked as the teacher of a subject.
-* Open **Trainings → Students** and the student record, read only. The list only shows the courses they teach and the students enrolled in them. The home page has a **My Students** shortcut to it.
+* Open **Trainings → Students** and the student record, read only. The list shows the courses they teach with the students enrolled in them, and the courses of their own students with those students. The home page has a **My Students** shortcut to it.
 * Download the training report and the completion certificate of those students.
 * Everything a line pilot can do with their own flights, schedule and documents.
 
 **What a TKI cannot do:**
 
-* See students of courses they do not teach.
+* See students of courses they do not teach, other than their own students.
 * Enroll, edit, complete, reset or move students, change an enrollment status or write manager notes.
 * Edit courses, subjects, lessons, exams, stages, stage checks or intakes, or approve missions and enrollment requests.
 * See the list of issued certificates.
@@ -92,7 +95,7 @@ A TKI never has more access than a Flight Instructor. Everything a TKI can see a
 
 <figure><img src="../.gitbook/assets/tki-students-page.png" alt="Students page seen by a Theory Knowledge Instructor"><figcaption><p>A Theory Knowledge Instructor sees only the courses they teach, read only.</p></figcaption></figure>
 
-**Instructors who also teach theory:** keep them as **Flight Instructor**. A Flight Instructor can already teach theory classes and see every student, so they do not need the TKI type.
+**Instructors who also teach theory:** keep them as **Flight Instructor**. A Flight Instructor can already teach theory classes and, with the starting settings, sees every student, so they do not need the TKI type.
 
 ### Cabin Crew
 
@@ -133,7 +136,7 @@ Auditor accounts have a few rules that always apply and cannot be turned off whe
 * **Always temporary.** Every auditor account must have an expiration date, no more than 90 days in the future. Once it passes, the account can no longer log in — you can extend it at any time by editing the account and setting a new expiration date (also capped at 90 days out).
 * **Never a pilot.** Auditor accounts can never be granted flying privileges.
 * **Email-based two-factor only.** Auditors always verify login with a code sent to their email — this can't be changed to an authenticator app or turned off.
-* **No personal contact details of other people.** An auditor never sees another user's email address, phone number or address — anywhere in the app. They see operational data (aircraft, maintenance, flights, trainings, student progress, safety reports, schedules, FTL, rosters) at a company-wide level. On an individual pilot's profile, an auditor can additionally view the Overview and Qualifications tabs — including the certificate list — but cannot open or download any uploaded certificate file, and cannot edit anything on the page.
+* **No personal contact details of other people.** An auditor never sees another user's email address, phone number or address — anywhere in the app. They see operational data (aircraft, maintenance, flights, trainings, student progress, safety reports, schedules, FTL, rosters) at a company-wide level. In trainings an auditor always sees every student: the Students list, each student's training report, and the certificates register with the issued certificates. On an individual pilot's profile, an auditor can additionally view the Overview and Qualifications tabs — including the certificate list — but cannot open or download any uploaded certificate file, and cannot edit anything on the page.
 * **Read-only, including their own account.** The only thing an auditor can change about their own account is their password — everything else (email, name, 2FA method, etc.) is fixed by whoever created the account.
 * **No comments.** Auditors can read the comments on the records they can see, but cannot post a comment or delete one (including on safety reports, hazards and audits).
 * **The audits they conduct are the one exception.** In the SMS an auditor reads the safety reports, the Hazard Log, safety actions, the Safety Assurance dashboard and every audit, finding and management review, read-only. When a manager names them as **lead auditor** or **team auditor** of an audit, they can record that audit's declaration, assessments, results, result files and findings until the audit is completed. Afterwards they verify the corrective actions of the internal findings they raised and close those findings. See [When the auditor records the audit](../sms/audits.md#when-the-auditor-records-the-audit).
@@ -169,6 +172,8 @@ Roles are listed from **most** to **least** privileged. Where the rest of this m
 | Mechanic | — | — | View | ✅ | — | Own | — |
 
 The **Safety** column shows how each role starts. Who manages safety, who manages audits, who reads every safety report and who manages custom forms is your company's choice: a Company Administrator or an Operations Manager sets it in [Settings → Permissions](company-settings/permissions.md), together with who can create, confirm and edit flights.
+
+The **Trainings** column shows how each role starts too. Which students a user type sees, who manages enrolments, who manages attendance and who approves in trainings are set in the same tab, on the Premium and Unlimited plans. See [Trainings permissions](company-settings/permissions.md#trainings-permissions).
 
 A few rules apply across every role:
 

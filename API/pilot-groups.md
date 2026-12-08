@@ -7,7 +7,7 @@ plan: api
 
 > Role names and `user_group_id` values are listed in [User groups](users.md#user-groups).
 
-Groups of pilots for bulk operations (activation, welcome emails, billing, message recipients, training filters). Every endpoint is scoped to the caller's company: a group of another company returns `404`.
+Groups of pilots for bulk operations (activation, welcome emails, billing, message recipients, training filters). A group can also name its **instructors**, who see the training records of its members: see [Instructors of a group](#instructors-of-a-group). Every endpoint is scoped to the caller's company: a group of another company returns `404`.
 
 Who can call them:
 
@@ -24,7 +24,7 @@ Any other group gets `403 Forbidden`.
 
 <mark style="color:blue;">`GET`</mark> `/manager/pilot_groups.json`
 
-All pilot groups of the company, ordered by name, each with a `pilot_count`.
+All pilot groups of the company, ordered by name, each with a `pilot_count` and its `Instructor` list.
 
 #### Response
 
@@ -43,13 +43,16 @@ All pilot groups of the company, ordered by name, each with a `pilot_count`.
         "created": "1750000000",
         "modified": "1750000000",
         "pilot_count": 5
-      }
+      },
+      "Instructor": [
+        { "id": "118", "name": "Jane Roe" }
+      ]
     }
   ]
 }
 ```
 
-`start`, `end`, `created` and `modified` are unix timestamps. `pilot_count` counts every membership row of the group.
+`start`, `end`, `created` and `modified` are unix timestamps. `pilot_count` counts every membership row of the group. `Instructor` lists the [instructors of the group](#instructors-of-a-group), by surname and name: `id` is the user id, as a string, and `name` is the name and surname. It is an empty list for a group without instructors.
 
 ---
 
@@ -57,7 +60,7 @@ All pilot groups of the company, ordered by name, each with a `pilot_count`.
 
 <mark style="color:blue;">`GET`</mark> `/manager/pilot_groups/view/{id}.json`
 
-One group with its members (deleted users are left out). Each member also lists the **other** groups they belong to, in `PilotGroups`.
+One group with its members (deleted users are left out) and its instructors. Each member also lists the **other** groups they belong to, in `PilotGroups`.
 
 #### Path Parameters
 
@@ -92,9 +95,14 @@ One group with its members (deleted users are left out). Each member also lists 
       "UserDetail": { "name": "John", "surname": "Doe" },
       "PilotGroups": []
     }
+  ],
+  "Instructor": [
+    { "id": "118", "name": "Jane Roe" }
   ]
 }
 ```
+
+`Instructor` has the same shape as in [List Pilot Groups](#list-pilot-groups): the [instructors of the group](#instructors-of-a-group), an empty list when there are none.
 
 Returns `404 Invalid Pilot group` when the group is not the company's.
 
@@ -146,7 +154,7 @@ The body is the array itself:
 
 <mark style="color:green;">`POST`</mark> `/manager/pilot_groups/add.json`
 
-Create a group and, optionally, its members. Form-encoded. `POST` only; a request without a name returns `400`.
+Create a group and, optionally, its members and its instructors. Form-encoded. `POST` only; a request without a name returns `400`. The call always creates a group: a posted `data[PilotGroup][id]` is ignored.
 
 #### Request Body
 
@@ -157,7 +165,10 @@ Create a group and, optionally, its members. Form-encoded. `POST` only; a reques
 | data[PilotGroup][color] | string | No | Hex colour, e.g. `#0079cc` (the default) |
 | data[PilotGroup][start] | string | No | Start date, `YYYY-MM-DD`. Stored as a unix timestamp |
 | data[PilotGroup][end] | string | No | End date, `YYYY-MM-DD`. Stored as a unix timestamp |
-| data[User][User][] | string | No | User id of a member. Repeat the field once per member. Ids that are not users of your company are dropped |
+| data[User][User][] | string | No | User id of a member. Repeat the field once per member. Only whole positive ids of users of your company who are not deleted are linked; any other entry is dropped. The same holds when the ids are sent under other keys of `data[User]` (for example `data[User][a]=3`), and a single value sent as `data[User][User]=3` is one member. A `data[User]` that is not a list (`data[User]=3`, or an empty `data[User]=`) is ignored: no member is linked from it |
+| data[Instructor][Instructor][] | string | No | User id of an instructor of the group. Repeat the field once per instructor. See [Instructors of a group](#instructors-of-a-group) for who is accepted |
+
+The group, its members and its instructors are saved together: when one of them cannot be saved, none is.
 
 #### Response
 
@@ -179,7 +190,9 @@ Create a group and, optionally, its members. Form-encoded. `POST` only; a reques
 Update a group. Takes the same fields as [Create Pilot Group](#create-pilot-group). The id can also be sent as `data[PilotGroup][id]` instead of in the path. Any other method returns `400`.
 
 * Fields you leave out are not changed.
-* When `data[User][User][]` is sent, it **replaces** the whole member list. Leave the key out to keep the members as they are. Ids that are not users of your company are dropped.
+* When `data[User][User][]` is sent, it **replaces** the whole member list. Leave `data[User]` out to keep the members as they are; a `data[User]` that is not a list (`data[User]=3`, `data[User]=`) also leaves them unchanged. Send `data[User][User]=` (one empty value) to remove every member. Only whole positive ids of users of your company who are not deleted are linked, under whatever key of `data[User]` they are sent.
+* When `data[Instructor][Instructor][]` is sent, the instructors of the group become the ids sent. Leave the key out to keep the instructors as they are. Send the field once with an empty value to remove every instructor. See [Instructors of a group](#instructors-of-a-group).
+* The group, its members and its instructors are saved together: when one of them cannot be saved, none is, and the answer is `result: false`.
 
 #### Path Parameters
 
@@ -206,7 +219,7 @@ Returns `404 Invalid Pilot group` when the group is not the company's.
 
 <mark style="color:red;">`DELETE`</mark> `/manager/pilot_groups/delete/{id}.json`
 
-Delete a group. Its members are not deleted, only the group and the memberships.
+Delete a group. Its members are not deleted, only the group, the memberships and the instructor links.
 
 #### Path Parameters
 
@@ -269,3 +282,32 @@ Sends the welcome / account confirmation email to every active member of the gro
   "message": "3 emails sent"
 }
 ```
+
+---
+
+## Instructors of a group
+
+The instructors of a group see the training records of its members: the members are their **own students** in the [student scope](trainings.md#student-scope) of the trainings endpoints. An instructor does not have to be a member of the group. Nothing else follows from being an instructor of a group: the pilot list, profiles and flights are not affected.
+
+`Instructor` in [List Pilot Groups](#list-pilot-groups) and [View Pilot Group](#view-pilot-group) lists them. They are saved with `data[Instructor][Instructor][]` on [Create Pilot Group](#create-pilot-group) and [Edit Pilot Group](#edit-pilot-group):
+
+```
+data[PilotGroup][name]=Class of January
+data[Instructor][Instructor][]=118
+data[Instructor][Instructor][]=131
+```
+
+| What is sent | What happens |
+|--------------|--------------|
+| The key is not in the request | The instructors are left as they are |
+| One or more user ids | The instructors become those ids: ids not yet linked are added, linked ids that were not sent are removed |
+| The field once, with an empty value (`data[Instructor][Instructor][]=`) | Every instructor is removed |
+| Anything else that names no user (text, `0`) | The instructors are left as they are |
+
+Who is accepted as an instructor: an **active** user of your company, not deleted, with `user_group_id` up to 175 (Theory Knowledge Instructor and above). An id that does not meet this is not added, and the rest of the request is saved. Ids are whole positive numbers.
+
+**Adding yourself.** The caller's own id is added only when the caller's role holds `Training.students.all` ([company permissions](company.md#company-permissions)): an instructor of a group sees its members, and nobody gives themself that. Otherwise the caller's id is left out like any id that is not accepted, with no error. A caller who already is an instructor of the group stays one for as long as the list sent names them.
+
+* The check is made when an instructor is added. An instructor who is later deactivated, or moved to a role above 175, stays in `Instructor` until a save leaves them out, but no longer sees the members through the group.
+* Only the difference is written: an instructor who is sent again is not unlinked and linked again.
+* Deleting a group removes its instructor links.

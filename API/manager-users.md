@@ -235,7 +235,7 @@ Create a new user account. This is also how pilot and student accounts are creat
 
 * `User` fields accepted: `user_group_id`, `base_id`, `supervisor_id`, `email`, `active`, `pilot`, `billing`, `self_booking_pic`, `expiration` (Unix timestamp). The company is always the caller's.
 * `UserDetail` fields accepted: `name`, `surname`, `dob`, `nationality`, `passport`, `companyid`, `crew_code`, `phonecode`, `phone`, `phonecode2`, `phone2`, `public_phone`, `address`, `city`, `pc`, `country_id`, `birthcountry_id`, `timezone_id`, `color`, `emergency_contact`, `flight_hours`. The timezone defaults to the caller's.
-* `PilotGroup`, `FlightType` and `AttributedAircraft` (optional) are lists of ids: the pilot groups, the flight types and the aircraft attributed to the new user.
+* `PilotGroup`, `FlightType` and `AttributedAircraft` (optional) are lists of ids: the pilot groups, the flight types and the aircraft attributed to the new user. Only ids of your own company are kept; any other id is ignored. Besides these three lists, only the `User` and `UserDetail` records are read; any other key in the body is ignored.
 * Password, two-factor method and notification preferences cannot be set here: they belong to the person's login.
 
 #### Response

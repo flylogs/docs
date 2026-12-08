@@ -61,8 +61,10 @@ This is deliberate: an inspector should be able to see that a correction happene
 
 | Action | Who |
 | ------ | --- |
-| Enable stage checks, define and order stages, assign missions | Company Administrator, Operations Manager, Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager, or the training's own manager |
-| Record, override or void a stage check | Chief Pilot level or above: any management account type, or a Chief Pilot |
+| Enable stage checks | Staff up to and including Trainings Manager, on the course's **Settings** page |
+| Define and order stages, assign missions | The same staff, when their user type is switched on under **Who can approve in trainings** in [Settings → Permissions](../company-management/company-settings/permissions.md#trainings-permissions). To start with it is switched on for all of them |
+| Record, override or void a stage check | Company Administrator, Operations Manager, Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager and Chief Pilot. Crew Scheduling and Flight Dispatcher get these controls on a student's record only when your company switches them on under **Who can approve in trainings** |
+| Approve a graduation | The user types switched on under **Who can approve in trainings** (see [Course Approvals](course-approvals.md#who-can-approve)) |
 | See a stage strip and its history | The above, plus the enrolled student for their own enrollment |
 
-Flight Instructors can fly and record missions as before, but cannot sign a stage check, even when they are named as the training's manager. If you need instructors to sign individual missions out, see [Mission Authorizations](mission-authorizations.md).
+Being named as the training's manager does not add any of these. Flight Instructors can fly and record missions as before, but cannot sign a stage check, even when they are named as the training's manager. If you need instructors to sign individual missions out, see [Mission Authorizations](mission-authorizations.md).
