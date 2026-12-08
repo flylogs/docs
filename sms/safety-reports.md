@@ -112,7 +112,7 @@ The report list supports filters to help you find specific events quickly. Avail
 
 * **Date range** — from / to
 
-**People who read every safety report** — the user types switched on under **Who can read every safety report** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions) and auditors. Unless you change it, these are the manager user types from Company Administrator down to Chief Pilot.
+**People who read every safety report** — the user types switched on under **Who can read every safety report** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions), the people who manage safety and auditors. Unless you change it, these are the manager user types from Company Administrator down to Chief Pilot.
 
 * **Status** — Open, Reviewed, Closed, Published
 * **Category** — event classification category
@@ -134,9 +134,9 @@ The Excel export always includes **all** reports matching the current filters, n
 Whether you see every report of the company or only yours is set under **Who can read every safety report** in [Settings → Permissions](../company-management/company-settings/permissions.md#who-can-open-a-safety-report).
 
 * **People who read every safety report** open every submitted report. Unless you change it, these are the manager user types down to Chief Pilot. Auditors, and the people who manage safety, always read every report.
-* **Everyone else** opens their own reports, the ones they are the assigned reviewer of, the reports of flights they were crew of, the reports that name them as an involved person, and the published ones. A related report (a statement added to an existing report) opens for whoever can open the report it belongs to.
+* **Everyone else** opens their own reports, the ones they are the assigned reviewer of, the reports of flights they were crew of, the reports that name them as an involved person, the reports they own a [safety action](safety-actions.md) on, and the published ones. A related report (a statement added to an existing report) opens for whoever can open the report it belongs to.
 
-A report you cannot open answers as not found, also when you follow a link to it. A draft is always private to its author.
+A report you cannot open is shown as not found, also when you follow a link to it. A draft is always private to its author.
 
 ***
 

@@ -23,7 +23,7 @@ The page is organized in twelve tabs. Each one is described in detail on its own
 | --- | --- |
 | [General](general.md) | Date, time, duration and unit formats, start of the week, and the emergency login switch |
 | [Flights](flights.md) | Logbook locking, file retention, flight form options and pre-dispatch gates |
-| [Permissions](permissions.md) | What each user type is allowed to do: who can create, confirm and edit flights |
+| [Permissions](permissions.md) | What each user type is allowed to do: who can create, confirm and edit flights, who manages safety, audits and custom forms, and who reads every safety report |
 | [Aircraft](aircraft.md) | Technical log, aircraft defects and grounding, and the fleet fuel uplift unit |
 | [Schedule](schedule.md) | Who can see and manage the schedule, calendar colors, operating hours, self-scheduling limits and cancellation windows |
 | [Pilots](pilots.md) | Pilot currency requirements and documentation compliance rules |

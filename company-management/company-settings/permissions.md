@@ -30,7 +30,7 @@ There is no Save button: the change is stored a moment after you make it, and a 
 Each permission lists the user types of your company that you can switch on or off for it.
 
 * The **flight** permissions list every user type from Human Resources Manager down to Mechanic.
-* The **safety**, **audit** and **custom forms** permissions list the manager user types, from Compliance & Safety Manager down to Chief Pilot. **Who can read every safety report** also lists Flight Instructor, Theory Knowledge Instructor and Captain.
+* The **safety**, **audit** and **custom forms** permissions list the manager user types, from Compliance & Safety Manager down to Chief Pilot.
 * **Human Resources Manager** is in every list, so you can see and change its permissions like those of every other user type.
 * **Compliance & Safety Managers** always have the three flight permissions. They are not listed there: the **Always allowed** line under each flight permission names them. In the other sections they are listed like every other user type, switched on to start with.
 * **Company Administrators** and **Operations Managers** always have every permission. They are not listed, because there is nothing to switch.
@@ -81,7 +81,7 @@ The **Safety and compliance** section holds three permissions. Each one is set o
 | **Who can manage audits** | Set up the audit areas and settings, plan and record [audits](../../sms/audits.md), keep the [question bank and checklists](../../sms/audit-checklists.md), manage [findings](../../sms/audit-findings.md), issue documents, and prepare the [management review](../../sms/management-review.md) | Compliance & Safety Manager |
 | **Who can read every safety report** | See every submitted report of the company in the reports list, with the status, category, severity and department filters, open any of them, and see the statistics of [Safety report analytics](../../sms/safety-report-analytics.md) | Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager, Crew Scheduling, Flight Dispatcher and Chief Pilot |
 
-The two **manage** permissions can be switched on for Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager, Crew Scheduling, Flight Dispatcher and Chief Pilot. **Who can read every safety report** can also be switched on for Flight Instructor, Theory Knowledge Instructor and Captain.
+Each of the three permissions can be switched on for Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager, Crew Scheduling, Flight Dispatcher and Chief Pilot.
 
 The side menu and the buttons follow these permissions: a user sees the pages and the actions their user type is switched on for.
 
@@ -93,6 +93,7 @@ A user whose type is switched on under **Who can read every safety report** open
 * the reports they are the assigned reviewer of,
 * the reports of flights they were crew of,
 * the reports that list them as an involved person,
+* the reports they own a [safety action](../../sms/safety-actions.md) on,
 * the **published** reports,
 * a related report (a statement added to an existing report) when they can open the report it belongs to.
 
@@ -114,17 +115,18 @@ Managing safety and managing audits are two separate permissions, so a company w
 Where the two meet:
 
 * The corrective actions of an audit finding and the actions of a management review can be verified, cancelled and reopened with either permission: by an audit manager on the finding or the review, and by a safety manager from [All safety actions](../../sms/safety-actions.md#all-safety-actions).
-* Linking a safety report to an audit finding needs **Who can manage audits** and reading every safety report.
-* Creating a hazard from a finding, or linking a finding to a hazard, needs **Who can manage audits**. Working on the hazard afterwards in the hazard log needs **Who can manage safety**.
+* Linking a safety report to an audit finding, raising a finding from a safety report, and attaching a safety report as evidence to an audit question need **Who can manage audits** and reading every safety report.
+* Creating a hazard from a finding, or linking a finding to a hazard, needs **Who can manage audits**. An audit manager who does not manage safety searches the hazards by number and title to link one, and sees a linked hazard's number without a link to its page. Working on the hazard afterwards in the hazard log needs **Who can manage safety**.
+* The **Audits and findings** numbers of the [Safety Assurance dashboard](../../sms/safety-assurance.md#audits-and-findings) are for the people who manage audits, auditors and the accountable manager. A safety manager who does not manage audits sees that section empty.
 
 #### Rules that always apply
 
 * **Company Administrators and Operations Managers** always manage safety, audits and custom forms, and read every safety report.
 * **Auditors** always read every submitted safety report. They stay read-only: an auditor cannot be given a manage permission, and records their own work only on the audits they are assigned to (see [Audits](../../sms/audits.md#who-can-do-what)).
 * **Managing safety includes reading every report.** A user type switched on under **Who can manage safety** reads every submitted report, also when it is switched off under **Who can read every safety report**.
-* **Involved people and crews open their reports.** The people named in a report, its reviewer and the crew of its flight open it whatever their user type.
+* **Involved people and crews open their reports.** The people named in a report, its reviewer, the crew of its flight and the owner of a safety action on it open it whatever their user type.
 * **People named for a task keep it.** The assigned reviewer of a report, the owner of a finding or of an action, and the accountable manager chosen in the audit settings keep what that task lets them do, whatever their user type.
-* **Notifications follow the permissions.** A new safety report is announced to Company Administrators, Chief Pilots and the user types that manage safety. The audit reminders go to Company Administrators, Operations Managers and the user types that manage audits.
+* **Notifications follow the permissions.** A new or changed safety report is announced to Company Administrators, to the user types switched on under **Who can manage safety**, and to Chief Pilots while they read every safety report or manage safety. Operations Managers manage safety without being switched on, and are not sent this notification. The audit reminders go to Company Administrators, Operations Managers and the user types that manage audits.
 
 ### Custom forms permission
 

@@ -76,7 +76,7 @@ Once recorded, the review is **closed**: its decisions cannot be edited and no n
 
 ### Resulting actions
 
-Decisions usually lead to work. The accountable manager, the audit managers and the people who manage safety can add **resulting actions** to the review at any time, before or after recording it. They are normal [safety actions](safety-actions.md): they have an owner and a due date, show in **My safety actions**, are reminded by email and count in the *overdue safety actions* indicator. The review page lists them.
+Decisions usually lead to work. The accountable manager and the audit managers can add **resulting actions** to the review at any time, before or after recording it. They are normal [safety actions](safety-actions.md): they have an owner and a due date, show in **My safety actions**, are reminded by email and count in the *overdue safety actions* indicator. The review page lists them.
 
 ## Last review on the dashboard
 

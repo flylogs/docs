@@ -114,7 +114,7 @@ Access follows two company permissions, set per role in **Settings → Permissio
 | Permission | While the company has not set it | Roles it can be set for |
 |------------|----------------------------------|-------------------------|
 | `Safety.manage` | `user_group_id` 110 (Compliance & Safety Manager) | 110, 120, 130, 135, 140, 145, 150 |
-| `SafetyReport.readAll` | `user_group_id` 110, 120, 130, 135, 140, 145, 150 (Compliance & Safety Manager through Chief Pilot) | 110, 120, 130, 135, 140, 145, 150, 170, 175, 180 |
+| `SafetyReport.readAll` | `user_group_id` 110, 120, 130, 135, 140, 145, 150 (Compliance & Safety Manager through Chief Pilot) | 110, 120, 130, 135, 140, 145, 150 |
 
 Company Administrators and Operations Managers (`user_group_id` up to 105) always hold both. Auditors (`user_group_id` 250) always hold `SafetyReport.readAll`. A role with `Safety.manage` reads every report, whatever its `SafetyReport.readAll` value.
 
@@ -123,9 +123,9 @@ Company Administrators and Operations Managers (`user_group_id` up to 105) alway
 | Holds `Safety.manage` (a *manager* in the rest of this page) | Full access: view all reports, edit any, delete |
 | Holds `SafetyReport.readAll` only | View all submitted reports, edit own reports and reports they are the assigned reviewer of |
 | Auditor (`user_group_id` 250) | **Read-only.** Sees every submitted (non-draft) report of the company, like a manager, but cannot create, edit, delete or suggest. The reporter of an anonymous report stays hidden. |
-| Everyone else | View only own reports, reports they are the assigned reviewer of, reports of flights they crewed (PIC, SIC, supervisor or creator of the linked flight), reports that list them as an involved individual, `published` reports, and a child report whose parent they can view; edit only own reports and reports they are the assigned reviewer of |
+| Everyone else | View only own reports, reports they are the assigned reviewer of, reports of flights they crewed (PIC, SIC, supervisor or creator of the linked flight), reports that list them as an involved individual, reports they own a [safety action](safety-assurance.md#safety-actions) on (a live action whose source is the report), `published` reports, and a child report whose parent they can view; edit only own reports and reports they are the assigned reviewer of |
 
-The same rule decides the [list](#list-safety-reports), [View](#view-safety-report) and the [E5X export](#eccairs-e5x-export): a report the caller may not view answers `404` `Safety Report not found`, like a missing one. The list does not add the reports that only list the caller as an involved individual.
+The same rule decides the [list](#list-safety-reports), [View](#view-safety-report) and the [E5X export](#eccairs-e5x-export): a report the caller may not view answers `404` `Safety Report not found`, like a missing one. The list does not add the reports that only list the caller as an involved individual or as the owner of an action.
 
 Create, edit and suggest also need a `premium` or `unlimited` plan; on any other plan they answer `400` `Not a premium account`.
 
@@ -430,7 +430,7 @@ Download filtered safety reports as Excel. Same named params as the list endpoin
 
 Create a new safety report. By default the report is filed as `open`. Pass `status=draft` to save it privately as a **draft** instead (see [Drafts](#drafts)). Severity is derived automatically from `damages` and `personal_damages`. For a filed (`open`) report an `idn` is auto-generated (`YYYY/NNNNN`, child reports get `parentIdn-N`); a draft receives **no `idn`** until it is submitted.
 
-On creation of an `open` report, the system sends notifications to crew members listed in `crew` and to the company's active Company Administrators (`user_group_id` 100), Chief Pilots (150) and the roles that hold `Safety.manage`. **A draft sends no notifications.**
+On creation of an `open` report, the system sends notifications to crew members listed in `crew` and to the company's active users of these roles: Company Administrators (`user_group_id` 100), the roles the company switched on for `Safety.manage`, and Chief Pilots (150) while they hold `SafetyReport.readAll` or `Safety.manage`. Operations Managers (105) hold `Safety.manage` by rule and are not notified. **A draft sends no notifications.**
 
 #### Request Body
 
@@ -524,13 +524,15 @@ Edit permission follows the same rules as `allowEdit` in the view endpoint — t
 | Assigned reviewer (not a manager) | Only `actions`, `result`, `status`, `corrective_measures`, `reviewer_outcome` and the four risk fields. No involved individuals or aircraft |
 | Reporter (neither of the above) | The report fields, involved individuals and aircraft. Not the risk fields, `corrective_measures`, `result`, `reviewer_outcome` or `status` (except submitting their own draft, see below) |
 
+**Parent report.** Only a manager changes `parent_id`. The new parent must be a report of the caller's company (`404` `Linked safety report not found`) and cannot be the report itself (`400`). A changed `parent_id` posted by anyone else is ignored. An unknown report id and a report of another company both answer `404` `Safety record not found`.
+
 **Risk acceptance.** Changing any of the four risk fields clears a recorded [risk acceptance](safety-assurance.md#accept-risk).
 
 **Event date/time.** As on create, `date` is accepted as an alias for `datetime` — post either, with the same timezone rules. A value without a zone that equals the stored one to the minute is kept as it is.
 
 **Immutable columns.** `user_id`, `company_id`, `idn`, `created`, `deleted`, `reported`, `assessed_at`, `closed_at`, `reviewer_assigned_at`, `risk_accepted_by`, `risk_accepted_at` and `risk_acceptance_note` are stripped from the request before the save. The reporter is fixed when the report is filed and no edit can move it — including the anonymity choice, which is a create-time decision. Posting any of these fields is not an error; they are silently ignored.
 
-On save of a non-draft report, the report owner and the roles of the new-report notification (Company Administrators, Chief Pilots and the roles that hold `Safety.manage`) are notified. If the status changed, the notification includes the old and new status. Newly added involved individuals and a newly assigned reviewer are notified too.
+On save of a non-draft report, the report owner and the roles of the new-report notification (Company Administrators, the roles switched on for `Safety.manage`, and Chief Pilots while they hold `SafetyReport.readAll` or `Safety.manage`) are notified. If the status changed, the notification includes the old and new status. Newly added involved individuals and a newly assigned reviewer are notified too.
 
 **Submitting a draft (`draft → open`).** The draft's author may promote their own draft to `open` by posting `status=open`. On this transition the report is assigned its `idn` and the same "new safety report" notifications a direct creation sends are fired **once**. Editing a draft that stays a draft, or any change to a draft, remains silent. A non-manager can only make the `draft → open` transition on their **own** draft; managers are unrestricted.
 
@@ -752,7 +754,7 @@ Soft-delete a safety report and all its child reports (sets `deleted = true`). R
 
 Returns reference data for building statistics views: status, severity, flight phase, damages, and personal damages enumerations.
 
-**Access:** this endpoint and the six `reports_by_*` endpoints below count every submitted report of the company, so they are for callers who read every safety report: `SafetyReport.readAll` or `Safety.manage`, auditors included (see [Access Control](#access-control)).
+**Access:** this endpoint and the six `reports_by_*` endpoints below count every submitted report of the company, so they are for callers who read every safety report: `SafetyReport.readAll` or `Safety.manage`, auditors included (see [Access Control](#access-control)). Any other caller gets `403`. While the company has not set the permission, that is `user_group_id` up to 150 and auditors (250).
 
 #### Response
 

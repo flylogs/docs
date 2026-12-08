@@ -35,7 +35,7 @@ You can only create a report from a flight if the flight is confirmed. You do no
 
 When saved, your report will automatically be associated to the flight, showing all flight information, aircraft maintenance and airworthiness status at the time of the event. Flylogs helps you gather all the information on any event by requesting to the flight's crew members to create a report for the same event.
 
-Every time a new safety report is **submitted** or modified, a notification is delivered to your Company Administrators, your Chief Pilots and the user types that manage safety (see [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions)). Reports kept as a **draft** are the exception — they stay private and silent until you submit them (see below).
+Every time a new safety report is **submitted** or modified, a notification is delivered to your Company Administrators, to the user types switched on under **Who can manage safety**, and to your Chief Pilots while they read every safety report (see [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions)). Reports kept as a **draft** are the exception — they stay private and silent until you submit them (see below).
 
 ### Save as draft or submit
 

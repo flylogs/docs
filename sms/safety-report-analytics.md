@@ -5,9 +5,9 @@ plan: premium
 
 # Safety report analytics
 
-The Analytics page has two tabs:
+The Analytics page has two tabs. You see the ones you have access to, and the page opens on the first of them:
 
-* **Assurance** (opens first): the [Safety Assurance dashboard](safety-assurance.md) with safety performance indicators, the current risk picture, report handling and reviewers.
+* **Assurance**: the [Safety Assurance dashboard](safety-assurance.md) with safety performance indicators, the current risk picture, report handling and reviewers.
 * **Statistics**: the charts described below, unchanged.
 
 > **Access:** the **Assurance** tab is for the people who manage safety and for **auditors** (group 250, read-only). The **Statistics** tab is for the people who read every safety report, auditors included. Both are your company's choice, under **Who can manage safety** and **Who can read every safety report** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions): unless you change it, the Compliance & Safety Manager manages safety and the manager user types down to Chief Pilot read every report, and Company Administrators and Operations Managers always do both. Auditors see every submitted safety report of the company in the lists and charts, but never the identity of the reporter of an anonymous report, and they cannot create or change anything. Requires a Premium or Unlimited plan.
