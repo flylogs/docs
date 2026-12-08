@@ -91,12 +91,12 @@ Two rules keep undo from making a mess:
 
 ### Who may sign a stage check
 
-Stage checks are signed by pilots at **Chief Pilot level or above**.
+Stage checks are signed by a **Chief Pilot** or by staff up to and including **Trainings Manager**. See [Stage checks](stage-checks.md#who-can-do-what) for the full list.
 
 This is deliberately wider than who may *approve* a graduation: signing a check is an instructional act, approving a graduation is a management one.
 
 ### Who can approve
 
-Approvals are decided by a Company Administrator, Operations Manager, Compliance & Safety Manager, Human Resources Manager, Financial Manager or Trainings Manager (`user_group_id <= 135`). Being named as a course's training manager does not on its own allow someone to approve.
+Approvals are decided by the user types switched on under **Who can approve in trainings** in [Settings → Permissions](../company-management/company-settings/permissions.md#trainings-permissions). To start with these are Compliance & Safety Manager, Human Resources Manager, Financial Manager and Trainings Manager. Company Administrators and Operations Managers can always approve. Your company can also switch the permission on for Crew Scheduling, Flight Dispatcher and Chief Pilot. Being named as a course's training manager does not on its own allow someone to approve.
 
-These roles see every course in **Trainings → Approvals**. A Chief Pilot who is named as a course's training manager sees that course's items in the queue, but the decision is taken by one of the roles above.
+These user types see every course in **Trainings → Approvals**. A Chief Pilot who is named as a course's training manager, and whose user type is not switched on, sees that course's items in the queue, but the decision is taken by one of the user types above.

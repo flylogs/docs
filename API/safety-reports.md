@@ -251,7 +251,7 @@ List safety reports for the company, newest first (by creation). Only top-level 
 }
 ```
 
-* `ChildSafetyReport` items carry `id`, `idn`, `name`, `status`, `severity`, `datetime` and their `SafetyReportCategory`.
+* `ChildSafetyReport` items carry `id`, `idn`, `name`, `status`, `severity`, `datetime` and their `SafetyReportCategory`. A deleted related report is not listed under its parent.
 * `Reviewer` is empty when no reviewer is assigned.
 * `immediate_consequences` is a comma-separated list (Occurrences only): `no_consequences`, `delay`, `injury`, `aircraft_damage`, `operational_disruption`, `diversion`, `go_around`, `emergency_declared`, `maintenance_required`, `passenger_affected`. Empty string when none.
 * `reviewer_outcome` is the reviewer's conclusion, empty string when not set: `no_further_action`, `information_only`, `monitor`, `risk_register`, `safety_bulletin`, `investigation_required`, `corrective_action`, `preventive_action`, `escalate_authority`.
@@ -466,7 +466,7 @@ On creation of an `open` report, the system sends notifications to crew members 
 | User | array | No | Top level, beside `SafetyReport` (`data[User][]`): user IDs of the involved individuals. Each one is notified |
 | Aircraft | array | No | Top level (`data[Aircraft][]`): IDs of the aircraft involved |
 
-Any other top-level key is dropped before the save.
+Any other top-level key is dropped before the save. A create always files a new report: a posted `SafetyReport.id` is ignored. A record nested inside `SafetyReport` (a key named after a related record, such as `Company`, `Flight`, `Upload` or `Comment`) is ignored too, and so is any entry of `User` or `Aircraft` that is not a plain id.
 
 #### Severity derivation
 
@@ -512,7 +512,7 @@ A rejected save answers `400` with `{"result": false, "message": "The safety rep
 
 <mark style="color:orange;">`PUT`</mark> `/safety_reports/edit/{id}.json`
 
-Update an existing safety report. The `id` can also be supplied in the request body as `SafetyReport.id`.
+Update an existing safety report. The `id` can also be supplied in the request body as `SafetyReport.id`. It must be a single id: a list answers `404 Safety record not found`.
 
 Edit permission follows the same rules as `allowEdit` in the view endpoint — the two are decided by the same code, so a report the view endpoint reports as editable can always be saved. Anyone else gets `400` `You are not authorized to edit this report`.
 

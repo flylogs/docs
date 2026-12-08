@@ -162,7 +162,7 @@ Waitlisted rows appear in the same queue, marked as such. Approving one is how y
 | Publish a course, manage dates, set entry requirements | **Chief Pilot and above** |
 | Approve or reject applications | **Chief Pilot and above** |
 
-A course manager sees the applications for their own courses; **Trainings Managers and above** see every course's applications.
+A course manager sees the applications for their own courses. The user types switched on under **Who can approve in trainings** in [Settings → Permissions](../company-management/company-settings/permissions.md#trainings-permissions) see every course's applications: to start with, Trainings Managers and above.
 
 ## What students see
 

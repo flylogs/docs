@@ -32,6 +32,8 @@ Students register by choosing subjects. Flylogs counts every attempt and checks 
 
 Managers find the page under **Trainings → Exam sittings**. Students open **Trainings** and use the **Exam sittings** button at the top of the page.
 
+Staff work with the students they can see. The registrations, the candidates to register, a student's exam record, the results and the audit list those students. A student they cannot see cannot be registered, changed or reset, and the announcement of a sitting goes to the students they can see. With the starting settings, the user types from Compliance & Safety Manager down to Flight Instructor see every student. Your company sets it in [Settings → Permissions](../company-management/company-settings/permissions.md#trainings-permissions).
+
 ## Authority rules
 
 An authority rule is the set of limits attempts are counted against: for example, how many times a subject may be attempted. Set rules up first, then choose one for each sitting.

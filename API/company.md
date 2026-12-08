@@ -239,7 +239,7 @@ Only Company Administrators and Operations Managers (`user_group_id` 100, 105) c
 * Integration secrets are never returned: `airbly_group_key`, `flysto_token` and `cloudahoy_token` come back as a mask (`••••`) when one is stored, with `*_has_key: true`. `*_allowed` says whether the company's plan includes the integration (Airbly and Spidertracks: Premium and Unlimited).
 * `TrainingOrganisation` is the block described under [training organisation fields](#companydetail-training-organisation-fields).
 * `CompanyIpAddress` is the first entry of the IP whitelist, absent when the list is empty.
-* `CompanyPermissionCatalog` lists every permission the company can set. Each entry has the permission `key`, the `area` it belongs to (for example `flights`, `safety` or `forms`; it groups the permissions on the settings page), `configurable` (the roles, by `user_group_id`, it can be set for), `default` (the roles that have it while the company has not set it) and `always` (the roles that have it whatever the company set: for example Compliance & Safety Managers, `user_group_id` 110, for the three flight permissions, and Auditors, `user_group_id` 250, for `SafetyReport.readAll`; an empty list for most permissions). The permissions documented so far are listed under [Company Permissions](#company-permissions). A role in `always` is not in `configurable` and not in the matrix. Company Administrators and Operations Managers (`user_group_id` up to 105) always have every permission, so they are never listed.
+* `CompanyPermissionCatalog` lists every permission the company can set. Each entry has the permission `key`, the `area` it belongs to (for example `flights`, `safety`, `forms` or `trainings`; it groups the permissions on the settings page), `configurable` (the roles, by `user_group_id`, it can be set for), `default` (the roles that have it while the company has not set it) and `always` (the roles that have it whatever the company set: for example Compliance & Safety Managers, `user_group_id` 110, for the three flight permissions, and Auditors, `user_group_id` 250, for `SafetyReport.readAll` and `Training.students.all`; an empty list for most permissions). The entries of the `trainings` area are listed on every plan; the trainings endpoints they apply to need the Premium or Unlimited plan. The permissions documented so far are listed under [Company Permissions](#company-permissions). A role in `always` is not in `configurable` and not in the matrix. Company Administrators and Operations Managers (`user_group_id` up to 105) always have every permission, so they are never listed.
 * `CompanyPermissionMatrix` holds the current value of every permission for each of its configurable roles: permission key, then `user_group_id`, then `true` (allowed) or `false` (not allowed).
 * `CompanyPermissionFlightCreate`, `…Confirm` and `…Edit` list the roles (`user_group_id`) allowed to create, confirm and edit flights. They carry the same answers as the matrix for `Flight.create`, `Flight.confirm` and `Flight.edit`, and stay supported. A role that always has a permission may or may not appear in them: for those roles, read `always` in the catalog.
 
@@ -272,6 +272,7 @@ data[CompanyPermission][Flight.create][190]=1
 data[CompanyPermission][Flight.create][200]=0
 data[CompanyPermission][Flight.edit][170]=1
 data[CompanyPermission][Audit.manage][135]=1
+data[CompanyPermission][Training.students.all][170]=0
 ```
 
 * The key and the role must come from `CompanyPermissionCatalog`: the key from `key`, the role from that entry's `configurable` list.
@@ -435,8 +436,15 @@ The permissions the company gives the caller's role, set by Company Administrato
 | `Audit.manage` | The audit programme, findings, checklists, documents, settings and management reviews ([Audits](audits.md#access-control)) | 110 | 110, 120, 130, 135, 140, 145, 150 |
 | `SafetyReport.readAll` | Reading every submitted safety report of the company ([Safety Reports](safety-reports.md#access-control)) | 110, 120, 130, 135, 140, 145, 150; 250 always has it | 110, 120, 130, 135, 140, 145, 150 |
 | `Form.manage` | Building custom forms and seeing every response ([Custom forms](custom-forms.md)) | 110 | 110, 120, 130, 135, 140, 145, 150 |
+| `Training.students.all` | Seeing the training records of every student of the company ([Trainings](trainings.md#student-scope)) | 110, 120, 130, 135, 140, 145, 150, 170; 250 always has it | 110, 120, 130, 135, 140, 145, 150, 170 |
+| `Training.students.taught` | Seeing the students enrolled in the courses the caller teaches ([Trainings](trainings.md#student-scope)) | 175 | 170, 175 |
+| `Training.enrollments.manage` | Enrolling students and editing, completing, re-statusing, resetting and removing enrollments, for the students the caller sees ([Trainings](trainings.md#students-management)) | 110, 120, 130, 135, 150 | 110, 120, 130, 135, 150 |
+| `Training.attendance.manage` | The attendance of any class: the full roster, recording and signing with no time window, unsigning, the pending signatures, justifications and classwork ([Trainings](trainings.md#company-permissions-and-student-scope)) | 110, 120, 130, 135, 140 | 110, 120, 130, 135, 140, 145, 150, 170, 175 |
+| `Training.revisions.approve` | Deciding graduations and course revisions, the approvals queue of every course, and creating, publishing and discarding a course revision ([Trainings](trainings.md#course-approvals)) | 110, 120, 130, 135 | 110, 120, 130, 135, 140, 145, 150 |
 
-`user_group_id` up to 105 (Company Administrators and Operations Managers) always has every permission. The exact lists of a company come from `CompanyPermissionCatalog`.
+`user_group_id` up to 105 (Company Administrators and Operations Managers) always has every permission. The exact lists of a company come from `CompanyPermissionCatalog`. Only a role in a key's `configurable` list has a value of its own: for any other role the answer is the default, or `always`.
+
+A caller with `user_group_id` up to 175 who does not hold `Training.students.all` still sees their own students (the ones they supervise and the members of the pilot groups they instruct), and with `Training.students.taught` the students of the courses they teach: see [Student scope](trainings.md#student-scope). The five `Training.*` keys are returned on every plan.
 
 #### Response
 
@@ -450,7 +458,12 @@ A flat map of permission keys. For `user_group_id` below 110 the three flight pe
   "Safety.manage": false,
   "Audit.manage": false,
   "SafetyReport.readAll": true,
-  "Form.manage": false
+  "Form.manage": false,
+  "Training.students.all": true,
+  "Training.students.taught": false,
+  "Training.enrollments.manage": false,
+  "Training.attendance.manage": false,
+  "Training.revisions.approve": false
 }
 ```
 

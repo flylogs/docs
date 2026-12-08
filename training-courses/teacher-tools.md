@@ -30,7 +30,7 @@ Once a class or exam is scheduled, the assigned teacher and students get access 
 
 <figure><img src="../.gitbook/assets/Screenshot 2025-12-16 at 17.36.18.png" alt=""><figcaption></figcaption></figure>
 
-The class teacher or any company manager can record attendance and enter evaluation details. Whether editing is allowed depends on who you are and whether the class has been signed off.
+The class teacher or any company manager can record attendance and enter evaluation details. Whether editing is allowed depends on who you are and whether the class has been signed off. A student's evaluation is read and saved by the teacher of the class or of its subject, and by the people who can see that student's training record (see [Which students a person sees](../company-management/company-settings/permissions.md#which-students-a-person-sees)). When the record of a student is not available to you, the evaluation window says so in place of the form. Nobody saves their own evaluation, unless they teach the class.
 
 **Teachers** can edit attendance and exam results when:
 
@@ -44,6 +44,8 @@ Teachers can also **sign** the class to lock the record once the session has tak
 * The class has **not been signed** yet — no time restrictions apply
 
 **Once a class is signed, the record is locked** for everyone. A training manager can unlock it again with **Modify signed attendance**: confirm the prompt, make the correction, then **Update attendance** to sign again. Nothing is lost — every signature is kept as history, so you can always see who signed, and when, including earlier corrections.
+
+**Who manages attendance** is your company's choice, under **Who can manage attendance** in [Settings → Permissions](../company-management/company-settings/permissions.md#trainings-permissions). To start with it is switched on for the manager user types down to Crew Scheduling, and your company can also switch it on for Flight Dispatchers, Chief Pilots, Flight Instructors and Theory Knowledge Instructors. The people who manage attendance see the whole register of every class, record and sign attendance with no time limit, reopen a signed class, review absence justifications, and request and grade class work. Where this page says *manager* or *training manager* about attendance, it means these people. Teachers always record and sign their own classes, inside the time window above. A Flight Instructor or a Theory Knowledge Instructor who manages attendance finds **Sessions** and **Pending signatures** in the Trainings menu.
 
 {% hint style="info" %}
 A teacher who is also enrolled as a student in the same class will be treated as a student — their teacher editing rights are suppressed for that class.
@@ -112,7 +114,7 @@ Classes taught before a course adopted the attendance requirement never appear. 
 
 It is a worklist and nothing more: an outstanding signature never blocks course completion and never blocks a certificate.
 
-Available to **Crew Scheduling and above** — Trainings Managers, and every manager role more senior than them.
+Available to the people who manage attendance: the user types switched on under **Who can manage attendance** in [Settings → Permissions](../company-management/company-settings/permissions.md#trainings-permissions). To start with these are Crew Scheduling and every manager role more senior than it.
 
 ### Exporting a class report (PDF)
 
@@ -123,7 +125,7 @@ The report uses the same layout as the flight record PDF: your company logo (or 
 * **Session identification** — training, subject, lesson or exam, date and time (in your company's time zone and date/time format), duration, teacher and location
 * **Lesson content** — goals and learning objectives (for exams: name, reference, type and duration)
 * **Attendance register** — every student's attendance status, remarks and corrective measures, plus the attendance count. For exams, the result earned in that sitting. On courses that require student attendance signatures, a **SIGNED** column shows when each student signed.
-* **Student evaluations** — each student's learning-objective and performance-metric ratings and comments, on your training's rating scale
+* **Student evaluations** — each student's learning-objective and performance-metric ratings and comments, on your training's rating scale. Students whose record is not available to the person who exports the report are listed under **Evaluations not included**
 * **Session remarks**
 * **Attendance certification** — who signed the register, when, from which IP address, and the record's integrity hash, plus how many times it was signed before
 
@@ -146,7 +148,7 @@ The class page's **Documents** tab has two boxes you can upload to:
 * **Class documents · visible to students** — handouts and material for everyone on the register.
 * **Staff documents** (amber, with a lock) — files only training managers and the class's teacher can see: lesson plans, marking notes, answer keys. Students never see this box or its files, and can't open them even with a direct link.
 
-Who counts as the class's teacher: the teacher assigned to the class, or the subject's teacher. Training managers (Crew Scheduling and above) see the staff documents on every class. Exam sittings have the same two boxes.
+Who counts as the class's teacher: the teacher assigned to the class, or the subject's teacher. The people who manage attendance (to start with, Crew Scheduling and above) see the staff documents on every class. Exam sittings have the same two boxes.
 
 ### Grading class work
 
