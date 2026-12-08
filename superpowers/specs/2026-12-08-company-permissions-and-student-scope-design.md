@@ -66,11 +66,12 @@ The user picked the areas (trainings, safety and compliance, schedule, documents
 ### Permission framework (flylogs)
 
 - `App\Lib\Permission\CompanyPermissionRegistry` is pure. Each entry has a key, an area, the default user types, the user types a company may configure, and an optional plan requirement.
-- User types 1, 100 and 105 always hold every permission. They are not shown in the matrix.
+- User types 1, 100 and 105 always hold every permission. They are not shown in the matrix, and only they may change it: a permission cell sent by any other user type is refused.
+- A registry entry may also name user types that always hold that one permission (`always`). They are not shown in the matrix either; NEO names them under the permission.
 - `App\Lib\Permission\CompanyPermissions` answers the single question every gate asks: may this user type, in this company, do this. It reads the company's rows once per request and company, and answers from the row when one exists, else from the registry default. An unknown key or a failed read gives `false` for every type above 105. There is no cache across requests, so a change applies at once.
 - The existing policy helpers are static and receive only a user type. They keep their signatures. `AppController` sets the current company once per request, and the helpers ask `CompanyPermissions` for that company in place of their numeric constant. Code that runs outside a request (commands, jobs) names the company explicitly. With no company set, the answer is the registry default; a guard test asserts that `AppController` sets the company before any action runs.
 - Stray inline copies of a threshold (for example the literal `< 111` and `> 135` checks) are folded into the helper they duplicate.
-- The three flight permissions enter the registry flagged "missing row means denied", so they behave as today. `checkAccess()` stays as the entry point for them. Their configurable user types are 110, 120 and the ones NEO offers today (130 and above). Stored rows exist for 110 and 120, written by older NEO builds, and a save no longer deletes them; they must stay visible and changeable, or they would be grants nobody can revoke.
+- The three flight permissions enter the registry flagged "missing row means denied", so they behave as today. `checkAccess()` stays as the entry point for them. User type 110 (Compliance & Safety Manager) always holds the three flight permissions, whatever is stored, and is not listed: the manual and NEO already treated it that way, and the server now agrees (user decision, 2026-12-08). Their configurable user types are 120 and the ones NEO offers today (130 and above). Stored rows exist for 120, written by older NEO builds, and a save no longer deletes them, so they stay visible and changeable. Stored rows of 110 are ignored.
 - Storage stays in `company_permissions`. A migration removes duplicate rows, adds a unique key on company, user type and action, and widens `action` if a key needs more than 29 characters. Saving is one transaction of upserts, one per cell sent, never delete-then-recreate. Posted keys and user types are checked against the registry; anything else is rejected.
 - Every changed cell is recorded: company, user, time, key, user type, old and new value. No settings change log exists today, so this needs a small table.
 - ACL rule: for each new permission, a migration grants the governed actions to every configurable user type. The code gate is then the only decision for those types. A guard test per permission asserts that every governed action reaches the gate before it reads or writes.
@@ -144,7 +145,7 @@ It does not apply to what an instructor needs to record a training flight: a stu
 
 - `GET /companies/permissions.json` keeps its flat map and gains the new keys as booleans. Additive only.
 - `GET /manager/companies/settings.json` gains the registry (key, area, configurable user types, default) and the company's matrix. The existing `CompanyPermissionFlight*` fields keep working for reads and writes.
-- The settings save accepts `data[CompanyPermission][<key>][<user type>]` as `1` or `0`.
+- The settings save accepts `data[CompanyPermission][<key>][<user type>]` as `1` or `0`. NEO sends only the cells the administrator changed, so stored rows exist only for deliberate changes and registry defaults stay live for everything else.
 - Responses that already carry a server flag such as `can_approve` keep it; new gates expose a flag the same way where NEO needs one.
 
 ### NEO
