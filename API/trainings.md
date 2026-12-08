@@ -95,7 +95,7 @@ Records of another company answer `404`.
 
 **ACL-denied (`403 ACL_DENIED`):** every mutating `Students/manager_*` action (`enroll`, `edit`, `status`, `notes`, `finish`, `reset`, `unroll`, `migrate*`, `prior`), course and subject editing, stages, stage checks, mission authorizations, approvals, intakes, requirements, `Trainings/manager_certificates`, the flight-instructor pages (`/manager/pilots/fi_assignments`, `/schedules/fi_availabilities`, `/manager/flights/audit`, `/manager/flights/annuals`), `/manager/users/*`, pilot groups and maintenance inventory. Rule: the group copies Flight Instructor's grants and is denied every action a Flight Instructor may use and a Pilot (190) may not, except the read-only student pages above.
 
-Outside trainings a Theory Knowledge Instructor has the access of a line pilot: own flights, own schedule, own documents. They cannot create or confirm flights unless the school ticks them under **Company settings → Flights → Who can create / confirm flights** (`company_permissions`), like Captains and Pilots.
+Outside trainings a Theory Knowledge Instructor has the access of a line pilot: own flights, own schedule, own documents. They cannot create or confirm flights unless the school ticks them under **Company settings → Permissions → Who can create / confirm flights** (`company_permissions`), like Captains and Pilots.
 
 ## My Trainings
 
