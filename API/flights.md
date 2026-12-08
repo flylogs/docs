@@ -539,7 +539,7 @@ Logging a flight is never refused for a missing type rating: the flight has happ
     "required": true,
     "ok": false,
     "uncovered": ["pic"],
-    "message": "This aircraft requires a type rating. No valid type rating for CESSNA 172 Skyhawk: Antonio Oreilly (PIC)."
+    "message": "This aircraft requires a class or type rating. No valid class or type rating for CESSNA 172 Skyhawk: Antonio Oreilly (PIC)."
   }
 }
 ```

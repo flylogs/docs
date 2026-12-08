@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [SET class ratings name their aircraft, and an STI certificate](whats-new/set-ratings-aircraft-covered.md)
   * [Permissions have their own tab](whats-new/permissions-tab.md)
   * [Class teachers can run the exam of their class](whats-new/class-teachers-run-class-exams.md)
   * [Stronger sign-in protection and a safer email change](whats-new/sign-in-security-december-2026.md)
@@ -124,7 +125,7 @@
 
 * [Aircraft management](aircraft/aircraft-basics.md)
 * [Aircraft manager](aircraft/aircraft-manager.md)
-* [Type rating requirement](aircraft/type-rating-requirement.md)
+* [Class and type rating requirement](aircraft/type-rating-requirement.md)
 * [Create your aircraft](aircraft/create-your-aircraft.md)
 * [ADSB surveillance](aircraft/adsb-surveillance.md)
 * [Aircraft logbook](aircraft/aircraft-logbook.md)

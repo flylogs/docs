@@ -952,7 +952,7 @@ The totals of every logbook entry after the reference date are worked out again 
 
 | Field | Type | Description |
 |-------|------|-------------|
-| Aircraft.require_type_rating | 0 / 1 | Crew can only be booked or dispatched on this aircraft with a valid Type Rating, TRI or TRE linked to its model. Off by default. Staff only. See [Type rating requirement](schedules.md#type-rating-requirement). |
+| Aircraft.require_type_rating | 0 / 1 | Crew can only be booked or dispatched on this aircraft with a valid Type Rating, SET Rating, TRI or TRE linked to its model. Off by default. Staff only. See [Type rating requirement](schedules.md#type-rating-requirement). |
 
 When a save switches it **on**, the response carries `type_rating_uncovered`: the active flying users of the company who hold no valid linked rating for the model today, so nobody is locked out unknowingly. `null` on every other save.
 
