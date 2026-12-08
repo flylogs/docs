@@ -7,7 +7,7 @@ audience: [managers]
 
 The Company Settings page is the control center of your Flylogs environment. Every option on it applies **company-wide**: it changes what your pilots, instructors and staff can see and do across schedules, flights, logbooks, duty records and billing.
 
-You will find it in the manager menu under **Company → Settings**. Only company managers can open this page.
+You will find it in the manager menu under **Company → Settings**. Only Company Administrators and Operations Managers can open this page.
 
 {% embed url="https://youtu.be/iUthroZZBS4" %}
 
