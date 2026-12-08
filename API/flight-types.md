@@ -498,7 +498,7 @@ With `aircraft_id` the answer also carries `type_rating`: whether that aircraft 
 |-------|-------------|
 | required | The aircraft requires a type rating. When `false`, nothing else is meaningful. |
 | ok | Every checked seat is covered. |
-| seats | Checked seats only (`pic`; `sic` on multi-pilot aircraft). `via` is `own` (their own TR / TRI / TRE) or `instructor` (a TRI / TRE on board covers them); `certificate` is the covering certificate that stays valid longest. |
+| seats | Checked seats only (`pic`; `sic` on multi-pilot aircraft). `via` is `own` (their own Type Rating / SET Rating / TRI / TRE) or `instructor` (a TRI / TRE on board covers them); `certificate` is the covering certificate that stays valid longest. |
 | uncovered | Seats that are not covered. |
 | overridden / override_reason | A manager's override stored on `schedule_id` for this crew. |
 | can_override | The caller may proceed with a reason (`user_group_id <= 110`). |

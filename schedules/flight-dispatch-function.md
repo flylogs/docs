@@ -157,7 +157,7 @@ Limitations **never block dispatch**. They make sure the person dispatching know
 
 ### **Type rating**
 
-When the aircraft [requires a type rating](../aircraft/type-rating-requirement.md), the dispatch box checks the crew on the day of the flight. If the PIC (or the SIC on a multi-pilot aircraft) has no valid type rating for the aircraft's model, and no TRI or TRE on board covers them, the flight cannot be dispatched. The Company Administrator, Operations Manager and Compliance & Safety Manager can enter an override reason to dispatch anyway; it is recorded for that crew and aircraft.
+When the aircraft [requires a class or type rating](../aircraft/type-rating-requirement.md), the dispatch box checks the crew on the day of the flight. If the PIC (or the SIC on a multi-pilot aircraft) has no valid type rating or SET class rating for the aircraft's model, and no TRI or TRE on board covers them, the flight cannot be dispatched. The Company Administrator, Operations Manager and Compliance & Safety Manager can enter an override reason to dispatch anyway; it is recorded for that crew and aircraft.
 
 ***
 

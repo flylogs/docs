@@ -360,7 +360,7 @@ When the aircraft requires a type rating (`Aircraft.require_type_rating`) and a 
 {
   "result": false,
   "code": "TYPE_RATING_REQUIRED",
-  "message": "This aircraft requires a type rating. No valid type rating for CESSNA 172 Skyhawk: Andrew Flyers (PIC). Enter an override reason to proceed anyway.",
+  "message": "This aircraft requires a class or type rating. No valid class or type rating for CESSNA 172 Skyhawk: Andrew Flyers (PIC). Enter an override reason to proceed anyway.",
   "type_rating": { "required": true, "ok": false, "uncovered": ["pic"], "can_override": true, "...": "..." }
 }
 ```
@@ -1562,13 +1562,15 @@ still cannot be dispatched until the aircraft is released.
 
 ## Type rating requirement
 
-An aircraft can require a type rating (`Aircraft.require_type_rating`, set by staff on [Edit Aircraft](aircraft.md)). Off by default. When it is on, a crew member is **covered** when they hold a certificate of type `type_rating`, `tri` or `tre` that:
+An aircraft can require a class or type rating (`Aircraft.require_type_rating`, set by staff on [Edit Aircraft](aircraft.md)). Off by default. When it is on, a crew member is **covered** when they hold a certificate of type `type_rating`, `set_rating`, `tri` or `tre` that:
 
 * is linked to the aircraft's model (see [Aircraft models](pilots.md#aircraft-models)),
 * is not revoked,
 * is valid at the booking or flight start (issue date before it, expiration after it).
 
 Seats checked: the **PIC** always, the **SIC** only on a multi-pilot aircraft (`Aircraft.multipilot`), the supervisor never. A student without the rating is covered when someone else on board (PIC, SIC or supervisor) holds a valid **TRI or TRE** for the model.
+
+`set_rating` is the single-engine turbine class rating. It counts here because each single-engine turboprop has its own (PC12 SET, TBM SET). The field names, `noTypeRating`, `typeRatingBlocked` and the code `TYPE_RATING_REQUIRED` keep their names; the `message` text says "class or type rating".
 
 Where it applies:
 
