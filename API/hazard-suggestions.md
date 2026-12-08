@@ -16,7 +16,7 @@ Every endpoint requires a **premium** or **unlimited** company plan. On any othe
 
 | Who | List | Accept | Dismiss |
 |-----|------|--------|---------|
-| Manager: `user_group_id` ≤ 110 | yes | yes | yes |
+| Manager: a role that holds the company permission `Safety.manage` (see [Safety Assurance](safety-assurance.md#access-control)) | yes | yes | yes |
 | Auditor: `user_group_id` = 250 | `403` (`Auditors have read-only access.`) | `403` | `403` |
 | Everyone else | `403` | `403` | `403` |
 

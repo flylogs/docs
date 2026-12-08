@@ -19,12 +19,13 @@ Every endpoint requires a **premium** or **unlimited** company plan. On any othe
 
 | Who | Settings, areas, audits, documents, reviews | Findings | Write |
 |-----|---------------------------------------------|----------|-------|
-| Manager: `user_group_id` ≤ 110 (Compliance & Safety Manager and above) | read | read all | everything, except recording the management review |
+| Manager: a role that holds the company permission `Audit.manage` | read | read all | everything, except recording the management review |
 | **Accountable manager**: the user stored in the company settings (`accountable_manager_user_id`), any group except 250 | read | read all | records the management review ([Review](#record-the-review)); adds actions to a management review |
 | Auditor: `user_group_id` = 250 | **read-only** | **read-only** | only as the **conducting auditor** of an audit (see below) |
 | Finding owner, any group | no | own findings only: list (`mine`), view (audit header only), root cause, authority decision proposals, corrective actions on that finding, evidence uploads | limited to those; on a closed finding only evidence uploads (no root cause, decision proposals or new actions) |
 | Everyone else | `403` | list: only their own findings (an empty list if they own none); view: `403` | `403` |
 
+* `Audit.manage` is set per role in **Settings → Permissions**. While the company has not set it, `user_group_id` 110 (Compliance & Safety Manager) holds it; it can be set for `user_group_id` 110, 120, 130, 135, 140, 145 and 150, and Company Administrators and Operations Managers (`user_group_id` up to 105) always hold it. Read the caller's answer with [`GET /companies/permissions.json`](company.md#company-permissions). It is separate from `Safety.manage`, which decides [Safety Assurance](safety-assurance.md#access-control) and [Safety Reports](safety-reports.md#access-control). "Managers" in the rest of this page are the roles that hold `Audit.manage`.
 * The rules are enforced in the controllers, object by object (company scope plus the rules above), not only by the ACL. **Every write endpoint rejects auditors with `403` (`Auditors have read-only access.`) before anything else runs**, independent of the ACL, except the four "conducting auditor" writes below.
 * **Conducting auditor.** A group 250 user who is the audit's `lead_auditor_user_id` or is in its `team_user_ids`, while the audit's `status` is `planned`, `in_progress` or `postponed`, may:
   * [Edit Audit](#edit-audit) with **only** `auditor_independence_confirmed`, `auditor_independence_statement`, `auditor_competence`, `auditor_declaration_na` and `results` (any other key is `403`);
@@ -450,7 +451,7 @@ The question bank, the checklists built from it and the questions an audit carri
 
 | Who | Bank and checklists | An audit's questions |
 |-----|---------------------|----------------------|
-| Manager (`user_group_id` ≤ 110) | read and write | read; apply, add and reword on-the-spot questions (audit `planned`, `postponed` or `in_progress`); answer, comment, evidence, arrange, remove and save to the bank (any status except `cancelled`) |
+| Manager (`Audit.manage`) | read and write | read; apply, add and reword on-the-spot questions (audit `planned`, `postponed` or `in_progress`); answer, comment, evidence, arrange, remove and save to the bank (any status except `cancelled`) |
 | Accountable manager (any group except 250) | read | read |
 | Auditor (250) | read; every write is `403` `Auditors have read-only access.` | read; as the **conducting auditor** (lead or team, audit `planned`, `postponed` or `in_progress`): add, answer, comment, evidence (safety reports only), reword and remove the questions they added, remove the links they added |
 | Finding owner, everyone else | `403` | `403` (an owner sees the question block of their finding: see [View Finding](#view-finding)) |
@@ -942,8 +943,8 @@ Links from a finding to risk management. Access: managers only for every endpoin
 | <mark style="color:green;">`POST`</mark> `/audit_finding_links/hazard_create/{findingId}.json` | Creates a hazard (`source` `manual`) prefilled from the finding (title, description from the details and root cause, and the department of the finding's area) and links it. The body may override `title`, `description`, `safety_report_department_id`, `type`, `owner_user_id`, `risk_probability`, `risk_severity`, `review_interval_months` with the same validation as [Create Hazard](safety-assurance.md#create-hazard). The answer adds `hazard`. |
 | <mark style="color:green;">`POST`</mark> `/audit_finding_links/hazard_link/{findingId}/{hazardId}.json` | Links an existing hazard. Idempotent. A closed hazard is `400` `hazard_closed`. |
 | <mark style="color:green;">`POST`</mark> `/audit_finding_links/hazard_unlink/{findingId}/{hazardId}.json` | Removes the link (also for a hazard deleted since). `400` `hazard_required` when it is the only linked hazard that keeps an accepted variation or alternative means covered. The hazard itself is unchanged. |
-| <mark style="color:blue;">`GET`</mark> `/audit_finding_links/report_search.json?q=` | Search for a report to link, by number or name. At least 2 characters; at most 20 results `{ "reports": [ { "id", "idn", "name", "status" } ] }`. Submitted top-level reports only. Managers only: the search is not available to finding owners. |
-| <mark style="color:green;">`POST`</mark> `/audit_finding_links/report_link/{findingId}/{reportId}.json` | Links a submitted safety report (and its risk assessment). Idempotent; a follow-up statement cannot be linked (`400`). |
+| <mark style="color:blue;">`GET`</mark> `/audit_finding_links/report_search.json?q=` | Search for a report to link, by number or name. At least 2 characters; at most 20 results `{ "reports": [ { "id", "idn", "name", "status" } ] }`. Submitted top-level reports only. Managers only: the search is not available to finding owners. The caller must also read every safety report (`SafetyReport.readAll` or `Safety.manage`, see [Safety Reports](safety-reports.md#access-control)), otherwise `403`. |
+| <mark style="color:green;">`POST`</mark> `/audit_finding_links/report_link/{findingId}/{reportId}.json` | Links a submitted safety report (and its risk assessment). Idempotent; a follow-up statement cannot be linked (`400`). The caller must also read every safety report, as for the search, otherwise `403`. |
 | <mark style="color:green;">`POST`</mark> `/audit_finding_links/report_unlink/{findingId}/{reportId}.json` | Removes the link. |
 | <mark style="color:green;">`POST`</mark> `/audit_finding_links/ineffective/{findingId}/{hazardId}.json` | Body `{ "ineffective_control": true, "control_note": "…" }`. Flags or clears an ineffective existing risk control on the link; flagging needs a note naming the control or action (`400` `note_required`). |
 | <mark style="color:green;">`POST`</mark> `/audit_finding_links/reassess/{findingId}/{hazardId}.json` | Body `{ "note": "…" }` (optional). Makes the hazard's `next_review_date` **today** in the company timezone (unless it is already due earlier) and notifies the hazard owner. From the next day, until a review is recorded, the hazard is overdue for review in the hazard log and counts as an *untracked* risk on the dashboard. A closed hazard is `400` `hazard_closed`. |
@@ -1161,9 +1162,10 @@ Refusals (`400`): `not_issued` (nothing to review yet), `already_reviewed`, `sta
 
 | Endpoint | Rule for these sources |
 |----------|------------------------|
-| `POST /safety_actions/add.json` | `AuditFinding`: a manager or the finding's owner; on a `closed` / `closed_by_decision` finding a manager only (the owner gets `400` with `error: "finding_closed"`). `ManagementReview`: a manager or the accountable manager. Whoever may add sets `owner_user_id` and `due_date`; always created `open`; auditors never. |
+| `POST /safety_actions/add.json` | `AuditFinding`: a manager (`Audit.manage`) or the finding's owner; on a `closed` / `closed_by_decision` finding a manager only (the owner gets `400` with `error: "finding_closed"`). `ManagementReview`: a role that holds `Audit.manage` or `Safety.manage`, or the accountable manager. Whoever may add sets `owner_user_id` and `due_date`; always created `open`; auditors never. |
 | `GET /safety_actions/index.json?source_model=…&source_id=…` | `AuditFinding`: managers, auditors, the accountable manager and the finding's owner see every action on it. `ManagementReview`: managers, auditors and the accountable manager. Anyone else sees only their own actions. |
-| `POST /safety_actions/status/{id}.json` | As for any action. For an `AuditFinding` action the finding is updated in the same transaction (automatic status and dates). |
+| `POST /safety_actions/edit/{id}.json` | A role that holds `Audit.manage` or `Safety.manage`. |
+| `POST /safety_actions/status/{id}.json` | As for any action; the manager moves (verify, cancel, reopen, and done on behalf of the owner) are open to a role that holds `Audit.manage` or `Safety.manage`. For an `AuditFinding` action the finding is updated in the same transaction (automatic status and dates). |
 
 `source_title` is the finding number and title, or the period of the review.
 
@@ -1233,7 +1235,7 @@ Finding items have `kind: "finding"`, `idn` (the finding number), `title`, `audi
 | Who | When |
 |-----|------|
 | Finding owner | Assigned or changed (in-app message and email, with a link to the finding). Reminders 14 days before, 3 days before and on `cap_due_date` (only while `open`) and `target_date` (while `open`, `cap_submitted`, `cap_accepted` or `in_progress`) |
-| Managers | 30 days before an accepted decision's `review_date` or `expiry_date`, and 30 days before an active area's next due date |
+| Company Administrators, Operations Managers (`user_group_id` 100, 105) and the roles that hold `Audit.manage` | 30 days before an accepted decision's `review_date` or `expiry_date`, and 30 days before an active area's next due date |
 | Hazard owner | A reassessment is requested from a finding |
 | Accountable manager | A management report is issued (in-app and email) |
 | Action owner | As for any [safety action](safety-assurance.md#safety-actions) |

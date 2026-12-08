@@ -26,7 +26,7 @@ It answers four questions:
 
 | Who | Dashboard | Manage indicators, accept risks |
 | --- | --- | --- |
-| Compliance & Safety Manager and above (user group 110 or lower) | Full | Yes |
+| **Safety managers**: Company Administrators, Operations Managers and the user types switched on under **Who can manage safety** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Unless you change it, that is the Compliance & Safety Manager | Full | Yes |
 | **Auditor** (user group 250) | **Read-only** | No |
 | Everyone else | No | No |
 
@@ -98,7 +98,7 @@ The two deadlines are the only built-in settings a company changes. A manager ed
 
 ## Your own indicators
 
-Managers (user group 110 or lower) use **Manage indicators** to define indicators that fit your operation. Each one is a rate, and **lower is always better**:
+Safety managers use **Manage indicators** to define indicators that fit your operation. Each one is a rate, and **lower is always better**:
 
 * **Filters**: classification, report severity, departments, categories and flight phases. Leave a filter empty to include everything. Only submitted reports are counted.
 * **Exposure** (optional): divide by flight hours, flights or landings of confirmed flights, expressed *per* a number you choose, for example "occurrences per 1,000 flight hours".

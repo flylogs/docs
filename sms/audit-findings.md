@@ -21,7 +21,7 @@ An **audit finding** records a compliance finding and follows it until it is clo
 
 | Who | Findings |
 | --- | --- |
-| Compliance & Safety Manager and above (user group 110 or lower) | Everything: record findings (also on behalf of external auditors), set classification and dates, assign the owner, move the status, close, record authority decisions, link risks, create corrective actions and verify them |
+| **Audit managers**: Company Administrators, Operations Managers and the user types switched on under **Who can manage audits** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Unless you change it, that is the Compliance & Safety Manager | Everything: record findings (also on behalf of external auditors), set classification and dates, assign the owner, move the status, close, record authority decisions, link risks, create corrective actions and verify them |
 | **Accountable manager** | **Read-only** on every finding. Can add resulting actions only on a [management review](management-review.md) |
 | **Auditor** (user group 250) | **Read-only** on every finding and file. Never owns findings or actions. On an audit they lead or are on the team of, while it is not completed or cancelled, they can raise findings, correct the ones they raised while **Open**, and add evidence (see [When the auditor records the audit](audits.md#when-the-auditor-records-the-audit)). On the internal findings they raised, they verify the corrective actions and close the finding (see [Independent verification](#independent-verification-by-the-auditor)). Their rights hang off an audit, so they cannot raise, correct or verify a [finding without an audit](#findings-without-an-audit) |
 | **Finding owner** (any group) | Their own findings only: see the finding and its audit's header, write the **root cause** and its category, **propose corrective actions** and **authority decision proposals**, attach and remove **their own** evidence. Cannot close, change the classification, the dates or the owner |
@@ -29,6 +29,7 @@ An **audit finding** records a compliance finding and follows it until it is clo
 | Everyone else | No access |
 
 * Requires the **Premium** or **Unlimited** plan.
+* On this page, *managers* means the audit managers of the first row. The people who manage safety can also verify, cancel and reopen the corrective actions of a finding, from [All safety actions](safety-actions.md#all-safety-actions).
 * The owner must be an active user of your company and cannot be an auditor.
 * Once a finding is **closed** (or **closed by decision**), its owner can no longer change the root cause, propose authority decisions or propose new corrective actions: only a manager can add actions to it. The owner can still attach evidence and mark their own actions done.
 
@@ -252,7 +253,7 @@ The finding page has a **Risk links** panel, managers only, so that the causes o
 
 * **Create hazard from finding**: a new hazard is added to the hazard log, prefilled with the finding's title, the details and the root cause, and the department of the finding's area, and linked to the finding. You can adjust its type, owner, initial risk and review interval.
 * **Link existing hazard**: link an open hazard. A hazard can be linked to many findings and a finding to many hazards.
-* **Link safety report**: link a submitted safety report (managers can search by number or name) to bring its risk assessment into the finding.
+* **Link safety report**: link a submitted safety report (managers can search by number or name) to bring its risk assessment into the finding. Searching and linking also need reading every safety report: see **Who can read every safety report** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions).
 * **Flag control as not effective**: mark a linked hazard's existing risk control as ineffective, with a note naming the control or action. The flag can be cleared.
 * **Request reassessment**: the hazard's next review date is set to **today** and the hazard owner is notified. From the next day, until a review is recorded, the hazard shows as overdue for review in the hazard log and counts as an *untracked risk* on the Assurance dashboard. A closed hazard cannot be reassessed: reopen it first.
 

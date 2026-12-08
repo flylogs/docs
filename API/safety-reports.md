@@ -109,12 +109,23 @@ Numbering follows the ICAO Doc 9859 probability scale: 5 is the most likely (`Fr
 
 ## Access Control
 
-| user_group_id | Role | Access |
-|--------------|------|--------|
-| ≤ 110 | Compliance & Safety Manager and above | Full access: view all reports, edit any, delete |
-| 111–150 | Human Resources Manager through Chief Pilot | View all reports, edit own reports and reports they are the assigned reviewer of |
-| 250 | Auditor | **Read-only.** Sees every submitted (non-draft) report of the company, like a manager, but cannot create, edit, delete or suggest. The reporter of an anonymous report stays hidden. |
-| > 150 (other than 250) | Flight Instructor and below | View only own reports, reports they are the assigned reviewer of, reports of flights they crewed, and `published` reports; edit only own reports and reports they are the assigned reviewer of |
+Access follows two company permissions, set per role in **Settings → Permissions**. Read the caller's answers with [`GET /companies/permissions.json`](company.md#company-permissions):
+
+| Permission | While the company has not set it | Roles it can be set for |
+|------------|----------------------------------|-------------------------|
+| `Safety.manage` | `user_group_id` 110 (Compliance & Safety Manager) | 110, 120, 130, 135, 140, 145, 150 |
+| `SafetyReport.readAll` | `user_group_id` 110, 120, 130, 135, 140, 145, 150 (Compliance & Safety Manager through Chief Pilot) | 110, 120, 130, 135, 140, 145, 150, 170, 175, 180 |
+
+Company Administrators and Operations Managers (`user_group_id` up to 105) always hold both. Auditors (`user_group_id` 250) always hold `SafetyReport.readAll`. A role with `Safety.manage` reads every report, whatever its `SafetyReport.readAll` value.
+
+| Caller | Access |
+|--------|--------|
+| Holds `Safety.manage` (a *manager* in the rest of this page) | Full access: view all reports, edit any, delete |
+| Holds `SafetyReport.readAll` only | View all submitted reports, edit own reports and reports they are the assigned reviewer of |
+| Auditor (`user_group_id` 250) | **Read-only.** Sees every submitted (non-draft) report of the company, like a manager, but cannot create, edit, delete or suggest. The reporter of an anonymous report stays hidden. |
+| Everyone else | View only own reports, reports they are the assigned reviewer of, reports of flights they crewed (PIC, SIC, supervisor or creator of the linked flight), reports that list them as an involved individual, `published` reports, and a child report whose parent they can view; edit only own reports and reports they are the assigned reviewer of |
+
+The same rule decides the [list](#list-safety-reports), [View](#view-safety-report) and the [E5X export](#eccairs-e5x-export): a report the caller may not view answers `404` `Safety Report not found`, like a missing one. The list does not add the reports that only list the caller as an involved individual.
 
 Create, edit and suggest also need a `premium` or `unlimited` plan; on any other plan they answer `400` `Not a premium account`.
 
@@ -126,7 +137,7 @@ Create, edit and suggest also need a `premium` or `unlimited` plan; on any other
 
 > **Auditors (`user_group_id` 250) never enter information.** Create, edit, delete and suggest return `403`. See [Safety Assurance](safety-assurance.md#access-control).
 
-> The [change history](#change-history) is manager-only (`user_group_id < 111` — Compliance & Safety Manager and above). It is omitted from the view payload for everyone else — including the report's author and its assigned reviewer.
+> The [change history](#change-history) is manager-only (`Safety.manage`). It is omitted from the view payload for everyone else — including the report's author and its assigned reviewer.
 
 ---
 
@@ -136,7 +147,7 @@ Create, edit and suggest also need a `premium` or `unlimited` plan; on any other
 
 <mark style="color:blue;">`GET`</mark> `/safety_reports/index/{flightId}.json`
 
-List safety reports for the company, newest first (by creation). Only top-level reports (no `parent_id`) are returned; their related reports come nested in `ChildSafetyReport`. Users with `user_group_id > 150` (Flight Instructor and below, **except auditors**, group 250, who see every submitted report) see only reports where they are the reporter, the assigned reviewer, PIC, SIC, supervisor or creator of the linked flight, or the report is `published`. Results are paginated: default page size 25, maximum 100. Use the `limit` and `page` named parameters to navigate; the response includes a `paginate` object with the total count and page information.
+List safety reports for the company, newest first (by creation). Only top-level reports (no `parent_id`) are returned; their related reports come nested in `ChildSafetyReport`. Callers who do not read every report (neither `SafetyReport.readAll` nor `Safety.manage`, see [Access Control](#access-control); auditors, group 250, see every submitted report) see only reports where they are the reporter, the assigned reviewer, PIC, SIC, supervisor or creator of the linked flight, or the report is `published`. Results are paginated: default page size 25, maximum 100. Use the `limit` and `page` named parameters to navigate; the response includes a `paginate` object with the total count and page information.
 
 #### Path Parameters
 
@@ -256,7 +267,7 @@ Full details for a single report including flight, aircraft, and reporter.
 
 > `created` and `modified` are unix timestamps (integers, seconds since epoch). `datetime` is a `YYYY-MM-DD HH:MM:SS` string in UTC.
 >
-> A draft of another user, a report of another company and a deleted report all answer `404`.
+> A draft of another user, a report of another company, a deleted report and a report the caller may not view (see [Access Control](#access-control)) all answer `404`. A report filed anonymously stores no author, so its filer can view it afterwards only by another rule of that table.
 
 #### Path Parameters
 
@@ -369,17 +380,17 @@ Full details for a single report including flight, aircraft, and reporter.
 >
 > The `SafetyReport` object includes these server-maintained fields: `assessed_at` (unix time the initial risk was first set), `closed_at` (unix time the status first became `closed` or `published`), `reviewer_assigned_at` (unix time the current reviewer was set; `null` on reports that predate it, meaning "assigned at creation"), and the [risk acceptance](safety-assurance.md#accept-risk) fields `risk_accepted_by`, `risk_accepted_at` and `risk_acceptance_note`. For reports that existed before they were introduced, `assessed_at` and `closed_at` were backfilled from the last modification and are approximate. None of them can be set through create or edit.
 >
-> `allowEdit` is `true` for managers (`user_group_id < 111` — Compliance & Safety Manager and above), the report creator, and the assigned reviewer (`reviewer_id`), provided the report is not deleted.
+> `allowEdit` is `true` for managers (`Safety.manage`), the report creator, and the assigned reviewer (`reviewer_id`), provided the report is not deleted.
 >
 > Being crew of the reported flight grants **view** access but not edit: the crew of a flight are the subjects of a report about it, not its owners.
 
-> For managers (`user_group_id < 111` — Compliance & Safety Manager and above) the response also carries `report.SafetyReportChange` — the report's change history. The key is **omitted entirely** for every other user; see [Change History](#change-history).
+> For managers (`Safety.manage`) the response also carries `report.SafetyReportChange` — the report's change history. The key is **omitted entirely** for every other user; see [Change History](#change-history).
 
 ---
 
 #### ECCAIRS additions
 
-`allowE5x` (boolean, sibling of `allowEdit`) is `true` when the caller may export the report to ECCAIRS: `user_group_id` below 111, or the report's assigned reviewer (`reviewer_id`). It is always `false` for auditors (250), drafts and deleted reports. Only when it is `true`, `report.SafetyReportEccair` is included: the stored ECCAIRS section, or `null` if never filled. When `allowE5x` is `false` the key is absent.
+`allowE5x` (boolean, sibling of `allowEdit`) is `true` when the caller may export the report to ECCAIRS: a manager (`Safety.manage`), or the report's assigned reviewer (`reviewer_id`). It is always `false` for auditors (250), drafts and deleted reports. Only when it is `true`, `report.SafetyReportEccair` is included: the stored ECCAIRS section, or `null` if never filled. When `allowE5x` is `false` the key is absent.
 
 ```json
 {
@@ -419,7 +430,7 @@ Download filtered safety reports as Excel. Same named params as the list endpoin
 
 Create a new safety report. By default the report is filed as `open`. Pass `status=draft` to save it privately as a **draft** instead (see [Drafts](#drafts)). Severity is derived automatically from `damages` and `personal_damages`. For a filed (`open`) report an `idn` is auto-generated (`YYYY/NNNNN`, child reports get `parentIdn-N`); a draft receives **no `idn`** until it is submitted.
 
-On creation of an `open` report, the system sends notifications to crew members listed in `crew` and to all company managers/safety officers. **A draft sends no notifications.**
+On creation of an `open` report, the system sends notifications to crew members listed in `crew` and to the company's active Company Administrators (`user_group_id` 100), Chief Pilots (150) and the roles that hold `Safety.manage`. **A draft sends no notifications.**
 
 #### Request Body
 
@@ -438,7 +449,7 @@ On creation of an `open` report, the system sends notifications to crew members 
 | SafetyReport.user_id | string | No | Reporter. **Not client-controlled**: the reporter is always the authenticated user. The only value that changes anything is an **empty string**, which files the report anonymously (`user_id` stored as `NULL`). Any other value is ignored. |
 | SafetyReport.flight_id | UUID | No | Linked flight ID |
 | SafetyReport.flight_type_id | number | No | Flight type ID |
-| SafetyReport.parent_id | UUID | No | Parent report ID (creates a child/related report) |
+| SafetyReport.parent_id | UUID | No | Parent report ID (creates a child/related report). The parent must be a report of the caller's company, otherwise `404` `Linked safety report not found` |
 | SafetyReport.damages | string | No | Aircraft damages (see enumerations) |
 | SafetyReport.personal_damages | string | No | Personal damages (see enumerations) |
 | SafetyReport.air_space | string | No | `controlled` or `uncontrolled` |
@@ -509,7 +520,7 @@ Edit permission follows the same rules as `allowEdit` in the view endpoint — t
 
 | Editor | May change |
 |--------|------------|
-| Manager (`user_group_id < 111`) | Every field, including `reviewer_id` (only managers assign the reviewer) and `status`. `events` stays the reporter's own: a manager who is not the reporter cannot change it |
+| Manager (`Safety.manage`) | Every field, including `reviewer_id` (only managers assign the reviewer) and `status`. `events` stays the reporter's own: a manager who is not the reporter cannot change it |
 | Assigned reviewer (not a manager) | Only `actions`, `result`, `status`, `corrective_measures`, `reviewer_outcome` and the four risk fields. No involved individuals or aircraft |
 | Reporter (neither of the above) | The report fields, involved individuals and aircraft. Not the risk fields, `corrective_measures`, `result`, `reviewer_outcome` or `status` (except submitting their own draft, see below) |
 
@@ -519,7 +530,7 @@ Edit permission follows the same rules as `allowEdit` in the view endpoint — t
 
 **Immutable columns.** `user_id`, `company_id`, `idn`, `created`, `deleted`, `reported`, `assessed_at`, `closed_at`, `reviewer_assigned_at`, `risk_accepted_by`, `risk_accepted_at` and `risk_acceptance_note` are stripped from the request before the save. The reporter is fixed when the report is filed and no edit can move it — including the anonymity choice, which is a create-time decision. Posting any of these fields is not an error; they are silently ignored.
 
-On save of a non-draft report, managers and the report owner are notified. If the status changed, the notification includes the old and new status. Newly added involved individuals and a newly assigned reviewer are notified too.
+On save of a non-draft report, the report owner and the roles of the new-report notification (Company Administrators, Chief Pilots and the roles that hold `Safety.manage`) are notified. If the status changed, the notification includes the old and new status. Newly added involved individuals and a newly assigned reviewer are notified too.
 
 **Submitting a draft (`draft → open`).** The draft's author may promote their own draft to `open` by posting `status=open`. On this transition the report is assigned its `idn` and the same "new safety report" notifications a direct creation sends are fired **once**. Editing a draft that stays a draft, or any change to a draft, remains silent. A non-manager can only make the `draft → open` transition on their **own** draft; managers are unrestricted.
 
@@ -529,7 +540,7 @@ Same fields as create (all optional on edit), wrapped under `SafetyReport`.
 
 #### ECCAIRS section
 
-`data[SafetyReportEccair][...]` carries the authority-reporting fields. It is stripped from the payload before the report is saved and stored separately, **only when the caller may export** (`user_group_id` < 111 or assigned reviewer; never auditors). For anyone else it is ignored.
+`data[SafetyReportEccair][...]` carries the authority-reporting fields. It is stripped from the payload before the report is saved and stored separately, **only when the caller may export** (`Safety.manage` or assigned reviewer; never auditors). For anyone else it is ignored.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -577,7 +588,7 @@ the application updates one.
 
 **Access.** The history is returned as `report.SafetyReportChange` on
 [View Safety Report](#view-safety-report), and **only** to managers
-(`user_group_id < 111` — Compliance & Safety Manager and above — the same bar `allowEdit` uses for "manager"). For every
+(`Safety.manage`, the same bar `allowEdit` uses for "manager"). For every
 other user, including the report's own author and an assigned reviewer, the key
 is absent from the payload altogether. There is no separate endpoint.
 
@@ -692,7 +703,7 @@ Two modes, chosen by the body:
 | Body (`data[SafetyReport]` or `{"SafetyReport": {...}}`) | Returns | Who may call |
 |---|---|---|
 | `name`, `events` (no `id`); optional `type` and `safety_report_department_id` (the form's current values) | `type` (Annex 19); for `INFORMATION`, `subtype` (`hazard`/`information`); `department` (id, only among the departments the company is offered — see [Form Options](#form-options-bulk)); `category` (id, with its `department_id`: within the suggested department, else the posted one); for occurrences, `phase` ([Flight Phase](#flight-phase) token) | anyone who may create a report |
-| `id` of a saved report | `probability` and `severity` (ICAO initial risk), read from the stored report plus the company's count of reports in the same category over the last 12 months | managers (`user_group_id < 111`) and the report's assigned reviewer; others get `403` |
+| `id` of a saved report | `probability` and `severity` (ICAO initial risk), read from the stored report plus the company's count of reports in the same category over the last 12 months | managers (`Safety.manage`) and the report's assigned reviewer; others get `403` |
 
 #### Response
 
@@ -716,7 +727,7 @@ Each field is `null` when there is nothing to suggest (description under 40 char
 
 <mark style="color:red;">`GET`</mark> `/safety_reports/delete/{id}.json`
 
-Soft-delete a safety report and all its child reports (sets `deleted = true`). Restricted to managers (`user_group_id ≤ 110` — Compliance & Safety Manager and above); anyone else gets `404` `Action not allowed`, auditors `403`. The deletion is appended to the [change history](#change-history) of the report **and of every child** it cascades to.
+Soft-delete a safety report and all its child reports (sets `deleted = true`). Restricted to managers (`Safety.manage`); anyone else gets `404` `Action not allowed`, auditors `403`. The deletion is appended to the [change history](#change-history) of the report **and of every child** it cascades to.
 
 #### Path Parameters
 
@@ -740,6 +751,8 @@ Soft-delete a safety report and all its child reports (sets `deleted = true`). R
 <mark style="color:blue;">`GET`</mark> `/safety_reports/stats.json`
 
 Returns reference data for building statistics views: status, severity, flight phase, damages, and personal damages enumerations.
+
+**Access:** this endpoint and the six `reports_by_*` endpoints below count every submitted report of the company, so they are for callers who read every safety report: `SafetyReport.readAll` or `Safety.manage`, auditors included (see [Access Control](#access-control)).
 
 #### Response
 
@@ -995,7 +1008,7 @@ The filter is on the offered list only: it never rejects a `safety_report_depart
 
 Builds an ECCAIRS Aviation 5.1.0.0 (RIT) `.e5x` package for a report. Used by the neo "Download E5X (ECCAIRS)" button. The XML is validated against the official XSD; a file that fails validation is never returned.
 
-**Access:** `user_group_id` < 111, or the report's assigned reviewer (`reviewer_id`). **Auditors (250) never**, drafts and deleted reports excluded. A session whose `user_group_id` is missing or not a positive integer is refused (fail closed). No plan gating. The caller's group must also be granted `SafetyReports/e5x` and `SafetyReports/eccairs_options`.
+**Access:** a manager (`Safety.manage`), or the report's assigned reviewer (`reviewer_id`), on a report the caller may view (otherwise `404`, see [Access Control](#access-control)). **Auditors (250) never**, drafts and deleted reports excluded. A session whose `user_group_id` is missing or not a positive integer is refused (fail closed). No plan gating. The caller's group must also be granted `SafetyReports/e5x` and `SafetyReports/eccairs_options`.
 
 ### What is mapped
 
