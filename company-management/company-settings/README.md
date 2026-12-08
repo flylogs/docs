@@ -17,12 +17,13 @@ You will find it in the manager menu under **Company → Settings**. Only compan
 
 ### The settings tabs
 
-The page is organized in eleven tabs. Each one is described in detail on its own page:
+The page is organized in twelve tabs. Each one is described in detail on its own page:
 
 | Tab | What it controls |
 | --- | --- |
 | [General](general.md) | Date, time, duration and unit formats, start of the week, and the emergency login switch |
-| [Flights](flights.md) | Logbook locking, file retention, flight form options, pre-dispatch gates and flight permissions per user type |
+| [Flights](flights.md) | Logbook locking, file retention, flight form options and pre-dispatch gates |
+| [Permissions](permissions.md) | What each user type is allowed to do: who can create, confirm and edit flights |
 | [Aircraft](aircraft.md) | Technical log, aircraft defects and grounding, and the fleet fuel uplift unit |
 | [Schedule](schedule.md) | Who can see and manage the schedule, calendar colors, operating hours, self-scheduling limits and cancellation windows |
 | [Pilots](pilots.md) | Pilot currency requirements and documentation compliance rules |
@@ -39,7 +40,7 @@ Some tabs are only available on certain subscription plans. When a tab is not in
 
 | Tab | Free | Club | Premium | Unlimited |
 | --- | --- | --- | --- | --- |
-| General, Flights, Aircraft, Pilots | ✓ | ✓ | ✓ | ✓ |
+| General, Flights, Permissions, Aircraft, Pilots | ✓ | ✓ | ✓ | ✓ |
 | Pilots: aerodrome & custom currency items | — | — | ✓ | ✓ |
 | Schedule | — | — | ✓ | ✓ |
 | Duty Limits | — | — | ✓ | ✓ |

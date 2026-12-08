@@ -212,17 +212,33 @@ The **Company Settings** page: operational settings, training settings, billing 
   "CompanyIpAddress": { "id": "3", "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad", "address": "192.0.2.10" },
   "CompanyPermissionFlightCreate": { "190": true, "200": true },
   "CompanyPermissionFlightConfirm": { "190": true },
-  "CompanyPermissionFlightEdit": {}
+  "CompanyPermissionFlightEdit": {},
+  "CompanyPermissionCatalog": [
+    {
+      "key": "Flight.create",
+      "area": "flights",
+      "configurable": [110, 120, 130, 135, 140, 145, 150, 170, 175, 180, 190, 200, 240, 245, 250, 300],
+      "default": []
+    }
+  ],
+  "CompanyPermissionMatrix": {
+    "Flight.create": {
+      "110": false, "120": false, "130": false, "135": false, "140": false, "145": false, "150": false, "170": false,
+      "175": false, "180": false, "190": true, "200": true, "240": false, "245": false, "250": false, "300": false
+    }
+  }
 }
 ```
 
-(`CompanySetting` is trimmed here: it carries every company setting.)
+(`CompanySetting` is trimmed here: it carries every company setting. `CompanyPermissionCatalog` and `CompanyPermissionMatrix` show one permission: they carry `Flight.create`, `Flight.confirm` and `Flight.edit`.)
 
 * `CompanySetting` is the whole settings row. The self-booking slot lengths (`schedule_self_default_slot_time`, `schedule_self_min_slot_time`, `schedule_self_max_slot_time`) come back as `hours:minutes`.
 * Integration secrets are never returned: `airbly_group_key`, `flysto_token` and `cloudahoy_token` come back as a mask (`••••`) when one is stored, with `*_has_key: true`. `*_allowed` says whether the company's plan includes the integration (Airbly and Spidertracks: Premium and Unlimited).
 * `TrainingOrganisation` is the block described under [training organisation fields](#companydetail-training-organisation-fields).
 * `CompanyIpAddress` is the first entry of the IP whitelist, absent when the list is empty.
-* `CompanyPermissionFlightCreate`, `…Confirm` and `…Edit` list the roles (`user_group_id`) allowed to create, confirm and edit flights.
+* `CompanyPermissionCatalog` lists every permission the company can set. Each entry has the permission `key`, the `area` it belongs to (`flights`), `configurable` (the roles, by `user_group_id`, it can be set for) and `default` (the roles that have it while the company has not set it). Company Administrators and Operations Managers (`user_group_id` up to 105) always have every permission, so they are never listed.
+* `CompanyPermissionMatrix` holds the current value of every permission for each of its configurable roles: permission key, then `user_group_id`, then `true` (allowed) or `false` (not allowed).
+* `CompanyPermissionFlightCreate`, `…Confirm` and `…Edit` list the roles (`user_group_id`) allowed to create, confirm and edit flights. They carry the same answers as the matrix for `Flight.create`, `Flight.confirm` and `Flight.edit`, and stay supported.
 
 #### Saving (POST)
 
@@ -233,7 +249,8 @@ Post any of these blocks; each block that is present is saved, the others are le
 | `CompanySetting[...]` | Company settings. Ignored keys: `id`, the accountable manager and audit documents (saved by the [audit settings](audits.md#settings)), Spidertracks tokens (set by the [Spidertracks connection](#spidertracks)). The Airbly key, FlySto token and CloudAhoy token are write-only: post the mask back (or nothing) to keep the stored value, a new value to replace it. A new FlySto or CloudAhoy token is checked with that service before anything is saved; `flysto_token_clear` / `cloudahoy_token_clear` remove the token. Integrations the plan does not include are switched off |
 | `TrainingOrganisation[...]` | The training organisation fields, validated before saving (`certificate_pattern` must contain `{seq}`) |
 | `CompanyBillingSetting[...]` | Billing settings and the Stripe keys for card payments, see [Company Settings](#company-settings) |
-| `CompanyPermissionFlightCreate[<group>]`, `CompanyPermissionFlightConfirm[<group>]`, `CompanyPermissionFlightEdit[<group>]` | `1`/`0` per `user_group_id`. Each posted block replaces that permission for every role |
+| `CompanyPermission[<key>][<group>]` | `1`/`0` for one permission key and one `user_group_id`, both taken from `CompanyPermissionCatalog`. Only the roles sent are changed; the others keep their value. See [Saving permissions](#saving-permissions) |
+| `CompanyPermissionFlightCreate[<group>]`, `CompanyPermissionFlightConfirm[<group>]`, `CompanyPermissionFlightEdit[<group>]` | The earlier fields for the three flight permissions, still supported: `1`/`0` per `user_group_id`. Only the roles sent are changed |
 | `CompanyIpAddress[]` | The IP whitelist, replaced as a whole |
 | `Company[disabled]` | `1` restricts employee access to the company (see [Organizations](users.md#organizations)) |
 
@@ -242,6 +259,22 @@ Post any of these blocks; each block that is present is saved, the others are le
 ```
 
 A refused Stripe key, FlySto or CloudAhoy token, or training organisation block answers `{ "save": false, "message": "..." }` and nothing is saved.
+
+#### Saving permissions
+
+Send one field per permission and role, as form data:
+
+```
+data[CompanyPermission][Flight.create][190]=1
+data[CompanyPermission][Flight.create][200]=0
+data[CompanyPermission][Flight.edit][170]=1
+```
+
+* The key and the role must come from `CompanyPermissionCatalog`: the key from `key`, the role from that entry's `configurable` list.
+* The value is `1` (allowed) or `0` (not allowed).
+* A role that is not sent keeps its current value, so one switch can be saved on its own.
+* An unknown permission key, a role the permission cannot be set for, or any other value answers `400` with a message, and nothing in the request is saved, the other blocks included.
+* `CompanyPermissionFlightCreate[<group>]`, `CompanyPermissionFlightConfirm[<group>]` and `CompanyPermissionFlightEdit[<group>]` keep working for the three flight permissions. When a request sends the same permission and role both ways, the `CompanyPermission` value is the one saved.
 
 ---
 
@@ -402,6 +435,8 @@ A flat map of permission keys. For `user_group_id` below 110 all three are alway
 ```
 
 Missing keys should be treated as `false`.
+
+The map can gain keys as permissions are added. Any key other than the three flight ones is `true` or `false` for every role, and with `{action}` naming such a key only that key is returned. The keys a company can set are listed in `CompanyPermissionCatalog` of [Company Settings](#manager-company-settings).
 
 ### Check one permission
 
