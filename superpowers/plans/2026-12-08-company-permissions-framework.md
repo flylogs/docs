@@ -79,7 +79,7 @@ Registry content for this plan, exactly:
 
 | Key | area | default | configurable |
 |---|---|---|---|
-| `Flight.create` | `flights` | `[]` | `[130,135,140,145,150,170,175,180,190,200,240,245,250,300]` |
+| `Flight.create` | `flights` | `[]` | `[110,120,130,135,140,145,150,170,175,180,190,200,240,245,250,300]` |
 | `Flight.confirm` | `flights` | `[]` | same |
 | `Flight.edit` | `flights` | `[]` | same |
 
