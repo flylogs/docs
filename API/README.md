@@ -52,7 +52,7 @@ Many write endpoints answer a refused change with status `200` and `"result": fa
 | 200  | Success                                                      |
 | 400  | Bad request — invalid parameters                             |
 | 401  | Unauthorized — missing, invalid, expired or revoked API key  |
-| 402  | Payment required — API access is not enabled for the company |
+| 402  | Payment required — API access is not enabled for the company, or its plan does not include the section |
 | 403  | Forbidden — insufficient permissions, or the company is switched off |
 | 404  | Resource not found                                           |
 | 405  | Wrong HTTP method                                            |

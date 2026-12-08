@@ -2,7 +2,7 @@
 
 > Role names and `user_group_id` values are listed in [User groups](users.md#user-groups).
 
-Manage the approved maintenance programme of the fleet. Requires a **club**, **premium** or **unlimited** subscription plan; on any other plan every call answers `404`.
+Manage the approved maintenance programme of the fleet. Requires a **club**, **premium** or **unlimited** subscription plan; on any other plan every call answers `402` `PLAN_REQUIRED`.
 
 A maintenance plan is an ordered list of **plan actions**. Each action is a job template: a title, a description, a recurrence (flight hours, landings and/or a time period) and its own template work orders. Each action can be linked to zero or more aircraft (many-to-many) — assigning aircraft is optional and can be done later.
 

@@ -1,6 +1,6 @@
 # Inventory
 
-Manage maintenance inventory parts, units, and suppliers. Requires the **club**, **premium** or **unlimited** plan: on the free plan every call answers `404`.
+Manage maintenance inventory parts, units, and suppliers. Requires the **club**, **premium** or **unlimited** plan: on the free plan every call answers `402` `PLAN_REQUIRED`.
 
 **Who can call it:**
 
