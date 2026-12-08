@@ -1,6 +1,6 @@
 # Inventory Units
 
-Manage individual serialized parts (units) within inventory items. Requires the **club**, **premium** or **unlimited** plan: on the free plan every call answers `404`.
+Manage individual serialized parts (units) within inventory items. Requires the **club**, **premium** or **unlimited** plan: on the free plan every call answers `402` `PLAN_REQUIRED`.
 
 **Who can call it:** reading (list, selectables, view) is open to every group except Theory Knowledge Instructor (175), Captain (180), Pilot (190), Student Pilot (200), Cabin Crew (240) and Specialist (245); Auditors (250) can read. Writing (edit, delete, attach, detach) is for Managers (1, 100, 105, 110) and Mechanics (300). Other groups get `403`.
 

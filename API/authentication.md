@@ -148,6 +148,7 @@ Some errors add fields of their own next to these; they are listed with the endp
 | 400 | `BAD_REQUEST` | Missing or invalid parameters |
 | 401 | `SESSION_INVALID` | API key missing, invalid, expired or revoked, or a session token used from a script or another device ([see above](#session-tokens-are-not-an-api-credential)) |
 | 402 | `API_ACCESS_DENIED` | The company has no API access: it is on the Free plan, or the API add-on was never purchased |
+| 402 | `PLAN_REQUIRED` | The company's plan does not include this section (trainings, maintenance, billing). The same call works once the company upgrades |
 | 403 | `ACL_DENIED` | The bound user's role may not use this endpoint |
 | 403 | `ACCOUNT_UNUSABLE` | The company is switched off, or the user's account has been deactivated or deleted |
 | 403 | `FORBIDDEN` | The role may use the endpoint, but not on this record or with these values |

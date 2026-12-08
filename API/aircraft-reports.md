@@ -5,7 +5,7 @@
 Manage aircraft technical reports — defects, informational notes, maintenance actions,
 servicing entries, and **MEL** (Minimum Equipment List) / **CDL** (Configuration Deviation
 List) items. Requires a **club**, **premium** or **unlimited** subscription plan; every
-endpoint answers `404` on any other plan.
+endpoint answers `402` `PLAN_REQUIRED` on any other plan.
 
 ## Access control
 
