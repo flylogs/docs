@@ -241,7 +241,7 @@ Only Company Administrators and Operations Managers (`user_group_id` 100, 105) c
 * `CompanyIpAddress` is the first entry of the IP whitelist, absent when the list is empty.
 * `CompanyPermissionCatalog` lists every permission the company can set. Each entry has the permission `key`, the `area` it belongs to (`flights`), `configurable` (the roles, by `user_group_id`, it can be set for), `default` (the roles that have it while the company has not set it) and `always` (the roles that have it whatever the company set: Compliance & Safety Managers, `user_group_id` 110, for the three flight permissions). A role in `always` is not in `configurable` and not in the matrix. Company Administrators and Operations Managers (`user_group_id` up to 105) always have every permission, so they are never listed.
 * `CompanyPermissionMatrix` holds the current value of every permission for each of its configurable roles: permission key, then `user_group_id`, then `true` (allowed) or `false` (not allowed).
-* `CompanyPermissionFlightCreate`, `…Confirm` and `…Edit` list the roles (`user_group_id`) allowed to create, confirm and edit flights. They carry the same answers as the matrix for `Flight.create`, `Flight.confirm` and `Flight.edit`, and stay supported. They only cover the roles a company can set: for the roles that always have a permission, read `always` in the catalog.
+* `CompanyPermissionFlightCreate`, `…Confirm` and `…Edit` list the roles (`user_group_id`) allowed to create, confirm and edit flights. They carry the same answers as the matrix for `Flight.create`, `Flight.confirm` and `Flight.edit`, and stay supported. A role that always has a permission may or may not appear in them: for those roles, read `always` in the catalog.
 
 #### Saving (POST)
 

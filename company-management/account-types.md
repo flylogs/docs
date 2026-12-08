@@ -88,7 +88,7 @@ A TKI never has more access than a Flight Instructor. Everything a TKI can see a
 * Edit courses, subjects, lessons, exams, stages, stage checks or intakes, or approve missions and enrollment requests.
 * See the list of issued certificates.
 * Anything reserved to Flight Instructors: sign flight lessons, appear as a flight instructor in bookings or instructor availability, see **My students** under Pilots (FI assignments), the flights audit or the annual flight report.
-* Create or confirm flights, unless you tick **Theory Knowledge Instructor** under [Company settings → Permissions](company-settings/permissions.md) (**Who can create flights** / **Who can confirm flights**), the same as for Captains and Pilots.
+* Create or confirm flights, unless you tick **Theory Knowledge Instructor** under [Settings → Permissions](company-settings/permissions.md) (**Who can create flights** / **Who can confirm flights**), the same as for Captains and Pilots.
 
 <figure><img src="../.gitbook/assets/tki-students-page.png" alt="Students page seen by a Theory Knowledge Instructor"><figcaption><p>A Theory Knowledge Instructor sees only the courses they teach, read only.</p></figcaption></figure>
 
