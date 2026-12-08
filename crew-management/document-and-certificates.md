@@ -28,6 +28,7 @@ Besides licences, class and type ratings, medicals, language proficiency, IDs an
 | IRI Certificate | Instrument rating instructor | Filled in 3 years after the issue date; change it if your certificate says otherwise |
 | SFI Certificate | Synthetic flight instructor | Filled in 3 years after the issue date; change it if your certificate says otherwise |
 | MCCI Certificate | Multi-crew cooperation instructor | Filled in 3 years after the issue date; change it if your certificate says otherwise |
+| STI Certificate | Synthetic training instructor: instruction on training devices for single-pilot aircraft | Filled in 3 years after the issue date; change it if your certificate says otherwise |
 | TRE Certificate | Type rating examiner | The date printed on the certificate |
 | FE Certificate | Flight examiner | The date printed on the certificate |
 | CRE Certificate | Class rating examiner | The date printed on the certificate |
@@ -64,7 +65,7 @@ To be read, the document is sent to our AI processor, and Flylogs asks the proce
 
 {% embed url="https://youtu.be/js2au78NTM4" %}
 
-A type rating applies to specific aircraft types, and so do the TRI and TRE certificates built on it. When you add or edit a **Type Rating**, **TRI Certificate** or **TRE Certificate**, the **Aircraft covered** section lets you choose the aircraft models it covers. One rating can cover several models: an A320 family rating covers the A319, A320 and A321.
+A type rating applies to specific aircraft types, and so do the TRI and TRE certificates built on it. When you add or edit a **Type Rating**, **SET Rating**, **TRI Certificate** or **TRE Certificate**, the **Aircraft covered** section lets you choose the aircraft models it covers. One rating can cover several models: an A320 family rating covers the A319, A320 and A321.
 
 * The models your company flies are listed under **Your fleet**. Click one to add it.
 * For any other model, choose the manufacturer, then the model. You can add models from several manufacturers.
@@ -76,13 +77,25 @@ The models appear under the certificate in the certificate list:
 
 <figure><img src="../.gitbook/assets/type-rating-aircraft-list.png" alt=""><figcaption><p>The aircraft covered, listed under the type rating.</p></figcaption></figure>
 
-Other certificate types don't carry aircraft models. If you change a type rating to another type, its models are removed when you save. Deleting the certificate deletes its models too.
+#### SET class ratings
+
+The single-engine turbine (SET) rating is a class rating, but each aircraft has its own: PC12 SET, TBM SET, PA46 SET, Cessna SET. A pilot holds one per aircraft and revalidates each on its own. So file each one as its own **SET Rating**, write the rating in **Certificate Description** as it is printed on the licence, and choose the aircraft it covers.
+
+<figure><img src="../.gitbook/assets/set-rating-aircraft-form.png" alt=""><figcaption><p>A PC12 SET class rating covering the Pilatus PC-12. The expiration date is filled in 2 years after the issue date.</p></figcaption></figure>
+
+<figure><img src="../.gitbook/assets/set-rating-aircraft-list.png" alt=""><figcaption><p>The SET rating in the certificate list, with the aircraft it covers.</p></figcaption></figure>
+
+SET ratings already on file keep working as before. Open each one and add the aircraft it covers when you want Flylogs to check the crew of those aircraft. Each SET rating is reminded on its own: renewing the PC12 SET does not stop the reminders of a TBM SET that is about to expire.
+
+The other class ratings (SEP, MEP) cover every aircraft of the class, so they carry no aircraft models.
+
+Other certificate types don't carry aircraft models. If you change a type rating or an SET rating to another type, its models are removed when you save. Deleting the certificate deletes its models too.
 
 **Who can change them:** the same people who can edit the certificate. Anyone who can see the certificate list also sees the models.
 
-An aircraft can [require a type rating](../aircraft/type-rating-requirement.md). Its crew is then checked against these links when the aircraft is booked or dispatched, so keep them up to date.
+An aircraft can [require a class or type rating](../aircraft/type-rating-requirement.md). Its crew is then checked against these links when the aircraft is booked or dispatched, so keep them up to date.
 
-When an instructor flies a training mission, Flylogs keeps a copy of their certificates on the student's mission record. For a TRI, TRE or type rating, that copy now includes the aircraft covered on the day.
+When an instructor flies a training mission, Flylogs keeps a copy of their certificates on the student's mission record. For a TRI, TRE, type rating or SET rating, that copy includes the aircraft covered on the day.
 
 ### Medical limitations
 
@@ -232,7 +245,7 @@ Once inside that window, a reminder email goes out **every two weeks** (on the 1
 
 <figure><img src="../.gitbook/assets/certificateExpiryEmails.png" alt=""><figcaption><p>The reminder before expiry (left) and after it (right).</p></figcaption></figure>
 
-Reminders stop as soon as the user **renews the document**, whether by editing its expiration date or by uploading the new certificate as a new document: a newer medical of any class replaces the old one, a class rating, IR, FI or other single rating is replaced by a newer one of the same kind, and a type rating, licence or training certificate by a newer one with the same name. Documents without an expiry date (logbook, MCC, AUPRT, other documents) and revoked documents are never reminded. The user must have a confirmed email address and alerts turned on in their notification preferences.
+Reminders stop as soon as the user **renews the document**, whether by editing its expiration date or by uploading the new certificate as a new document: a newer medical of any class replaces the old one, a class rating, IR, FI or other single rating is replaced by a newer one of the same kind, and a type rating, SET rating, licence or training certificate by a newer one with the same name. Documents without an expiry date (logbook, MCC, AUPRT, other documents) and revoked documents are never reminded. The user must have a confirmed email address and alerts turned on in their notification preferences.
 
 ### Who can edit whose documents
 

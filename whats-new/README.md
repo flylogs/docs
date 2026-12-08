@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[SET class ratings name their aircraft, and an STI certificate](set-ratings-aircraft-covered.md)** · Crew management\
+An SET Rating now lists the aircraft it covers and counts for the aircraft's class or type rating check. Each SET rating is reminded on its own, and STI Certificate joins the certificate list.\
+[Manual →](../crew-management/document-and-certificates.md#set-class-ratings)
+
 **[Permissions have their own tab](permissions-tab.md)** · Company\
 Who can create, confirm and edit flights is now set in Settings → Permissions. The lists include Human Resources Managers, and Compliance & Safety Managers are always allowed.\
 [Manual →](../company-management/company-settings/permissions.md)

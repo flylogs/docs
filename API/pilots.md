@@ -722,7 +722,7 @@ Returns the canonical certificate type catalogue used across the app.
 
 | Field | Type | Description |
 |-------|------|-------------|
-| type | string | Category — one of `licence`, `rating`, `medical`, `training`, `document`, `language` (the `language_proficiency` type), `course` (`mcc`, `auprt`), `instructor` (`tri`, `cri`, `iri`, `sfi`, `mcci`), `examiner` (`tre`, `fe`, `cre`, `ire`, `sfe`) |
+| type | string | Category — one of `licence`, `rating`, `medical`, `training`, `document`, `language` (the `language_proficiency` type), `course` (`mcc`, `auprt`), `instructor` (`tri`, `cri`, `iri`, `sfi`, `mcci`, `sti`), `examiner` (`tre`, `fe`, `cre`, `ire`, `sfe`) |
 | validity | number \| null | Default validity window in **months**. `null` = no expiry. |
 | name | string | Display name |
 | abbr | string | Short code for compact tables |
@@ -732,7 +732,7 @@ Returns the canonical certificate type catalogue used across the app.
 | mandatory | boolean | Counts toward the `valid` certificate result |
 | order | number | Display sort order |
 | group_role | string | `pilot` \| `all` — restricts which user roles see this type |
-| aircraft_models | boolean | `true` for the types that name the aircraft models they cover (`type_rating`, `tri`, `tre`). See [Aircraft models](#aircraft-models). |
+| aircraft_models | boolean | `true` for the types that name the aircraft models they cover (`type_rating`, `set_rating`, `tri`, `tre`). See [Aircraft models](#aircraft-models). |
 
 ### List Certificates
 
@@ -749,7 +749,7 @@ Pilot (`190`), Student Pilot (`200`), Cabin Crew (`240`) and Specialist (`245`) 
 
 `PilotLimitation` (the medical limitations of each certificate) is present only when the caller is the pilot themselves or has `user_group_id <= 170` (Flight Instructor and above, the people who can edit the pilot's certificates). Other colleagues get the list without it.
 
-`AircraftModel` (the aircraft models a Type Rating, TRI or TRE covers) is present on every certificate, for everyone who can read the list. It is `[]` for the other types. See [Aircraft models](#aircraft-models).
+`AircraftModel` (the aircraft models a Type Rating, SET Rating, TRI or TRE covers) is present on every certificate, for everyone who can read the list. It is `[]` for the other types. See [Aircraft models](#aircraft-models).
 
 `Uploads` holds **every** file of the certificate, newest first (until November 2026 only the newest one was returned). Each file carries `period`, what it evidences (current, previous or not recorded), and `protected`; each certificate carries `revision_count`. See [Certificate revisions](#certificate-revisions).
 
@@ -943,7 +943,7 @@ Rows built from a revision carry that revision's `PilotLimitation` (same audienc
 
 ### Aircraft models
 
-Type ratings, and the TRI and TRE certificates built on them, apply to specific aircraft types. A certificate of type `type_rating`, `tri` or `tre` (the types flagged `aircraft_models: true` in [Certificate Types](#certificate-types)) stores the aircraft models it covers: one or more ids from the global aircraft model catalogue (`GET /aircraft/manufacturers.json`, then `GET /aircraft/model/{manufacturerId}.json`). One certificate can cover several models, for example an A320 family rating covering the A319, A320 and A321.
+Type ratings, and the TRI and TRE certificates built on them, apply to specific aircraft types. So does the single-engine turbine class rating, held per aircraft (PC12 SET, TBM SET). A certificate of type `type_rating`, `set_rating`, `tri` or `tre` (the types flagged `aircraft_models: true` in [Certificate Types](#certificate-types)) stores the aircraft models it covers: one or more ids from the global aircraft model catalogue (`GET /aircraft/manufacturers.json`, then `GET /aircraft/model/{manufacturerId}.json`). One certificate can cover several models, for example an A320 family rating covering the A319, A320 and A321.
 
 Each entry of `AircraftModel` is:
 
@@ -1135,7 +1135,7 @@ UserCertificate[file_periods]={"501":{"issue":"2023-06-01","expiration":"2024-06
 - **Change reason** (`UserCertificate[change_reason]`, `renewal` or `correction`, optional): only read when `issue` or `expiration` of an existing certificate changes. It sets the `action` of the [revision](#certificate-revisions) that keeps the replaced dates: `renewal` keeps them as a genuine past period, `correction` as a typing mistake that never counts as valid. When omitted, the dates decide: a later expiry, or a later issue without an earlier expiry, is a `renewal`; anything else a `correction`.
 
 - **Limitations** (`UserCertificate[limitations]`, a JSON array): the medical's limitation codes, which replace the stored set for this certificate. Unknown codes and duplicates are dropped, and `detail` is cut to 255 characters. When the field is **omitted**, the stored limitations are left as they are. They are **always cleared** when the certificate type is not a medical. Rows that stay keep their `id`. The response's `result.PilotLimitation` holds the stored set.
-- **Aircraft models** (`UserCertificate[aircraft_model_ids]`, a JSON array of [aircraft model](#aircraft-models) ids; a comma list or `aircraft_model_ids[]` form fields are also accepted): the models a `type_rating`, `tri` or `tre` covers. They replace the stored set for this certificate. Ids that are not in the aircraft model catalogue and duplicates are dropped, and at most 50 models are kept. When the field is **omitted**, the stored models are left as they are. They are **always cleared** when the certificate type is anything else. Models that stay are not rewritten. The response's `result.AircraftModel` holds the stored set.
+- **Aircraft models** (`UserCertificate[aircraft_model_ids]`, a JSON array of [aircraft model](#aircraft-models) ids; a comma list or `aircraft_model_ids[]` form fields are also accepted): the models a `type_rating`, `set_rating`, `tri` or `tre` covers. They replace the stored set for this certificate. Ids that are not in the aircraft model catalogue and duplicates are dropped, and at most 50 models are kept. When the field is **omitted**, the stored models are left as they are. They are **always cleared** when the certificate type is anything else. Models that stay are not rewritten. The response's `result.AircraftModel` holds the stored set.
 
 - **Ownership.** On an update (`id` sent) the owner is always the one stored on the certificate: the posted `user_id` is ignored, so a certificate can never be moved between users. On a create, callers with `user_group_id > 170` (Captain, Pilot, Student Pilot, Cabin Crew, Specialist, Auditor, Mechanic) always file on their own profile — the posted `user_id` is replaced with the authenticated user.
 - Managers, Chief Pilots and Flight Instructors (`user_group_id <= 170` — Flight Instructor and above) can file and edit certificates for any user in their own company. Everyone else gets `403` when editing a certificate that is not theirs, and `404` when the certificate belongs to another company.
