@@ -5,16 +5,16 @@ audience: [managers]
 
 # Permissions
 
-The **Permissions** tab is where you choose what each user type in your company is allowed to do. It holds one section, **Flights**, with the three flight permissions: who can create, confirm and edit flights.
+**Settings → Permissions** is where you choose what each user type in your company is allowed to do. The tab holds one section, **Flights**, with the three flight permissions: who can create, confirm and edit flights.
 
 **Company Administrators** and **Operations Managers** can open Company Settings and change these permissions. The tab is available on every plan.
 
-<figure><img src="../../.gitbook/assets/company-settings-permissions-tab.png" alt="Company Settings, Permissions tab: the Flights section with the three flight permissions and a switch per user type"><figcaption>Company Settings → Permissions</figcaption></figure>
+<figure><img src="../../.gitbook/assets/company-settings-permissions-tab.png" alt="Settings → Permissions: the Flights section with the three flight permissions, the user types that are always allowed and a switch per user type"><figcaption>Settings → Permissions</figcaption></figure>
 
 ### Change a permission
 
-1. Open **Company Settings** and select the **Permissions** tab. It is in the **Operations** group, below **Flights**.
-2. Find the permission you want to change, for example **Who can create flights**. The line under its name says what it allows.
+1. Open **Settings → Permissions**. The tab is in the **Operations** group, below **Flights**.
+2. Find the permission you want to change, for example **Who can create flights**. The line under its name says what it allows, and **Always allowed** names the user types that have it whatever you set.
 3. Click a user type to switch it on or off. A user type that is switched on is shown in green.
 
 There is no Save button: the change is stored a moment after you make it, and a confirmation appears at the bottom-right corner of the screen. It applies to every user of that type on their next page load.
@@ -23,9 +23,10 @@ There is no Save button: the change is stored a moment after you make it, and a 
 
 ### Which user types are listed
 
-Each permission lists the user types of your company, from Compliance & Safety Manager down to Mechanic.
+Each permission lists the user types of your company that you can switch on or off, from Human Resources Manager down to Mechanic.
 
-* **Compliance & Safety Manager** and **Human Resources Manager** are in every list, so you can see and change their permissions like those of every other user type.
+* **Human Resources Manager** is in every list, so you can see and change its permissions like those of every other user type.
+* **Compliance & Safety Managers** always have the three flight permissions. They are not listed: the **Always allowed** line under each permission names them.
 * **Company Administrators** and **Operations Managers** always have every permission. They are not listed, because there is nothing to switch.
 
 See [Account types](../account-types.md) for what each user type is.
@@ -54,6 +55,7 @@ A user only sees the matching button when their user type is switched on in the 
 #### Rules that always apply
 
 * **Company Administrators and Operations Managers** can create, confirm, edit, delete and cancel any flight regardless of how the permissions are configured.
+* **Compliance & Safety Managers** always have the three flight permissions: they can create, confirm and edit flights however the lists are set.
 * **Creator and PIC self-edit window** — the user who created the flight, or the pilot listed as PIC, can edit a confirmed flight for **12 hours** after its off-block time, even if their user type is not in the edit list.
 * **Editing drafts needs "create"** — changing a draft flight counts as drafting it, so it needs the **Who can create flights** permission, also for the draft's own PIC or creator. Users without it (for example students, if you have not switched them on) do not see the Edit button on drafts.
 * **Active pilots only** — to create a flight you must be marked as a pilot in your profile and your account must be active. A staff-only user (no pilot flag) above the Crew Scheduling level cannot create flights even if their user type is allowed.

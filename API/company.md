@@ -164,6 +164,8 @@ Present on both `GET /companies/settings.json` and `GET /manager/companies/prefe
 
 The **Company Settings** page: operational settings, training settings, billing settings, flight permissions per role and the integrations stored with them. Company Administrators, Operations Managers and Compliance & Safety Managers (`user_group_id` 100, 105, 110).
 
+Only Company Administrators and Operations Managers (`user_group_id` 100, 105) can change the permissions. From any other role, a request that carries `CompanyPermission` answers `403` and saves nothing, and the three earlier permission fields are ignored while the rest of the settings is saved. See [Saving permissions](#saving-permissions).
+
 #### Response (GET)
 
 ```json
@@ -217,14 +219,15 @@ The **Company Settings** page: operational settings, training settings, billing 
     {
       "key": "Flight.create",
       "area": "flights",
-      "configurable": [110, 120, 130, 135, 140, 145, 150, 170, 175, 180, 190, 200, 240, 245, 250, 300],
-      "default": []
+      "configurable": [120, 130, 135, 140, 145, 150, 170, 175, 180, 190, 200, 240, 245, 250, 300],
+      "default": [],
+      "always": [110]
     }
   ],
   "CompanyPermissionMatrix": {
     "Flight.create": {
-      "110": false, "120": false, "130": false, "135": false, "140": false, "145": false, "150": false, "170": false,
-      "175": false, "180": false, "190": true, "200": true, "240": false, "245": false, "250": false, "300": false
+      "120": false, "130": false, "135": false, "140": false, "145": false, "150": false, "170": false, "175": false,
+      "180": false, "190": true, "200": true, "240": false, "245": false, "250": false, "300": false
     }
   }
 }
@@ -236,9 +239,9 @@ The **Company Settings** page: operational settings, training settings, billing 
 * Integration secrets are never returned: `airbly_group_key`, `flysto_token` and `cloudahoy_token` come back as a mask (`••••`) when one is stored, with `*_has_key: true`. `*_allowed` says whether the company's plan includes the integration (Airbly and Spidertracks: Premium and Unlimited).
 * `TrainingOrganisation` is the block described under [training organisation fields](#companydetail-training-organisation-fields).
 * `CompanyIpAddress` is the first entry of the IP whitelist, absent when the list is empty.
-* `CompanyPermissionCatalog` lists every permission the company can set. Each entry has the permission `key`, the `area` it belongs to (`flights`), `configurable` (the roles, by `user_group_id`, it can be set for) and `default` (the roles that have it while the company has not set it). Company Administrators and Operations Managers (`user_group_id` up to 105) always have every permission, so they are never listed.
+* `CompanyPermissionCatalog` lists every permission the company can set. Each entry has the permission `key`, the `area` it belongs to (`flights`), `configurable` (the roles, by `user_group_id`, it can be set for), `default` (the roles that have it while the company has not set it) and `always` (the roles that have it whatever the company set: Compliance & Safety Managers, `user_group_id` 110, for the three flight permissions). A role in `always` is not in `configurable` and not in the matrix. Company Administrators and Operations Managers (`user_group_id` up to 105) always have every permission, so they are never listed.
 * `CompanyPermissionMatrix` holds the current value of every permission for each of its configurable roles: permission key, then `user_group_id`, then `true` (allowed) or `false` (not allowed).
-* `CompanyPermissionFlightCreate`, `…Confirm` and `…Edit` list the roles (`user_group_id`) allowed to create, confirm and edit flights. They carry the same answers as the matrix for `Flight.create`, `Flight.confirm` and `Flight.edit`, and stay supported.
+* `CompanyPermissionFlightCreate`, `…Confirm` and `…Edit` list the roles (`user_group_id`) allowed to create, confirm and edit flights. They carry the same answers as the matrix for `Flight.create`, `Flight.confirm` and `Flight.edit`, and stay supported. They only cover the roles a company can set: for the roles that always have a permission, read `always` in the catalog.
 
 #### Saving (POST)
 
@@ -249,8 +252,8 @@ Post any of these blocks; each block that is present is saved, the others are le
 | `CompanySetting[...]` | Company settings. Ignored keys: `id`, the accountable manager and audit documents (saved by the [audit settings](audits.md#settings)), Spidertracks tokens (set by the [Spidertracks connection](#spidertracks)). The Airbly key, FlySto token and CloudAhoy token are write-only: post the mask back (or nothing) to keep the stored value, a new value to replace it. A new FlySto or CloudAhoy token is checked with that service before anything is saved; `flysto_token_clear` / `cloudahoy_token_clear` remove the token. Integrations the plan does not include are switched off |
 | `TrainingOrganisation[...]` | The training organisation fields, validated before saving (`certificate_pattern` must contain `{seq}`) |
 | `CompanyBillingSetting[...]` | Billing settings and the Stripe keys for card payments, see [Company Settings](#company-settings) |
-| `CompanyPermission[<key>][<group>]` | `1`/`0` for one permission key and one `user_group_id`, both taken from `CompanyPermissionCatalog`. Only the roles sent are changed; the others keep their value. See [Saving permissions](#saving-permissions) |
-| `CompanyPermissionFlightCreate[<group>]`, `CompanyPermissionFlightConfirm[<group>]`, `CompanyPermissionFlightEdit[<group>]` | The earlier fields for the three flight permissions, still supported: `1`/`0` per `user_group_id`. Only the roles sent are changed |
+| `CompanyPermission[<key>][<group>]` | `1`/`0` for one permission key and one `user_group_id`, both taken from `CompanyPermissionCatalog`. Only the roles sent are changed; the others keep their value. Company Administrators and Operations Managers only: from any other role the request answers `403` and nothing is saved. See [Saving permissions](#saving-permissions) |
+| `CompanyPermissionFlightCreate[<group>]`, `CompanyPermissionFlightConfirm[<group>]`, `CompanyPermissionFlightEdit[<group>]` | The earlier fields for the three flight permissions, still supported: `1`/`0` per `user_group_id`. Only the roles sent are changed. Company Administrators and Operations Managers only: from any other role these fields are ignored and the other blocks are saved |
 | `CompanyIpAddress[]` | The IP whitelist, replaced as a whole |
 | `Company[disabled]` | `1` restricts employee access to the company (see [Organizations](users.md#organizations)) |
 
@@ -262,7 +265,7 @@ A refused Stripe key, FlySto or CloudAhoy token, or training organisation block 
 
 #### Saving permissions
 
-Send one field per permission and role, as form data:
+Only Company Administrators and Operations Managers (`user_group_id` 100, 105) can change permissions. Send one field per permission and role, as form data:
 
 ```
 data[CompanyPermission][Flight.create][190]=1
@@ -275,6 +278,8 @@ data[CompanyPermission][Flight.edit][170]=1
 * A role that is not sent keeps its current value, so one switch can be saved on its own.
 * An unknown permission key, a role the permission cannot be set for, or any other value answers `400` with a message, and nothing in the request is saved, the other blocks included.
 * `CompanyPermissionFlightCreate[<group>]`, `CompanyPermissionFlightConfirm[<group>]` and `CompanyPermissionFlightEdit[<group>]` keep working for the three flight permissions. When a request sends the same permission and role both ways, the `CompanyPermission` value is the one saved.
+* From any other role, a request that carries `CompanyPermission` answers `403` and nothing in the request is saved, the other blocks included.
+* From any other role, `CompanyPermissionFlightCreate`, `CompanyPermissionFlightConfirm` and `CompanyPermissionFlightEdit` are ignored: the permissions stay as they are, and the rest of the settings in the request is saved as usual.
 
 ---
 
@@ -424,7 +429,7 @@ The flight permissions the company gives the caller's role, set by managers in [
 
 #### Response
 
-A flat map of permission keys. For `user_group_id` below 110 all three are always granted and come back as `1`; for other roles the stored values come back as booleans:
+A flat map of permission keys. For `user_group_id` below 110 all three are always granted and come back as `1`. Compliance & Safety Managers (`user_group_id` 110) always have the three flight permissions too, and get `true` for each. For other roles the stored values come back as booleans:
 
 ```json
 {
@@ -442,7 +447,7 @@ The map can gain keys as permissions are added. Any key other than the three fli
 
 <mark style="color:green;">`POST`</mark> `/user_groups/permissions.json`
 
-Body: `action` (for example `Flight.create`) and optional `user_group_id` (default: the caller's group). Answers `true` or `false`: always `true` for `user_group_id` ≤ 105, always `false` for a deactivated caller, otherwise the company's stored value. Without `action` it answers a list of permission names grouped by area. Every role may call it.
+Body: `action` (for example `Flight.create`) and optional `user_group_id` (default: the caller's group). Answers `true` or `false`: always `true` for `user_group_id` ≤ 105 and for a role the permission lists in `always` (see `CompanyPermissionCatalog` in [Company Settings](#manager-company-settings)), always `false` for a deactivated caller, otherwise the company's stored value. Without `action` it answers a list of permission names grouped by area. Every role may call it.
 
 ---
 
