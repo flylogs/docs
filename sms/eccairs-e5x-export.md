@@ -12,7 +12,7 @@ Under Regulation (EU) No 376/2014 a mandatory occurrence must be notified to the
 
 ## Who can export
 
-* **Managers** (Compliance & Safety Manager and above, `user_group_id` below 111).
+* **The people who manage safety**: Company Administrators, Operations Managers and the user types switched on under **Who can manage safety** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Unless you change it, that is the Compliance & Safety Manager.
 * **The assigned reviewer** of that report, whatever their role.
 * **Auditors never**: the Auditor role is read-only everywhere, so they cannot export or fill in the ECCAIRS section.
 

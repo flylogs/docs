@@ -162,7 +162,7 @@ Present on both `GET /companies/settings.json` and `GET /manager/companies/prefe
 
 <mark style="color:green;">`POST`</mark> `/manager/companies/settings.json`
 
-The **Company Settings** page: operational settings, training settings, billing settings, flight permissions per role and the integrations stored with them. Company Administrators, Operations Managers and Compliance & Safety Managers (`user_group_id` 100, 105, 110).
+The **Company Settings** page: operational settings, training settings, billing settings, the permissions per role and the integrations stored with them. Company Administrators, Operations Managers and Compliance & Safety Managers (`user_group_id` 100, 105, 110).
 
 Only Company Administrators and Operations Managers (`user_group_id` 100, 105) can change the permissions. From any other role, a request that carries `CompanyPermission` answers `403` and saves nothing, and the three earlier permission fields are ignored while the rest of the settings is saved. See [Saving permissions](#saving-permissions).
 
@@ -233,13 +233,13 @@ Only Company Administrators and Operations Managers (`user_group_id` 100, 105) c
 }
 ```
 
-(`CompanySetting` is trimmed here: it carries every company setting. `CompanyPermissionCatalog` and `CompanyPermissionMatrix` show one permission: they carry `Flight.create`, `Flight.confirm` and `Flight.edit`.)
+(`CompanySetting` is trimmed here: it carries every company setting. `CompanyPermissionCatalog` and `CompanyPermissionMatrix` show one permission: they carry one entry for every permission the company can set, in the same shape. Read the keys from the catalog and do not assume a fixed list: permissions are added over time.)
 
 * `CompanySetting` is the whole settings row. The self-booking slot lengths (`schedule_self_default_slot_time`, `schedule_self_min_slot_time`, `schedule_self_max_slot_time`) come back as `hours:minutes`.
 * Integration secrets are never returned: `airbly_group_key`, `flysto_token` and `cloudahoy_token` come back as a mask (`••••`) when one is stored, with `*_has_key: true`. `*_allowed` says whether the company's plan includes the integration (Airbly and Spidertracks: Premium and Unlimited).
 * `TrainingOrganisation` is the block described under [training organisation fields](#companydetail-training-organisation-fields).
 * `CompanyIpAddress` is the first entry of the IP whitelist, absent when the list is empty.
-* `CompanyPermissionCatalog` lists every permission the company can set. Each entry has the permission `key`, the `area` it belongs to (`flights`), `configurable` (the roles, by `user_group_id`, it can be set for), `default` (the roles that have it while the company has not set it) and `always` (the roles that have it whatever the company set: Compliance & Safety Managers, `user_group_id` 110, for the three flight permissions). A role in `always` is not in `configurable` and not in the matrix. Company Administrators and Operations Managers (`user_group_id` up to 105) always have every permission, so they are never listed.
+* `CompanyPermissionCatalog` lists every permission the company can set. Each entry has the permission `key`, the `area` it belongs to (for example `flights`, `safety` or `forms`; it groups the permissions on the settings page), `configurable` (the roles, by `user_group_id`, it can be set for), `default` (the roles that have it while the company has not set it) and `always` (the roles that have it whatever the company set: for example Compliance & Safety Managers, `user_group_id` 110, for the three flight permissions, and Auditors, `user_group_id` 250, for `SafetyReport.readAll`; an empty list for most permissions). The permissions documented so far are listed under [Company Permissions](#company-permissions). A role in `always` is not in `configurable` and not in the matrix. Company Administrators and Operations Managers (`user_group_id` up to 105) always have every permission, so they are never listed.
 * `CompanyPermissionMatrix` holds the current value of every permission for each of its configurable roles: permission key, then `user_group_id`, then `true` (allowed) or `false` (not allowed).
 * `CompanyPermissionFlightCreate`, `…Confirm` and `…Edit` list the roles (`user_group_id`) allowed to create, confirm and edit flights. They carry the same answers as the matrix for `Flight.create`, `Flight.confirm` and `Flight.edit`, and stay supported. A role that always has a permission may or may not appear in them: for those roles, read `always` in the catalog.
 
@@ -271,6 +271,7 @@ Only Company Administrators and Operations Managers (`user_group_id` 100, 105) c
 data[CompanyPermission][Flight.create][190]=1
 data[CompanyPermission][Flight.create][200]=0
 data[CompanyPermission][Flight.edit][170]=1
+data[CompanyPermission][Audit.manage][135]=1
 ```
 
 * The key and the role must come from `CompanyPermissionCatalog`: the key from `key`, the role from that entry's `configurable` list.
@@ -425,23 +426,37 @@ Rejections cover a row that sets both `weekday` and `override_date` (or neither)
 
 <mark style="color:blue;">`GET`</mark> `/companies/permissions/{action}.json`
 
-The flight permissions the company gives the caller's role, set by managers in [Company Settings](#manager-company-settings). The permissions are `Flight.create`, `Flight.confirm` and `Flight.edit`; with `{action}` only that one is returned. Every role may call it.
+The permissions the company gives the caller's role, set by Company Administrators and Operations Managers in [Company Settings](#manager-company-settings) (**Settings → Permissions**). With `{action}` only that one is returned. Every role may call it.
+
+| Key | What it decides | While the company has not set it (`user_group_id`) | Can be set for (`user_group_id`) |
+|-----|-----------------|-----------------------------------------------------|----------------------------------|
+| `Flight.create`, `Flight.confirm`, `Flight.edit` | Creating, confirming and editing flights ([Flights](flights.md)) | none; 110 always has them | 120 to 300 |
+| `Safety.manage` | Editing and deleting any safety report, the hazard log, safety actions, indicators and risk acceptance ([Safety Reports](safety-reports.md#access-control), [Safety Assurance](safety-assurance.md#access-control)) | 110 | 110, 120, 130, 135, 140, 145, 150 |
+| `Audit.manage` | The audit programme, findings, checklists, documents, settings and management reviews ([Audits](audits.md#access-control)) | 110 | 110, 120, 130, 135, 140, 145, 150 |
+| `SafetyReport.readAll` | Reading every submitted safety report of the company ([Safety Reports](safety-reports.md#access-control)) | 110, 120, 130, 135, 140, 145, 150; 250 always has it | 110, 120, 130, 135, 140, 145, 150, 170, 175, 180 |
+| `Form.manage` | Building custom forms and seeing every response ([Custom forms](custom-forms.md)) | 110 | 110, 120, 130, 135, 140, 145, 150 |
+
+`user_group_id` up to 105 (Company Administrators and Operations Managers) always has every permission. The exact lists of a company come from `CompanyPermissionCatalog`.
 
 #### Response
 
-A flat map of permission keys. For `user_group_id` below 110 all three are always granted and come back as `1`. Compliance & Safety Managers (`user_group_id` 110) always have the three flight permissions too, and get `true` for each. For other roles the stored values come back as booleans:
+A flat map of permission keys. For `user_group_id` below 110 the three flight permissions are always granted and come back as `1`. Compliance & Safety Managers (`user_group_id` 110) always have the three flight permissions too, and get `true` for each. For other roles the stored values come back as booleans. Every other key is `true` or `false` for every role:
 
 ```json
 {
   "Flight.create": true,
   "Flight.confirm": false,
-  "Flight.edit": false
+  "Flight.edit": false,
+  "Safety.manage": false,
+  "Audit.manage": false,
+  "SafetyReport.readAll": true,
+  "Form.manage": false
 }
 ```
 
 Missing keys should be treated as `false`.
 
-The map can gain keys as permissions are added. Any key other than the three flight ones is `true` or `false` for every role, and with `{action}` naming such a key only that key is returned. The keys a company can set are listed in `CompanyPermissionCatalog` of [Company Settings](#manager-company-settings).
+The map gains keys as permissions are added, so ignore the keys you do not use. With `{action}` naming a key other than the three flight ones, only that key is returned. A deactivated caller gets `false` for every key. The keys a company can set are listed in `CompanyPermissionCatalog` of [Company Settings](#manager-company-settings).
 
 ### Check one permission
 

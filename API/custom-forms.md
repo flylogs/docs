@@ -12,7 +12,7 @@ Company-built forms, their revisions, and the filled copies ("responses"). Every
 * needs the company's plan to include forms (**Premium** or **Unlimited**) — otherwise `403` *"Custom forms are available on the Premium and Unlimited plans"*. Three endpoints that every client asks whatever the plan answer with empty lists instead: `flight_definitions`, `flight_forms` and `for_subject`;
 * is scoped to the caller's company — a record of another company answers `404`, the same as a missing one.
 
-`/manager/custom_forms/*` endpoints require `user_group_id` **1, 100, 105 or 110** (`403` otherwise). The other endpoints decide per form and per response (see [Access rules](#access-rules)). Auditors (250) may only call `mine`, `flight_forms`, `flight_definitions` and `for_subject`; Cabin Crew (240), Specialists (245) and Auditors cannot call `person`.
+`/manager/custom_forms/*` endpoints require the company permission **`Form.manage`** (`403` otherwise). It is set per role in **Settings → Permissions**: while the company has not set it, `user_group_id` 110 (Compliance & Safety Manager) holds it; it can be set for `user_group_id` 110, 120, 130, 135, 140, 145 and 150, and `user_group_id` up to 105 (Company Administrators and Operations Managers) always hold it. Read the caller's answer with [`GET /companies/permissions.json`](company.md#company-permissions). "Managers" on this page are the roles that hold `Form.manage`. The other endpoints decide per form and per response (see [Access rules](#access-rules)). Auditors (250) may only call `mine`, `flight_forms`, `flight_definitions` and `for_subject`; Cabin Crew (240), Specialists (245) and Auditors cannot call `person`.
 
 Business refusals answer `200` with `{"result": false, "code": "<CODE>"}`. Write endpoints accept `POST` (or `PUT`; `DELETE` for the two delete endpoints).
 
@@ -197,7 +197,7 @@ Each `pending` and `submitted` row: `id`, `form {id, name}`, `status`, `due`, `s
 
 <mark style="color:blue;">`GET`</mark> `/custom_forms/recent.json?limit=5`
 
-The latest copies the caller may see, most recently changed first. `limit` is 1–20 (default 5). Managers (`user_group_id ≤ 110`) get every copy in the company; anyone else gets the copies they started, signed or are about, and the copies of forms their group fills, views or signs a section of. Response: `{"responses": [row…]}`, each row as in My forms plus `to_fill` (`true` when a part of the copy is still the caller's to fill and sign).
+The latest copies the caller may see, most recently changed first. `limit` is 1–20 (default 5). Managers (`Form.manage`) get every copy in the company; anyone else gets the copies they started, signed or are about, and the copies of forms their group fills, views or signs a section of. Response: `{"responses": [row…]}`, each row as in My forms plus `to_fill` (`true` when a part of the copy is still the caller's to fill and sign).
 
 ### Forms of a person
 
@@ -224,7 +224,7 @@ Rows are shaped as in My forms.
 { "subject_model": "Training", "subject_id": "<course id>", "subject_user_id": 178, "trigger_id": "<ENROLMENT trigger id>" }
 ```
 
-About another person (managers, `user_group_id` ≤ 110, and the form's `FILL` groups only; the person must belong to the company). No notification is sent, unlike [sending a form](#send-a-form-to-people):
+About another person (managers, `Form.manage`, and the form's `FILL` groups only; the person must belong to the company). No notification is sent, unlike [sending a form](#send-a-form-to-people):
 
 ```json
 { "subject_model": "User", "subject_user_id": 178 }
@@ -289,13 +289,13 @@ Only a copy started from a `SKIPPABLE` trigger. Response: `{"result": true, …b
 
 <mark style="color:green;">`POST`</mark> `/custom_forms/reopen/{id}.json` — `{"reason": "…"}`
 
-`user_group_id ≤ 110`, `SUBMITTED` copies only (`403` otherwise). Voids every signature, keeps the previous answers in the history, returns the copy to `DRAFT` and notifies its signers and the person concerned. Response: `{"result": true, …bundle}`. Refusals: `REASON_REQUIRED`, `NOT_SAVED`.
+Managers (`Form.manage`), `SUBMITTED` copies only (`403` otherwise). Voids every signature, keeps the previous answers in the history, returns the copy to `DRAFT` and notifies its signers and the person concerned. Response: `{"result": true, …bundle}`. Refusals: `REASON_REQUIRED`, `NOT_SAVED`.
 
 ### Delete a draft
 
 <mark style="color:green;">`POST`</mark> `/custom_forms/delete_response/{id}.json`
 
-Deletes a `DRAFT` copy with its signatures, history and files. Allowed for the user who created it while no unit is signed, and for `user_group_id ≤ 110` at any time. Every other status, and anyone else, gets `{"result": false, "code": "NOT_DELETABLE"}` (or `404` when the caller cannot see the copy). The bundle's `can_delete` says whether the caller may.
+Deletes a `DRAFT` copy with its signatures, history and files. Allowed for the user who created it while no unit is signed, and for managers (`Form.manage`) at any time. Every other status, and anyone else, gets `{"result": false, "code": "NOT_DELETABLE"}` (or `404` when the caller cannot see the copy). The bundle's `can_delete` says whether the caller may.
 
 ### Forms of a course for one person
 
@@ -374,7 +374,7 @@ When a course has a **MANDATORY** `ENROLMENT` form:
 
 | Who | May |
 | --- | --- |
-| Managers (`user_group_id ≤ 110`) | see every copy; fill the `form` unit on anyone's behalf; reopen; waive; delete any `DRAFT` |
+| Managers (`Form.manage`) | see every copy; fill the `form` unit on anyone's behalf; reopen; waive; delete any `DRAFT` |
 | The creator of a copy | delete it while it is a `DRAFT` with no signed unit |
 | The person the copy is about | see it once it is `SUBMITTED`, `SKIPPED` or `WAIVED`; while it is `REQUESTED` or `DRAFT`, only when `fill_mode` is `SUBJECT` or `SUBJECT_OR_GROUPS` (a `GROUPS` copy staff fill about them, such as a disciplinary record, returns `404` to them until it is signed); fill the `form` unit when `fill_mode` is `SUBJECT` or `SUBJECT_OR_GROUPS` |
 | `FILL` groups | see copies of the form; start one about anyone; fill the `form` unit when `fill_mode` is `GROUPS` or `SUBJECT_OR_GROUPS` |

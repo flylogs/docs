@@ -31,7 +31,7 @@ The audit tab bar has two tabs for them, next to **Areas**:
 * **Questions**: the question bank.
 * **Checklists**: your checklists and their editor.
 
-Both are also readable by auditors and by the accountable manager; only managers change them. Requires the **Premium** or **Unlimited** plan.
+Both are also readable by auditors and by the accountable manager; only audit managers change them (see [Who can do what](#who-can-do-what)). Requires the **Premium** or **Unlimited** plan.
 
 ## The question bank
 
@@ -146,7 +146,7 @@ An audit without questions prints no checklist section. Reports issued before th
 
 | Who | Question bank and checklists | The questions of an audit |
 | --- | --- | --- |
-| Compliance & Safety Manager and above (user group 110 or lower) | Create and change questions and checklists, archive, see the change history | Apply checklists, add questions from the bank or on the spot, answer, comment, attach files, link safety reports, flights and documents, arrange, remove, save to the bank, raise findings from a question and reword the ones written on the spot. Not on a cancelled audit; apply, add and reword only while the audit is planned, in progress or postponed |
+| **Audit managers**: Company Administrators, Operations Managers and the user types switched on under **Who can manage audits** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Unless you change it, that is the Compliance & Safety Manager | Create and change questions and checklists, archive, see the change history | Apply checklists, add questions from the bank or on the spot, answer, comment, attach files, link safety reports, flights and documents, arrange, remove, save to the bank, raise findings from a question and reword the ones written on the spot. Not on a cancelled audit; apply, add and reword only while the audit is planned, in progress or postponed |
 | **Auditor** (user group 250) assigned to the audit as lead or team | Read only | Add questions, answer, comment, attach files, link **safety reports**, reword and remove the questions they added, remove the links they added, raise findings from a question. While the audit is planned, in progress or postponed |
 | Other auditors and the **accountable manager** | Read only | Read only. They see the questions, answers, evidence and findings |
 | **Finding owner** (any group) | No access | No access to the audit. On their own finding they see the question it was raised from (wording, requirement, reference, answer and comment), but not its evidence |

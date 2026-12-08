@@ -19,7 +19,7 @@ The ICAO risk matrix (Doc 9859) is set from the **Manage** action on a safety re
 * Define **mitigation actions or corrective measures**
 * (Optionally) Select the **mitigated risk severity** and **probability**
 
-> **Access:** the Manage action, and the risk fields inside it, are only available to **managers (user group 110 or lower)** and to the report's **assigned reviewer**, for the investigation and risk fields. Report authors and other users cannot set them.
+> **Access:** the Manage action, and the risk fields inside it, are only available to the **people who manage safety** (Company Administrators, Operations Managers and the user types switched on under **Who can manage safety** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions); unless you change it, the Compliance & Safety Manager) and to the report's **assigned reviewer**, for the investigation and risk fields. Report authors and other users cannot set them.
 
 Once saved, a visual risk matrix will be automatically generated and attached to the report for reference.
 
@@ -37,7 +37,7 @@ Once saved, a visual risk matrix will be automatically generated and attached to
    Under the "Risk Assessment" section, choose:
    * **Risk Severity**: A Catastrophic, B Hazardous, C Major, D Minor, E Negligible
    * **Risk Probability**: 5 Frequent, 4 Occasional, 3 Remote, 2 Improbable, 1 Extremely Improbable (per ICAO Doc 9859: 5 = most likely, 1 = least likely)
-   You can click **Suggest initial risk** to have Flylogs propose both values from the report's description, damage and injuries, and from how many reports in the same category your organisation filed in the last 12 months. It fills the two selectors and shows how sure it is — for example *Severity: B Hazardous (35%, or A Catastrophic 33%)* when the reading is split. Nothing is saved until you save the form, and the assessment remains yours. The button is available to managers (user group 110 and below) and to the report's assigned reviewer.
+   You can click **Suggest initial risk** to have Flylogs propose both values from the report's description, damage and injuries, and from how many reports in the same category your organisation filed in the last 12 months. It fills the two selectors and shows how sure it is — for example *Severity: B Hazardous (35%, or A Catastrophic 33%)* when the reading is split. Nothing is saved until you save the form, and the assessment remains yours. The button is available to the people who manage safety and to the report's assigned reviewer.
 
    <figure><img src="../.gitbook/assets/ai-safety-suggest-risk.png" alt=""><figcaption><p>Suggest initial risk fills both selectors and shows how sure it is, including a close second.</p></figcaption></figure>
 
@@ -96,5 +96,5 @@ ICAO Doc 9859 groups the three colours of the matrix into **tolerability regions
 * **Changing the risk afterwards clears the acceptance.** If a report or hazard is re-assessed, the earlier decision no longer applies and a new one is needed.
 * A probability of **4 Occasional** or **5 Frequent** is treated as frequent and turns the indicator red even when the severity has not been assessed yet.
 * There is **no automatic acceptance** of reports that were closed before this feature existed. Closed reports that sit at a medium residual risk appear as unmitigated until a manager accepts them, which is the truthful state of the register. Managers can accept several at once from the list behind the *Unmitigated risks* tile, with one shared rationale that is stored on each item.
-* Risk acceptance is available only to the **Compliance & Safety Manager and above** (user group 110 or lower). Auditors can read the decision but not make it.
+* Risk acceptance is available only to the **people who manage safety** (see [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions)). Auditors can read the decision but not make it.
 * The decision is shown on the record: a safety report displays a **Risk acceptance** block under its risk matrix (who, when and the rationale) to everyone who can see the matrix, and a hazard shows who accepted its risk and when.

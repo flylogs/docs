@@ -33,7 +33,7 @@ All staff members require at least the following fields:
 
 * **Company administrator:** It is the highest level. The user that creates the company is usually a company administrator, but new administrators can be created and the initial  can be downgraded or deleted.
 * **Operations manager:** This profile has access to all options except the management of the administrator account.
-* **Compliance & Safety manager:** Access to reporting tools, docs, flights, trainings and SMS.
+* **Compliance & Safety manager:** Access to reporting tools, docs, flights, trainings and SMS. Unless you change it, this is the user type that manages safety, audits and custom forms. You choose who does in [Settings → Permissions](company-settings/permissions.md).
 * **Human resources manager:** Create and manage any other company user.
 * **Financial manager:** Access to manage company billing and user account balances. Also has the ability to manage the Flylogs Premium subscription and download the bills.
 * **Trainings manager:** Dedicated to managing the trainings module. Can create and edit training programs, schedule sessions, record attendance and manage exams and progress for students.
@@ -167,6 +167,8 @@ Roles are listed from **most** to **least** privileged. Where the rest of this m
 | Cabin Crew / Specialist | — | — | Assigned | — | — | Own | Assigned |
 | Auditor | — | View | View | View | View | View | View |
 | Mechanic | — | — | View | ✅ | — | — | — |
+
+The **Safety** column shows how each role starts. Who manages safety, who manages audits, who reads every safety report and who manages custom forms is your company's choice: a Company Administrator or an Operations Manager sets it in [Settings → Permissions](company-settings/permissions.md), together with who can create, confirm and edit flights.
 
 A few rules apply across every role:
 

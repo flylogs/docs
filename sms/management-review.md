@@ -21,7 +21,7 @@ The **management audit report** gives the accountable manager one view of how th
 
 | Who | Management review |
 | --- | --- |
-| Compliance & Safety Manager and above (user group 110 or lower) | Prepare a review (period and recommendations), preview and issue the report, add resulting actions |
+| **Audit managers**: Company Administrators, Operations Managers and the user types switched on under **Who can manage audits** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Unless you change it, that is the Compliance & Safety Manager | Prepare a review (period and recommendations), preview and issue the report, add resulting actions |
 | **Accountable manager** (the user chosen in [Audit settings](audits.md#audit-settings), any group) | Read everything. **Only they can record the review.** Can add resulting actions |
 | **Auditor** (user group 250) | **Read-only**, including the issued report |
 | Everyone else | No access |
@@ -76,7 +76,7 @@ Once recorded, the review is **closed**: its decisions cannot be edited and no n
 
 ### Resulting actions
 
-Decisions usually lead to work. The accountable manager and managers can add **resulting actions** to the review at any time, before or after recording it. They are normal [safety actions](safety-actions.md): they have an owner and a due date, show in **My safety actions**, are reminded by email and count in the *overdue safety actions* indicator. The review page lists them.
+Decisions usually lead to work. The accountable manager, the audit managers and the people who manage safety can add **resulting actions** to the review at any time, before or after recording it. They are normal [safety actions](safety-actions.md): they have an owner and a due date, show in **My safety actions**, are reminded by email and count in the *overdue safety actions* indicator. The review page lists them.
 
 ## Last review on the dashboard
 

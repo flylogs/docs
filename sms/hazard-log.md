@@ -20,7 +20,7 @@ The page has two tabs: **Hazards** (opens first) and **Review register**, the li
 
 | Who | Hazard log |
 | --- | --- |
-| Compliance & Safety Manager and above (user group 110 or lower) | Create, edit, review, close, delete an unused hazard, link, unlink, accept risk |
+| **Safety managers**: Company Administrators, Operations Managers and the user types switched on under **Who can manage safety** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Unless you change it, that is the Compliance & Safety Manager | Create, edit, review, close, delete an unused hazard, link, unlink, accept risk |
 | **Auditor** (user group 250) | **Read-only** |
 | Assigned reviewer **or author** of a report, any group | On **that report only**: create a hazard from it, or link it to an existing hazard. They find existing hazards by searching, which returns only the ID and title. **Unlinking** a report from a hazard is reserved to safety managers. |
 | Everyone else | No access |

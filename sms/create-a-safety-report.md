@@ -35,13 +35,13 @@ You can only create a report from a flight if the flight is confirmed. You do no
 
 When saved, your report will automatically be associated to the flight, showing all flight information, aircraft maintenance and airworthiness status at the time of the event. Flylogs helps you gather all the information on any event by requesting to the flight's crew members to create a report for the same event.
 
-Every time a new safety report is **submitted** or modified, a notification will be delivered to all company Safety and Operations Managers. Reports kept as a **draft** are the exception — they stay private and silent until you submit them (see below).
+Every time a new safety report is **submitted** or modified, a notification is delivered to your Company Administrators, your Chief Pilots and the user types that manage safety (see [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions)). Reports kept as a **draft** are the exception — they stay private and silent until you submit them (see below).
 
 ### Save as draft or submit
 
 At the bottom of the report form you now have two options:
 
-* **Submit report** — files the report into the SMS. Your Safety and Operations Managers are notified and the report enters the normal review workflow. This is the same behaviour as before.
+* **Submit report** — files the report into the SMS. The people named above are notified and the report enters the normal review workflow. This is the same behaviour as before.
 * **Save as draft** — saves the report **privately on your account**. A draft is visible only to you: it does not appear to managers, is not counted in analytics, and nobody is notified. Use it to start a report and finish it later, or to prepare a report before you are ready to file it.
 
 Hover over either button for a reminder of the difference.
@@ -110,6 +110,8 @@ If an older report was filed under a department your organisation no longer sees
 Reports can always be created anonymously. In this case, Flylogs will NOT store your user id in the report or in any log.
 
 > **Note;** if you create a report anonymously, you will not receive any notifications for future updates or changes done to the reported event. This is because the system does not know who is the initial reporter.
+
+After you submit an anonymous report, Flylogs takes you back to the reports list. The report stores no author, so it is not one of your own reports, and it opens only for the people who can open it for another reason: see [Who can open a report](safety-reports.md#who-can-open-a-report). If you read every safety report, the report opens as usual.
 
 ### Aircraft damage
 
