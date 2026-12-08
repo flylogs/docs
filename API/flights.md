@@ -337,6 +337,8 @@ Users with `user_group_id` 171–249 (Theory Knowledge Instructor, Captain, Pilo
 
 `FlightChange[].action` is one of `create`, `draft`, `dispatch`, `confirm`, `edit`, `cancel`, `delete`, `legs`, `preflight` or `links`; `changeNames` gives the label of each. `created` is unix seconds.
 
+`flight.SafetyReport` lists the safety reports linked to the flight that the caller may view, each with `id`, `idn`, `status`, `severity`, `name` and `flight_id`: every submitted report for a caller who reads every safety report, otherwise the reports the caller may open (see [Safety Reports](safety-reports.md#access-control)). A draft is listed only for its author.
+
 #### Aircraft log row
 
 `flight.AircraftLog` is this flight's row in the aircraft logbook, with `total_time`, `meter` and `time`. The fields are `null` until the flight is confirmed. `meter` is the flight's Hobbs end reading on an aircraft counted on Hobbs time, and `null` otherwise. If `total_time` is above `meter`, the reading was below the recorded hours and was not used: the flight added `time` instead. See [Aircraft logbook](../aircraft/aircraft-logbook.md#when-a-hobbs-reading-is-not-used).
