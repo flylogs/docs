@@ -1,5 +1,5 @@
 ---
-description: Logbook protection, flight form options, pre-dispatch gates and flight permissions
+description: Logbook protection, flight form options and pre-dispatch gates
 audience: [managers]
 ---
 
@@ -107,31 +107,4 @@ Switching the setting off stops new requests. Flights already waiting stay on th
 
 ### Flight permissions
 
-Flylogs splits flight handling into three independent permissions. For each one, you tick which user types in your company are allowed to perform the action:
-
-* **Who can create flights** — draft a new flight from the Flights page, dispatch a scheduled flight into a draft, or edit a draft.
-* **Who can confirm flights** — turn a completed draft into a confirmed entry in the logbooks.
-* **Who can edit flights** — change values on a confirmed flight or mark it as deleted.
-
-Each permission is granted per user type (Pilot, Captain, Flight Instructor, Chief Pilot, Flight Dispatcher, Student, etc.). A user only sees the matching button when their user type is enabled in the corresponding list.
-
-#### What happens when a permission is missing
-
-| Action | Where the button appears | If your user type is not allowed |
-| --- | --- | --- |
-| Create flight | Flights page, top-right "Log flight" | Button is hidden |
-| Dispatch flight | Schedule modal, "Dispatch flight" | Action is hidden in the dropdown |
-| Confirm flight | Flight view, green confirm button | Button is hidden |
-| Edit flight | Flight view, edit button | Button is hidden |
-| Delete flight | Flight view, delete button | Button is hidden |
-| Cancel flight | Flight view, cancel button | Visible only to the crew of an upcoming draft |
-
-#### Rules that always apply
-
-* **Company Administrators, Operations Managers, and Compliance & Safety Managers** can create, confirm, edit, delete and cancel any flight regardless of how the permissions are configured. These staff roles are never restricted by flight permission settings, so they do not appear in the permission lists.
-* **Creator and PIC self-edit window** — the user who created the flight, or the pilot listed as PIC, can edit a confirmed flight for **12 hours** after its off-block time, even if their user type is not in the edit list.
-* **Editing drafts needs "create"** — changing a draft flight counts as drafting it, so it needs the **Who can create flights** permission, also for the draft's own PIC or creator. Users without it (for example students, if you have not ticked them) do not see the Edit button on drafts.
-* **Active pilots only** — to create a flight you must be marked as a pilot in your profile and your account must be active. A staff-only user (no pilot flag) above the Crew Scheduling level cannot create flights even if their user type is allowed.
-* **Historical and deleted flights** are locked for everybody — no edits, no deletes, no confirmations.
-
-Permission changes take effect immediately for every user, on their next page load.
+Who can create, confirm and edit flights is set per user type on the [Permissions](permissions.md#flight-permissions) tab of Company Settings. That page also lists the rules that apply whatever the permissions say.

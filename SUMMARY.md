@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Permissions have their own tab](whats-new/permissions-tab.md)
   * [Class teachers can run the exam of their class](whats-new/class-teachers-run-class-exams.md)
   * [Stronger sign-in protection and a safer email change](whats-new/sign-in-security-december-2026.md)
   * [Renewal dates in your calendar, and a copy of your data](whats-new/calendar-expiries-and-your-data.md)
@@ -90,6 +91,7 @@
 * [Company Settings](company-management/company-settings/README.md)
   * [General](company-management/company-settings/general.md)
   * [Flights](company-management/company-settings/flights.md)
+  * [Permissions](company-management/company-settings/permissions.md)
   * [Aircraft](company-management/company-settings/aircraft.md)
   * [Schedule](company-management/company-settings/schedule.md)
   * [Pilots](company-management/company-settings/pilots.md)
