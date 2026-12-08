@@ -16,7 +16,7 @@ A **safety action** is a tracked corrective or preventive measure with an owner,
 
 | Who | Safety actions |
 | --- | --- |
-| **Safety managers**: Company Administrators, Operations Managers and the user types switched on under **Who can manage safety** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Unless you change it, that is the Compliance & Safety Manager | Create on reports, hazards and management reviews; assign and edit. Verify, cancel and reopen any action, also the corrective actions of audit findings. See **every action of the company** in [All safety actions](#all-safety-actions) |
+| **Safety managers**: Company Administrators, Operations Managers and the user types switched on under **Who can manage safety** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Unless you change it, that is the Compliance & Safety Manager | Create on reports and hazards; assign and edit. Verify, cancel and reopen any action, also the corrective actions of audit findings. See **every action of the company** in [All safety actions](#all-safety-actions) |
 | **Audit managers**: Company Administrators, Operations Managers and the user types switched on under **Who can manage audits** in [Settings → Permissions](../company-management/company-settings/permissions.md#safety-and-compliance-permissions). Unless you change it, that is the Compliance & Safety Manager | On the actions of **audit findings** and **management reviews** only: create, assign, edit, verify, cancel, reopen |
 | **Auditor** (user group 250) | **Read-only**, including [All safety actions](#all-safety-actions). Cannot own actions or mark them done. The one exception: they **verify** the completed corrective actions of an audit finding they raised (see [Independent verification](audit-findings.md#independent-verification-by-the-auditor)) |
 | Assigned reviewer **or author** of a report, any group | **Propose** actions on that report only (created as *open*, owner chosen by them) and see every action on it |
@@ -65,7 +65,7 @@ When an action is assigned, or its owner changed, the new owner receives an in-a
 
 ## My safety actions
 
-Everyone with an active account sees **Safety > My safety actions**: the actions assigned to them, open ones first, ordered by due date. Safety managers, auditors and the accountable manager find this list under the **My actions** tab, next to [All actions](#all-safety-actions). Owners use **Mark done** to complete an action with an optional note. Each action names its source report or hazard; a hazard source is a link only for safety managers and auditors (the hazard log is theirs), everyone else sees its title as plain text.
+Everyone with an active account sees **Safety > My safety actions**: the actions assigned to them, open ones first, ordered by due date. Safety managers, auditors and the accountable manager find this list under the **My actions** tab, next to [All actions](#all-safety-actions). Owners use **Mark done** to complete an action with an optional note. Each action names its source report or hazard; a hazard source is a link only for safety managers and auditors (the hazard log is theirs), everyone else sees its title as plain text. A report source opens for the owner of the action, also when they could not open that report otherwise.
 
 ![My safety actions](../.gitbook/assets/safety-actions-my.png)
 

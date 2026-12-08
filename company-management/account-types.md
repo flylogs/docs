@@ -153,11 +153,11 @@ Roles are listed from **most** to **least** privileged. Where the rest of this m
 | Company Administrator | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Operations Manager | ⚠️ no admins | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Compliance & Safety Manager | — | — | ✅ | — | View | ✅ | View |
-| Human Resources Manager | ✅ | — | — | — | — | — | — |
-| Financial Manager | — | ✅ | View | — | — | — | — |
-| Trainings Manager | — | — | View | — | ✅ | — | View |
-| Crew Scheduling | — | — | View | — | — | — | ✅ |
-| Flight Dispatcher | — | — | ✅ | View | — | — | ✅ |
+| Human Resources Manager | ✅ | — | — | — | — | View | — |
+| Financial Manager | — | ✅ | View | — | — | View | — |
+| Trainings Manager | — | — | View | — | ✅ | View | View |
+| Crew Scheduling | — | — | View | — | — | View | ✅ |
+| Flight Dispatcher | — | — | ✅ | View | — | View | ✅ |
 | Chief Pilot | View pilots | — | View all | View | — | View | View all |
 | Flight Instructor | View students | — | Own + students | — | Teach | Own | Own |
 | Theory Knowledge Instructor | View own students | — | Own | — | Teach theory (own courses) | Own | Own |
@@ -166,7 +166,7 @@ Roles are listed from **most** to **least** privileged. Where the rest of this m
 | Student Pilot | — | — | Own (read) | — | Enrolled | Own | Own (read) |
 | Cabin Crew / Specialist | — | — | Assigned | — | — | Own | Assigned |
 | Auditor | — | View | View | View | View | View | View |
-| Mechanic | — | — | View | ✅ | — | — | — |
+| Mechanic | — | — | View | ✅ | — | Own | — |
 
 The **Safety** column shows how each role starts. Who manages safety, who manages audits, who reads every safety report and who manages custom forms is your company's choice: a Company Administrator or an Operations Manager sets it in [Settings → Permissions](company-settings/permissions.md), together with who can create, confirm and edit flights.
 

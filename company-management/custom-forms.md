@@ -188,7 +188,7 @@ Who can: managers and the groups the form names under *Who fills it in*. The for
 
 On the **Attached to** tab, attach the form to **course enrolment**, for all courses or only the ones you pick, as:
 
-* **Mandatory** — the student cannot be enrolled until the form is complete and signed, or a manager **waives** it with a reason. When a student applies to such a course, the application always waits for a manager, even if the course normally accepts applications automatically.
+* **Mandatory** — the student cannot be enrolled until the form is complete and signed, or a manager **waives** it with a reason. When a student applies to such a course, the application always waits for the person who approves enrolments, even if the course normally accepts applications automatically.
 * **Skippable** — the form is offered at enrolment and can be skipped. Skips are recorded.
 
 When you enrol a single student, the course's pre-entry forms appear in the enrol window: fill them in there, and **Enrol** becomes available once the mandatory ones are signed. When you enrol several students at once, those without their forms are not enrolled and are listed with the forms they are missing. In the **Approvals** queue, the form icon on an application opens its pre-entry forms.
@@ -218,7 +218,7 @@ On the **Attached to** tab you can also attach a form to flights:
 | **Before dispatch** (default) | in the dispatch window of a booking or flight — from the schedule, the manager's schedule review or the flight page — and when a new flight is entered online. **Dispatch** stays off until the mandatory ones are signed or waived | whoever dispatches, if allowed to fill it (the crew member in the form's seat, the form's filling groups, managers) |
 | **Before the flight** | not at dispatch. Once the flight exists, the flight page shows the form at the top. Until the mandatory ones are signed or waived, the crew sees only **Export**, **Cancel Flight** and, for a flight not dispatched yet, **Dispatch Flight**: no **Edit**, **Confirm**, preflight signature or delete | the crew member in the form's seat (or the form's filling groups and managers on their behalf) |
 
-Use **Before the flight** for forms the crew fills at the aircraft — a daily inspection, a fitness-to-fly declaration — so that a dispatcher who is not on the flight, for example a manager dispatching from the schedule review, is not held up by a form only the pilot can fill. Use **Before dispatch** for forms the person releasing the flight must see signed, such as a solo briefing.
+Use **Before the flight** for forms the crew fills at the aircraft — a daily inspection, a fitness-to-fly declaration — so that a dispatcher who is not on the flight, for example someone dispatching from the schedule review, is not held up by a form only the pilot can fill. Use **Before dispatch** for forms the person releasing the flight must see signed, such as a solo briefing.
 
 <figure><img src="../.gitbook/assets/custom-forms-flight-page-gate.png" alt="Flight page of a draft flight with the Forms to complete before the flight banner, a mandatory Daily inspection not started with Fill in and Waive, and only Dispatch Flight, Export and Cancel Flight in the top bar"><figcaption><p>A <em>before the flight</em> form still to sign: the crew can only dispatch, export or cancel the flight until it is filled in, or a manager waives it.</p></figcaption></figure>
 

@@ -129,7 +129,7 @@ Returns everything shown on the Assurance tab for the selected filters. Access: 
 * **`emerging`**: hazards created in the year, report categories whose count exceeds the previous year's same period, and new high or frequent items. Items have the [item shape](#item-shape).
 * **`handling`**: report status counts, age buckets of open reports in days, open reports without a reviewer, overdue reports, and median days from submission to first risk assessment and to closure (`null` when there is nothing to measure). Linked reports are included; see [Year filter](#year-filter) for which numbers are in-year and which are in-or-before. Medians for reports older than the feature are approximate.
 * **`reviewers`**: one row per current reviewer. `assigned`, `closed` and `median_days_to_close` cover reports whose current assignment (`reviewer_assigned_at`, or the report's creation date when null) falls in the selected year; `open` and `overdue` cover reports assigned in or before it that are still open, so a reviewer with only an older backlog appears with `assigned: 0`. `name` is `null` when the reviewer is no longer in the company.
-* **`audits`**: the audits and findings block of the Assurance tab (open findings by classification, overdue findings, awaiting authority and verification, programme progress, areas overdue, last management review). Described in [Audits](audits.md#dashboard-and-drill-down).
+* **`audits`**: the audits and findings block of the Assurance tab (open findings by classification, overdue findings, awaiting authority and verification, programme progress, areas overdue, last management review). Described in [Audits](audits.md#dashboard-and-drill-down). It is filled only for a caller who can view audits (`Audit.manage`, auditors and the accountable manager). Any other caller gets the same block with `has_data: false`, zero counts and empty trends, and the four audit keys of `items.json` answer `400` `Unknown indicator.`
 * **`settings`**: the two company deadlines, `safety_assessment_days` (default 14) and `safety_closure_days` (default 30), set in the company settings.
 
 ---
@@ -267,7 +267,7 @@ Access: managers and auditors. Returns `{ "hazards": [ … ] }`, newest first. E
 | `band` | Current-risk band: `high`, `medium`, `low`, `unassessed`. |
 | `q` | Text search on title and `idn`. |
 
-**Hazard picker.** Any user who can work on a report (a report's assigned reviewer or author) may call this endpoint with `q` of at least 2 characters. They receive only `{ "hazards": [ { "id", "idn", "title" } ] }`, up to 20, for hazards that are not closed.
+**Hazard picker.** Any user who can work on a report (a report's assigned reviewer or author), and any role that holds `Audit.manage` (to link a hazard to a finding), may call this endpoint with `q` of at least 2 characters. They receive only `{ "hazards": [ { "id", "idn", "title" } ] }`, up to 20, for hazards that are not closed.
 
 ### View Hazard
 

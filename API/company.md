@@ -433,7 +433,7 @@ The permissions the company gives the caller's role, set by Company Administrato
 | `Flight.create`, `Flight.confirm`, `Flight.edit` | Creating, confirming and editing flights ([Flights](flights.md)) | none; 110 always has them | 120 to 300 |
 | `Safety.manage` | Editing and deleting any safety report, the hazard log, safety actions, indicators and risk acceptance ([Safety Reports](safety-reports.md#access-control), [Safety Assurance](safety-assurance.md#access-control)) | 110 | 110, 120, 130, 135, 140, 145, 150 |
 | `Audit.manage` | The audit programme, findings, checklists, documents, settings and management reviews ([Audits](audits.md#access-control)) | 110 | 110, 120, 130, 135, 140, 145, 150 |
-| `SafetyReport.readAll` | Reading every submitted safety report of the company ([Safety Reports](safety-reports.md#access-control)) | 110, 120, 130, 135, 140, 145, 150; 250 always has it | 110, 120, 130, 135, 140, 145, 150, 170, 175, 180 |
+| `SafetyReport.readAll` | Reading every submitted safety report of the company ([Safety Reports](safety-reports.md#access-control)) | 110, 120, 130, 135, 140, 145, 150; 250 always has it | 110, 120, 130, 135, 140, 145, 150 |
 | `Form.manage` | Building custom forms and seeing every response ([Custom forms](custom-forms.md)) | 110 | 110, 120, 130, 135, 140, 145, 150 |
 
 `user_group_id` up to 105 (Company Administrators and Operations Managers) always has every permission. The exact lists of a company come from `CompanyPermissionCatalog`.

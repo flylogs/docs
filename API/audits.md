@@ -617,6 +617,8 @@ The endpoints below return, or embed, this payload:
 
 Access: managers, auditors and the accountable manager. Returns the payload above.
 
+Every write below, and the record search, answers `403` to a caller who is neither a manager (`Audit.manage`) nor an auditor, before the audit, question or link is looked up.
+
 ### Apply a Checklist
 
 <mark style="color:green;">`POST`</mark> `/audit_check_items/apply/{auditId}.json`
@@ -694,7 +696,7 @@ Access: managers only (`403` for auditors first). Creates a bank question with t
 | Parameter | Description |
 |-----------|-------------|
 | `audit_id` | **Required**, a UUID (`400` `Invalid audit.`). |
-| `model` | `Flight`, `SafetyReport` or `Document`. `403` when the caller may not link that kind. |
+| `model` | `Flight`, `SafetyReport` or `Document`. `403` when the caller may not link that kind. `SafetyReport` needs reading every safety report (`SafetyReport.readAll` or `Safety.manage`; auditors always do). |
 | `q` | 2 characters or more; shorter returns no records. Flights: registration, airports or the start of the date. Safety reports: number or title. Documents: name. |
 
 Access: as the evidence links below. Returns `{ "records": [ { "id", "label" } ] }`, up to 20.
@@ -707,7 +709,7 @@ Access: as the evidence links below. Returns `{ "records": [ { "id", "label" } ]
 { "model": "SafetyReport", "record_id": "9b0e…" }
 ```
 
-Access: managers (not on a cancelled audit), and the conducting auditor, who may link `SafetyReport` only: `Flight` and `Document` are `403` `You cannot link this kind of record.` The record must be a live record of the company (`400` `Invalid record.`). The label is read from the record when it is linked. Linking the same record twice changes nothing. Response: `{ "result": true, "item": { … } }`.
+Access: managers (not on a cancelled audit), and the conducting auditor, who may link `SafetyReport` only: `Flight` and `Document` are `403` `You cannot link this kind of record.` A manager who does not read every safety report gets the same `403` for `SafetyReport`, and `can.link_models` of the checklist leaves it out. The record must be a live record of the company (`400` `Invalid record.`). The label is read from the record when it is linked. Linking the same record twice changes nothing. Response: `{ "result": true, "item": { … } }`.
 
 ### Remove a Link
 
@@ -817,7 +819,7 @@ A finding **without an audit** (managers only; an auditor always needs an audit 
 | `audit_id` | no | UUID of the audit. Leave it out (or `null`) for a finding without an audit. |
 | `source` | without an audit | `audit`, `safety_report`, `management_review`, `authority` or `other`. Default `audit` on an audit; required without one, where `audit` is `400`. |
 | `source_ref` | no | Up to 255 characters: the report number, letter reference, review… |
-| `safety_report_id` | no | Managers: a submitted safety report of the company (not a draft or a follow-up statement) the finding is raised from. It is linked to the finding in the same request; `source` defaults to `safety_report` and `source_ref` to the report number. |
+| `safety_report_id` | no | Managers who read every safety report (`SafetyReport.readAll` or `Safety.manage`; anyone else gets `403`): a submitted safety report of the company (not a draft or a follow-up statement) the finding is raised from. It is linked to the finding in the same request; `source` defaults to `safety_report` and `source_ref` to the report number. |
 | `title` | **yes** | Up to 255 characters. |
 | `classification_id` | **yes** | An **active** classification of the company. |
 | `number` | no | Up to 32 characters, unique within the audit (or, without an audit, within the company). Default `<audit idn>-N`, or `FN-YYYY-NNN` without an audit. |
