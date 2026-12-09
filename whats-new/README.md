@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Aeroplane pilots stay out of helicopters](aircraft-category.md)** · Aircraft\
+Licences and ratings say which category of aircraft they are for, and bookings, self-booking, Auto Pilot and dispatch keep each pilot on aircraft of their category.\
+[Manual →](../aircraft/aircraft-category.md)
+
 **Annual totals split by crew group** · Flights\
 Annual totals now show managers and instructors, pilots and captains, and students in three separate tables, in the Excel and PDF downloads too.\
 [Manual →](../flights/flight-audit-and-reporting.md#annual-totals)

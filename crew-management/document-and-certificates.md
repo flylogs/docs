@@ -97,6 +97,14 @@ An aircraft can [require a class or type rating](../aircraft/type-rating-require
 
 When an instructor flies a training mission, Flylogs keeps a copy of their certificates on the student's mission record. For a TRI, TRE, type rating or SET rating, that copy includes the aircraft covered on the day.
 
+### Licences and ratings: aircraft category
+
+Every licence and rating also says which category of aircraft it is for: aeroplane, helicopter, gyroplane, powered-lift, glider, balloon, airship or microlight. Choose it in **Aircraft category** when you add or edit the certificate. Licences and ratings filed before this setting existed are aeroplane ones, so set your helicopter pilots' licences and ratings to **Helicopter**.
+
+<figure><img src="../.gitbook/assets/aircraft-category-certificate-form.png" alt="Edit Certificate: a Licence with Aircraft category Helicopter"><figcaption><p>A helicopter licence.</p></figcaption></figure>
+
+Flylogs uses it to keep pilots on aircraft of their category when they are booked, self-book, are planned by Auto Pilot or are dispatched. See [Aircraft category](../aircraft/aircraft-category.md).
+
 ### Medical limitations
 
 {% embed url="https://youtu.be/XtV2CPYxAl0" %}
