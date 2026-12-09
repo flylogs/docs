@@ -26,8 +26,8 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
-**[Auto Pilot explains its plan, and books instructors by the rules](autopilot-plan-summary.md)** · Schedules\
-Under every plan, Auto Pilot shows the average aircraft use, why it did not book more and which criteria would book more; it re-plans its own later drafts, follows instructor ratings and duty limits and spreads lessons across instructors.\
+**[Auto Pilot plans like a roster manager, and explains its plan](autopilot-plan-summary.md)** · Schedules\
+Auto Pilot plans up to four weeks ahead at each course's pace, books night, solo, IFR and equipment-specific lessons where they belong, respects stage checks and authorizations, plans inspections on quiet days, and explains the plan with revenue, base capacity and course completion dates.\
 [Manual →](../schedules/auto-pilot.md#reviewing-the-result)
 
 **[Auto Pilot bookings are marked, and counted in Stats](autopilot-bookings-marked.md)** · Schedules\
