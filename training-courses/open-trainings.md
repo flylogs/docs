@@ -11,7 +11,7 @@ A published course shows its announcement, the requirements, and — for courses
 
 > Trainings are available on the **Premium** and **Unlimited** plans. On any other plan the catalog is not shown at all.
 
-{% embed url="https://youtu.be/19Tn0TR1MFI" %}
+{% embed url="https://youtu.be/Fb2dJbRXcDw" %}
 
 ## Publishing a course
 
@@ -166,7 +166,37 @@ A course manager sees the applications for their own courses. The user types swi
 
 ## What students see
 
-* **Available courses** — a card per open course, with its next date and the places left, or *Start whenever you like* for a distance course with no dates. Filters by course type and starting month; the month filter only applies to courses that have dates, so it is hidden once the student filters to distance learning.
-* **Course page** — announcement, subject list with hours, requirements, the entry-requirement checklist answered for them, and either the list of dates with a place counter and deadline each, or a short **How this course works** note for a distance course with no dates.
-* The button changes with the situation: *Enrol* for direct courses, *Enrol and start* for a distance course a student can begin at once, *Request a place* when applications are used, and *Join the waitlist* when the date is full.
-* Once they have applied, the page shows the state of their application and lets them withdraw it while it is still unanswered.
+### Finding the courses on offer
+
+Whenever your school has a course open, students see an **Open trainings** box on their **Home** screen and on their **Trainings** page. It lists each open course with its next date. **See all** opens the full catalog.
+
+<figure><img src="../.gitbook/assets/trainingsCatalogWidget.png" alt="A student's Trainings page with the Open trainings box listing two courses and a See all link"><figcaption><p>The <strong>Open trainings</strong> box on a student's Trainings page. A course with more than one date says how many.</p></figcaption></figure>
+
+<figure><img src="../.gitbook/assets/trainingsCatalogHomeWidget.png" alt="The Open trainings box on a student's Home screen"><figcaption><p>The same box on the student's Home screen.</p></figcaption></figure>
+
+### Available courses
+
+**Available courses** shows a card per open course, with its headline, its next date and the places left, or *Start whenever you like* for a distance course with no dates. When a course has more dates, the card shows how many more. Students can filter by course type and by starting month. The month filter only applies to courses that have dates, so it is hidden once the student filters to distance learning.
+
+<figure><img src="../.gitbook/assets/trainingsCatalogList.png" alt="Available courses page with two on-site course cards, each with its next date and the seats left"><figcaption><p>Available courses, as a student sees it.</p></figcaption></figure>
+
+### The course page
+
+Opening a card shows the course page:
+
+* the headline and the announcement,
+* the **Requirements** you wrote,
+* the subjects, with their hours,
+* **What you need to join**: your entry requirements, checked against the student's own records,
+* the dates, each with its start and end, the last day to apply and the places left, or a short **How this course works** note for a distance course with no dates,
+* a box for a message to the school, and the button to apply.
+
+<figure><img src="../.gitbook/assets/trainingsCatalogCourse.png" alt="Course page seen by a student who meets both entry requirements, with two dates to choose from, a message box and the Request a place button"><figcaption><p>A student who meets both entry requirements. They choose a date, can leave a message for the school, and press <strong>Request a place</strong>.</p></figcaption></figure>
+
+The button changes with the situation: *Enrol* for direct courses, *Enrol and start* for a distance course a student can begin at once, *Request a place* when applications are used, and *Join the waitlist* when the date is full.
+
+### After applying
+
+Once they have applied, the page shows the state of their application and lets them withdraw it while it is still unanswered. When you approve it, the course appears under **My Trainings** on their Trainings page. When you reject it, they see your reason on the course page.
+
+<figure><img src="../.gitbook/assets/trainingsCatalogPending.png" alt="Dates on the course page with Application pending, a Withdraw my application button and the message Your application has been sent"><figcaption><p>Right after applying: the application is pending and can still be withdrawn.</p></figcaption></figure>
