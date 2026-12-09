@@ -9,9 +9,9 @@ Auto Pilot drafts a schedule for a date range you choose. It starts from the les
 
 Open it from the **Schedule Manager** → **Actions** → **Auto Pilot**. It is available to managers and schedulers (user groups up to 140).
 
-<figure><img src="../.gitbook/assets/autopilot-window.png" alt="The Auto Pilot window: a short description, the date range 9 to 15 November 2026, the Skip aircraft maintenance status checks switch, and the Criteria, Cancel and Start Auto Pilot buttons"><figcaption><p>The Auto Pilot window opens on next week.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/autopilot-window.png" alt="The Auto Pilot window: a short description, the date range 13 to 19 December 2026 with Next week, Next 2 weeks and Next 4 weeks buttons, the Skip aircraft maintenance status checks switch, Plan maintenance on quiet days and Re-plan Auto Pilot drafts after this range ticked, and the Criteria, Cancel and Start Auto Pilot buttons"><figcaption><p>The Auto Pilot window opens on next week.</p></figcaption></figure>
 
-**Date range.** Pick the first and last day in the calendar. Any span up to 62 days works: one day, a long weekend, a fortnight. The window opens on next week. Weeks start on the **Start of week** set in [Company Settings → General](../company-management/company-settings/general.md), both here and in the calendar.
+**Date range.** Pick the first and last day in the calendar, or press **Next week**, **Next 2 weeks** or **Next 4 weeks** to plan a rolling horizon from next week on. Any span up to 62 days works: one day, a long weekend, a fortnight. The window opens on next week. Weeks start on the **Start of week** set in [Company Settings → General](../company-management/company-settings/general.md), both here and in the calendar.
 
 <figure><img src="../.gitbook/assets/autopilot-range-picker.png" alt="The Auto Pilot date range calendar open on November and December 2026 with weeks starting on Monday and 9 to 15 November selected"><figcaption><p>Choosing the range. Weeks start on the company's first day of the week.</p></figcaption></figure>
 
@@ -30,11 +30,11 @@ Auto Pilot runs these steps in order:
 
    Past weeks are only learned from. They are not copied into the new range.
 3. **List every student's due lessons.** The students are everyone who had a lesson booking in the last 13 weeks, and everyone enrolled on a course in the last 13 weeks who has no booking yet. For each student, Auto Pilot takes the next mission of every track they are in. Missions are skipped when they are already passed or already booked, when they are ground sessions, or when their flight type is not booked by the criteria. A student's track stops at a progress check or an exam (see [Checks and exams](#checks-and-exams)). A lesson is never placed before an earlier lesson of the same course that is booked later on the schedule: if lesson 11 is already booked for next week, lesson 13 waits until after it. With **Re-plan Auto Pilot drafts after this range** on (the default), Auto Pilot's own unpublished drafts after the range do not hold lessons back: the lesson is planned in this range instead, and its later draft is removed when you press **Create**. Published bookings and drafts made by hand are never moved.
-4. **Book the lessons, day by day.** For each day of the range, Auto Pilot works in rounds. In every round, each student gets at most one lesson. Students who have been booked least in this run come first, then those who flew longest ago. For each lesson the student is due, it tries:
+4. **Book the lessons, day by day.** For each day of the range, Auto Pilot works in rounds. In every round, each student gets at most one lesson. Students who have been booked least in this run come first. Among them, these come first: students behind the target date of their course (the **Finish before** date of their enrolment), students with three missions or fewer left, students who have not flown for two weeks, and new students. Then those who flew longest ago. For each lesson the student is due, it tries:
    1. **Mission and flight type.** The lesson sets the flight type and who sits where: the instructor as PIC and the student as SIC, the student as PIC with the instructor beside them, or the student alone. The student's daily, weekly and per-type limits are checked here.
-   2. **Aircraft.** An aircraft at the student's home base that flies that flight type, is airworthy, has no maintenance in the way and still has hours left. A maintenance already on the schedule resets the hours. Aircraft with fewer hours booked in this run are tried first, so the work is spread across the fleet.
-   3. **Earliest free slot.** Inside the base's operating hours, on a 30-minute grid, never a slot that has already started. The slot is as long as that flight type's bookings usually last, and never shorter than the flight time the syllabus plans for the mission. The aircraft and the student must both be free, and the student must be available (see [Who counts as available](#who-counts-as-available)).
-   4. **Instructor or supervisor.** A dual lesson needs an instructor based at the aircraft's base who teaches that flight type, is free, holds a valid instructor rating, and is within their limits and the company's [flight time limitations](#flight-time-limitations). The instructor who has taught the fewest lessons in this run comes first, so the work is spread across the instructors; between two with the same number, the one who already flies that aircraft is chosen. A progress check or exam goes to someone other than the instructors of the student's last three lessons whenever another instructor is free. A solo of a flight type set to **Supervisor** needs a supervisor (see [Supervision](#supervision)).
+   2. **Aircraft.** An aircraft at the student's home base that flies that flight type, has the [equipment](#aircraft-equipment) the lesson needs, is airworthy, has no maintenance in the way and still has hours left. A maintenance already on the schedule resets the hours. The aircraft the flight type is usually flown on are tried first; when they are busy, another aircraft of the same class from the training fleet stands in. Aircraft with fewer hours booked in this run are tried first, so the work is spread across the fleet, and the aircraft are flown so their inspections fall due one after another (see [Maintenance](#maintenance)). A mission authorized for one aircraft only is booked on that aircraft. A home base that has no aircraft does not hold a student back.
+   3. **Earliest free slot.** Inside the base's operating hours, on a 30-minute grid, never a slot that has already started. Night lessons and solos follow the [mission conditions](#mission-conditions). The aircraft keeps the **minutes between flights** set in the criteria free before and after every flight. The slot is as long as that flight type's bookings usually last, and never shorter than the flight time the syllabus plans for the mission. The aircraft and the student must both be free, and the student must be available (see [Who counts as available](#who-counts-as-available)).
+   4. **Instructor or supervisor.** A dual lesson needs an instructor based at the aircraft's base who teaches that flight type, is free, holds a valid instructor rating, and is within their limits and the company's [flight time limitations](#flight-time-limitations). The instructor assigned to the student on the course comes first when free. Otherwise the instructor who has taught the fewest lessons in this run comes first, so the work is spread across the instructors; between two with the same number, the one who already flies that aircraft is chosen. A progress check goes to someone other than the instructors of the student's last three lessons whenever another instructor is free, and an exam goes to an examiner when one is free. A solo of a flight type set to **Supervisor** needs a supervisor (see [Supervision](#supervision)).
    5. **Book it as a draft.** The aircraft, crew and limits are marked as used, and Auto Pilot moves on to the next student.
 
    When nothing fits, Auto Pilot tries the next aircraft, the next slot, then the student's lesson on another track. If none of those works, the lesson waits for a later round or day. The [summary](#reviewing-the-result) under the plan counts, for each reason, the days a student owed a lesson and got none.
@@ -60,6 +60,28 @@ Auto Pilot follows the [duty limits in Company Settings](../company-management/c
 * **Maximum duty hours.** The time from a person's first take-off to their last landing of the day stays within the limit.
 
 A limit left empty is not applied. These are the same limits the booking window warns about, and blocks on when **Block overtime scheduling** is on. Rest between days and FTL-profile limits (FDP, cumulative duty) are not checked by Auto Pilot: the booking window still warns about them when you review the drafts.
+
+## Mission conditions
+
+Auto Pilot reads each mission of the syllabus for what it needs from the sky and the aircraft:
+
+* **Night.** A mission whose name or description says night (in any of the languages Flylogs is used in) starts after evening civil twilight at the aircraft's base. If the base closes before then, set **Night lessons until** in the criteria: night lessons may then run past closing time up to that hour, on days the base opens. Without it, a night lesson that does not fit is left for a manager and counted under "night lesson".
+* **Solo.** A lesson with no instructor on board is booked between sunrise and sunset.
+* **IFR.** A mission flown under IFR goes on an aircraft marked **IFR-certified**, once your fleet has equipment recorded.
+* **Cross-country.** The slot is never shorter than the flight time the syllabus plans for the mission.
+
+Sunrise, sunset and twilight are worked out for the airport of the aircraft's base.
+
+### Endorsements, authorizations and stage checks
+
+* **Stage checks.** On a course with stage checks, a mission after a stage check the student has not passed is not booked. The student is counted under "wait for a stage check to be passed".
+* **Mission authorizations.** A mission that needs a signed authorization is booked only once an instructor has signed it. An authorization signed for one aircraft is booked on that aircraft.
+* **Required ground lessons.** A mission that lists ground lessons it requires is booked only once the student has completed them.
+* **Solo endorsement.** Write the name of your solo endorsement certificate in the criteria, for example "Solo Endorsement". A solo is then booked only while the student holds a valid certificate whose name contains it. Leave it empty if your school does not record one.
+
+### Aircraft equipment
+
+On each aircraft's page (**Aircraft** → edit → **Operation**), mark what it is equipped for: **Tailwheel**, **Complex**, **High performance**, **IFR-certified** and **Glass cockpit**. In the criteria, the **Needs** column says what each flight type's lessons need, for example IFR-certified for instrument lessons or Complex for a complex endorsement. Auto Pilot books those lessons only on aircraft that have it.
 
 ## What Auto Pilot books
 
@@ -101,6 +123,15 @@ Press **Criteria** in the Auto Pilot window.
 | **Lessons per instructor / day** | 4 | The most lessons one instructor teaches in a day. |
 | **Lessons per instructor / week** | no limit | The same in any 7 days in a row. |
 | **Book progress checks**, **Book exams** | off | Let Auto Pilot book them itself (see [Checks and exams](#checks-and-exams)). |
+| **Minutes between flights on an aircraft** | 15 | Kept free on an aircraft before and after every flight, for refuelling, briefing and turnaround. |
+| **Night lessons until** | empty | How late night lessons may run past closing time. Empty: night lessons stay inside the opening hours. |
+| **Solo endorsement certificate** | empty | The name, or part of the name, of the certificate a student needs to fly solo. Empty: not checked. |
+
+<figure><img src="../.gitbook/assets/autopilot-criteria-general.png" alt="Every run: 1 lesson per student a day, 3 a week, 4 per instructor a day, 20 a week, Book progress checks and Book exams ticked, 15 minutes between flights on an aircraft, night lessons until 10:00 PM, solo endorsement certificate Solo Endorsement"><figcaption><p>The settings that apply to every run.</p></figcaption></figure>
+
+**Lessons per student a week, per course** sets the pace each course aims for, for example 3 for the private pilot course and 2 for the instrument rating. It replaces the weekly limit above for that course's students. Leave it empty to use the weekly limit.
+
+<figure><img src="../.gitbook/assets/autopilot-criteria-courses.png" alt="Lessons per student a week, per course: Instrument Rating 2, Multi-Engine Add-On 2, Private Pilot Certificate 3, the ATPL and FI courses empty"><figcaption><p>A weekly pace per course.</p></figcaption></figure>
 
 The defaults come from a real school's schedule. 95% of its student days had one lesson, and 98% of its student weeks had three or fewer.
 
@@ -117,6 +148,10 @@ Next to each flight type, the window shows how Auto Pilot reads it from the flig
 | **SIC / day**, **SIC / week** | The same for the SIC seat. |
 | **Supervisor** | Only for solo flight types. Solo flights of this type are booked with an instructor in the **supervisor** seat. |
 | **Max at once** | How many overlapping solo flights one supervisor may cover. |
+| **Any FI** | Everyone in the Flight Instructor group may teach this flight type. |
+| **Needs** | The [aircraft equipment](#aircraft-equipment) this flight type's lessons need: TW tailwheel, CPLX complex, HP high performance, IFR IFR-certified, GLASS glass cockpit. |
+
+<figure><img src="../.gitbook/assets/autopilot-criteria-types.png" alt="The flight types table of the criteria with the Any FI and Needs columns. Dual has Any FI ticked; Instrument Dual needs IFR; Multi-Engine Dual needs CPLX."><figcaption><p>Instrument lessons need an IFR-certified aircraft, multi-engine lessons a complex one, and any FI may teach Dual.</p></figcaption></figure>
 
 Limits also count the bookings already on the schedule on the same day and in the 7 days around it, not only the ones Auto Pilot creates.
 
@@ -154,6 +189,10 @@ Auto Pilot never books an aircraft that is grounded, inside a maintenance window
 
 **Skip aircraft maintenance status checks** only relaxes the hours check. It never makes a grounded aircraft bookable.
 
+**Inspections that fall due one after another.** Among aircraft of the same class, Auto Pilot flies a little more the ones with the most hours left before their inspection, and spares the ones close to it. Over the weeks, the fleet's inspections spread out instead of all falling due in the same week.
+
+**Plan maintenance on quiet days** (on by default, in the Auto Pilot window). When an aircraft would run out of hours in the plan, or keep less than 10 hours, Auto Pilot books its inspection on the open day with the least flying before then, at most two aircraft a day, and plans the lessons around it. The aircraft flies again after the inspection with a fresh interval. The preview lists these inspections, and **Create** adds them to the aircraft's maintenance as scheduled jobs.
+
 ## Reviewing the result
 
 The preview lists every planned flight with its flight type, crew and supervisor. **Download PDF** exports it.
@@ -163,9 +202,12 @@ Under the flights, a summary explains the plan:
 * **Aircraft use.** The average share of the opening hours that is booked, over the aircraft Auto Pilot can book: the bookings already in the range plus this plan. Open **Aircraft** to see each aircraft's booked hours, and for an aircraft with no flight, why: closed every day of the range, not airworthy, no flight type Auto Pilot books flies on it, or no student owes a lesson of a type flown on it.
 * **Students.** How many active students owed a lesson Auto Pilot may book, and how many got at least one. The others are counted by why they had nothing to book: every lesson completed, every remaining lesson already booked, waiting for a progress check or exam that a manager books, or only lessons of flight types Auto Pilot does not book.
 * **Ways to book more.** Auto Pilot plans the same range again with one criterion relaxed at a time, and lists those that add lessons: letting it book progress checks and exams, ticking **Any FI** for the lesson types that ran out of instructors, one more lesson per student a week, one more lesson per instructor a day, and all of them together. **Apply and re-plan** saves that change to the criteria and builds the plan again.
-* **Days a student owed a lesson and got none**, by reason: not available, documents not valid, lesson limit reached, no instructor or supervisor free, no free aircraft slot, closed that day, flight time limitations, or an earlier lesson of the course booked later.
+* **Days a student owed a lesson and got none**, by reason: not available, documents not valid, lesson limit reached, no instructor or supervisor free, no free aircraft slot, no aircraft at the student's base or with the equipment the lesson needs, closed that day, no night time in the opening hours, no daylight left for a solo, solo endorsement missing, flight time limitations, or an earlier lesson of the course booked later.
+* **Revenue.** What the planned flights are worth at each aircraft's default rate, in total and per week. Hours on an aircraft without a rate are counted apart.
+* **Bases.** Per base: lessons planned, instructors flying, days lost because no instructor or no aircraft was there, and aircraft left idle. A base where students keep losing days for lack of an instructor needs more instructors, or their availability.
+* **Course completion.** For each student, the missions left after this plan and the date they would finish at the pace of this plan. Students late for their target date come first, marked in red, with why Auto Pilot served them first: behind, near the checkride, idle or new.
 
-<figure><img src="../.gitbook/assets/autopilot-summary.png" alt="The Auto Pilot summary: 6.9% average aircraft use of the opening hours over 30 aircraft, 24 later Auto Pilot drafts move into this plan. Ways to book more: +17 lessons all of the above, +5 let any FI teach Dual, +2 let Auto Pilot book progress checks and exams, +2 allow 4 lessons per student a week, each with an Apply and re-plan button. 33 of 70 active students owed a lesson and 31 got one. Days a student owed a lesson and got none: 75 student not available, 24 closed that day, 17 lesson limit reached, 13 no instructor free, 12 an earlier lesson booked later. The aircraft list starts with N172FS and N173FS at 17.5%."><figcaption><p>Applying "All of the above" here takes the plan from 53 to 70 lessons.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/autopilot-summary.png" alt="The Auto Pilot summary for two weeks: 7.3% average aircraft use. Ways to book more: +1 lesson by allowing 4 lessons per student a week. 25 of 70 active students owed a lesson and 19 got one; 18 wait for a stage check to be passed. Days a student owed a lesson and got none: 102 student not available, 71 lesson limit reached, 49 closed that day, 19 no instructor free, 18 solo endorsement missing. Revenue 21,861 dollars for 129.75 hours, 10,931 a week. Bases: Orlando Executive 14 lessons, 3 instructors, 13 days with no instructor; Miami Executive 6 days with no instructor. Course completion for 44 students, 3 late for their target date."><figcaption><p>Here the students' availability and the instructors at Orlando and Miami limit the plan, not the aircraft.</p></figcaption></figure>
 
 Press **Create** to save the drafts, then review and publish them from the Schedule Manager. **Stop**, or closing the window, halts the creation: the drafts already saved stay, and the summary shows how many were not sent.
 
