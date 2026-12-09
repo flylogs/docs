@@ -12,12 +12,16 @@ Base ids are UUIDs. Every call only sees the bases of the caller's own company. 
 |-----------|----------------|
 | `index`, `view`, `mechanics`, `pilot_schedule` | Every group |
 | `add`, `edit`, `delete` | 100 Company Administrator, 105 Operations Manager, 110 Compliance & Safety Manager, 120 Human Resources Manager |
-| `add_schedule`, `edit_schedule`, `delete_schedule`, `notify_roster` | 100, 105, 110, 120, 130 Financial Manager, 135 Trainings Manager, 140 Crew Scheduling |
+| `add_schedule`, `edit_schedule`, `delete_schedule`, `notify_roster` | Callers who hold `Schedule.roster.manage` (see [Roster permission](#roster-permission)): to start with 100, 105, 110, 120, 130 Financial Manager, 135 Trainings Manager, 140 Crew Scheduling |
 | `get_availability` | 100 to 150 (Company Administrator to Chief Pilot) |
 | `schedule` | 100 to 170 (Company Administrator to Flight Instructor) and 300 Mechanic |
 | `crew` | 100 to 170, 250 Auditor and 300 Mechanic |
 
 Any other group gets 403.
+
+#### Roster permission
+
+`add_schedule`, `edit_schedule`, `delete_schedule` and `notify_roster` follow the [company permission](company.md#company-permissions) `Schedule.roster.manage`, which a company sets per role in **Settings → Permissions**. `user_group_id` up to 105 always holds it. Until the company changes a value it is held by 110, 120, 130, 135 and 140, so these endpoints answer exactly as before the key existed. A caller who does not hold it gets `403` `Not authorized`: on `add_schedule`, `edit_schedule` and `delete_schedule` before the request is read, on `notify_roster` after the `POST` check (`405`). The ACL still applies first, and the key is checked by the caller's own `user_group_id`.
 
 ## List Bases
 
@@ -399,7 +403,7 @@ Without a valid `start`/`end` pair, the range is the current week, Monday 00:00 
 
 <mark style="color:green;">`POST`</mark> `/bases/add_schedule.json`
 
-Put one or more crew members on the roster of a base for a time period. Groups 100 to 140 only. Each crew member gets a Flylogs message about the new block.
+Put one or more crew members on the roster of a base for a time period. For callers who hold `Schedule.roster.manage` ([Roster permission](#roster-permission)); anyone else gets `403` `Not authorized`. Each crew member gets a Flylogs message about the new block.
 
 #### Request Body (JSON or form-encoded)
 
@@ -430,6 +434,7 @@ When nothing is left of the new block, the call returns 400 `Schedule is fully c
 |--------|---------|
 | 400 | `Missing base_id parameters`, `Missing pilot_id parameters`, `Missing start/end parameters`, `Empty start/end parameters` |
 | 400 | `Cannot add past availability records`: both `start` and `end` are more than one hour in the past |
+| 403 | `Not authorized`: the caller does not hold `Schedule.roster.manage` |
 | 404 | `Invalid Base`, `Pilot not found` |
 
 #### Response
@@ -460,7 +465,7 @@ A bare array with one entry per crew member: the saved block, or `false` when th
 
 <mark style="color:green;">`POST`</mark> `/bases/edit_schedule.json`
 
-Change the times or type of one roster block. Groups 100 to 140 only. The crew member gets a Flylogs message about the change. Unlike [Add Schedule](#add-schedule), overlapping blocks are not merged or shortened.
+Change the times or type of one roster block. For callers who hold `Schedule.roster.manage` ([Roster permission](#roster-permission)); anyone else gets `403` `Not authorized`. The crew member gets a Flylogs message about the change. Unlike [Add Schedule](#add-schedule), overlapping blocks are not merged or shortened.
 
 #### Request Body (JSON or form-encoded)
 
@@ -480,6 +485,7 @@ The block's base and crew member cannot be changed; `aircraft_id` is ignored.
 | 400 | `Missing id parameter`, `Missing start/end parameters`, `Empty start/end parameters` |
 | 400 | `Cant add past schedule records`: the new `start` is in the past and the new `end` is less than one hour ahead |
 | 400 | `Cant edit past schedule records`: the block has already ended |
+| 403 | `Not authorized`: the caller does not hold `Schedule.roster.manage` |
 | 404 | The block does not exist or belongs to another company |
 
 #### Response
@@ -500,7 +506,7 @@ On a validation failure `result` is `false`, `message` is `The schedule could no
 
 <mark style="color:blue;">`GET`</mark> `/bases/delete_schedule/{id}.json`
 
-Delete one roster block, or all future blocks of the company. Groups 100 to 140 only.
+Delete one roster block, or all future blocks of the company. For callers who hold `Schedule.roster.manage` ([Roster permission](#roster-permission)); anyone else gets `403` `Not authorized`.
 
 #### Path Parameters
 
@@ -573,7 +579,7 @@ A bare array ordered by start. `start` and `end` are **milliseconds**.
 
 <mark style="color:green;">`POST`</mark> `/bases/notify_roster.json`
 
-Email a crew member their personal roster as a PDF attachment. The PDF is built by the caller (NEO renders it from the roster view) and sent base64-encoded. Groups 100 to 140 only (403 `Not authorized` for others).
+Email a crew member their personal roster as a PDF attachment. The PDF is built by the caller (NEO renders it from the roster view) and sent base64-encoded. For callers who hold `Schedule.roster.manage` ([Roster permission](#roster-permission)); anyone else gets `403` `Not authorized`.
 
 #### Request Body (raw JSON, `Content-Type: application/json`)
 

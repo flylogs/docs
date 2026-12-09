@@ -26,13 +26,25 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
-**[Aeroplane pilots stay out of helicopters](aircraft-category.md)** · Aircraft\
-Licences and ratings say which category of aircraft they are for, and bookings, self-booking, Auto Pilot and dispatch keep each pilot on aircraft of their category.\
-[Manual →](../aircraft/aircraft-category.md)
+**[You choose who manages, publishes and reviews the schedule](schedule-permissions.md)** · Schedules\
+Settings → Permissions has a Schedule section: choose per user type who manages other people's bookings, sees drafts, publishes, manages or opens Review, and edits the duty roster.\
+[Manual →](../company-management/company-settings/permissions.md#schedule-permissions)
 
 **Annual totals split by crew group** · Flights\
 Annual totals now show managers and instructors, pilots and captains, and students in three separate tables, in the Excel and PDF downloads too.\
 [Manual →](../flights/flight-audit-and-reporting.md#annual-totals)
+
+**[Exam sittings for some flight crew groups, and who gets the notification](exam-sittings-groups-recipients.md)** · Trainings\
+Keep an exam sitting to the students of some flight crew groups, and see by name who will receive its notification before you send it.\
+[Manual →](../training-courses/exam-sittings.md#flight-crew-groups)
+
+**Best and worst students per subject** · Trainings\
+In Trainings → Audit, pick a subject of the course to rank the best students and the students who need attention in that subject only.\
+[Manual →](../training-courses/training-basics.md#training-reports)
+
+**[Aeroplane pilots stay out of helicopters](aircraft-category.md)** · Aircraft\
+Licences and ratings say which category of aircraft they are for, and bookings, self-booking, Auto Pilot and dispatch keep each pilot on aircraft of their category.\
+[Manual →](../aircraft/aircraft-category.md)
 
 **[Auto Pilot plans like a roster manager, and explains its plan](autopilot-plan-summary.md)** · Schedules\
 Auto Pilot plans up to four weeks ahead at each course's pace, books night, solo, IFR and equipment-specific lessons where they belong, respects stage checks and authorizations, plans inspections on quiet days, and explains the plan with revenue, base capacity and course completion dates.\

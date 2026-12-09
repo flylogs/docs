@@ -5,6 +5,8 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [You choose who manages, publishes and reviews the schedule](whats-new/schedule-permissions.md)
+  * [Exam sittings for some flight crew groups](whats-new/exam-sittings-groups-recipients.md)
   * [Aeroplane pilots stay out of helicopters](whats-new/aircraft-category.md)
   * [Auto Pilot plans like a roster manager](whats-new/autopilot-plan-summary.md)
   * [Auto Pilot bookings are marked, and counted in Stats](whats-new/autopilot-bookings-marked.md)

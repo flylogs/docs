@@ -7,7 +7,7 @@ plan: club
 
 Auto Pilot drafts a schedule for a date range you choose. It starts from the lessons each student still has to fly. For every lesson it chooses the mission and flight type, then an aircraft that flies it, then an instructor or supervisor, then the earliest free slot. Your [criteria](#criteria) set the limits at every step. Everything it creates is a **DRAFT**. Nobody is notified until you publish.
 
-Open it from the **Schedule Manager** → **Actions** → **Auto Pilot**. It is available to managers and schedulers (user groups up to 140).
+Open it from the **Schedule Manager** → **Actions** → **Auto Pilot**. It is available to the user types switched on under **Who can publish the schedule** and **Who can manage other people's bookings** in [Settings → Permissions](../company-management/company-settings/permissions.md#schedule-permissions): to start with, Company Administrators, Operations Managers and the management roles down to Crew Scheduling. Auto Pilot is part of the schedule, on the Club Essentials, Premium and Unlimited plans.
 
 <figure><img src="../.gitbook/assets/autopilot-window.png" alt="The Auto Pilot window: a short description, the date range 13 to 19 December 2026 with Next week, Next 2 weeks and Next 4 weeks buttons, the Skip aircraft maintenance status checks switch, Plan maintenance on quiet days and Re-plan Auto Pilot drafts after this range ticked, and the Criteria, Cancel and Start Auto Pilot buttons"><figcaption><p>The Auto Pilot window opens on next week.</p></figcaption></figure>
 
@@ -44,10 +44,9 @@ An operation where no student owes a lesson, such as a non-training operator, ke
 
 ### Who counts as available
 
-Auto Pilot follows the **Require confirmed availability** setting in [Company Settings → Schedule](../company-management/company-settings/schedule.md):
+Auto Pilot books people only inside the availability they published: **Available** or **Always** for the whole slot, or DUTY or STANDBY in the base roster. Someone who entered nothing for the slot is not booked. Nobody is booked who is marked **Unavailable** or **Maybe**, is already booked, is on an OFF or REST day in the base roster, or is in a class: teaching it, or invited to it as a student. A student who told the school they will miss the class, or whose absence is excused, counts as free.
 
-* **Off (the default).** A student or instructor is available unless they are marked **Unavailable** or **Maybe** for the slot, are already booked, are on an OFF or REST day in the base roster, or are in a class: teaching it, or invited to it as a student. A student who told the school they will miss the class, or whose absence is excused, counts as free. They do not need to enter an availability for the slot.
-* **On.** Only people who entered **Available** or **Always** for the whole slot, or who are on DUTY or STANDBY in the base roster, are booked.
+To let Auto Pilot book people who entered nothing, untick **Only book crew who published availability** in the [criteria](#criteria). It then follows the **Require confirmed availability** setting in [Company Settings → Schedule](../company-management/company-settings/schedule.md): with that setting off, only people marked **Unavailable** or **Maybe** are left out. With it on, published availability is always needed.
 
 In both cases nobody is booked with expired licences, medicals or ratings, or without a valid type rating for an aircraft that requires one. An instructor whose instructor ratings (FI, CRI, IRI, TRI, SFI, MCCI or STI) have all expired is not booked to teach or supervise. Someone with no instructor rating recorded at all is not held back by this check.
 
@@ -123,11 +122,12 @@ Press **Criteria** in the Auto Pilot window.
 | **Lessons per instructor / day** | 4 | The most lessons one instructor teaches in a day. |
 | **Lessons per instructor / week** | no limit | The same in any 7 days in a row. |
 | **Book progress checks**, **Book exams** | off | Let Auto Pilot book them itself (see [Checks and exams](#checks-and-exams)). |
+| **Only book crew who published availability** | on | Students and instructors are booked only inside the availability they published, or on duty in the base roster (see [Who counts as available](#who-counts-as-available)). |
 | **Minutes between flights on an aircraft** | 15 | Kept free on an aircraft before and after every flight, for refuelling, briefing and turnaround. |
 | **Night lessons until** | empty | How late night lessons may run past closing time. Empty: night lessons stay inside the opening hours. |
 | **Solo endorsement certificate** | empty | The name, or part of the name, of the certificate a student needs to fly solo. Empty: not checked. |
 
-<figure><img src="../.gitbook/assets/autopilot-criteria-general.png" alt="Every run: 1 lesson per student a day, 3 a week, 4 per instructor a day, 20 a week, Book progress checks and Book exams ticked, 15 minutes between flights on an aircraft, night lessons until 10:00 PM, solo endorsement certificate Solo Endorsement"><figcaption><p>The settings that apply to every run.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/autopilot-criteria-general.png" alt="Every run: 1 lesson per student a day, 3 a week, 4 per instructor a day, 20 a week, Book progress checks and Book exams ticked, Only book crew who published availability ticked, 15 minutes between flights on an aircraft, night lessons until 10:00 PM, solo endorsement certificate Solo Endorsement"><figcaption><p>The settings that apply to every run.</p></figcaption></figure>
 
 **Lessons per student a week, per course** sets the pace each course aims for, for example 3 for the private pilot course and 2 for the instrument rating. It replaces the weekly limit above for that course's students. Leave it empty to use the weekly limit.
 

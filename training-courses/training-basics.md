@@ -91,7 +91,7 @@ These are the reports you will have for each one of your trainings:
 * **Students report**\
   This report displays all students for each one of your training courses. It includes basic student info, training progress, attendance %, flight training progress and last flight date.
 * **Training Audit**\
-  This page is similar to the Student report, but it is more focused into the ground school, including subject results and attendance records of all exams and lessons for each one of the students.
+  This page is similar to the Student report, but it is more focused into the ground school, including subject results and attendance records of all exams and lessons for each one of the students. Pick a subject next to the course to see the best students and the students who need attention in that subject only: the totals and the student list then count only that subject's exams and lessons.
 * **Teachers report**\
   The teachers report displays the amount of lessons and time spent by each teacher for a given training and date range.
 * **Analytics**\

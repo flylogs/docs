@@ -703,24 +703,30 @@ No grant ships with this release for the roster. The `.md` also asks the next re
 
 ## Deploy
 
-0. **Before the push (production, read-only, run by the owner or with the owner's go):** list the active users whose ACL node differs from their user type, so the owner sees who the new gates will refuse on the six newly gated `Schedules` actions (Step 1) and the three `Bases` roster edit actions (Step 2):
+0. **Before the push (production, read-only, run by the owner or with the owner's go).** Three checks; any non-zero result goes to the owner before the push.
+
+   a. **Per user, not per ARO parent.** A user can hold several `User` ARO rows; the ACL answers from the user's own rows (newest first) before the group. So list, per ACTIVE user, whether the user's own ACL answer on each newly code-gated action differs from what the new code answers by `user_group_id`. Locally users 153 and 231 sit under group 100 but also hold a newer row under their own type, so they change nothing. The simplest reliable way is the bootstrap script used in Tasks 6-7 (`DbAcl::check(['User' => …], action)` against `SchedulePermissions` by `user_group_id`) run on one production node, read-only, printing user ids and both groups only. Actions: `Schedules/manager_cancel`, `manager_cancellation_reason`, `manager_review`, `manager_history`, `manager_cancellations`, `manager_availabilities` (new first-statement gates), and `manager_publish`, `manager_reminders` (the code now refuses 145/150 on publish and 145 on reminders, which today only the ACL refused). Step 2 adds `Bases/add_schedule`, `edit_schedule`, `delete_schedule`.
+   b. **145/150 under a manager ARO node** are included in (a) through `manager_publish` and `manager_reminders`.
+   c. **User-level `aros_acos` rows** (a grant to one user, not a group) on the eight actions of (a):
 
    ```sql
-   SELECT u.user_group_id AS user_type, pg.foreign_key AS aro_group, COUNT(*) AS users
-   FROM users u
-   JOIN aros a  ON a.model = 'User' AND a.foreign_key = u.id
-   JOIN aros pg ON pg.id = a.parent_id AND pg.model = 'UserGroup'
-   WHERE u.deleted = 0 AND u.active = 1 AND pg.foreign_key <> u.user_group_id
-   GROUP BY u.user_group_id, pg.foreign_key
-   ORDER BY 1, 2;
+   SELECT act.alias, COUNT(*) AS user_level_rows
+   FROM aros_acos aa
+   JOIN aros aro ON aro.id = aa.aro_id AND aro.model = 'User'
+   JOIN acos act ON act.id = aa.aco_id
+   JOIN acos ctl ON ctl.id = act.parent_id AND ctl.alias = 'Schedules'
+   WHERE act.alias IN ('manager_cancel','manager_cancellation_reason','manager_review','manager_history',
+                       'manager_cancellations','manager_availabilities','manager_publish','manager_reminders')
+   GROUP BY act.alias;
    ```
 
-   Affected are the pairs whose ARO group reaches those actions (M150 in the ACL) while the user type does not hold the key (above 150, or 145/150 for the roster). Local result (not deleted, active): 100→1, 120→100, 135→100, 190→100, 200→100 (one user each), 245→240 (five), 300→200 (one); of these only 190→100 and 200→100 are affected. No ARO is re-parented by this plan.
+   Local result: 0 rows. The owner's accepted exception covers users whose ACL node is a different group than their user type; a per-user GRANT is not covered: non-zero means the owner decides before the push.
+
 1. **flylogs** (both commits together, or Step 1 alone): `update.sh` on the first node runs `db_migrate --acl`: no new ACO; `2026-12-09-schedule-permissions-acl.sql` opens the four Auto Pilot actions to 145 and 150 in the ACL. Nodes still on `20f9f320` refuse them in code (`> 140`), the new code refuses them because the cells are not tickable. Then the other nodes.
-2. **neo**, after every flylogs node runs the new release. An old NEO keeps its numeric rules and the FI column, which still hold; a new NEO against an old API finds no schedule keys in the map and falls back to the same rules.
+2. **neo**, after every flylogs node runs the new release. Until then an old NEO's Permissions tab shows a "schedule" section with raw key names (also on plans without the schedule); its cells for overlay types are not locked: a click while FI is on is posted and skipped by the server; non-configurable cells are not shown. Old NEO schedule pages keep their fixed rules and ignore stored changes (e.g. unticking 140 for "open Review" makes the old Review page answer 403). An old NEO keeps its numeric rules and the FI column, which still hold; a new NEO against an old API finds no schedule keys in the map and falls back to the same rules.
 3. **docs**, after neo: commit and push the pages, the screenshots and the What's new entry.
 4. **Next release (not this one):** after every node runs this release and no rollback is planned, move `next-release/2026-12-09-schedule-publish-acl.*` and add 145, 150 to `Schedule.publish` configurable; move `2026-12-09-schedule-roster-acl.*` and add 145, 150 to `Schedule.roster.manage` configurable; `2026-12-09-schedule-review-instructor-acl.*` together with the NEO change that lets the Review, Availabilities and Cancellations menu entries follow `Schedule.review.view` for 170 (owner ruling).
-5. **Verify on production** (read-only, through the API and the `.md` check queries; `verify-deployed-via-api`): `GET /v1/home/version.json` and neo `version.json` show the new builds; `GET /v1/companies/permissions.json` with the pre-authorised key (user 618) carries the five keys (six after Step 2) as booleans; `GET /v1/manager/companies/settings.json` carries the `schedule` entries in `CompanyPermissionCatalog`, with `overlay` on the two keys; the migration `.md` check queries show the 145/150 allows on the four Auto Pilot actions; production user-level `aros_acos` rows on `Schedules/manager_review` are 0 (the removed branch of Task 7 assumed it); step 0's query still shows the pairs the owner accepted.
+5. **Verify on production** (read-only, through the API and the `.md` check queries; `verify-deployed-via-api`): `GET /v1/home/version.json` and neo `version.json` show the new builds; `GET /v1/companies/permissions.json` with the pre-authorised key (user 618) carries the five keys (six after Step 2) as booleans; `GET /v1/manager/companies/settings.json` carries the `schedule` entries in `CompanyPermissionCatalog`, with `overlay` on the two keys; the migration `.md` check queries show the 145/150 allows on the four Auto Pilot actions; step 0's query still shows the pairs the owner accepted.
 
 ## Known, not changed
 

@@ -37,8 +37,8 @@ All staff members require at least the following fields:
 * **Human resources manager:** Create and manage any other company user.
 * **Financial manager:** Access to manage company billing and user account balances. Also has the ability to manage the Flylogs Premium subscription and download the bills.
 * **Trainings manager:** Dedicated to managing the trainings module. Can create and edit training programs, schedule sessions, record attendance and manage exams and progress for students. Who sees which students, who manages enrolments and attendance, and who approves in trainings is set in [Settings → Permissions](company-settings/permissions.md#trainings-permissions).
-* **Crew Scheduling:** Limited access with privilege to manage the flight schedule and pilot info and availability.
-* **Flight Dispatcher:** This profile can edit or cancel scheduled flights. Also can confirm and enter flight details after their landings.
+* **Crew Scheduling:** Limited access with privilege to manage the flight schedule and pilot info and availability. What each user type can do in the schedule is set in [Settings → Permissions](company-settings/permissions.md#schedule-permissions).
+* **Flight Dispatcher:** This profile dispatches scheduled flights and can confirm and enter flight details after their landings. To start with, a Flight Dispatcher sees the Schedule Manager and Schedule Review without changing other people's bookings. In [Settings → Permissions](company-settings/permissions.md#schedule-permissions) you can let them manage other people's bookings, manage bookings from Review, or both. **FI Schedule Management** in Settings → Schedule also lets them manage other people's bookings in the Schedule Manager.
 
 As mentioned before, any of these STAFF profiles, can also be activated as pilot. In that case, the user will appear both in the STAFF members and PILOTS lists.
 
@@ -57,7 +57,7 @@ Pilots can also be created with or without flying privileges. This way, you can 
 #### Pilot account types:
 
 * **Chief Pilot:** This pilot has access to view all other pilots, flights, aircraft, SMS and schedules, and can publish and edit company documents and document folders as well as the documents attached to each aircraft. Editing the aircraft themselves and signing maintenance remains with administrators, operations managers and mechanics.
-* **Flight Instructors,** have a more limited access to view all their own flights, schedules and SMS. They also see the training records of every student, unless your company limits them to their own students in [Settings → Permissions](company-settings/permissions.md#which-students-a-person-sees).
+* **Flight Instructors,** have a more limited access to view all their own flights, schedules and SMS. They also see the training records of every student, unless your company limits them to their own students in [Settings → Permissions](company-settings/permissions.md#which-students-a-person-sees). Your company can also let them manage other people's bookings in the Schedule Manager, in [Settings → Permissions](company-settings/permissions.md#schedule-permissions).
 * **Theory Knowledge Instructor (TKI):** ground-school teacher. Teaches theory classes and sees the students of the courses they teach, and their own students. Training organisations (ATO / DTO) and aeroclubs only. See [Theory Knowledge Instructors](#theory-knowledge-instructors) below.
 * **Captain:** Own flights and schedule view/edit only. Can also see the company's active aircraft under **Aircraft** (read only, including the aircraft documents, which they can open but not upload, edit or delete), and the **Fleet Maintenance Status** card on the home page.
 * **Pilot:** Own flights and schedule view/edit only. Can also see the company's active aircraft under **Aircraft** (read only, including the aircraft documents, which they can open but not upload, edit or delete), and the **Fleet Maintenance Status** card on the home page.
@@ -155,12 +155,12 @@ Roles are listed from **most** to **least** privileged. Where the rest of this m
 |------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | Company Administrator | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Operations Manager | ⚠️ no admins | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Compliance & Safety Manager | — | — | ✅ | — | View | ✅ | View |
+| Compliance & Safety Manager | — | — | ✅ | — | View | ✅ | ✅ |
 | Human Resources Manager | ✅ | — | — | — | — | View | — |
 | Financial Manager | — | ✅ | View | — | — | View | — |
-| Trainings Manager | — | — | View | — | ✅ | View | View |
+| Trainings Manager | — | — | View | — | ✅ | View | ✅ |
 | Crew Scheduling | — | — | View | — | — | View | ✅ |
-| Flight Dispatcher | — | — | ✅ | View | — | View | ✅ |
+| Flight Dispatcher | — | — | ✅ | View | — | View | View |
 | Chief Pilot | View pilots | — | View all | View | — | View | View all |
 | Flight Instructor | View students | — | Own + students | — | Teach | Own | Own |
 | Theory Knowledge Instructor | View own students | — | Own | — | Teach theory (own courses) | Own | Own |
@@ -174,6 +174,8 @@ Roles are listed from **most** to **least** privileged. Where the rest of this m
 The **Safety** column shows how each role starts. Who manages safety, who manages audits, who reads every safety report and who manages custom forms is your company's choice: a Company Administrator or an Operations Manager sets it in [Settings → Permissions](company-settings/permissions.md), together with who can create, confirm and edit flights.
 
 The **Trainings** column shows how each role starts too. Which students a user type sees, who manages enrolments, who manages attendance and who approves in trainings are set in the same tab, on the Premium and Unlimited plans. See [Trainings permissions](company-settings/permissions.md#trainings-permissions).
+
+The **Schedule** column summarises how each role starts, with **FI Schedule Management** off. Who manages other people's bookings, who sees drafts on the schedule board, who publishes the schedule, who manages bookings from Review and who opens Review are set in the same tab, on the Club Essentials, Premium and Unlimited plans. See [Schedule permissions](company-settings/permissions.md#schedule-permissions).
 
 A few rules apply across every role:
 
