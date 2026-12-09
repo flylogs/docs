@@ -1207,6 +1207,8 @@ Users with `user_group_id > 150` get only their own row (and, for `aircraft`, on
 
 The list key is `aircraft`, `pilots` or `students`, matching `type`. Times are seconds.
 
+`pilots` and `students` rows carry `UserGroup` (`id`, `name`). NEO splits `pilots` by `UserGroup.id` into Managers & Instructors (below 180) and Pilots & Captains (180 and above); the API returns one list.
+
 ---
 
 ## Delete Flight

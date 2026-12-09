@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**Annual totals split by crew group** · Flights\
+Annual totals now show managers and instructors, pilots and captains, and students in three separate tables, in the Excel and PDF downloads too.\
+[Manual →](../flights/flight-audit-and-reporting.md#annual-totals)
+
 **[Auto Pilot plans like a roster manager, and explains its plan](autopilot-plan-summary.md)** · Schedules\
 Auto Pilot plans up to four weeks ahead at each course's pace, books night, solo, IFR and equipment-specific lessons where they belong, respects stage checks and authorizations, plans inspections on quiet days, and explains the plan with revenue, base capacity and course completion dates.\
 [Manual →](../schedules/auto-pilot.md#reviewing-the-result)
