@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Aeroplane pilots stay out of helicopters](whats-new/aircraft-category.md)
   * [Auto Pilot plans like a roster manager](whats-new/autopilot-plan-summary.md)
   * [Auto Pilot bookings are marked, and counted in Stats](whats-new/autopilot-bookings-marked.md)
   * [You choose which students each instructor sees](whats-new/trainings-permissions.md)
@@ -131,6 +132,7 @@
 * [Aircraft management](aircraft/aircraft-basics.md)
 * [Aircraft manager](aircraft/aircraft-manager.md)
 * [Class and type rating requirement](aircraft/type-rating-requirement.md)
+* [Aircraft category](aircraft/aircraft-category.md)
 * [Create your aircraft](aircraft/create-your-aircraft.md)
 * [ADSB surveillance](aircraft/adsb-surveillance.md)
 * [Aircraft logbook](aircraft/aircraft-logbook.md)
