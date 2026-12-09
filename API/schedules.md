@@ -124,6 +124,7 @@ The body is an array of calendar events:
     "departure_airport": "LEMD",
     "landing_airport": "LEMD",
     "series_id": null,
+    "autopilot": false,
     "icon": "",
     "crosscountry": false,
     "className": ["event", "primary"],
@@ -396,6 +397,7 @@ Creates a booking, or edits one when `data[Schedule][id]` is sent. The same call
 | data[Schedule][self_schedule] | `1` | The caller is booking for themselves (see [Self-booking role behaviour](#self-booking-role-behaviour-scheduleseditjson)) |
 | data[Schedule][send_notifications] | `1` | Emails the crew after the save (`SCHEDULED` bookings only) |
 | data[Schedule][series_id] | uuid | See [Repeating series](#repeating-series-series_id) |
+| data[Schedule][autopilot] | 1 | See [Auto Pilot bookings](#auto-pilot-bookings-autopilot) |
 | data[Schedule][type_rating_override_reason] | string | See [Type rating requirement](#type-rating-requirement) |
 | data[Schedule][docs_override_reason] | string | See *PIC documents override* below |
 | data[Schedule][delay_reason], [delay_text] | string | See [Delay Schedule](#delay-schedule) |
@@ -1319,16 +1321,27 @@ The `CANCELED` or `REJECTED` history rows of one person (`status`, required; any
 
 <mark style="color:blue;">`GET`</mark> `/schedules/reports_by_month/{months}.json`
 
-How many bookings had history activity in each of the last `months` months (default 6) plus the current one, oldest first. Open to `user_group_id <= 150`, Flight Instructors (`170`) and Mechanics (`300`).
+How many bookings had history activity in each of the last `months` months (default 6) plus the current one, oldest first, and how many bookings were created in each month by hand and by Auto Pilot. Open to `user_group_id <= 150`, Flight Instructors (`170`) and Mechanics (`300`).
 
 ```json
 [
-  { "timestamp": "2026 Nov", "all": 120, "accepted": 101, "rejected": 7, "canceled": 12 },
-  { "timestamp": "2026 Dec", "all": 18, "accepted": 16, "rejected": 0, "canceled": 2 }
+  { "timestamp": "2026 Nov", "all": 120, "accepted": 101, "rejected": 7, "canceled": 12,
+    "created": 95, "autopilot": 0, "autopilot_draft": 0, "autopilot_published": 0, "autopilot_flown": 0, "autopilot_canceled": 0 },
+  { "timestamp": "2026 Dec", "all": 18, "accepted": 16, "rejected": 0, "canceled": 2,
+    "created": 48, "autopilot": 36, "autopilot_draft": 34, "autopilot_published": 2, "autopilot_flown": 0, "autopilot_canceled": 0 }
 ]
 ```
 
-`accepted` is `all` minus `rejected` minus `canceled`.
+`accepted` is `all` minus `rejected` minus `canceled`. A month runs from its 1st, 00:00, to the 1st of the next month, on the company clock.
+
+| Field | Meaning |
+|---|---|
+| `created` | bookings created that month that still exist (deleted bookings are not counted) |
+| `autopilot` | of those, the ones Auto Pilot created (counted from 9 December 2026) |
+| `autopilot_draft` | Auto Pilot bookings still in `DRAFT` |
+| `autopilot_published` | Auto Pilot bookings published and not yet flown (`PENDING`, `SCHEDULED`, `DISPATCHED`, `DEPARTED`, `DELAYED`) |
+| `autopilot_flown` | Auto Pilot bookings `LANDED` |
+| `autopilot_canceled` | Auto Pilot bookings `CANCELED` |
 
 ---
 
@@ -1646,6 +1659,15 @@ sector and never the FDP end.
 {% hint style="info" %}
 The older top-level estimates `ftl.sectors_today`, `ftl.max_fdp`, `ftl.wocl` and `ftl.fdp_start` are no longer returned. They counted simulator sessions as sectors and always used the EASA ORO WOCL window. Use `ftl.fdp` instead.
 {% endhint %}
+
+## Auto Pilot bookings (`autopilot`)
+
+Bookings created by [Auto Pilot](../schedules/auto-pilot.md) carry `autopilot: true`. There is no Auto Pilot endpoint for creating them: Auto Pilot posts each draft to `POST /schedules/edit.json` like any booking.
+
+* `POST /schedules/edit.json` — on **create**, a schedule manager (`user_group_id <= 150`, or `<= 170` when the company lets Flight Instructors manage the schedule) may post `data[Schedule][autopilot]=1`. Any other value, or the field from anyone else, is ignored. On **edit** the field is ignored: the flag cannot be set or cleared after the booking exists.
+* The booking's `CREATED` history row reads `SCHEDULE DRAFT CREATED by Auto Pilot` (`GET /manager/schedules/history/{id}.json`).
+* `GET /schedules/get.json` returns `autopilot` on every booking; `GET /schedules/view/{id}.json` and `POST /manager/schedules/review.json` return `Schedule.autopilot`. Bookings created before 9 December 2026 read `false`.
+* `GET /schedules/reports_by_month/{months}.json` counts them per month (see [Booking Totals by Month](#booking-totals-by-month)).
 
 ## Repeating series (`series_id`)
 
