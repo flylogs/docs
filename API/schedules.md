@@ -950,6 +950,7 @@ Each `rule` may contain any of:
 | picDay, picWeek, sicDay, sicWeek | int 0–99 or null | Most flights of this type one person may sit in that seat per day / ISO week. `null` = no limit (default). |
 | supervise | bool | Solo flights of this type are booked with a supervising instructor. Default `false`. |
 | superviseMax | int 1–99 | Overlapping solo flights one supervisor may cover. Default `3`. |
+| anyFi | bool | Everyone in the Flight Instructor group may teach the flight type, not only those with 3 lessons of it in the last 12 months. Default `false`. |
 
 `general` (optional) holds the run-wide rules:
 
@@ -980,6 +981,8 @@ Rules for flight types of another company, ids of users of another company, unkn
 Who [Auto Pilot](../schedules/auto-pilot.md#instructors-and-supervisors) may put in an instructor or supervisor seat, learned from the company's bookings of the last 12 months. Only bookings with status `PENDING`, `SCHEDULED`, `DISPATCHED`, `DEPARTED`, `DELAYED` or `LANDED` that started before now count; drafts, cancellations and future bookings do not. Only users with `user_group_id <= 140` may call it (`403` otherwise). Every list covers the caller's company only, and only active pilots.
 
 A flight type's seats decide what a booking counts as. A seat that logs `exa` makes the booking an exam given by whoever sits there. Otherwise the seat that logs instruction given (`fi`, `cri`, `iri`, `fifi`, `sfi`, `tri`), or the seat beside one that logs `dual`, is the instructor's.
+
+Only users with `user_group_id <= 170` (managers and the Flight Instructor group) are ever listed as instructors, fallback or supervisors. A student, pilot, captain or Theory Knowledge Instructor who sat in an instructor seat is counted in `people` with role `other`.
 
 #### Response
 
@@ -1060,6 +1063,7 @@ Everything Auto Pilot needs to decide crew availability over a whole planning ra
 | crew | `[start, end, pic_id, sic_id, supervisor_id]` bookings that make their crew busy: status `DRAFT`, `PENDING`, `SCHEDULED`, `DISPATCHED`, `DEPARTED` or `DELAYED`, not rejected by the crew. |
 | classes | `[start, end, teacher_id, [student ids]]` class sittings that are not cancelled. The students are the session roster (group invitations expanded), without students who are excused or announced their absence. A sitting with no length of its own lasts as long as its lesson or exam, else 2 hours, and never less than 1 hour. |
 | invalid | `user_id → [[from, to], …]`: when the pilot's certificates are not valid. Only filled when the company requires pilot documents. |
+| instructorInvalid | `user_id → [[from, to], …]`: when someone in a group that may teach (`user_group_id <= 170`) holds instructor certificates (`fi_rating`, `cri`, `iri`, `tri`, `sfi`, `mcci`, `sti`) but none is valid. Auto Pilot does not book them as instructor or supervisor then. Someone who holds none is not listed. Filled whatever `requireDocs` says. |
 | typeRating | `aircraft_id → aircraft_model_id` for aircraft that require a type rating. |
 | unrated | `aircraft_model_id → user_id → [[from, to], …]`: when the pilot holds no valid type rating for that model. |
 | enrolments | `user_id → Unix time` of the pilot's oldest `ACTIVE` course enrolment. |
