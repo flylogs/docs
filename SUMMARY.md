@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Auto Pilot explains its plan](whats-new/autopilot-plan-summary.md)
   * [Auto Pilot bookings are marked, and counted in Stats](whats-new/autopilot-bookings-marked.md)
   * [You choose which students each instructor sees](whats-new/trainings-permissions.md)
   * [You choose who manages safety, audits and custom forms](whats-new/safety-audit-forms-permissions.md)
