@@ -1624,7 +1624,7 @@ Where it applies:
 
 Licences and ratings say whether they are for aeroplanes or helicopters (`UserCertificate.aircraft_category`, `airplane` by default; see [Add or Edit Certificate](pilots.md)). An aircraft is a helicopter when its model's ICAO aircraft description (`AircraftModel.type`) starts with `H`; anything else is an aeroplane.
 
-A crew member is **excluded** from an aircraft when they hold licences or ratings (not revoked) and none is for its category. Someone with no licence or rating at all, such as an ab-initio student, is never excluded. The PIC and the SIC must not be excluded, unless someone else on board (PIC, SIC or supervisor) holds a licence or rating for the category: an aeroplane pilot converting to helicopters flies with a helicopter instructor. There is no override: when the category is wrong, correct it on the pilot's certificate.
+A crew member is **excluded** from an aircraft when they hold licences or ratings (not revoked) and none is for its category. Someone with no licence or rating at all, such as an ab-initio student, is never excluded. The PIC and the SIC must not be excluded, unless the other pilot in the cockpit holds a licence or rating for the category and is in an instructor-capable group (`user_group_id <= 170`): an aeroplane pilot converting to helicopters flies with a helicopter instructor. A supervisor stays on the ground and covers nobody, and a student never covers an instructor. There is no override: when the category is wrong, correct it on the pilot's certificate.
 
 | Path | Behaviour |
 |------|-----------|
@@ -1633,6 +1633,8 @@ A crew member is **excluded** from an aircraft when they hold licences or rating
 | `POST /schedules/available_pilots.json` | With `aircraft_id`, `wrongCategory` lists the ids of available / maybe users who are excluded. They are flagged, not removed. |
 | `POST /schedules/available_fi.json` (student self-booking) | Only an FI who is not excluded is assigned. |
 | `POST /manager/schedules/autopilot_snapshot.json` | `category` (aircraft id → `helicopter`; aeroplanes are not listed) and `wrongCategory` (category → excluded user ids). Empty when the fleet has no helicopter. |
+| `POST /schedules/flight/{scheduleId}.json`, `POST /flights/dispatch/{id}.json` | `result: false`, `code: WRONG_AIRCRAFT_CATEGORY` and the same message: a booking saved before the rule, or whose crew changed since, is not dispatched. |
+| `GET /schedules/dispatch_check/{scheduleId}.json` | `category`: `null` when the crew is covered, otherwise `{message, uncovered}` (seat → user id), so the dispatcher learns it before filling in the dispatch form. |
 
 ---
 
