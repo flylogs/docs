@@ -95,7 +95,7 @@ The bookings of the company that overlap `start`–`end`, shaped for the Schedul
 
 Who sees what:
 
-* Users at or below the schedule editor limit (`user_group_id <= 135`, or `<= 170` while **ALLOW FI SCHEDULE MANAGEMENT** is on) get every booking, `DRAFT` included, and all of it editable.
+* Callers who hold `Schedule.board.drafts` (a [company permission](company.md#company-permissions); to start with `user_group_id <= 135`, and 140, 145, 150 and 170 while **ALLOW FI SCHEDULE MANAGEMENT** is on) get every booking, `DRAFT` included, and all of it editable.
 * Everyone else gets a read-only board without `DRAFT` bookings, except their own bookings and bookings on an aircraft they [manage](#aircraft-managers), which stay editable.
 * When the company setting `schedule_allow_see_master` is off, callers above `user_group_id` 170 see only the self-bookable aircraft open to them and only the bookings they are crew on (plus every booking on an aircraft they manage).
 
@@ -498,7 +498,7 @@ On success the booking becomes `CANCELED`, a `ScheduleHistory` row is written, t
 { "result": true, "notification": 2 }
 ```
 
-`/manager/schedules/cancel/{id}.json` (management ranks, ACL-restricted) follows the same status and dispatched-flight rules, without the notice window.
+`/manager/schedules/cancel/{id}.json` follows the same status and dispatched-flight rules, without the notice window. It is for callers who hold `Schedule.review.manage` (a [company permission](company.md#company-permissions); to start with `user_group_id <= 140`; Flight Dispatchers and Chief Pilots, 145 and 150, are always admitted). Anyone else gets `403` before the booking is read.
 
 ---
 
@@ -524,7 +524,7 @@ Gives or corrects the reason and comment of a booking that is **already cancelle
 
 #### Who and what changes
 
-* **Caller**: the same groups as `/manager/schedules/cancel` (ACL `Schedules/manager_cancellation_reason`). Flight Instructors, Theory Knowledge Instructors, pilots and students are denied (`403`). Other companies' bookings and history rows return `404`.
+* **Caller**: the same as `/manager/schedules/cancel`: callers who hold `Schedule.review.manage` (to start with `user_group_id <= 140`; 145 and 150 are always admitted). Anyone else gets `403`, checked before the method and the body. Flight Instructors, Theory Knowledge Instructors, pilots and students are always denied (`403`). Other companies' bookings and history rows return `404`.
 * **Method**: `POST` only (`405` otherwise).
 * The history row keeps its `user_id` and `created`, so the cancellation statistics still count it in the same month and against the same person. Its `inferred_reason` / `inferred_confidence` are cleared; `OTHERS` rows are read again by the hourly job.
 * The booking itself is not modified and nobody is notified.
@@ -738,7 +738,7 @@ Sorts the company's active pilots by availability for a time frame, for the crew
 
 <mark style="color:green;">`POST`</mark> `/manager/schedules/availabilities.json`
 
-Every active pilot with their availability records in a range, their scheduling notes and their last flight. Management ranks only (ACL, `user_group_id <= 150`).
+Every active pilot with their availability records in a range, their scheduling notes and their last flight. For callers who hold `Schedule.review.view` (a [company permission](company.md#company-permissions); to start with `user_group_id <= 150`). Anyone else gets `403`.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -937,7 +937,7 @@ Selection rules: the FI must have `user_group_id <= 170` (Flight Instructor and 
 
 <mark style="color:blue;">`GET`</mark> <mark style="color:green;">`POST`</mark> `/manager/schedules/autopilot_settings.json`
 
-Reads or replaces the company's [Auto Pilot](../schedules/auto-pilot.md) criteria. Only users with `user_group_id <= 140` may call it (`403` otherwise).
+Reads or replaces the company's [Auto Pilot](../schedules/auto-pilot.md) criteria. Only callers who hold `Schedule.publish` (a [company permission](company.md#company-permissions); to start with `user_group_id <= 140`) may call it (`403` `Not authorized` otherwise).
 
 #### Body Parameters (POST)
 
@@ -963,6 +963,7 @@ Each `rule` may contain any of:
 | studentDay, studentWeek | int 0–99 or null | Most lessons per student per day / ISO week across all types. Defaults `1` / `3`. |
 | instructorDay, instructorWeek | int 0–99 or null | Most lessons per instructor per day / ISO week. Defaults `4` / no limit. |
 | bookChecks, bookExams | bool | Auto Pilot may book progress checks / exams itself. Default `false`. |
+| onlyPublished | bool | Book crew only inside the availability they published (or base-roster DUTY / STANDBY), even with the company's `schedule_require_availability` off. Absent = `true` (NEO's default). |
 | turnaroundMin | int 0–240 | Minutes kept free on an aircraft between two flights. Default `15`. |
 | nightUntil | int 0–1440 or null | Minutes after midnight that night lessons may run to past closing time. `null` (default) keeps them in the opening hours. |
 | soloEndorsement | string ≤ 60 or null | Text a student's valid solo-endorsement certificate name contains; a solo needs one. `null` (default) = not checked. |
@@ -987,7 +988,7 @@ Rules for flight types of another company, ids of users of another company, unkn
 
 <mark style="color:blue;">`GET`</mark> `/manager/schedules/autopilot_crew.json`
 
-Who [Auto Pilot](../schedules/auto-pilot.md#instructors-and-supervisors) may put in an instructor or supervisor seat, learned from the company's bookings of the last 12 months. Only bookings with status `PENDING`, `SCHEDULED`, `DISPATCHED`, `DEPARTED`, `DELAYED` or `LANDED` that started before now count; drafts, cancellations and future bookings do not. Only users with `user_group_id <= 140` may call it (`403` otherwise). Every list covers the caller's company only, and only active pilots.
+Who [Auto Pilot](../schedules/auto-pilot.md#instructors-and-supervisors) may put in an instructor or supervisor seat, learned from the company's bookings of the last 12 months. Only bookings with status `PENDING`, `SCHEDULED`, `DISPATCHED`, `DEPARTED`, `DELAYED` or `LANDED` that started before now count; drafts, cancellations and future bookings do not. Only callers who hold `Schedule.publish` (to start with `user_group_id <= 140`) may call it (`403` `Not authorized` otherwise). Every list covers the caller's company only, and only active pilots.
 
 A flight type's seats decide what a booking counts as. A seat that logs `exa` makes the booking an exam given by whoever sits there. Otherwise the seat that logs instruction given (`fi`, `cri`, `iri`, `fifi`, `sfi`, `tri`), or the seat beside one that logs `dual`, is the instructor's.
 
@@ -1031,7 +1032,7 @@ Only users with `user_group_id <= 170` (managers and the Flight Instructor group
 
 <mark style="color:green;">`POST`</mark> `/manager/schedules/autopilot_mission_kinds.json`
 
-What each syllabus mission is, as Auto Pilot reads it: `LESSON`, `CHECK` (progress / stage / pre-solo check), `EXAM` (skill test, check ride) or `GROUND` (not flown). Only users with `user_group_id <= 140` may call it (`403` otherwise).
+What each syllabus mission is, as Auto Pilot reads it: `LESSON`, `CHECK` (progress / stage / pre-solo check), `EXAM` (skill test, check ride) or `GROUND` (not flown). Only callers who hold `Schedule.publish` (to start with `user_group_id <= 140`) may call it (`403` `Not authorized` otherwise).
 
 A mission is classified once, by Flylogs AI from its name, course and flight type, with a keyword rule when the AI is unsure. The result is stored on the mission and cleared when the mission is renamed. If the AI cannot be reached, the keyword answer is returned but not stored.
 
@@ -1053,7 +1054,7 @@ A mission is classified once, by Flylogs AI from its name, course and flight typ
 
 <mark style="color:green;">`POST`</mark> `/manager/schedules/autopilot_snapshot.json`
 
-Everything Auto Pilot needs to decide crew availability over a whole planning range, in one request. It returns the facts [Available Pilots](#available-pilots) reads, so a client can apply the same rules to any time window inside the range without one request per window. Only users with `user_group_id <= 140` may call it (`403` otherwise). Every list covers the caller's company only.
+Everything Auto Pilot needs to decide crew availability over a whole planning range, in one request. It returns the facts [Available Pilots](#available-pilots) reads, so a client can apply the same rules to any time window inside the range without one request per window. Only callers who hold `Schedule.publish` (to start with `user_group_id <= 140`) may call it (`403` `Not authorized` otherwise). Every list covers the caller's company only.
 
 #### Body Parameters
 
@@ -1111,7 +1112,7 @@ Intervals are half-open (`from` included, `to` excluded) and clipped to the rang
 
 Weekly availability of all Flight Instructors (`user_group_id <= 170` — Flight Instructor and above and `pilot = true`) of the company.
 
-**Access control:** managers (`user_group_id <= 150` — Chief Pilot and above) always; FIs (`user_group_id` 151–170 with `pilot = true`) only when the **ALLOW FI SCHEDULE MANAGEMENT** company setting (`schedule_allow_fi_management`) is enabled. All other users receive `403 Forbidden`.
+**Access control:** callers who hold `Schedule.bookings.manage` (a [company permission](company.md#company-permissions)); above `user_group_id` 150 only with `pilot = true`, and never above 170. Managers (`user_group_id <= 150` — Chief Pilot and above) are admitted while they hold it, and Flight Dispatchers and Chief Pilots always are. Flight Instructors (170) hold it while the **ALLOW FI SCHEDULE MANAGEMENT** company setting (`schedule_allow_fi_management`) is on, or when the company switched them on. All other users receive `403 Forbidden`.
 
 #### Response
 
@@ -1198,7 +1199,7 @@ Removes one of the authenticated user's watchlist entries. Users can only delete
 
 <mark style="color:green;">`POST`</mark> `/manager/schedules/review.json`
 
-The company's bookings as a filterable list (at most 600, oldest first), for NEO's Schedule Review page. Management ranks only (ACL, `user_group_id <= 150`). With **ALLOW FI SCHEDULE MANAGEMENT** off the threshold inside is 150, with it on 170; above it a caller sees only bookings they created or crew, and bookings on aircraft they own.
+The company's bookings as a filterable list (at most 600, oldest first), for NEO's Schedule Review page. For callers who hold `Schedule.review.view` (a [company permission](company.md#company-permissions); to start with `user_group_id <= 150`); anyone else gets `403` before the request is read. Every caller admitted gets the company's bookings, whatever **ALLOW FI SCHEDULE MANAGEMENT** says.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -1233,7 +1234,7 @@ The company's bookings as a filterable list (at most 600, oldest first), for NEO
 
 <mark style="color:blue;">`GET`</mark> `/manager/schedules/history/{id}.json`
 
-One booking with its aircraft, PIC, SIC and every `ScheduleHistory` row (with the user who made it). Management ranks only (ACL, `user_group_id <= 150`).
+One booking with its aircraft, PIC, SIC and every `ScheduleHistory` row (with the user who made it). For callers who hold `Schedule.review.view` (a [company permission](company.md#company-permissions); to start with `user_group_id <= 150`). Anyone else gets `403`.
 
 ```json
 {
@@ -1259,7 +1260,7 @@ One booking with its aircraft, PIC, SIC and every `ScheduleHistory` row (with th
 
 <mark style="color:green;">`POST`</mark> `/manager/schedules/publish/{id}.json`
 
-Turns a `DRAFT` booking into `SCHEDULED`, emails the crew and writes a `PUBLISHED` history row. Body: `action` (required, any value). Open to `user_group_id` 100–140 (Company Administrator to Crew Scheduling); others get `400` or `403`. A booking that is not a `DRAFT` of your company returns `404`.
+Turns a `DRAFT` booking into `SCHEDULED`, emails the crew and writes a `PUBLISHED` history row. Body: `action` (required, any value). Open to callers who hold `Schedule.publish` (a [company permission](company.md#company-permissions); to start with `user_group_id` 100–140, Company Administrator to Crew Scheduling); others get `400` `Not authorized` or `403`. A booking that is not a `DRAFT` of your company returns `404`.
 
 ```json
 { "result": { "Schedule": { "id": "8a1f…", "status": "SCHEDULED" } }, "id": "8a1f…", "notification": 2 }
@@ -1273,7 +1274,7 @@ Turns a `DRAFT` booking into `SCHEDULED`, emails the crew and writes a `PUBLISHE
 
 <mark style="color:blue;">`GET`</mark> `/schedules/notify/{id}.json`
 
-Emails the crew of a booking. A `DRAFT` booking is published first (`PUBLISHED` history row); any other gets a `NOTIFIED` history row. Callers above `user_group_id` 150 may notify only bookings they created (`400` otherwise). Not open to Cabin Crew, Specialists or Auditors.
+Emails the crew of a booking. A `DRAFT` booking is published first (`PUBLISHED` history row); any other gets a `NOTIFIED` history row. Callers who do not hold `Schedule.review.manage` (a [company permission](company.md#company-permissions); to start with `user_group_id` above 150, as Flight Dispatchers and Chief Pilots are always admitted) may notify only bookings they created (`400` otherwise). Not open to Cabin Crew, Specialists or Auditors.
 
 ```json
 { "id": "8a1f…", "result": true, "recipients": 2, "who": null }
@@ -1287,7 +1288,7 @@ Emails the crew of a booking. A `DRAFT` booking is published first (`PUBLISHED` 
 
 <mark style="color:green;">`POST`</mark> `/manager/schedules/reminders.json`
 
-Publishes every `DRAFT` booking in a period (`SCHEDULED`, `PUBLISHED` history row) and emails each crew member their schedule for that period. Open to `user_group_id <= 150`, except Flight Dispatcher (`145`).
+Publishes every `DRAFT` booking in a period (`SCHEDULED`, `PUBLISHED` history row) and emails each crew member their schedule for that period. Open to callers who hold `Schedule.publish` (a [company permission](company.md#company-permissions); to start with `user_group_id <= 140`) and to Chief Pilots (`150`), whatever that permission says. Flight Dispatchers (`145`) get `403`; anyone else `404`.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -1306,7 +1307,7 @@ Publishes every `DRAFT` booking in a period (`SCHEDULED`, `PUBLISHED` history ro
 
 <mark style="color:blue;">`GET`</mark> `/manager/schedules/cancellations/month:{m}/year:{y}.json`
 
-Who cancelled and rejected most in a month (company timezone, default the current month), and every cancellation of that month. Management ranks only (ACL, `user_group_id <= 150`).
+Who cancelled and rejected most in a month (company timezone, default the current month), and every cancellation of that month. For callers who hold `Schedule.review.view` (a [company permission](company.md#company-permissions); to start with `user_group_id <= 150`). Anyone else gets `403`.
 
 ```json
 {
@@ -1398,17 +1399,16 @@ The Flight Duty Periods the month's bookings will produce for each crew member, 
 
 ## Schedule management scope (`/schedules/edit.json`, `/schedules/delete.json`)
 
-Who may edit or delete a booking **created by somebody else** depends on the user group and on the **ALLOW FI SCHEDULE MANAGEMENT** company setting (`schedule_allow_fi_management`, under *Company settings > Schedule*, returned by `GET /companies/settings.json`).
-
-The threshold is the *schedule manager limit*: `150` normally, raised to `170` while the setting is enabled.
+Who may edit or delete a booking **created by somebody else** is decided by the company permission `Schedule.bookings.manage` (see [Schedule permissions](#schedule-permissions)). A caller who holds it is a *schedule manager*.
 
 | User group | `schedule_allow_fi_management = 0` | `schedule_allow_fi_management = 1` |
 |-----------|-----------|-----------|
-| Chief Pilot and above (`user_group_id <= 150`) | Full edit and delete on any booking of the company | Full edit and delete on any booking of the company |
-| Flight Instructor (`user_group_id` 151–170) | Own bookings only (own = `Schedule.user_id`) | Full edit and delete on any booking of the company, including bookings created by other instructors |
+| `user_group_id <= 140` (Crew Scheduling and above) | Full edit and delete on any booking of the company while the company has them switched on (the start); 100 and 105 always | Same |
+| Flight Dispatcher, Chief Pilot (145, 150) | Full edit and delete on any booking of the company, whatever the company set | Same |
+| Flight Instructor (170) | Own bookings only (own = `Schedule.user_id`), unless the company switched 170 on | Full edit and delete on any booking of the company, including bookings created by other instructors |
 | Captain / Pilot / Student (`user_group_id > 170` — Captain and below) | Own bookings only | Own bookings only |
 
-Users at or below the limit are not subject to any of the crew-level restrictions:
+Schedule managers are not subject to any of the crew-level restrictions:
 
 * the record lookup is not narrowed to `Schedule.user_id = <me>`, so a booking created by another user resolves instead of returning `404 Not Found`;
 * the "you must be an aircraft manager or PIC/SIC/supervisor" check is skipped (`403 You cannot edit this booking.`);
@@ -1417,13 +1417,33 @@ Users at or below the limit are not subject to any of the crew-level restriction
 
 Company scoping still applies to everyone: a booking belonging to another company is always `404 Not Found`.
 
-`GET /schedules/get.json` marks other people's bookings editable for `user_group_id <= 135`, or `<= 170` while the setting is on, so an instructor who can see the whole schedule while the setting is on can also act on it (see [Schedule Board Feed](#schedule-board-feed)).
+`GET /schedules/get.json` marks other people's bookings editable, and returns `DRAFT` bookings, for callers who hold `Schedule.board.drafts` (see [Schedule Board Feed](#schedule-board-feed)). Clients that let a caller manage other people's bookings should expect that caller to hold both keys; a company sets them one by one.
 
-The setting only opens the schedule editor endpoints — `GET /schedules/get.json`, `GET /schedules/view/{id}.json`, `POST /schedules/edit.json` and `POST /schedules/delete.json`. It does **not** grant the `manager_*` schedule actions: `POST /manager/schedules/review.json`, `/manager/schedules/cancel`, `/manager/schedules/history`, `/manager/schedules/availabilities`, `/manager/schedules/cancellations` and `/manager/schedules/reminders` stay ACL-restricted to management ranks and return `403 Forbidden` for group 170 whatever the setting says. `GET /schedules/notify/{id}.json` stays limited to the booking's creator above group 150.
+**ALLOW FI SCHEDULE MANAGEMENT** only adds roles to `Schedule.bookings.manage` (145, 150, 170) and `Schedule.board.drafts` (140, 145, 150, 170) while it is on. It does **not** grant the review, cancellation, availability or publishing endpoints: `POST /manager/schedules/review.json`, `/manager/schedules/cancel`, `/manager/schedules/history`, `/manager/schedules/availabilities`, `/manager/schedules/cancellations` and `/manager/schedules/reminders` return `403 Forbidden` for group 170 whatever the setting says. `GET /schedules/notify/{id}.json` stays limited to the booking's creator for group 170.
 
 {% hint style="info" %}
-`/schedules/cancel.json` is the crew-facing cancel endpoint and is **not** affected: it always requires the caller to be the booking's creator, PIC, SIC or supervisor (see [Cancel Schedule](#cancel-schedule)). Managers cancel through `/manager/schedules/cancel.json`, which is ACL-restricted and not granted to group 170.
+`/schedules/cancel.json` is the crew-facing cancel endpoint and is **not** affected: it always requires the caller to be the booking's creator, PIC, SIC or supervisor (see [Cancel Schedule](#cancel-schedule)). Managers cancel through `/manager/schedules/cancel.json`, which needs `Schedule.review.manage` and is not open to group 170.
 {% endhint %}
+
+## Schedule permissions
+
+Six [company permissions](company.md#company-permissions) decide who may call the schedule's manager endpoints. A company sets them per role in **Settings → Permissions** (`POST /manager/companies/settings.json`, see [Saving permissions](company.md#saving-permissions)). `user_group_id` up to 105 always holds every key. Until a company changes a value, every endpoint below answers exactly as before the keys existed, for every role, with **ALLOW FI SCHEDULE MANAGEMENT** on or off.
+
+| Key | Endpoints | Refused caller |
+|-----|-----------|----------------|
+| `Schedule.bookings.manage` | `POST /schedules/edit.json` and `POST /schedules/delete.json` on somebody else's booking, `series_id` and `autopilot` on create, `SeriesSiblings` in `GET /schedules/view/{id}.json`, `GET /schedules/fi_availabilities.json` | Treated as crew: own bookings only (`404` / `403` as described above); `series_id` and `autopilot` ignored; no `SeriesSiblings`; `fi_availabilities` answers `403` |
+| `Schedule.board.drafts` | The full board of `GET /schedules/get.json` | Read-only board without `DRAFT` bookings |
+| `Schedule.publish` | `POST /manager/schedules/publish/{id}.json`; the four Auto Pilot endpoints (`autopilot_settings`, `autopilot_mission_kinds`, `autopilot_snapshot`, `autopilot_crew`); `POST /manager/schedules/reminders.json`, which Chief Pilots (150) may also call | `publish`: `400` `Not authorized`; Auto Pilot: `403` `Not authorized`; `reminders`: `404` |
+| `Schedule.review.manage` | `/manager/schedules/cancel/{id}.json`, `POST /manager/schedules/cancellation_reason/{id}.json`, `GET /schedules/notify/{id}.json` on a booking created by somebody else | `cancel`, `cancellation_reason`: `403` `Not authorized`; `notify`: `400` |
+| `Schedule.review.view` | `POST /manager/schedules/review.json`, `GET /manager/schedules/history/{id}.json`, `GET /manager/schedules/cancellations/…`, `POST /manager/schedules/availabilities.json` | `403` `Not authorized` |
+| `Schedule.roster.manage` | The base roster: `POST /bases/add_schedule.json`, `POST /bases/edit_schedule.json`, `GET /bases/delete_schedule/{id}.json`, `POST /bases/notify_roster.json` (see [Bases](bases.md#roster-permission)) | `403` `Not authorized` |
+
+* **Starting values** (while the company has not set a role): `Schedule.bookings.manage`, `Schedule.publish`, `Schedule.review.manage` and `Schedule.roster.manage` for 110 to 140; `Schedule.board.drafts` for 110 to 135; `Schedule.review.view` for 110 to 150. The roles each key can be set for are in `CompanyPermissionCatalog` of [Company Settings](company.md#manager-company-settings).
+* **ALLOW FI SCHEDULE MANAGEMENT.** While `schedule_allow_fi_management` is on, 145, 150 and 170 hold `Schedule.bookings.manage`, and 140, 145, 150 and 170 hold `Schedule.board.drafts`, whatever the company set for them (the catalog's `overlay`).
+* **Flight Dispatchers and Chief Pilots** (145, 150) are always admitted on `Schedule.bookings.manage` and `Schedule.review.manage` by the server, whatever the company set; `GET /companies/permissions.json` answers their own value, so NEO shows them the controls only when the company switches them on.
+* **The ACL still applies first.** Roles the ACL does not admit to an action get its `403` before any of these checks; the six review and cancellation endpoints (`cancel`, `cancellation_reason`, `review`, `history`, `cancellations`, `availabilities`) are open in the ACL to `user_group_id <= 150` only.
+* **New refusals.** `cancel`, `cancellation_reason`, `review`, `history`, `cancellations` and `availabilities` had no check of their own; they now answer `403` `Not authorized`, before reading the request or the database, to a caller whose role the company switched off. So do `add_schedule`, `edit_schedule` and `delete_schedule` of [Bases](bases.md#roster-permission), to a caller whose role the company switched off under `Schedule.roster.manage`. The other endpoints keep the status and message they had for a refused caller. `review` no longer narrows a caller to their own bookings: every caller it admits gets the company's bookings.
+* **One role per check.** The keys are checked by the caller's `user_group_id`. A user whose ACL node is another group than their `user_group_id` is admitted by the ACL as that group but checked by their own role here.
 
 ### Aircraft managers
 
@@ -1432,11 +1452,11 @@ edit any booking made **on that aircraft**, whatever their user group — the "y
 manager or PIC/SIC/supervisor" check passes for them. An aircraft can have several managers and each
 of them gets this. Deleting somebody
 else's booking is **not** included: `/schedules/delete.json` still narrows to the booking's own
-creator for anyone above the schedule manager limit.
+creator for anyone who does not hold `Schedule.bookings.manage`.
 
 `GET /schedules/get.json` — the feed the Schedule Manager board draws from — returns every booking
 made on an aircraft they manage, not only the ones they are crewed on, and leaves those bookings
-`editable`. Without this an aircraft manager above the limit would be handed a board with nothing on
+`editable`. Without this an aircraft manager without `Schedule.bookings.manage` would be handed a board with nothing on
 it, because `schedule_allow_see_master` narrows the feed to bookings where the caller is PIC, SIC or
 supervisor. Bookings on the rest of the fleet are unaffected: they appear only where the caller is
 crew, and stay read-only.
@@ -1462,7 +1482,7 @@ The schedule create/edit endpoint applies these role rules to self-bookings (`se
 ### Aircraft gate on self-bookings
 
 Self-booking is enabled **per aircraft**, not by any company setting. `/schedules/edit.json`
-refuses a self-booking (`self_schedule = 1`, or any caller with `user_group_id > 170` — Captain and below) whose
+refuses a self-booking (`self_schedule = 1`, or any caller who does not hold `Schedule.bookings.manage`, such as Captains and below) whose
 target aircraft is not published for it. The check runs when the booking lands on the aircraft
 — on create, and on an edit that posts a different `aircraft_id`; an edit that leaves the
 aircraft alone is not re-checked, so withdrawing an aircraft from self-booking stops new
@@ -1531,7 +1551,7 @@ Company setting `schedule_require_availability` (boolean, default `0`, under *Co
 
 * **Off (default):** historic behaviour. Only a crew member with an overlapping `UNAVAILABLE` availability row is flagged by `available_pilots`; nothing is enforced on save.
 * **On:** `POST /schedules/edit.json` returns `403 Forbidden` when `pic_id`, `sic_id` or `supervisor_id` is not confirmed available for `[start, end]`. Confirmed means an `AVAILABLE` or `ALWAYS` availability row covering the whole slot, or a base-roster `DUTY` / `STANDBY` entry. `MAYBE`, `UNAVAILABLE` (without a roster `DUTY`/`STANDBY` entry) and no record at all are refused.
-* **Scope:** managers and schedule editors assigning crew. Self-bookings (`self_schedule = 1`, students, and group 170 without `schedule_allow_fi_management`) are exempt. On edit, only seats whose pilot changed, or all seats when `start` / `end` moved, are checked.
+* **Scope:** managers and schedule editors assigning crew. Self-bookings (`self_schedule = 1`, and every caller who does not hold `Schedule.bookings.manage`, such as students and, to start with, group 170 without `schedule_allow_fi_management`) are exempt. On edit, only seats whose pilot changed, or all seats when `start` / `end` moved, are checked.
 
 Clients should treat any pilot not in `availableUsers` and not in `busyUsers` from `POST /schedules/available_pilots.json` as non-selectable when the setting is on.
 
@@ -1700,7 +1720,7 @@ The older top-level estimates `ftl.sectors_today`, `ftl.max_fdp`, `ftl.wocl` and
 
 Bookings created by [Auto Pilot](../schedules/auto-pilot.md) carry `autopilot: true`. There is no Auto Pilot endpoint for creating them: Auto Pilot posts each draft to `POST /schedules/edit.json` like any booking.
 
-* `POST /schedules/edit.json` — on **create**, a schedule manager (`user_group_id <= 150`, or `<= 170` when the company lets Flight Instructors manage the schedule) may post `data[Schedule][autopilot]=1`. Any other value, or the field from anyone else, is ignored. On **edit** the field is ignored: the flag cannot be set or cleared after the booking exists.
+* `POST /schedules/edit.json` — on **create**, a schedule manager (a caller who holds `Schedule.bookings.manage`, see [Schedule management scope](#schedule-management-scope-scheduleseditjson-schedulesdeletejson)) may post `data[Schedule][autopilot]=1`. Any other value, or the field from anyone else, is ignored. On **edit** the field is ignored: the flag cannot be set or cleared after the booking exists.
 * The booking's `CREATED` history row reads `SCHEDULE DRAFT CREATED by Auto Pilot` (`GET /manager/schedules/history/{id}.json`).
 * `GET /schedules/get.json` returns `autopilot` on every booking; `GET /schedules/view/{id}.json` and `POST /manager/schedules/review.json` return `Schedule.autopilot`. Bookings created before 9 December 2026 read `false`.
 * `GET /schedules/reports_by_month/{months}.json` counts them per month (see [Booking Totals by Month](#booking-totals-by-month)).

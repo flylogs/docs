@@ -3553,7 +3553,13 @@ Transfers made before this record was kept return a reconstruction built from to
 
 <mark style="color:blue;">`GET`</mark> `/manager/trainings/students/audit/{trainingId}.json`
 
-Per-student exam and attendance figures for the active students of one course, plus the ten students with the most failed exams (`worst`) and the ten with the highest exam average (`best`).
+<mark style="color:blue;">`GET`</mark> `/manager/trainings/students/audit/{trainingId}/subject:{subjectId}.json`
+
+Per-student exam and attendance figures for the active students of one course, plus the ten students with the most failed exams (`worst`) and the ten with the highest exam average (`best`). With `subject:{subjectId}`, every figure counts only the exams and lessons of that subject of the course.
+
+| Named parameter | Description |
+| --------------- | ----------- |
+| `subject` | Optional. The id of a subject of the course. Answers `404 Subject not found` when the subject is not part of the course. |
 
 **Who can call this:** `user_group_id <= 190` except Student Pilot (200), plus Auditor (250) and Mechanic (300), on a course of their own company. Premium or Unlimited plan. The figures cover only the students in the caller's [student scope](#student-scope): a caller who sees no student of the course gets empty lists, not an error.
 
@@ -3564,12 +3570,18 @@ How the figures are counted:
 * **Distance courses:** `exam_fails` counts finished online exam attempts that did not pass, and `exam_avg` is the average score of finished attempts, rounded up.
 * `exam_avg` is `0` when the student has no graded exam yet, and `null` only when the course has no subjects.
 * `noshows` counts the student's lessons and exams in the course recorded as not completed.
+* `worst` is sorted by most failed exams, then lowest average, then most no-shows. `best` is sorted by highest average, then fewest failed exams, then fewest no-shows.
+* `subjects` lists the subjects of the course, in course order, for a subject picker. `subject` is the subject the figures are filtered on, or `null` for the whole course.
 
 #### Response
 
 ```json
 {
   "training": { "Training": { "id": "6f1c…0010", "name": "PPL(A) Integrated", "type": "ONSITE" } },
+  "subjects": [
+    { "id": "6f1c…0201", "code": "010", "name": "Air Law" }
+  ],
+  "subject": null,
   "audit": [
     { "user_id": "490", "enrollment_id": "6f1c…0101", "name": "Alex Doe", "exam_fails": 1, "exam_avg": 82, "noshows": 2 }
   ],
@@ -5642,6 +5654,8 @@ Open applications also appear on the existing approvals endpoint, as a third que
 >
 > These tables are separate from the internal `exams` table. `exams.caa_exam` is unchanged, and official results **never** write `activity_progress`. None of the tables has a fee or price column.
 >
+> **2026-12-09:** new column `exam_sittings.pilot_group_ids` (`flylogs/migrations/2026-12-09-exam-sitting-pilot-groups.sql`), a JSON list of flight crew group ids, `NULL` for none. No new actions, so no `aco_sync`. See *Flight crew groups of a sitting* below.
+>
 > **2026-09-29:** new table `exam_sitting_requirements` (`flylogs/migrations/2026-09-29-exam-sitting-requirements.sql`) — entry requirements per sitting, same columns and kinds as `training_requirements` but keyed on `sitting_id`. No new actions, so no `aco_sync`. See *Entry requirements* below.
 >
 > **2026-09-16 (task #959):** `exam_registration_subjects.result` gained the value `ABSENT` (`flylogs/migrations/2026-09-16-exam-sittings-absent.sql`, ENUM change only), and `manager_student` was added (needs `aco_sync`).
@@ -5731,7 +5745,7 @@ Requirements are about the **student**, not a subject:
 
 <mark style="color:blue;">`GET`</mark> `/trainings/exam_registrations/index.json` (named param `page`)
 
-This returns sittings in `PUBLISHED` or `FULL` that haven't taken place yet and whose deadline hasn't passed. Each sitting lists **only the subjects the caller is eligible for**, each with its `attempt` verdict. A sitting with no eligible subject and no registration of the caller's is left out.
+This returns sittings in `PUBLISHED` or `FULL` that haven't taken place yet and whose deadline hasn't passed. Each sitting lists **only the subjects the caller is eligible for**, each with its `attempt` verdict. A sitting with no eligible subject and no registration of the caller's is left out, and so is a sitting narrowed to flight crew groups (`pilot_group_ids`, see [Flight crew groups of a sitting](#flight-crew-groups-of-a-sitting)) the caller is not a member of, unless they already hold a registration on it. `ExamSitting` never carries `pilot_group_ids` here.
 
 ```json
 {
@@ -5755,6 +5769,8 @@ This returns sittings in `PUBLISHED` or `FULL` that haven't taken place yet and 
 ```json
 { "sitting_id": "…", "subjects": ["<exam_sitting_subjects.id>", "…"], "note": "optional" }
 ```
+
+A sitting narrowed to flight crew groups the caller is not a member of answers `404 Sitting Not Found`, like a sitting that does not exist.
 
 The server validates the request under a row lock on the sitting, so two students racing for the last seat get one registration and one refusal. A refusal is `{ "result": false, "reason": "…", "subject_id": "…" }`. The reasons, in the order they are checked:
 
@@ -5792,13 +5808,13 @@ Same payload as `mine` (`registrations`, `standing`, `paging`) for the given stu
 
 | Method | Path | Notes |
 |--------|------|-------|
-| `GET` | `/manager/trainings/exam_sittings/index.json` | Named params `status`, `page`. Rows carry `seats_taken`, `rule_name`, `Subjects`, `Requirements` and `Registrations` (count by status). `limit` 50. |
-| `GET` | `/manager/trainings/exam_sittings/view/{id}.json` | One sitting with `Subjects`, `Requirements` and `Rule`. |
-| `GET` | `/manager/trainings/exam_sittings/options.json` | `trainings` (with `Subjects`), `rules`, `locations` for the form. |
+| `GET` | `/manager/trainings/exam_sittings/index.json` | Named params `status`, `page`. Rows carry `seats_taken`, `rule_name`, `Subjects`, `Requirements`, `PilotGroups` and `Registrations` (count by status). `limit` 50. |
+| `GET` | `/manager/trainings/exam_sittings/view/{id}.json` | One sitting with `Subjects`, `Requirements`, `PilotGroups` and `Rule`. |
+| `GET` | `/manager/trainings/exam_sittings/options.json` | `trainings` (with `Subjects`), `rules`, `locations` and `pilot_groups` (`[{ id, name, color }]`, by name) for the form. |
 | `POST` | `/manager/trainings/exam_sittings/save.json` | Create or update. Ignores `status`, `company_id` and `deleted`. |
 | `POST` | `/manager/trainings/exam_sittings/status/{id}/{status}.json` | `DRAFT`, `PUBLISHED`, `CLOSED` or `CANCELED`. Publishing a sitting with no seats left lands on `FULL`. `CANCELED` is refused while the sitting has results (`PASS`, `FAIL` or `ABSENT`): `{ "result": false, "reason": "SITTING_HAS_RESULTS", "results_recorded": 3, "status": "<unchanged>" }`. |
 | `POST` | `/manager/trainings/exam_sittings/delete/{id}.json` | Soft delete. Refused while any registration is `PENDING`, `CONFIRMED`, `ABSENT` or `SAT`; the response carries `registered`, `results_recorded` and `reason` (`SITTING_HAS_RESULTS` or `SITTING_HAS_REGISTRATIONS`). |
-| `GET` | `/manager/trainings/exam_sittings/notify/{id}.json` | Preview only, nothing is sent: `{ "audience": 2, "refusal": null, "notified_at": 1796030100, "notified_count": 2 }`. Works on any status, so a client can show the count before publishing a draft. See [Notifying students of a sitting](#notifying-students-of-a-sitting). |
+| `GET` | `/manager/trainings/exam_sittings/notify/{id}.json` | Preview only, nothing is sent: `{ "audience": 2, "recipients": [{ "id": 3844, "name": "…", "subjects": ["010 Air Law", "…"] }], "pilot_groups": [{ "id": "…", "name": "IFR students", "color": "#5181e6" }], "refusal": null, "notified_at": 1796030100, "notified_count": 2 }`. Works on any status, so a client can show the count before publishing a draft. See [Notifying students of a sitting](#notifying-students-of-a-sitting). |
 | `POST` | `/manager/trainings/exam_sittings/notify/{id}.json` | Body `{ "note": "optional, up to 1000 characters" }`. Messages and emails the students who can register. |
 
 `save.json` takes an optional `subjects` array, `[{ "training_subject_id": "…", "seats": null }]`. When it is present, the offered subjects are reconciled to match it row by row: new subjects are added, seat changes are updated, and subjects left out are soft-deleted. Removing a subject that someone holds a seat for rolls the whole save back with `{ "result": false, "reason": "SUBJECT_HAS_REGISTRATIONS", "subject_id": "…", "registered": 2 }`. Every subject must belong to one of the company's courses (otherwise `404`), and so must the rule, course and location.
@@ -5807,15 +5823,30 @@ Once a sitting has results, posting a different `authority_rule_id` is refused w
 
 It also takes an optional `requirements` array, `[{ "id": "…optional", "kind": "HOURS", "hours_function": "pic", "hours_min": 100 }]`. When it is present, the sitting's entry requirements are reconciled to match it in the same transaction: a row whose `id` already belongs to this sitting is updated, any other row is created, and existing rows left out are **deleted** (a rule is configuration, not history). Values not read by the row's `kind` are blanked. A rule that fails validation rolls the whole save back with `validationErrors` (same messages as a course requirement). A `required_training_id` outside the company answers `404`. The saved sitting comes back with `Requirements`. Omitting `requirements` leaves them untouched.
 
+### Flight crew groups of a sitting
+
+A sitting is for the users with an `ACTIVE` or `COMPLETED` enrolment on a course it offers subjects of. `save.json` takes an optional top-level `pilot_group_ids` array of `pilot_groups.id` to narrow that further: a user then also has to be a member of at least one of the groups. `[]` clears the groups; omitting the key leaves them untouched. Every id must be one of the company's groups (otherwise `404 Pilot Group Not Found`), and at most 50 are accepted (`400`). The sitting stores them sorted, each once.
+
+Manager responses carry `ExamSitting.pilot_group_ids` (a list, `[]` for none) and `PilotGroups` (`[{ id, name, color }]`, the groups that still exist). A group deleted after the sitting was saved keeps narrowing it and admits nobody, until the sitting is saved again without it.
+
+The groups apply to:
+
+* `exam_registrations/index` (the sitting is hidden) and `exam_registrations/register` (`404`), except for a user who already holds a registration on the sitting;
+* `exam_sittings/candidates/{id}` (the user is not listed);
+* `exam_sittings/notify/{id}` (the user is not counted or notified).
+
+`exam_sittings/register.json` does not check them: registering a student by hand stays the school's decision, as with eligibility.
+
 ### Notifying students of a sitting
 
 `exam_sittings/notify/{id}.json` tells the students who could register that a sitting is open. For a caller who does not see every student, the recipients, and the `audience` count of the preview, are the candidates in the caller's [student scope](#student-scope). Such a send answers its own `notified` count and does not mark the sitting as announced: `notified_at` and `notified_count` of the sitting are written only by a caller who sees every student. Recipients are the company's active users with an `ACTIVE` or `COMPLETED` enrolment on a course the sitting offers subjects of, who are:
 
+* members of one of the sitting's [flight crew groups](#flight-crew-groups-of-a-sitting), when it names any;
 * eligible for at least one offered subject, with an attempt `verdict` other than `BLOCK`;
 * meeting the sitting's `requirements`, when it has any;
 * without a live registration (`PENDING`, `CONFIRMED`, `SAT` or `ABSENT`) on this sitting.
 
-`audience` in the `GET` preview is the number of those students. `refusal` says why a `POST` would send nothing right now:
+`audience` in the `GET` preview is the number of those students. `recipients` lists them, sorted by name: `id`, `name` and `subjects`, the labels (`code name`, plain text) of the subjects their message would name. `pilot_groups` are the sitting's groups, as in `PilotGroups`. Both fields were added in December 2026; older clients ignore them. `refusal` says why a `POST` would send nothing right now:
 
 | `refusal` | When |
 |-----------|------|
@@ -5861,7 +5892,7 @@ A result posted for a student outside the caller's [student scope](#student-scop
 
 <mark style="color:blue;">`GET`</mark> `/manager/trainings/exam_sittings/candidates/{id}.json`
 
-This returns every live user of the company (`users.deleted = 0`, `active = 1`) with an `ACTIVE` or `COMPLETED` enrolment on a course whose subjects the sitting offers, sorted by name. A caller who does not see every student gets only the candidates in their [student scope](#student-scope). Each candidate carries `registered` (they already hold a live registration here) and `Subjects`, keyed by `exam_sitting_subjects.id`, each with `eligible`, `eligibility_reason` (`NOT_ENROLLED`, `ENROLMENT_CLOSED`, `EXAMS_NOT_PASSED`, `LESSONS_NOT_COMPLETE`) and `attempt`, the verdict at this sitting. Eligibility is shown here, not enforced.
+This returns every live user of the company (`users.deleted = 0`, `active = 1`) with an `ACTIVE` or `COMPLETED` enrolment on a course whose subjects the sitting offers, and a member of one of its [flight crew groups](#flight-crew-groups-of-a-sitting) when it names any, sorted by name. A caller who does not see every student gets only the candidates in their [student scope](#student-scope). Each candidate carries `registered` (they already hold a live registration here) and `Subjects`, keyed by `exam_sitting_subjects.id`, each with `eligible`, `eligibility_reason` (`NOT_ENROLLED`, `ENROLMENT_CLOSED`, `EXAMS_NOT_PASSED`, `LESSONS_NOT_COMPLETE`) and `attempt`, the verdict at this sitting. Eligibility is shown here, not enforced.
 
 <mark style="color:green;">`POST`</mark> `/manager/trainings/exam_sittings/register.json`
 

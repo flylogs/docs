@@ -11,15 +11,17 @@ The **Schedule Review** page is a list‑based companion to the [Schedule Manage
 
 ### Access levels
 
-What you can do on this page depends on your role:
+What you can do on this page depends on two permissions in [Settings → Permissions](../company-management/company-settings/permissions.md#schedule-permissions), set per user type:
 
-* **Full management** — Company Administrators and the management roles up to Crew Scheduling (Operations, Compliance & Safety, Human Resources, Financial and Trainings managers). Full access shows every row action.
-* **Read‑only** — Flight Dispatchers and Chief Pilots. They can browse and filter but see no action buttons.
-* **No access** — everyone else, including Flight Instructors, Theory Knowledge Instructors, Captains, pilots, students and mechanics.
+* **Full management** — user types switched on under **Who can open Review** and **Who can manage bookings from Review**. To start with, these are Company Administrators, Operations Managers and the management roles up to Crew Scheduling (Compliance & Safety, Human Resources, Financial and Trainings managers). Full access shows every row action.
+* **Read‑only** — user types switched on under **Who can open Review** only. To start with, these are Flight Dispatchers and Chief Pilots. They can browse and filter but see no action buttons, apart from **Publish** for a user type that can publish the schedule.
+* **No access** — user types switched off under **Who can open Review**, and everyone else, including Flight Instructors, Theory Knowledge Instructors, Captains, pilots, students and mechanics.
+
+Company Administrators and Operations Managers always have full management. The page is available on the Club Essentials, Premium and Unlimited plans.
 
 **Flight Instructor schedule management** opens the [Schedule Manager calendar](schedule-edit-page.md) to instructors, not this page. **All pilots see schedule** lets pilots read the master schedule on the **Schedule** page, not this one.
 
-Some actions are further limited to **top‑level managers** (see each action below).
+Publishing follows a third permission, **Who can publish the schedule**, and delaying a flight also needs **Who can manage other people's bookings** (see each action below).
 
 {% hint style="info" %}
 Times are shown in your **company time zone**, noted in the page header.
@@ -57,7 +59,7 @@ Each row ends with two buttons:
 
   | Status | Button |
   |--------|--------|
-  | Draft | **Publish** — publishes the record to crew. *(Top‑level managers.)* |
+  | Draft | **Publish** — publishes the record to crew. *(User types switched on under **Who can publish the schedule**.)* |
   | Scheduled / Confirmed, no flight yet | **Dispatch** — opens the dispatch form to create the flight draft. Requires flight‑creation permission. See [Flight Dispatch Function](flight-dispatch-function.md). |
   | Dispatched | **Edit dispatch** — changes the dispatch data of the flight. |
   | Landed | **View flight** — opens the flight record. |
@@ -81,7 +83,7 @@ Users with view‑only access to the page see **Open** and the read‑only items
 
 ### Delaying a flight
 
-Use **⋯ → Delay flight** when a flight leaves later than planned, for example because of weather or a late aircraft. It is available to users with full management access on this page.
+Use **⋯ → Delay flight** when a flight leaves later than planned, for example because of weather or a late aircraft. It is available to users with full management access on this page whose user type is also switched on under **Who can manage other people's bookings**.
 
 <figure><img src="../.gitbook/assets/review-delay-menu.png" alt="The more actions menu of a scheduled flight, with Delay flight above Cancel booking"><figcaption><p><strong>Delay flight</strong> in the <strong>⋯</strong> menu of a scheduled flight.</p></figcaption></figure>
 
@@ -105,7 +107,7 @@ Dispatching turns a schedule record into a flight draft. The form pre‑fills de
 
 ### Publish to pilots (bulk)
 
-Top‑level managers see a **Publish to pilots** button in the header. It opens a modal where you select a date range and choose whether to notify **only newly added/pending** records or everyone in range, then sends the roster notifications in one step. See [Publishing multiple schedule records](publishing-multiple-schedule-records.md) and [Schedule notifications](schedule-notifications.md).
+Users whose user type is switched on under **Who can publish the schedule** see a **Publish to pilots** button in the header. It opens a modal where you select a date range and choose whether to notify **only newly added/pending** records or everyone in range, then sends the roster notifications in one step. See [Publishing multiple schedule records](publishing-multiple-schedule-records.md) and [Schedule notifications](schedule-notifications.md).
 
 ### Offline
 

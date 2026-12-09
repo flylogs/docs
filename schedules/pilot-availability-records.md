@@ -10,6 +10,8 @@ My availability tool allows your pilots to store their flight availability recor
 
 The tool is available for any pilot or company user with pilot functions enabled and can be accessed from the pilot dashboard using any desktop computer or smartphone browser.
 
+Managers read everyone's availability on the **Pilot availabilities** page (**Schedule → Availabilities**). It is for the user types switched on under **Who can open Review** in [Settings → Permissions](../company-management/company-settings/permissions.md#schedule-permissions): to start with, Company Administrators, Operations Managers and the management roles down to Chief Pilot. Availability is part of the schedule, on the Club Essentials, Premium and Unlimited plans.
+
 ***
 
 ### Access to the tool
