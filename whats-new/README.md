@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Auto Pilot explains its plan, and books instructors by the rules](autopilot-plan-summary.md)** · Schedules\
+Under every plan, Auto Pilot shows the average aircraft use, why it did not book more and which criteria would book more; it re-plans its own later drafts, follows instructor ratings and duty limits and spreads lessons across instructors.\
+[Manual →](../schedules/auto-pilot.md#reviewing-the-result)
+
 **[Auto Pilot bookings are marked, and counted in Stats](autopilot-bookings-marked.md)** · Schedules\
 Bookings Auto Pilot creates carry a robot marker on the calendar, in the booking window and in the history, and Schedule → Stats shows how many it books each month.\
 [Manual →](../schedules/auto-pilot.md#telling-auto-pilot-bookings-apart)
