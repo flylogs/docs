@@ -711,7 +711,7 @@ Sorts the company's active pilots by availability for a time frame, for the crew
 | excluded | string \| string[] | Booking id(s) to ignore when looking for conflicts (the booking being edited) |
 | groups | integer[] | Only these `user_group_id` values |
 | details | any | When present, users come back as `id → "Name Surname"` instead of `id → id` |
-| aircraft_id | integer | Adds `noTypeRating` (see [Type rating requirement](#type-rating-requirement)) |
+| aircraft_id | integer | Adds `noTypeRating` (see [Type rating requirement](#type-rating-requirement)) and `wrongCategory` (see [Aircraft category requirement](#aircraft-category-requirement)) |
 | unrecorded | `1` | See [Confirmed-availability gate](#confirmed-availability-gate-on-crew-assignment) |
 
 ```json
@@ -724,6 +724,7 @@ Sorts the company's active pilots by availability for a time frame, for the crew
   "scheduledTeachers": [],
   "excluded": [],
   "noTypeRating": [],
+  "wrongCategory": [],
   "unrecordedUsers": []
 }
 ```
@@ -901,6 +902,8 @@ returned as usual, so the booking can be planned for after the repair. For every
 
 `typeRatingBlocked` is `true`, with an empty `results`, when `pic` is sent, the aircraft requires a type rating and that pilot is not covered on the requested date (see [Type rating requirement](#type-rating-requirement)). Optional body parameters `sic` and `supervisor` let a TRI or TRE on board cover a student. Without `pic` nothing is checked here.
 
+`categoryBlocked` holds the refusal text, with an empty `results`, when the PIC's licences and ratings are all for another aircraft category than the aircraft and nobody sent as `sic` / `supervisor` covers them (see [Aircraft category requirement](#aircraft-category-requirement)). Without `pic` the requester is taken as PIC, unless they are a student (`user_group_id > 190`), who flies with an auto-assigned FI.
+
 ---
 
 ## Available Flight Instructor (student self-booking)
@@ -940,7 +943,7 @@ Reads or replaces the company's [Auto Pilot](../schedules/auto-pilot.md) criteri
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| settings | string | Yes | JSON document `{"types": {"<flight_type_id>": rule}, "general": general, "excludedCrew": [user_id]}`. Replaces the stored document. |
+| settings | string | Yes | JSON document `{"types": {"<flight_type_id>": rule}, "general": general, "excludedCrew": [user_id], "courses": {"<training_id>": {"weekTarget": n}}}`. Replaces the stored document. |
 
 Each `rule` may contain any of:
 
@@ -951,6 +954,7 @@ Each `rule` may contain any of:
 | supervise | bool | Solo flights of this type are booked with a supervising instructor. Default `false`. |
 | superviseMax | int 1–99 | Overlapping solo flights one supervisor may cover. Default `3`. |
 | anyFi | bool | Everyone in the Flight Instructor group may teach the flight type, not only those with 3 lessons of it in the last 12 months. Default `false`. |
+| needs | string[] | Aircraft equipment the type's lessons need: any of `tailwheel`, `complex`, `high_performance`, `ifr`, `glass` (see `Aircraft.equipment` in [Edit Aircraft](aircraft.md#edit-aircraft)). Unknown tags are dropped. |
 
 `general` (optional) holds the run-wide rules:
 
@@ -959,6 +963,11 @@ Each `rule` may contain any of:
 | studentDay, studentWeek | int 0–99 or null | Most lessons per student per day / ISO week across all types. Defaults `1` / `3`. |
 | instructorDay, instructorWeek | int 0–99 or null | Most lessons per instructor per day / ISO week. Defaults `4` / no limit. |
 | bookChecks, bookExams | bool | Auto Pilot may book progress checks / exams itself. Default `false`. |
+| turnaroundMin | int 0–240 | Minutes kept free on an aircraft between two flights. Default `15`. |
+| nightUntil | int 0–1440 or null | Minutes after midnight that night lessons may run to past closing time. `null` (default) keeps them in the opening hours. |
+| soloEndorsement | string ≤ 60 or null | Text a student's valid solo-endorsement certificate name contains; a solo needs one. `null` (default) = not checked. |
+
+`courses` (optional) sets, per course (`trainings.id` of an active course with flight lessons of the company), `weekTarget` 1–14: lessons per student a week. It replaces `studentWeek` for that course's students. Other course ids are dropped.
 
 `excludedCrew` (optional) lists the user ids Auto Pilot must never book as instructor or supervisor (see [Auto Pilot crew](#auto-pilot-crew)).
 
@@ -970,7 +979,7 @@ Rules for flight types of another company, ids of users of another company, unkn
 { "result": true, "settings": { "types": { "368": { "picDay": 3 }, "552": { "include": false } } } }
 ```
 
-`GET` answers `{ "settings": { "types": { … } } }`.
+`GET` answers `{ "settings": { "types": { … } }, "courses": [{ "id", "name" }], "equipmentTags": ["tailwheel", "complex", "high_performance", "ifr", "glass"] }`: `courses` lists the company's active courses with flight lessons, for the `courses` targets.
 
 ---
 
@@ -1069,6 +1078,11 @@ Everything Auto Pilot needs to decide crew availability over a whole planning ra
 | enrolments | `user_id → Unix time` of the pilot's oldest `ACTIVE` course enrolment. |
 | requireAvailability | Company setting `schedule_require_availability`. |
 | requireDocs | Company setting `require_pic_docs`. |
+| courses | `user_id → [{enrolment, training, created, finishBefore, instructor}]`: the pilot's `ACTIVE` enrolments with the target date (`finish_before`, Unix seconds or `null`) and the instructor assigned on the course (`supervisor_id` or `null`). |
+| gate | `user_id → mission_id → state`: missions the pilot may not fly yet. `BLOCKED_STAGE` (an earlier stage check not passed) and `NEEDS_AUTHORIZATION` (no signed mission authorization) on courses with stage checks; `LESSONS_REQUIRED` (ground lessons the mission requires not completed). |
+| grantAircraft | `user_id → mission_id → aircraft_id`: an open mission authorization signed for one aircraft only. |
+| soloUnendorsed | `user_id → [[from, to], …]`: when a student holds no valid certificate whose name contains the criteria's `soloEndorsement`. Empty when that is not set. |
+| rates | `aircraft_id → price`: the hourly price of each active aircraft's default rate. |
 
 Intervals are half-open (`from` included, `to` excluded) and clipped to the range. A pilot is invalid or unrated for a flight when the flight's start falls inside one of their intervals, which is how [Available Pilots](#available-pilots) judges it.
 
@@ -1603,6 +1617,22 @@ Where it applies:
 | `GET /flight_types/compliance.json?aircraft_id=` | Read API: see [Certificate Compliance](flight-types.md#type-rating). |
 
 **Manager override.** Users with `user_group_id <= 110` (Company Administrator, Operations Manager, Compliance & Safety Manager) may proceed by posting `data[Schedule][type_rating_override_reason]` (booking) or `type_rating_override_reason` (dispatch), up to 500 characters. The reason, the user and the uncovered seats are stored for that booking and that exact aircraft and crew; once the aircraft or any crew seat changes the override no longer applies. Everyone else gets the refusal. Plans: all.
+
+---
+
+## Aircraft category requirement
+
+Licences and ratings say whether they are for aeroplanes or helicopters (`UserCertificate.aircraft_category`, `airplane` by default; see [Add or Edit Certificate](pilots.md)). An aircraft is a helicopter when its model's ICAO aircraft description (`AircraftModel.type`) starts with `H`; anything else is an aeroplane.
+
+A crew member is **excluded** from an aircraft when they hold licences or ratings (not revoked) and none is for its category. Someone with no licence or rating at all, such as an ab-initio student, is never excluded. The PIC and the SIC must not be excluded, unless someone else on board (PIC, SIC or supervisor) holds a licence or rating for the category: an aeroplane pilot converting to helicopters flies with a helicopter instructor. There is no override: when the category is wrong, correct it on the pilot's certificate.
+
+| Path | Behaviour |
+|------|-----------|
+| `POST /schedules/edit.json` (manager bookings, self-booking, repeats, copy-week, Auto Pilot) | `403` with a message naming the crew and the aircraft. Same rule as the type rating for when it is checked; cancelling is never refused. |
+| `POST /schedules/find_slot.json` | `categoryBlocked` (see [Find Slots](#find-slots)). |
+| `POST /schedules/available_pilots.json` | With `aircraft_id`, `wrongCategory` lists the ids of available / maybe users who are excluded. They are flagged, not removed. |
+| `POST /schedules/available_fi.json` (student self-booking) | Only an FI who is not excluded is assigned. |
+| `POST /manager/schedules/autopilot_snapshot.json` | `category` (aircraft id → `helicopter`; aeroplanes are not listed) and `wrongCategory` (category → excluded user ids). Empty when the fleet has no helicopter. |
 
 ---
 
