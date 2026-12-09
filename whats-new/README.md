@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Auto Pilot bookings are marked, and counted in Stats](autopilot-bookings-marked.md)** · Schedules\
+Bookings Auto Pilot creates carry a robot marker on the calendar, in the booking window and in the history, and Schedule → Stats shows how many it books each month.\
+[Manual →](../schedules/auto-pilot.md#telling-auto-pilot-bookings-apart)
+
 **[You choose which students each instructor sees](trainings-permissions.md)** · Training courses\
 Settings → Permissions now sets who sees every student, who sees the students of their courses, and who manages enrolments, attendance and approvals. A flight crew group can name its instructors, and training records follow one rule on every page.\
 [Manual →](../company-management/company-settings/permissions.md#trainings-permissions)
