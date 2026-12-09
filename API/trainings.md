@@ -6170,6 +6170,7 @@ Codes (both paths): `CREDIT_LIMIT`, `INVALID_ASSESSMENT_DATE`, `REASON_REQUIRED`
 * `HoursByFlightType`: `[{ flight_type_id, planned, done, credited }]` in **seconds** — planned = the course's mission time of that type, done = time the enrollment's confirmed flights gave its missions, credited = `enrollment_credits`.
 * `HoursBySubject`: `[{ training_subject_id, planned, done, credited }]` in **seconds** — planned = `training_subjects.hours`, done = sum of `activity_progress.time`.
 * `EnrollmentCredit`: the raw credit rows. `PriorCredit`: `{ subjects_completed: [ids], missions: [ids] }`.
+* `FlightFunctions` (courses with flights only): `{ functions: [{ function, vfr, ifr, sim, total }], totals: { vfr, ifr, sim, total } }` in **seconds** — the time the enrollment's confirmed flights gave the course (their `user_training_flights.time`, not block time), by the logbook function of the student's seat (`PIC`, `DUAL`, `SIC`, `FI`, `PICUS`, `CRI`, `IRI`, `FIFI`, `SFI`, `TRI`, `EXA`, `SUP`; every function listed, zero rows included) and by rules. A simulator session counts as `sim` whatever its rules. A seat classified `none` logs nothing and `SIC` counts only on multi-pilot aircraft, as in the pilot's totals. Functions are not rolled up, so the rows add up to `totals`.
 * `TrainingsUser.prior_experience_reason`, `migrated_from_id`, `migrated_to_id`; `Training.version` (course revision number), `Training.version_status`.
 
 ## Course pathways and experience requirements
