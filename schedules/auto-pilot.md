@@ -143,3 +143,26 @@ Auto Pilot never books an aircraft that is grounded, inside a maintenance window
 ## Reviewing the result
 
 The preview lists every planned flight with its flight type, crew and supervisor. **Download PDF** exports it. The build log above the preview says how many students owed lessons, how many got at least one, and why the rest were left unbooked. Press **Create** to save the drafts, then review and publish them from the Schedule Manager. **Stop**, or closing the window, halts the creation: the drafts already saved stay, and the summary shows how many were not sent.
+
+## Telling Auto Pilot bookings apart
+
+Every booking Auto Pilot creates keeps a robot marker, before and after you publish it. The marker cannot be added to or removed from a booking afterwards.
+
+* **On the calendar**, the booking starts with the robot icon. Hovering over it adds **Created by Auto Pilot** to the details.
+* **In the booking window**, an **Auto Pilot** tag sits next to the title.
+* **On the Review page**, the robot icon follows the flight type.
+* **In the booking's history**, the first entry reads **SCHEDULE DRAFT CREATED by Auto Pilot**.
+
+<figure><img src="../.gitbook/assets/autopilot-board-marker.png" alt="The Schedule Manager day view on 21 December 2026. Dual and SOLO bookings created by Auto Pilot start with a robot icon; the Rental bookings made by hand have none"><figcaption><p>Auto Pilot bookings start with the robot icon.</p></figcaption></figure>
+
+<figure><img src="../.gitbook/assets/autopilot-booking-badge.png" alt="The header of the booking window: Edit flight, an Auto Pilot tag and the date 12-21-2026"><figcaption><p>The booking window shows an Auto Pilot tag.</p></figcaption></figure>
+
+Bookings created before 9 December 2026 carry no marker, even if Auto Pilot made them.
+
+## How much Auto Pilot books
+
+**Schedule** → **Stats** shows the bookings created each month over the last 12 months, by hand and by Auto Pilot. Above the chart you see the totals for the period: bookings created, how many Auto Pilot made, its share, and how many of its bookings have been flown. Under the chart, Auto Pilot's bookings are counted by where they stand now: still a draft, published, flown or canceled. The **PDF** button adds the same figures to the statistics report.
+
+<figure><img src="../.gitbook/assets/autopilot-stats.png" alt="The Bookings created by hand and by Auto Pilot card: 956 bookings created, 35 by Auto Pilot, a 3.7% share and 0 flown, a monthly bar chart from December 2025 to December 2026, and the line Auto Pilot bookings now: Draft 33, Published 2, Flown 0, Canceled 0"><figcaption><p>The Auto Pilot card on Schedule → Stats.</p></figcaption></figure>
+
+Bookings count in the month they were created. Deleted bookings are not counted, so drafts you delete instead of publishing drop out of the figures. Auto Pilot bookings are counted from 9 December 2026. The Stats page is open to managers, schedulers, flight instructors and mechanics.
