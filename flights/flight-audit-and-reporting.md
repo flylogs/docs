@@ -70,3 +70,26 @@ Use the selector next to the results count to show only the flights **edited aft
 <figure><img src="../.gitbook/assets/ai-audit-edit-reasons.png" alt=""><figcaption><p>Flights edited after confirmation, with what each edit was about.</p></figcaption></figure>
 
 The sorting is automated and runs in the background, so a very recent edit can take up to an hour to get its badge. The logged edit itself, including who made it, when, and the reason typed, is never changed. You can turn the column on or off from **Columns**.
+
+### Annual totals
+
+**Annual totals** (the **Annual Totals** button on the audit page) shows the block time of confirmed flights, month by month, for one year. Pick the year and, optionally, one or more bases. Type in **Search** to narrow every table to an aircraft or a person. Click a month name to see that month day by day.
+
+The page has four tables:
+
+| Table | Who is in it |
+|---|---|
+| **Aircraft** | Every aircraft of the fleet that flew that year, with a totals row |
+| **Managers & Instructors** | Administrators, managers, the chief pilot, flight instructors and theory knowledge instructors |
+| **Pilots & Captains** | Captains, pilots, and anyone else outside the two other groups who flew that year |
+| **Students** | Student pilots |
+
+People are listed by their current user group. Someone who flew that year still appears after their account was deactivated or their pilot flag was removed.
+
+In both crew tables, **Flown time** counts the flights a person flew as PIC or SIC, **Created flights** the flights they logged, and **Both** either. The choice applies to both tables. The Students table always shows flown time. A month or a year over the company's flight-hour limits (see [Flight time limits](../company-management/company-settings/duty-limits.md#flight-time-limits)) is shown in red.
+
+**Excel** downloads every table as one worksheet each, and **PDF** downloads one page per table.
+
+Administrators, managers and the chief pilot see everyone. Flight instructors, captains, auditors and mechanics can open the page too, but see only their own row.
+
+<figure><img src="../.gitbook/assets/annual-totals-groups.png" alt="Annual totals with the Aircraft, Managers &#x26; Instructors, Pilots &#x26; Captains and Students tables"><figcaption><p>Annual totals: one table per aircraft and per crew group.</p></figcaption></figure>
