@@ -9,6 +9,8 @@ This guide explains how pilots and flight instructors see their assigned flights
 
 If you are looking for the operations/manager side of scheduling, see the [Schedule Review page](schedule-review-page.md) and the [Flight Dispatch Function](flight-dispatch-function.md).
 
+What is described here is for every pilot, instructor and student, on the Club Essentials, Premium and Unlimited plans. A Flight Instructor whose company lets them manage other people's bookings, in [Settings → Permissions](../company-management/company-settings/permissions.md#schedule-permissions) or with **FI Schedule Management**, also books for others in the [Schedule Manager](schedule-edit-page.md).
+
 ***
 
 ### Where to see your schedule

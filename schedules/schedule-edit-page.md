@@ -7,22 +7,29 @@ plan: club
 
 The **Schedule Manager** is the main working view for building and editing your flight schedule. It shows a calendar of every aircraft and lets you create, move, edit and delete schedule records (bookings) directly on the grid.
 
-This page is reserved for **schedule management roles** — Company Managers, Roster Managers and Aircraft Managers. Members with a Flight Instructor rank (or pilots, depending on your company settings) may see the calendar in a **Read‑only** mode, where flights are visible but cannot be created or edited. Members without any schedule access are blocked from the page.
+This page is for the people who run the schedule: managers, Crew Scheduling and the [managers of an aircraft](../aircraft/aircraft-manager.md). Flight Dispatchers, Chief Pilots and Flight Instructors (and pilots, depending on your company settings) may see the calendar in a **Read‑only** mode, where flights are visible but cannot be created or edited. Members without any schedule access are blocked from the page. The page is available on the Club Essentials, Premium and Unlimited plans.
 
 ### Who can edit the schedule
 
-| Rank | Access |
+Who works the calendar is set per user type in [Settings → Permissions](../company-management/company-settings/permissions.md#schedule-permissions), under **Who can manage other people's bookings**:
+
+| User type | Access |
 |------|--------|
-| Company Administrator, Operations Manager, Crew Scheduling, Flight Dispatcher, Chief Pilot and other management ranks | Full edit of every booking in the company |
-| Flight Instructor | Depends on the **FI Schedule Management** setting — see below |
+| Company Administrator, Operations Manager | Full edit of every booking in the company, always |
+| Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager, Crew Scheduling | Full edit of every booking in the company, as long as they are switched on (they are to start with) |
+| Flight Dispatcher, Chief Pilot, Flight Instructor | Full edit when switched on, or while **FI Schedule Management** is on — see below. Otherwise **Read‑only** |
 | Captain, Pilot, Student Pilot | No access to this page (their bookings are made from the Schedules page) |
+
+A user type that can edit also needs **Who sees drafts on the schedule board** to see the draft bookings and move other people's bookings on the calendar. Without it, the calendar shows the published bookings and they move only their own. Give the two permissions together.
 
 **FI Schedule Management** lives in *Company settings > Schedule* (“Allow Flight instructors to manage the schedule and book flights for other pilots”).
 
-* **Off** — Flight Instructors get the calendar in **Read‑only** mode: bookings are visible but cannot be created, moved or deleted.
-* **On** — Flight Instructors work the calendar exactly like a manager. They can create bookings for other pilots and **edit, move, resize and delete any booking of the company, including bookings created by another instructor or by a manager**. The anticipation limits that apply to crew (the cancellation window, and the rule that stops a SIC removing a booking the PIC already accepted) do not apply to them while they are managing the schedule.
+* **On** — Flight Dispatchers, Chief Pilots and Flight Instructors work the calendar exactly like a manager. They can create bookings for other pilots and **edit, move, resize and delete any booking of the company, including bookings created by another instructor or by a manager**. The anticipation limits that apply to crew (the cancellation window, and the rule that stops a SIC removing a booking the PIC already accepted) do not apply to them while they are managing the schedule. In **Settings → Permissions**, their cells show ticked and locked.
+* **Off** — they work the calendar as you set them in **Settings → Permissions**. To start with they are switched off, and they get the calendar in **Read‑only** mode: bookings are visible but cannot be created, moved or deleted.
 
-Bookings of other companies are never reachable, whatever the setting. The setting also adds the **Schedule > Edit** entry to the instructor's menu; it does not open Schedule review, Availabilities or Cancellations, which remain management-only pages.
+On a read‑only calendar the **Publish** button and the **Actions** menu are not shown, so **Kiosk mode** and **Print PDF** are not offered either.
+
+Bookings of other companies are never reachable, whatever the setting. A Chief Pilot or Flight Instructor who can edit finds **Edit** in the Schedule menu. Editing the calendar does not open Schedule review, Availabilities or Cancellations: those pages follow **Who can open Review**, which is for the manager user types.
 
 {% hint style="info" %}
 All times on this page are shown in your **company time zone**, displayed in the page header.
@@ -64,7 +71,7 @@ If your company has more than one operational base, a **base selector** appears 
 
 ### On‑duty pilots strip
 
-Managers also see an **on‑duty pilots** strip above the calendar, summarising which crew are on duty for the dates currently in view. It follows the base filter and the visible date range.
+Managers who can edit the calendar (user types up to Trainings Manager) also see an **on‑duty pilots** strip above the calendar, summarising which crew are on duty for the dates currently in view. It follows the base filter and the visible date range.
 
 ## The schedule record edit form
 
@@ -147,9 +154,9 @@ If your company has **block overtime scheduling** enabled, these violations **bl
 
 ## Actions menu
 
-The green **Actions** menu (top‑right) gives bulk and utility tools. The first group is available to **top‑level managers** only:
+The green **Actions** menu (top‑right) gives bulk and utility tools. It is shown to everyone who can edit the calendar. **Copy week**, **Clear week** and **Auto‑pilot** also need **Who can publish the schedule** in [Settings → Permissions](../company-management/company-settings/permissions.md#schedule-permissions), and so does the green **Publish** button next to the menu:
 
-* **Publish schedule** — email/notify pilots for a range of records at once (see [Publishing multiple schedule records](publishing-multiple-schedule-records.md)).
+* **Publish** — email/notify pilots for a range of records at once (see [Publishing multiple schedule records](publishing-multiple-schedule-records.md)).
 * **Copy week** — duplicate a whole week's schedule to another week.
 * **Clear week** — delete every record in a date range in one step. It opens on the current week, starting on the **Start of week** set in [Company Settings → General](../company-management/company-settings/general.md). Pick another week or range in the calendar the same way as in Auto Pilot.
 
@@ -157,7 +164,7 @@ The green **Actions** menu (top‑right) gives bulk and utility tools. The first
 
 * **Auto‑pilot** — draft a schedule for a date range from your recent bookings and the lessons students still owe. See [Auto Pilot](auto-pilot.md).
 
-Available to anyone who can edit:
+Available to anyone who can edit the calendar:
 
 * **Kiosk mode** — a full‑screen, auto‑refreshing display of the calendar for ops‑room screens, showing the base name and live **METAR**. It refreshes every couple of minutes and re‑centres on the current time.
 * **Print PDF** — export the current calendar view to a PDF named by date.

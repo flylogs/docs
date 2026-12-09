@@ -62,4 +62,4 @@ It allows easy view of the scheduled flights for a whole month. It is mostly sui
 
 ### View only access
 
-The calendar view can also be accessed by any company member with a higher or equivalent rank to a Flight Instructor, but in this case, the calendar will load as View Only, with no detailed information about each flight.
+The calendar view can also be accessed by any company member with a higher or equivalent rank to a Flight Instructor. If their user type is not switched on under **Who can manage other people's bookings** in [Settings → Permissions](../company-management/company-settings/permissions.md#schedule-permissions), the calendar loads as View Only, with no detailed information about each flight.

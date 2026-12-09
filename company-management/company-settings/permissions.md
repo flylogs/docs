@@ -11,8 +11,9 @@ audience: [managers]
 * **Safety and compliance**: who can manage safety, who can manage audits and who can read every safety report.
 * **Custom forms**: who can manage custom forms.
 * **Trainings**: who sees which students, who manages enrolments, who manages attendance and who approves.
+* **Schedule**: who manages other people's bookings, who sees drafts on the schedule board, who publishes the schedule, who manages bookings from Review, who opens Review and who edits the duty roster.
 
-**Company Administrators** and **Operations Managers** can open Company Settings and change these permissions. The tab is available on every plan. The features a permission is about need their own plan: see [Safety Reports](../../sms/safety-reports.md), [Audits](../../sms/audits.md) and [Custom forms](../custom-forms.md). The **Trainings** section is shown on the **Premium** and **Unlimited** plans, which include [trainings](../../training-courses/training-basics.md).
+**Company Administrators** and **Operations Managers** can open Company Settings and change these permissions. The tab is available on every plan. The features a permission is about need their own plan: see [Safety Reports](../../sms/safety-reports.md), [Audits](../../sms/audits.md) and [Custom forms](../custom-forms.md). The **Trainings** section is shown on the **Premium** and **Unlimited** plans, which include [trainings](../../training-courses/training-basics.md). The **Schedule** section is shown on the **Club Essentials**, **Premium** and **Unlimited** plans, which include the [schedule](../../schedules/schedule-edit-page.md).
 
 <figure><img src="../../.gitbook/assets/company-settings-permissions-tab.png" alt="Settings → Permissions: the Flights section with the three flight permissions, the user types that are always allowed and a switch per user type"><figcaption>Settings → Permissions</figcaption></figure>
 
@@ -33,6 +34,7 @@ Each permission lists the user types of your company that you can switch on or o
 * The **flight** permissions list every user type from Human Resources Manager down to Mechanic.
 * The **safety**, **audit** and **custom forms** permissions list the manager user types, from Compliance & Safety Manager down to Chief Pilot.
 * Each **trainings** permission has its own list, from Compliance & Safety Manager down to Flight Instructor or Theory Knowledge Instructor. The table under [Trainings permissions](#trainings-permissions) gives the list of each one.
+* Each **schedule** permission has its own list, from Compliance & Safety Manager down to Chief Pilot or Flight Instructor. The table under [Schedule permissions](#schedule-permissions) gives the list of each one.
 * **Human Resources Manager** is in every list, so you can see and change its permissions like those of every other user type.
 * **Compliance & Safety Managers** always have the three flight permissions. They are not listed there: the **Always allowed** line under each flight permission names them. In the other sections they are listed like every other user type, switched on to start with.
 * **Auditors** always see every student. They are not listed there: the **Always allowed** line under **Who can see all students** names them.
@@ -205,3 +207,53 @@ It does not change the Flight Crew list, pilot profiles or flights. The list of 
 * **Only instructors and staff have students of their own.** A Captain, Pilot or Student Pilot who is named as somebody's supervisor sees their own training record only.
 * **Recording a training flight does not change.** The flight form still offers the missions of the student who flies, to every instructor.
 * **The other training tasks keep their own rules**: recording previous experience, moving a student to another course, issuing and correcting certificates, and exam sittings. Each page of [Training courses](../../training-courses/training-basics.md) says who can do them.
+
+### Schedule permissions
+
+The **Schedule** section holds six permissions. Each one is set on its own. Your company sees this section on the Club Essentials, Premium and Unlimited plans, which include the schedule.
+
+<figure><img src="../../.gitbook/assets/company-settings-permissions-schedule.png" alt="The Schedule section with Who can manage other people's bookings, Who sees drafts on the schedule board, Who can publish the schedule, Who can manage bookings from Review, Who can open Review and Who can edit the duty roster, each with a switch per user type"><figcaption>The Schedule section, as it is until you change it, with FI Schedule Management off</figcaption></figure>
+
+| Permission | What it allows | Switched on to start with | Can be switched on for |
+| --- | --- | --- | --- |
+| **Who can manage other people's bookings** | Create, change and delete any booking in the [Schedule Manager](../../schedules/schedule-edit-page.md), choose any aircraft and crew, and create [repeating bookings](../../schedules/flight-schedule-records.md#repeating-flights). Without it, the Schedule Manager opens read-only | Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager and Crew Scheduling | Those five, plus Flight Dispatcher, Chief Pilot and Flight Instructor |
+| **Who sees drafts on the schedule board** | See draft bookings in the Schedule Manager and move other people's bookings there. Without it, the board shows the published bookings, and a person moves only their own bookings | Compliance & Safety Manager, Human Resources Manager, Financial Manager and Trainings Manager | Those four, plus Crew Scheduling, Flight Dispatcher, Chief Pilot and Flight Instructor |
+| **Who can publish the schedule** | Publish draft bookings, one at a time or all the drafts of a period with an email to the crew (see [Publishing multiple schedule records](../../schedules/publishing-multiple-schedule-records.md)), and use [Auto Pilot](../../schedules/auto-pilot.md). In the Schedule Manager, the **Publish** button, **Copy week**, **Auto Pilot** and **Clear week** also need **Who can manage other people's bookings** | Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager and Crew Scheduling | The same five user types |
+| **Who can manage bookings from Review** | On the [Schedule Review page](../../schedules/schedule-review-page.md): cancel a booking, correct a cancellation reason, notify the crew, delay a booking, dispatch a booking and edit its dispatch. On the **Cancellations** page: correct a cancellation reason (see [Schedule cancellations](../../schedules/schedule-cancellations.md)). On a pilot's profile: cancel one of their upcoming flights | Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager and Crew Scheduling | Those five, plus Flight Dispatcher and Chief Pilot |
+| **Who can open Review** | Open the Schedule Review, Cancellations and Availabilities pages, and the change history of any booking. Without **Who can manage bookings from Review**, the Review page is read-only | Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager, Crew Scheduling, Flight Dispatcher and Chief Pilot | The same seven user types |
+| **Who can edit the duty roster** | Add, change and delete assignments on the [Crew roster](../../schedules/crew-roster.md) and in the **Work Schedule** of a base's page, and send each crew member their roster by e-mail with **Notify Crews**. Without it, the roster is read-only: it can still be viewed and downloaded as a PDF | Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager and Crew Scheduling | The same five user types |
+
+The menu and the buttons follow these permissions: a user sees the pages and the actions their user type is switched on for. A Chief Pilot or a Flight Instructor whose user type is switched on under **Who can manage other people's bookings** finds **Edit** in the Schedule menu. A user type switched off under **Who can open Review** no longer finds **Review**, **Availabilities** and **Cancellations** in the Schedule menu. A user type switched off under **Who can edit the duty roster** sees the roster without **Add assignment** and **Notify Crews**, and cannot open an assignment to change it.
+
+#### Nothing changes until you change a switch
+
+With the starting settings, every user type keeps what it does in the schedule today, whether **FI Schedule Management** is on or off. Things change only for the user types you switch on or off.
+
+#### While FI Schedule Management is on
+
+**FI Schedule Management** stays where it is, in [Settings → Schedule](schedule.md), and keeps working as before. While it is on:
+
+* under **Who can manage other people's bookings**, Flight Dispatcher, Chief Pilot and Flight Instructor are ticked and locked;
+* under **Who sees drafts on the schedule board**, Crew Scheduling, Flight Dispatcher, Chief Pilot and Flight Instructor are ticked and locked.
+
+A lock marks each of these user types, and a note under the permission names the switch. They cannot be changed in this tab while the switch is on.
+
+<figure><img src="../../.gitbook/assets/company-settings-permissions-schedule-fi-on.png" alt="The Schedule section with FI Schedule Management on: Flight Dispatcher, Chief Pilot and Flight Instructor ticked with a lock under Who can manage other people's bookings, Crew Scheduling, Flight Dispatcher, Chief Pilot and Flight Instructor ticked with a lock under Who sees drafts on the schedule board, and a note under each of the two permissions"><figcaption>FI Schedule Management on: the user types it covers are ticked and locked</figcaption></figure>
+
+To choose for these user types one by one, turn **FI Schedule Management** off in **Settings → Schedule**. The locks go away, and each of these user types shows the value set for it in this tab. With the starting settings that is switched off, so switch on here the user types that should keep managing other people's bookings or seeing drafts.
+
+#### Two examples
+
+* **Instructors book for their students; Crew Scheduling publishes.** Leave **FI Schedule Management** off. Switch **Flight Instructor** on under **Who can manage other people's bookings** and under **Who sees drafts on the schedule board**. Flight Instructors then find **Edit** in the Schedule menu, create and change bookings for any student and see the drafts on the board. Flight Dispatchers and Chief Pilots keep a read-only Schedule Manager. **Who can publish the schedule** is not offered for Flight Instructors, so they do not get the **Publish** button, **Copy week**, **Auto Pilot** or **Clear week**: a new booking starts as a draft, and Crew Scheduling or a manager publishes the drafts when the schedule is ready.
+* **Only Crew Scheduling publishes.** Under **Who can publish the schedule**, switch off Compliance & Safety Manager, Human Resources Manager, Financial Manager and Trainings Manager, and leave Crew Scheduling on. Those managers keep building and changing bookings, but no longer see the **Publish** buttons, **Publish schedule to pilots**, **Copy week**, **Auto Pilot** or **Clear week**. Company Administrators and Operations Managers always publish.
+
+#### Rules that always apply
+
+* **Company Administrators and Operations Managers** always have the six schedule permissions.
+* **Everyone keeps their own bookings.** These permissions are about other people's bookings and the manager pages. Pilots, students and instructors still book, confirm, cancel and dispatch their own flights as described in [Schedules for pilots and flight instructors](../../schedules/schedules-for-pilots-and-flight-instructors.md) and [Self-scheduling](../../schedules/self-scheduling.md).
+* **Give the two board permissions together.** **Who can manage other people's bookings** works best with **Who sees drafts on the schedule board**: without the second one, the board hides the drafts and keeps other people's bookings in place, even for someone who may change them in the booking form.
+* **A read-only Schedule Manager has no Actions menu.** For a user type switched off under **Who can manage other people's bookings**, the Schedule Manager is read-only: no new bookings on the grid, no moving, no **Publish** button and no **Actions** menu, so **Kiosk mode** and **Print PDF** are not offered either, as on any read-only board.
+* **The booking form's Status field** is part of managing bookings: a person who manages other people's bookings chooses **Draft**, **Scheduled** or **Canceled** when saving a booking, whatever **Who can publish the schedule** says.
+* **Delaying a booking from Review** also needs **Who can manage other people's bookings**. **Dispatching from Review** also follows the rules of the [Flight Dispatch Function](../../schedules/flight-dispatch-function.md#who-can-dispatch-a-flight). **Cancelling a flight from a pilot's profile** is offered to user types up to Trainings Manager.
+* **The instructors' availability calendar** on the Schedules page is shown to Chief Pilots and Flight Instructors only while **FI Schedule Management** is on. Switching Flight Instructor on under **Who can manage other people's bookings** does not add it.
+* **Review is for the manager user types.** Its pages are not offered to Flight Instructors, Theory Knowledge Instructors, Captains, pilots or students.

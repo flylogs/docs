@@ -35,7 +35,7 @@ The PIC, SIC or supervisor can cancel their own booking manually, including a bo
 
 ![](../.gitbook/assets/cancel-dialog.png)
 
-This information is stored and displayed in the Schedule cancellation analytics page so you can have a better understanding of why your flights are being cancelled.
+This information is stored and displayed in the Schedule cancellation analytics page so you can have a better understanding of why your flights are being cancelled. The page, **Schedule → Cancellations**, is open to the user types switched on under **Who can open Review** in [Settings → Permissions](../company-management/company-settings/permissions.md#schedule-permissions): to start with, Company Administrators, Operations Managers and the management roles down to Chief Pilot.
 
 ![](../.gitbook/assets/cancellations-analytics.png)
 
@@ -76,7 +76,7 @@ What happens when you save:
 
 <figure><img src="../.gitbook/assets/cancellation-reason-edit-log.png" alt="Cancellation log with the edit pencil next to each cancellation"><figcaption><p>Schedule → Cancellations: the pencil in the <strong>Cancellation log</strong>.</p></figcaption></figure>
 
-**Who can do this:** the same staff who can cancel a flight from the Schedule Review page. Flight Instructors, Theory Knowledge Instructors, pilots and students cannot, and do not see the button.
+**Who can do this:** the same staff who can cancel a flight from the Schedule Review page: the user types switched on under **Who can open Review** and **Who can manage bookings from Review** in [Settings → Permissions](../company-management/company-settings/permissions.md#schedule-permissions). To start with, these are Company Administrators, Operations Managers and the management roles up to Crew Scheduling. Flight Instructors, Theory Knowledge Instructors, pilots and students cannot, and do not see the button. It is available on the Club Essentials, Premium and Unlimited plans.
 
 
 ### Repeating bookings

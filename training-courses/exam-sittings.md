@@ -21,8 +21,8 @@ Students register by choosing subjects. Flylogs counts every attempt and checks 
 | Action | Who |
 | ------ | --- |
 | See open sittings, register, cancel your own registration, see your own results | Every user in the company |
-| Create, edit, publish and delete sittings, including their entry requirements | **Chief Pilot and above** |
-| Notify students that a sitting is open | **Chief Pilot and above** |
+| Create, edit, publish and delete sittings, including their entry requirements and flight crew groups | **Chief Pilot and above** |
+| Notify students that a sitting is open, and see who will receive it | **Chief Pilot and above** |
 | Confirm, reject or mark registrations absent, and enter results | **Chief Pilot and above** |
 | Register a student yourself | **Chief Pilot and above** |
 | Reset a student's attempt history | **Chief Pilot and above** |
@@ -106,6 +106,7 @@ Open the **Sittings** tab and click **New sitting**.
 * **Max subjects per student**. Leave it empty for no cap.
 * **Instructions**: what students should know or bring.
 * **Subjects**: tick the course subjects this sitting offers. **Select all** next to a course's name ticks every subject of that course at once; when they are all ticked it reads **Clear** and unticks them. You can give a subject its own seat limit; if you leave it empty, only the sitting's seat limit applies.
+* **Flight crew groups**: keep the sitting to the students of some groups. See [Flight crew groups](#flight-crew-groups) below.
 * **Entry requirements**: conditions Flylogs checks before a student can register. See [Entry requirements](#entry-requirements) below.
 
 A new sitting is saved as a **Draft**, which students never see. Click **Publish** on its row to open it.
@@ -126,6 +127,24 @@ Once a sitting has results:
 When a course has more than one [course revision](edit-a-training.md#course-revisions-minor-and-major-changes), its revisions are shown together under the course name, one block per course revision (*Course revision 1 · previous*, *Course revision 2 · current*), joined by a line on the left so it is clear they are the same course. Each course revision keeps its own subjects and its own **Select all**: a newer revision may add, remove or rename subjects, so pick the subjects of each revision you want to offer. Draft course revisions are not listed.
 
 The same grouping appears when you register a student and in the registrations list, and students see which course revision a subject belongs to.
+
+### Flight crew groups
+
+A sitting is for the students enrolled, active or completed, in a course whose subjects it offers. To keep it to some of them, for example one intake or the students of one base, pick their [flight crew groups](../crew-management/flight-crew-groups.md) under **Flight crew groups** in the sitting form. Click **Search and pick groups**, type part of a group's name and tick the groups you want. A student then has to be enrolled in one of the courses **and** be a member of at least one picked group. Leave it empty for the sitting to be open to all the enrolled students, as before.
+
+<figure><img src="../.gitbook/assets/exam-sittings-pilot-groups-search.png" alt="The Flight crew groups picker open, searching for stud and listing Cadet students, IFR students and Students"><figcaption><p>Searching the groups by name.</p></figcaption></figure>
+
+The groups you picked are listed under the box. Click **×** on one to remove it.
+
+<figure><img src="../.gitbook/assets/exam-sittings-pilot-groups-form.png" alt="The Flight crew groups section of the sitting form: 2 groups picked, IFR students and Cadet students"><figcaption><p>A sitting kept to the IFR students and Cadet students groups.</p></figcaption></figure>
+
+The groups decide:
+
+* **who sees the sitting** on their **Exam sittings** page, and who can register for it. A student already registered keeps their registration and still sees it, even if they leave the group;
+* **who you can pick** when you register a student yourself;
+* **who is notified** when you publish the sitting or click **Notify students**.
+
+The groups are listed under the sitting's name in the list. Students never see which groups a sitting is for.
 
 ### Entry requirements
 
@@ -168,7 +187,9 @@ The checks a student passes through when they register themselves, and what happ
 
 ```mermaid
 flowchart TD
-    S["Published sitting"] --> R{"Ready for a subject it offers?<br/>active course with that subject's exams passed,<br/>or course completed"}
+    S["Published sitting"] --> G{"Kept to flight crew groups?<br/>then a member of one of them"}
+    G -->|"No"| H
+    G -->|"Yes"| R{"Ready for a subject it offers?<br/>active course with that subject's exams passed,<br/>or course completed"}
     R -->|"No"| H["Sitting not shown<br/>to the student"]
     R -->|"Yes"| E{"Meets the sitting's<br/>entry requirements?"}
     E -->|"No"| X["Can't register<br/>checklist shows what is missing"]
@@ -283,11 +304,16 @@ Students only find a published sitting if they open their **Exam sittings** page
 The message goes to every student who could register right now, or once registration opens:
 
 * enrolled, active or completed, on a course whose subjects the sitting offers;
+* a member of one of the sitting's [flight crew groups](#flight-crew-groups), if it is kept to some;
 * ready for at least one of those subjects, with an attempt that the [authority rules](#authority-rules) still allow;
 * meeting the sitting's [entry requirements](#entry-requirements), if it has any;
 * not already registered.
 
 Everyone else is left out, so nobody is told about a sitting they would only be refused. Each student's message names the sitting, its date and location, when registration opens (if it hasn't yet) and the deadline. It lists **only the subjects that student can register for**, then your note, then a link to register. It arrives as a message in Flylogs and a push notification. It is also emailed, unless the student has turned email alerts off or has not confirmed their email address.
+
+Before you send it, the dialog tells you how many students will receive it and, when the sitting is kept to flight crew groups, which ones. Click **Show who gets it** to see each student by name, with the subjects their message will list. With a long list, search it by name or subject.
+
+<figure><img src="../.gitbook/assets/exam-sittings-notify-recipients.png" alt="The Notify students dialog for a sitting kept to two flight crew groups: 2 students can register, and the list shows each student with the subjects they can register for"><figcaption><p>Checking who will be notified before sending.</p></figcaption></figure>
 
 <figure><img src="../.gitbook/assets/exam-sittings-notify-again.png" alt="The Notify students dialog: 2 students can register, an optional note, when the students were last notified, and Send notification"><figcaption><p>Notifying again, for example as a reminder before the deadline.</p></figcaption></figure>
 

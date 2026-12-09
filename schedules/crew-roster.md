@@ -12,7 +12,8 @@ The **Roster** page (**Schedule → Roster**) plans who is on duty, on standby, 
 ### Who can use it
 
 * **View the roster and download the PDFs:** Company Administrators, the management roles, Crew Scheduling, Flight Dispatchers, Chief Pilots and Flight Instructors.
-* **Add or change assignments and notify crews:** Company Administrators and the management roles up to Crew Scheduling.
+* **Add or change assignments and notify crews:** the user types switched on under **Who can edit the duty roster** in [Settings → Permissions](../company-management/company-settings/permissions.md#schedule-permissions). To start with, these are Company Administrators and the management roles up to Crew Scheduling. Company Administrators and Operations Managers always can. The same permission covers adding and changing assignments in the **Work Schedule** of a base's page.
+* Without that permission, the roster is read-only: there is no **Add assignment** or **Notify Crews**, and clicking an assignment does not open it. The roster and its PDFs stay available.
 * The page needs a plan that includes the schedule.
 
 ### Reading the roster
@@ -47,7 +48,7 @@ The PDF icon next to a crew member's name saves their personal roster for the pe
 
 **Notify Crews** sends the same personal roster, flights included, to each selected crew member by e-mail, as a PDF attachment.
 
-Flight lines appear when the roster is downloaded by a Company Administrator, a management role, Crew Scheduling, a Flight Dispatcher or a Chief Pilot. A personal roster downloaded by a Flight Instructor shows the duty only.
+Flight lines appear when the roster is downloaded by someone whose user type is switched on under **Who can open Review** in [Settings → Permissions](../company-management/company-settings/permissions.md#schedule-permissions): to start with, a Company Administrator, a management role, Crew Scheduling, a Flight Dispatcher or a Chief Pilot. A personal roster downloaded by a Flight Instructor shows the duty only.
 
 {% hint style="info" %}
 The flights come from the schedule as it stands when you download or send the roster. If you change a booking afterwards, download or send the roster again.

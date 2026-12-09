@@ -37,13 +37,13 @@ flowchart TD
 The Dispatch button is visible in the Schedule Review page when **all three** conditions are met:
 
 1. **Schedule status** — the record must be in **Scheduled** or **Confirmed** status and not yet have a linked flight.
-2. **Full access to Schedule Review** — only the **Company Administrator, Operations Manager, Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager and Crew Scheduling** groups (user group ≤ 140) have it. **Flight Dispatchers and Chief Pilots** can open Schedule Review to view it only. Flight Instructors and pilots do not have access to Schedule Review.
+2. **Full access to Schedule Review** — the user types switched on under **Who can open Review** and **Who can manage bookings from Review** in [Settings → Permissions](../company-management/company-settings/permissions.md#schedule-permissions). To start with, these are the **Company Administrator, Operations Manager, Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager and Crew Scheduling**, and **Flight Dispatchers and Chief Pilots** open Schedule Review to view it only. Company Administrators and Operations Managers always have full access. Flight Instructors and pilots do not have access to Schedule Review.
 3. **Flight creation permission** — the user's account must be active.
 
 | User type | Dispatch from Schedule Review? |
 |---|---|
-| Company Administrator, Operations Manager and the other management groups up to Crew Scheduling | Yes |
-| Flight Dispatcher / Chief Pilot | No (view only) |
+| Company Administrator, Operations Manager and the other management groups up to Crew Scheduling | Yes, while switched on under **Who can manage bookings from Review** (they are to start with) |
+| Flight Dispatcher / Chief Pilot | Only when switched on under **Who can manage bookings from Review**; to start with, no (view only) |
 | Flight Instructor / Pilot / Student Pilot | No (no access to the page) |
 
 Outside Schedule Review, the crew of a booking (PIC, SIC or supervisor) dispatches it from the booking itself; see [Dispatching a flight from the schedule](schedules-for-pilots-and-flight-instructors.md#dispatching-a-flight-from-the-schedule). Chief Pilots, Flight Dispatchers and more senior groups (user group ≤ 150) can dispatch any booking of the company from the booking, without waiting for the crew to accept it.
@@ -109,7 +109,7 @@ On **Schedule Review**, a dispatched booking shows an **Edit dispatch** button (
 * The flight stays **Dispatched**. The checks done at dispatch (checklist, FRAT, pre-flight forms, MEL and type rating) are not asked again.
 * A blank field clears that value on the flight. Setting PAX to 0 clears the passenger list.
 * Every saved change is recorded in the flight's change history, listing the fields that changed. A save with no changes records nothing.
-* Only Chief Pilots, Flight Dispatchers and more senior groups (user group ≤ 150) can edit a dispatch, and the button is shown only to users with full access to Schedule Review (group ≤ 140). Pilots and crew change their flight from the flight itself.
+* Only Chief Pilots, Flight Dispatchers and more senior groups (user group ≤ 150) can edit a dispatch, and the button is shown only to users with full access to Schedule Review (see above). Pilots and crew change their flight from the flight itself.
 
 ***
 
