@@ -435,6 +435,53 @@ Reads an aircraft document and suggests the [expiry field](#expiration-date-fiel
 
 ---
 
+## Look Up a Registration
+
+<mark style="color:blue;">`GET`</mark> `/aircraft/registry_lookup.json?registration=N172SP`
+
+Looks the registration up in its national aircraft register and returns what the register says about the aircraft. **Nothing is saved:** NEO uses it to fill the empty serial number, ADS-B HEX and registration expiry of the aircraft form. The owner is never returned.
+
+Registers covered: **FAA** (US, `N` registrations). Any other registration answers `reason: "unsupported"` without contacting a register.
+
+```json
+{
+  "lookup": {
+    "registry": "FAA",
+    "registration": "N172SP",
+    "status": "Valid",
+    "manufacturer": "CESSNA",
+    "model": "R172K",
+    "serial": "R172-2842",
+    "year": "1977",
+    "aircraft_type": "Fixed Wing Single-Engine",
+    "engine_type": "Reciprocating",
+    "engine_manufacturer": "CONT MOTOR",
+    "engine_model": "IO-360 SER",
+    "airworthiness_class": "Standard",
+    "airworthiness_category": "Utility, Normal",
+    "mode_s_hex": "A12239",
+    "expiration": "2028-08-31",
+    "multiengine": false,
+    "category": "airplane",
+    "source_url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N172SP"
+  },
+  "reason": null
+}
+```
+
+| `reason` | Meaning |
+|---|---|
+| `null` | Found; `lookup` is filled |
+| `unsupported` | No register is available for this registration |
+| `not_found` | The register has no aircraft with this registration (reserved or deregistered numbers included) |
+| `unavailable` | The register could not be reached; try again later |
+
+- `expiration` is the registration certificate's expiry (`Y-m-d`), the value for `registration_exp`. `category` takes the `Aircraft.category` values (`airplane`, `helicopter`, `glider`, `balloon`, `airship`, `microlight`, `powered_lift`), or `null`. Fields the register leaves blank are `null`.
+- Answers are cached for a day.
+- **Access:** `user_group_id` in 1, 100, 105, 110, 150, 300, or a manager of at least one aircraft (`403` otherwise). One lookup every 2 seconds per session (`400` when sooner). `registration` is required, at most 12 characters (`400`).
+
+---
+
 ## Aircraft Logbook
 
 <mark style="color:blue;">`GET`</mark> `/aircraft/logbook/{aircraftId}/limit:{limit}/page:{page}.json`

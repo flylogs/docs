@@ -42,6 +42,22 @@ The main form is divided in 4 sections:
 
 Simulator time will be separated in pilot logbooks but management is unified in this single form.
 
+### US-registered aircraft: details from the FAA register
+
+When you type an **N** registration and leave the field, Flylogs looks the aircraft up in the FAA aircraft register. Under the registration it shows what the register lists (manufacturer, model and year, and whether the registration is valid) with a **View record** link to the FAA page. It then fills in whichever of these fields are still empty:
+
+* **Serial Number**
+* **ADSB HEX Code** (the aircraft's Mode S code)
+* **Registration** expiry, under **Expiration Dates**
+
+Fields you have already filled in are never changed, and nothing is saved until you press **Save Aircraft**. Check the values before saving. The owner's details are not shown or stored.
+
+<figure><img src="../.gitbook/assets/aircraft-faa-registry.png" alt="The General section of the aircraft form: registration N172SP, a line under it reading FAA register: CESSNA R172K · 1977, Valid. Empty fields were filled in. View record, the Serial Number R172-2842 and the ADSB HEX Code A12239 filled in"><figcaption><p>An N registration, with the serial number and ADS-B HEX code filled in from the FAA register.</p></figcaption></figure>
+
+If the registration isn't in the register (for example a reserved number), Flylogs says so and fills nothing. Registrations from other countries are not looked up.
+
+Managers and aircraft managers can use it, on every plan.
+
 <br>
 
 ### Reading an aircraft document
