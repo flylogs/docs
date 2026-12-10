@@ -34,6 +34,8 @@ The page has two tabs: **Hazards** (opens first) and **Review register**, the li
 
 Hazards can also come from **accepted AI suggestions**. Each night Flylogs looks at safety reports not yet linked to any hazard, and at safety-relevant flight remarks, and proposes either a new hazard or a link to one already in the log. They appear under **Safety → Remark Findings → Possible hazards**. Nothing enters the log until a manager accepts a suggestion, and the suggestions can be wrong or incomplete. See [Flight remark findings](flight-remark-findings.md#possible-hazards).
 
+A safety manager also sees a **Suggested hazard** on the safety report itself, in the **Linked hazards** card, while no hazard is linked to it. When the report has no suggestion yet, Flylogs reads that one report when a manager first opens it (this can take up to half a minute) and proposes the hazard behind it: for a runway incursion after an unclear taxi instruction, for example, *Unclear runway crossing clearance and holding point guidance*. **Create hazard** opens the hazard form with the suggestion filled in and links the report. **Dismiss** removes the suggestion, and it is not proposed again. Only safety managers see suggestions. Reporters and reviewers do not. The same company setting switches them on or off, and the Premium or Unlimited plan is needed.
+
 ## The hazard list
 
 Columns: ID (`HZ-YYYY-NNN`, numbered per company), title, department, owner, initial to current risk, status, number of linked reports, open actions, and next review (shown red when overdue). Filter by year (created or reviewed in that year), department, classification, status and risk level, or search by ID or title.
