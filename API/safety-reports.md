@@ -125,7 +125,7 @@ Company Administrators and Operations Managers (`user_group_id` up to 105) alway
 | Auditor (`user_group_id` 250) | **Read-only.** Sees every submitted (non-draft) report of the company, like a manager, but cannot create, edit, delete or suggest. The reporter of an anonymous report stays hidden. |
 | Everyone else | View only own reports, reports they are the assigned reviewer of, reports of flights they crewed (PIC, SIC, supervisor or creator of the linked flight), reports that list them as an involved individual, reports they own a [safety action](safety-assurance.md#safety-actions) on (a live action whose source is the report), `published` reports, and a child report whose parent they can view; edit only own reports and reports they are the assigned reviewer of |
 
-The same rule decides the [list](#list-safety-reports), [View](#view-safety-report) and the [E5X export](#eccairs-e5x-export): a report the caller may not view answers `404` `Safety Report not found`, like a missing one. The list does not add the reports that only list the caller as an involved individual or as the owner of an action.
+The same rule decides the [list](#list-safety-reports), [View](#view-safety-report), [Append METARs](#append-metars) and the [E5X export](#eccairs-e5x-export): a report the caller may not view answers `404` `Safety Report not found`, like a missing one. The list does not add the reports that only list the caller as an involved individual or as the owner of an action.
 
 Create, edit and suggest also need a `premium` or `unlimited` plan; on any other plan they answer `400` `Not a premium account`.
 
@@ -411,6 +411,35 @@ Full details for a single report including flight, aircraft, and reporter.
   }
 }
 ```
+
+---
+
+## Append METARs
+
+<mark style="color:green;">`POST`</mark> `/safety_reports/metar/{id}.json`
+
+When the report's weather text (`met_conditions`) quotes no METAR, looks up the observations nearest the event and appends them under the reporter's text, followed by the line `METAR info appended automatically from Iowa Environmental Mesonet (mesonet.agron.iastate.edu), the observation nearest the event time.` NEO calls it when the report page opens.
+
+* **Airports:** the report `location` when it is an ICAO code (or holds one in capitals), then the linked flight's departure and landing airports. Three at most.
+* **Time:** the report `datetime` (UTC). When the report has a flight and that time is more than an hour outside the flight's block times, the flight's takeoff time is used for the phases PBT, STD, TXI, TOF and ICL, its landing time for APR and LDG, and the middle of the flight otherwise. The flight's departure and landing airports are looked up at its takeoff and landing times.
+* **Nothing is written** for a `draft`, when the text already holds a METAR (a `DDHHMMZ` group or a wind group such as `24008KT`), when no airport or time is known, or when the archive has no observation within 45 minutes.
+* The change is logged in the [change history](#change-history) as an `edit` of `met_conditions` with no `user` and the comment `METAR appended automatically from …`.
+
+Same access as [View](#view-safety-report): a report the caller may not view answers `404`. Any other method answers `405`.
+
+#### Response
+
+```json
+{
+  "appended": true,
+  "met_conditions": "Crosswind\n\nMETAR LELL 151230Z 24008KT 220V300 9999 SCT030 17/06 Q1004\nMETAR info appended automatically from Iowa Environmental Mesonet (mesonet.agron.iastate.edu), the observation nearest the event time.",
+  "metars": [
+    { "airport": "LELL", "observed": 1778848200, "raw": "LELL 151230Z 24008KT 220V300 9999 SCT030 17/06 Q1004" }
+  ]
+}
+```
+
+`met_conditions` is the text now stored. `observed` is `null` when the METAR came from the cache.
 
 ---
 
