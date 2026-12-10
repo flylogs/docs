@@ -36,6 +36,10 @@ The report page is laid out in two columns:
 
 On a phone the right column comes first, so the key facts appear before the long text.
 
+#### METAR added to the weather
+
+When the **Weather** box of a filed report has no METAR (for example only "Crosswind"), Flylogs adds the METAR observed nearest the time of the event when the report is opened. It looks at the report location, if it is an ICAO code, and at the departure and landing airports of the associated flight. When the report time does not match the flight, the flight's takeoff or landing time is used, depending on the phase of flight. The METAR goes under the reporter's text, followed by the line "METAR info appended automatically from Iowa Environmental Mesonet (mesonet.agron.iastate.edu), the observation nearest the event time." It is saved with the report, so it also appears in the PDF, and the change history records it. Drafts are not changed, and nothing is added when no METAR is available for that airport and time.
+
 Only the people who manage safety can edit or delete any report: see [Who can edit a report](#who-can-edit-a-report).
 
 The colours on a report only ever describe the report itself. The header is blue, and its badges show the status (Open, Reviewed, Closed, Published) and the severity (Information, Incident, Accident, Hazard). The header turns red only for an **accident that is still open or under review**. Section icons are neutral; the **Damages** icon is the one exception and takes its colour from the recorded values: amber for light injuries, red for important damage, an aircraft destroyed, serious injuries or loss of life, and neutral for none or minimal damage. Red elsewhere on the page is kept for the high-risk band of the [risk matrix](icao-8951-risk-matrix.md).
