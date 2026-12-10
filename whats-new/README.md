@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Safety reports are easier to read](safety-report-two-column-layout.md)** · Safety\
+The safety report page shows the report text on the left and the key facts (details, damages, flight, aircraft, people, attachments) on the right.\
+[Manual →](../sms/safety-reports.md#flight-safety-reports)
+
 **[US aircraft details from the FAA register](faa-registry-lookup.md)** · Aircraft\
 Type an N registration on the aircraft form and Flylogs fills in the serial number, ADS-B HEX code and registration expiry from the FAA register.\
 [Manual →](../aircraft/create-your-aircraft.md#us-registered-aircraft-details-from-the-faa-register)

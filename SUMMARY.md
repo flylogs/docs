@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Safety reports are easier to read](whats-new/safety-report-two-column-layout.md)
   * [US aircraft details from the FAA register](whats-new/faa-registry-lookup.md)
   * [You choose who manages, publishes and reviews the schedule](whats-new/schedule-permissions.md)
   * [Exam sittings for some flight crew groups](whats-new/exam-sittings-groups-recipients.md)
