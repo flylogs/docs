@@ -42,12 +42,6 @@ The main form is divided in 4 sections:
 
 Simulator time will be separated in pilot logbooks but management is unified in this single form.
 
-### Equipment
-
-Under **Operation**, mark what the aircraft is equipped for: **Tailwheel**, **Complex**, **High performance**, **IFR-certified** and **Glass cockpit**. [Auto Pilot](../schedules/auto-pilot.md#aircraft-equipment) uses them to book each lesson on an aircraft that can fly it, for example instrument lessons on IFR-certified aircraft only. Managers and the aircraft's managers can set them.
-
-<figure><img src="../.gitbook/assets/aircraft-equipment.png" alt="The Operation section of the aircraft form: In service, Multi-Engine, Multi-Pilot, Simulator and Requires a class or type rating, then the equipment switches Tailwheel, Complex, High performance, IFR-certified (on) and Glass cockpit (on)"><figcaption><p>An IFR-certified aircraft with a glass cockpit.</p></figcaption></figure>
-
 <br>
 
 ### Reading an aircraft document

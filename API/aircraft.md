@@ -953,7 +953,6 @@ The totals of every logbook entry after the reference date are worked out again 
 | Field | Type | Description |
 |-------|------|-------------|
 | Aircraft.require_type_rating | 0 / 1 | Crew can only be booked or dispatched on this aircraft with a valid Type Rating, SET Rating, TRI or TRE linked to its model. Off by default. Staff only. See [Type rating requirement](schedules.md#type-rating-requirement). |
-| Aircraft.equipment | string | Comma list of equipment tags: `tailwheel`, `complex`, `high_performance`, `ifr`, `glass`. Unknown tags are dropped; empty clears it. Auto Pilot books lessons that need a tag only on aircraft that have it. Returned by [View Aircraft](#view-aircraft) as `Aircraft.equipment` (`null` = none recorded). |
 | Aircraft.category | string | Aircraft category: `airplane`, `helicopter`, `gyroplane`, `powered_lift`, `glider`, `balloon`, `airship` or `microlight`. Empty = taken from the model (see [Aircraft category requirement](schedules.md#aircraft-category-requirement)); an unknown value is ignored. Set it for gliders, balloons, airships and microlights. Returned by [View Aircraft](#view-aircraft) as `Aircraft.category` (`null` = from the model). |
 
 When a save switches it **on**, the response carries `type_rating_uncovered`: the active flying users of the company who hold no valid linked rating for the model today, so nobody is locked out unknowingly. `null` on every other save.

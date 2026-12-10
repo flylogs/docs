@@ -954,7 +954,6 @@ Each `rule` may contain any of:
 | supervise | bool | Solo flights of this type are booked with a supervising instructor. Default `false`. |
 | superviseMax | int 1–99 | Overlapping solo flights one supervisor may cover. Default `3`. |
 | anyFi | bool | Everyone in the Flight Instructor group may teach the flight type, not only those with 3 lessons of it in the last 12 months. Default `false`. |
-| needs | string[] | Aircraft equipment the type's lessons need: any of `tailwheel`, `complex`, `high_performance`, `ifr`, `glass` (see `Aircraft.equipment` in [Edit Aircraft](aircraft.md#edit-aircraft)). Unknown tags are dropped. |
 
 `general` (optional) holds the run-wide rules:
 
@@ -980,7 +979,7 @@ Rules for flight types of another company, ids of users of another company, unkn
 { "result": true, "settings": { "types": { "368": { "picDay": 3 }, "552": { "include": false } } } }
 ```
 
-`GET` answers `{ "settings": { "types": { … } }, "courses": [{ "id", "name" }], "equipmentTags": ["tailwheel", "complex", "high_performance", "ifr", "glass"] }`: `courses` lists the company's active courses with flight lessons, for the `courses` targets.
+`GET` answers `{ "settings": { "types": { … } }, "courses": [{ "id", "name" }] }`: `courses` lists the company's active courses with flight lessons, for the `courses` targets. A stored `needs` key (aircraft equipment, removed) is dropped on save.
 
 ---
 
