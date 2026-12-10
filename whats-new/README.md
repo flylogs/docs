@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[US aircraft details from the FAA register](faa-registry-lookup.md)** · Aircraft\
+Type an N registration on the aircraft form and Flylogs fills in the serial number, ADS-B HEX code and registration expiry from the FAA register.\
+[Manual →](../aircraft/create-your-aircraft.md#us-registered-aircraft-details-from-the-faa-register)
+
 **[You choose who manages, publishes and reviews the schedule](schedule-permissions.md)** · Schedules\
 Settings → Permissions has a Schedule section: choose per user type who manages other people's bookings, sees drafts, publishes, manages or opens Review, and edits the duty roster.\
 [Manual →](../company-management/company-settings/permissions.md#schedule-permissions)

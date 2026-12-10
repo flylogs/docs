@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [US aircraft details from the FAA register](whats-new/faa-registry-lookup.md)
   * [You choose who manages, publishes and reviews the schedule](whats-new/schedule-permissions.md)
   * [Exam sittings for some flight crew groups](whats-new/exam-sittings-groups-recipients.md)
   * [Aeroplane pilots stay out of helicopters](whats-new/aircraft-category.md)
