@@ -47,7 +47,7 @@ Licences and ratings say which category of aircraft they are for, and bookings, 
 [Manual →](../aircraft/aircraft-category.md)
 
 **[Auto Pilot plans like a roster manager, and explains its plan](autopilot-plan-summary.md)** · Schedules\
-Auto Pilot plans up to four weeks ahead at each course's pace, books night, solo, IFR and equipment-specific lessons where they belong, respects stage checks and authorizations, plans inspections on quiet days, and explains the plan with revenue, base capacity and course completion dates.\
+Auto Pilot plans up to four weeks ahead at each course's pace, books night and solo lessons where they belong, each on the aircraft its flight type is flown on, respects stage checks and authorizations, plans inspections on quiet days, and explains the plan with revenue, base capacity and course completion dates.\
 [Manual →](../schedules/auto-pilot.md#reviewing-the-result)
 
 **[Auto Pilot bookings are marked, and counted in Stats](autopilot-bookings-marked.md)** · Schedules\
