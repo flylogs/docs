@@ -26,13 +26,21 @@ Related events will appear grouped together and will share some common details l
 
 ### Flight safety reports
 
-Each report can be associated to a flight. If it is, the flight information will be displayed on the top part of the report, along with the crew names and user types.
+Each report can be associated to a flight. If it is, the flight's callsign, date, route, rules and crew are shown on the report.
 
-All other report information is displayed below. Only the people who manage safety can edit or delete any report: see [Who can edit a report](#who-can-edit-a-report).
+The report page is laid out in two columns:
+
+* **Header:** the report number, status, severity and classification badges, the title, and the date and time, location, phase of flight and category of the event, each with its label.
+* **Left column:** the report in reading order: **Events**, **Root cause**, **Result**, **Corrective Measures** and **Weather** (METAR and TAF lines are shown in a fixed-width font so they line up). Below them come the risk matrix, the linked hazards, compliance findings, safety actions and the change history.
+* **Right column:** the short facts. **Details** (reporter, reviewer, reviewer outcome, department, flight type, airspace and immediate consequences), **Damages**, **Associated Flight**, **Aircraft**, **Involved Individuals** and **Attachments**.
+
+On a phone the right column comes first, so the key facts appear before the long text.
+
+Only the people who manage safety can edit or delete any report: see [Who can edit a report](#who-can-edit-a-report).
 
 The colours on a report only ever describe the report itself. The header is blue, and its badges show the status (Open, Reviewed, Closed, Published) and the severity (Information, Incident, Accident, Hazard). The header turns red only for an **accident that is still open or under review**. Section icons are neutral; the **Damages** icon is the one exception and takes its colour from the recorded values: amber for light injuries, red for important damage, an aircraft destroyed, serious injuries or loss of life, and neutral for none or minimal damage. Red elsewhere on the page is kept for the high-risk band of the [risk matrix](icao-8951-risk-matrix.md).
 
-<figure><img src="../.gitbook/assets/safety-report-flight-view.png" alt="A closed incident report linked to a flight, with a blue header and grey and yellow status and severity badges"><figcaption><p>A closed incident linked to a flight: neutral header, with the status and severity carried by the badges.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/safety-report-flight-view.png" alt="A closed incident report linked to a flight: blue header with status and severity badges, the report text and risk matrix on the left, details, damages, flight, aircraft and people on the right"><figcaption><p>A closed incident linked to a flight: the report text on the left, the key facts on the right.</p></figcaption></figure>
 
 Additionally, the person writing the report or any manager can comment on the report and upload files as needed that will be attached to the existing report.
 
