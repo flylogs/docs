@@ -45,12 +45,12 @@ Under the planned flights, a summary shows the average aircraft use over the ope
 * **Night and daylight.** Night lessons start after twilight, and may run past closing time up to an hour you set. Solos are booked in daylight.
 * **Endorsements and authorizations.** Missions after an unpassed stage check, missions waiting for a signed authorization and missions whose ground lessons are not done are not booked. A solo can require a valid solo endorsement. An authorization signed for one aircraft is booked on it.
 * **Instructors.** The student's assigned instructor comes first, and exams go to an examiner.
-* **Aircraft equipment.** Mark each aircraft as tailwheel, complex, high performance, IFR-certified or glass cockpit, and say what each flight type needs. When the usual aircraft are busy, another training aircraft of the same class stands in, never a helicopter for an aeroplane lesson. Aircraft keep a turnaround between flights.
+* **Aircraft from the flight type.** Each lesson goes on the aircraft its flight type is flown on. When the usual aircraft are busy, another training aircraft of the same class stands in, never a helicopter for an aeroplane lesson. Aircraft keep a turnaround between flights.
 * **Maintenance.** Aircraft are flown so their inspections fall due one after another, and one that runs out of hours gets its inspection on the quietest day, at most two a day. The inspection is added to the aircraft's maintenance with the flights.
 * **Capacity.** The summary adds the plan's revenue at the aircraft rates, what each base lacks (instructors, aircraft, idle aircraft) and when each student will finish their course, late students first.
 
 <figure><img src="../.gitbook/assets/autopilot-criteria-courses.png" alt="Lessons per student a week, per course: Instrument Rating 2, Multi-Engine Add-On 2, Private Pilot Certificate 3"><figcaption><p>A weekly pace per course.</p></figcaption></figure>
 
-Auto Pilot is available to managers and schedulers on the Club plan and above. Aircraft equipment is set by managers and the aircraft's managers.
+Auto Pilot is available to managers and schedulers on the Club plan and above.
 
 [Read the Auto Pilot manual →](../schedules/auto-pilot.md#reviewing-the-result)
