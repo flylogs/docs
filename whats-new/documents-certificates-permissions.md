@@ -27,7 +27,7 @@ A school where the instructors file their students' medicals and ratings switche
 
 ### Keep certificate filing with the crew office
 
-**Allow pilots to edit their certificates**, in **Settings → Flight Crew**, applies everywhere a certificate can be changed: Flylogs on the web and in the Flylogs mobile apps. While it is off, the user types below Chief Pilot cannot add, change or delete their own certificates or their files. Flight Instructors keep their own when you switch them on under **Who can edit other people's certificates**.
+**Allow crew to edit their certificates**, in **Settings → Flight Crew**, applies everywhere a certificate can be changed: Flylogs on the web and in the Flylogs mobile apps. While it is off, the user types below Chief Pilot cannot add, change or delete their own certificates or their files. Flight Instructors keep their own when you switch them on under **Who can edit other people's certificates**.
 
 ### Good to know
 
