@@ -19,18 +19,40 @@ Otherwise, Flylogs may block your account temporarily until we manually verify y
 
 ![](../.gitbook/assets/signup.png)
 
-**The sign up form is divided into 4 steps**
+**The sign up form has 3 steps**
 
-Every step is related to a different topic:
+1. **Company**: your company name, base airport, company type and regulations. The timezone is taken from the base airport.
+2. **You**: your name, phone, country, email address and password. Your password needs at least 8 characters.
+3. **Review**: check your details, accept the terms and select **Create My Company**.
 
-1. Company information
-2. Your user information
-3. Subscription information
-4. Summary of the selected options before proceeding
+Every new company starts with a **30-day free trial of every feature**. No card is required, and you choose a plan later, from **Home > Subscription**.
 
-Fill in the steps with the relevant information and when finished you will be able to confirm your email address and start using Flylogs!
+### Confirm your email and open Flylogs
 
-The confirmation email contains an **Activate your account** link, valid for **6 hours**. If it expires, use **Forgot password?** on the login page to get a new one. Your password needs at least 6 characters, including a number.
+Right after you create your company, we email you a **6-digit code** and an activation link.
+
+* **Type the code** on the sign-up page and select **Confirm and open Flylogs**. You are signed in straight away, in the same window.
+* Or **select the link in the email**. It is valid for **7 days**.
+* No email? Select **Resend** on the sign-up page, and check your spam or junk folder.
+* If the link has expired, sign in with your email address and password: we send you a new code and link.
+
+If you open the link again after confirming, Flylogs tells you your email is already confirmed and offers to sign you in.
+
+### Your first steps in Flylogs
+
+When you open Flylogs for the first time, the Home page shows a **Get Flylogs ready for your team** checklist, and how many days of your trial are left. Each step has a button that opens the right page:
+
+1. **Add your first aircraft.** Bookings, flights and maintenance alerts are all tied to an aircraft.
+2. **Add your team.** Add people one by one, or import them from a CSV file. Pilots, instructors and students can then book and log their own flights.
+3. **Make the first booking** on the schedule.
+4. **Log a flight.** Each flight updates logbooks, aircraft hours and maintenance counters.
+5. **Set up a training course** (training organisations and aeroclubs) or **upload your documents** (operators).
+
+Steps tick themselves off as you complete them. Select **Hide** to put the checklist away. During the first weeks we also send a few short emails with tips for the next step; each email has a link to stop them.
+
+<figure><img src="../.gitbook/assets/getting-started-checklist.png" alt="The Get Flylogs ready for your team checklist with five steps: add your first aircraft, add your team, make the first booking, log a flight and set up a training course, and a Premium trial: 30 days left chip above it"><figcaption><p>The getting-started checklist on the Home page of a new company.</p></figcaption></figure>
+
+Only the Company Administrator and Operations Managers see the checklist.
 
 ### Signing up with an email that already has a Flylogs account
 
