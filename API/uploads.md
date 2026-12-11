@@ -23,7 +23,7 @@ Role limits per endpoint:
 |----------|-----|
 | List, View, Sign, Complete, Delete | every group |
 | Download, Create, Confirm | every group except External Auditor (250) |
-| Rename, Set Expiration | groups 1–170, 180 (Captain) and 300 (Mechanic). Above 170, only files they uploaded themselves |
+| Rename, Set Expiration | groups 1–170, 180 (Captain) and 300 (Mechanic). Above 170, only files they uploaded themselves (except the tags below) |
 | Delete | above 170, only files they uploaded themselves (except the tags below) |
 | Uploads Audit | Company Administrator (100) and Operations Manager (105) |
 
@@ -39,7 +39,23 @@ Other tags with their own rules:
 | `SessionStaff` | Only training managers and the session's or subject's teachers may list, add, rename or delete. |
 | `ExamAttempt` | Only managers (`user_group_id` ≤ 135) and the Chief Pilot (150). |
 | `FormResponse` | Follows the visibility of the custom form response; writable only while the response can still be edited. See [Custom Forms](custom-forms.md). |
-| `UserCertificate` | A file kept as the record of a certificate's validity period cannot be deleted (`403 This file is kept as the record of a validity period and can not be deleted.`). |
+| `UserCertificate` | A file kept as the record of a certificate's validity period cannot be deleted (`403 This file is kept as the record of a validity period and can not be deleted.`). Who may add, rename and delete files: see [Documents and certificates](#documents-and-certificates). |
+| `Document` | See [Documents and certificates](#documents-and-certificates). |
+
+#### Documents and certificates
+
+Files of the company's documents (`model` `Document`, `foreign_key` the document id) and of personal certificates (`model` `UserCertificate`, `foreign_key` the certificate id) follow the company permissions of [Documents](documents.md#managing-the-library) and [Certificates](pilots.md#certificate-permissions), whoever uploaded the file:
+
+| Tag | Add a file: `sign`, `complete`, `create`, `confirm` (moving a file into the tag) | `rename`, `expiration`, `delete` |
+|-----|------------------------------------------------------------------------------------|----------------------------------|
+| `Document` | `Document.manage`, on a document of the caller's company that is not deleted, or on the placeholder `new-document` used by [Upload Document](documents.md#upload-document) | `Document.manage` |
+| `UserCertificate`, another user's certificate | `Certificate.edit`, on a certificate of a user of the caller's company | `Certificate.edit`, or the caller uploaded the file |
+| `UserCertificate`, the caller's own certificate | Allowed, except while the company's `allow_pilot_edit_certificates` is off for a caller above `user_group_id` 150 whose role is not switched on under `Certificate.edit` | The same rule, and the caller uploaded the file or holds `Certificate.edit` |
+
+* **Refusals when adding a file:** `403 You are not authorized to change this document` or `403 You are not authorized to change this certificate`. A document or certificate of another company is refused the same way, whatever the caller's role.
+* **`complete` decides by the user who started the upload**, with that user's current role and company. A refused completion removes the file from storage.
+* **Refusals on an existing file** answer as a missing file: `rename` `404`, `expiration` `[]`, `delete` `200` with `result: false` and `File not found`.
+* The role limits in the table at the top of this page, the validity-period lock on certificate files and the External Auditor rule still apply.
 
 ---
 
@@ -220,7 +236,7 @@ The presigned URL is valid for **15 minutes**. An upload that is signed but neve
 | Status | Condition |
 |--------|-----------|
 | 400 | Not a POST, missing parameters (`Missing POST params`), unsupported MIME type (`Unsuported file type`), invalid size, size above 2 GB (`File too large. Maximum upload size is 2 GB.`), or a non-PDF/non-photo file on an aircraft certificate tag |
-| 403 | External Auditor outside their audits, or a tag the caller may not add files to (`Uploads are not enabled for this session`) |
+| 403 | External Auditor outside their audits, a tag the caller may not add files to (`Uploads are not enabled for this session`), or a document or certificate the caller may not change (see [Documents and certificates](#documents-and-certificates)) |
 | 404 | No signed-in user |
 
 ---
@@ -270,7 +286,7 @@ For images, this call also extracts EXIF data and pixel dimensions and generates
 | Status | Condition |
 |--------|-----------|
 | 400 | Object missing from storage, empty, above 2 GB, or its content does not match the declared type (or is not a PDF or photo on a certificate tag) |
-| 403 | External Auditor outside their audits, or the caller may no longer add files to the tag |
+| 403 | External Auditor outside their audits, or the caller may no longer add files to the tag or to that document or certificate |
 | 404 | Upload not found, or it was started by another user |
 | 405 | Not a POST request |
 
@@ -370,7 +386,7 @@ Confirm a file uploaded with `Create Upload`: moves it to its final location und
 | Status | Condition |
 |--------|-----------|
 | 400 | Invalid `model`, or a non-PDF/non-photo file moved to an aircraft certificate tag |
-| 403 | `This file can not be reassigned.` — the file is a session submission, a form response file, an aircraft certificate file, or an audit file the caller may not remove. `Uploads are not enabled for this session` — the caller may not add files to the target tag |
+| 403 | `This file can not be reassigned.` — the file is a session submission, a form response file, an aircraft certificate file, or an audit file the caller may not remove. `Uploads are not enabled for this session` — the caller may not add files to the target tag. `You are not authorized to change this document` / `this certificate` — see [Documents and certificates](#documents-and-certificates) |
 | 404 | Upload not found, or it was made by another user |
 | 405 | Not a POST request |
 
@@ -382,7 +398,7 @@ Confirm a file uploaded with `Create Upload`: moves it to its final location und
 
 Change the name shown for a file (`display_name`). The stored file does not move and existing links keep working; later downloads save under the new name.
 
-Groups 1–170, 180 and 300; above 170, only files the caller uploaded. The tag rules above apply (aircraft files, session staff files, form responses, audit files).
+Groups 1–170, 180 and 300; above 170, only files the caller uploaded. The tag rules above apply (aircraft files, session staff files, form responses, audit files, [documents and certificates](#documents-and-certificates)).
 
 #### Request Body
 
@@ -413,7 +429,7 @@ Groups 1–170, 180 and 300; above 170, only files the caller uploaded. The tag 
 |--------|-----------|
 | 400 | `display_name` missing (`Missing POST params`) or empty after cleaning (`The name can not be empty.`) |
 | 403 | External Auditor outside their audits |
-| 404 | File not found in the company, not the caller's own (above 170), or a tag the caller may not change |
+| 404 | File not found in the company, not the caller's own (above 170), a tag the caller may not change, or a document or certificate file the caller may not change |
 | 405 | Not a POST request |
 
 ---
@@ -422,7 +438,7 @@ Groups 1–170, 180 and 300; above 170, only files the caller uploaded. The tag 
 
 <mark style="color:green;">`POST`</mark> `/uploads/expiration/{id}.json`
 
-Set or clear the expiration date of an upload. Groups 1–170, 180 and 300; groups up to 170 (Flight Instructor and above) can update any upload in the company, 180 and 300 only their own.
+Set or clear the expiration date of an upload. Groups 1–170, 180 and 300; groups up to 170 (Flight Instructor and above) can update any upload in the company, 180 and 300 only their own. Files of documents and certificates follow [Documents and certificates](#documents-and-certificates) instead.
 
 #### Path Parameters
 
@@ -451,7 +467,7 @@ Set or clear the expiration date of an upload. Groups 1–170, 180 and 300; grou
 }
 ```
 
-A file that does not exist, is not the caller's (above 170) or has a tag the caller may not change returns `[]`. External Auditors outside their audits get `403`.
+A file that does not exist, is not the caller's (above 170), has a tag the caller may not change, or is a document or certificate file the caller may not change returns `[]`. External Auditors outside their audits get `403`.
 
 ---
 
@@ -459,7 +475,7 @@ A file that does not exist, is not the caller's (above 170) or has a tag the cal
 
 <mark style="color:red;">`GET`</mark> `/uploads/delete/{id}.json`
 
-Delete an upload and remove the file from storage. Groups up to 170 (Flight Instructor and above) can delete any upload in the company; others only their own. Session submissions, session staff files and aircraft files follow the tag rules above whoever uploaded them. Deleting a file attached to a safety report is recorded in the report's change history; deleting the last evidence of a justified absence can turn the absence back to unjustified (`attendance_reverted`).
+Delete an upload and remove the file from storage. Groups up to 170 (Flight Instructor and above) can delete any upload in the company; others only their own. Session submissions, session staff files, aircraft files and the files of [documents and certificates](#documents-and-certificates) follow the tag rules above whoever uploaded them. Deleting a file attached to a safety report is recorded in the report's change history; deleting the last evidence of a justified absence can turn the absence back to unjustified (`attendance_reverted`).
 
 #### Path Parameters
 

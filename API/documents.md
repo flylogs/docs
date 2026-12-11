@@ -12,9 +12,26 @@ The Document Library holds the company's manuals, procedures and notices, filed 
 * **`user_group_id` ≤ 105** (Company Administrator, Operations Manager) see every document of the company.
 * **Above 105** a user sees the documents addressed to their user group (pilots only when the document is `flying_only`), the documents that name them as a recipient, and the documents they uploaded themselves. A document whose publish date (`created`) is still in the future is hidden from them until that day.
 
-Managing the library (add, edit, new version, delete, remind, delete a folder) is for groups **1, 100–135 and 150** (Chief Pilot and above, except Crew Scheduling 140 and Flight Dispatcher 145). Creating and editing folders is open to every group up to 150, 140 and 145 included. Other groups get `403 Forbidden`.
-
 Dates on documents and folders (`created`, `modified`, `expiration`) are unix timestamps returned as strings. `read_by` is a company calendar day, `YYYY-MM-DD`.
+
+### Managing the library
+
+Managing the library follows the [company permission](company.md#company-permissions) `Document.manage`, which a company sets per role in **Settings → Permissions**: adding, editing and deleting documents, publishing and deleting versions (here and through [Uploads](uploads.md#documents-and-certificates)), creating, editing and deleting folders, sending reminders, and the `DocumentDownload`, `remainingusers` and `DocumentReceiptFrom` blocks of [View Document](#view-document).
+
+* **Holders.** `user_group_id` 1, 100 and 105 always. While the company has not set it: 110, 120, 130, 135 and 150. It can be set for those five. Crew Scheduling (140) and Flight Dispatcher (145) do not hold it.
+* **View Document** leaves out `DocumentDownload`, `remainingusers` and `DocumentReceiptFrom` for a caller without it.
+* **Statistics are a fixed rule.** [Document Statistics](#document-statistics) and [User Document Breakdown](#user-document-breakdown) are for `user_group_id` 1 to 135, whatever `Document.manage` says.
+* **One role per check.** The key is checked by the caller's `user_group_id`.
+
+A caller without `Document.manage` gets `403`:
+
+| Endpoint | Message |
+|----------|---------|
+| `/documents/add.json` and `/documents/edit/{id}.json` (the `GET` form options too), `/documents/upload.json`, `/documents/delete/{id}.json`, `/documents/deletefile/{uploadId}.json`, `/documents/delete_folder/{id}.json` | `Not authorized`, before the request is read |
+| `POST /documents/folder.json` | `You are not authorized to manage document folders` (reading a folder stays open) |
+| `POST /documents/remind/{id}.json` | `You are not authorized to send document reminders` |
+
+The ACL is checked first: roles it does not admit to an action get its `403` before this check.
 
 ## List Documents
 
@@ -202,11 +219,11 @@ Opening the document does not record a read: the client calls [Mark as Read](#ma
 | `Document.read_by_passed` | `true` once `read_by` is before today on the company calendar: every pending receipt is overdue. |
 | `Document.receipt_from_me` | `true` when the caller owes a read receipt for this document: they are a recipient, they are in the receipt pool, and the document requests a receipt. Also returned per document by `GET /documents.json`. |
 | `DocumentRecipient[]` | One row per recipient: a user group (`user_group_id`) **or** a named person (`user_id`). Above group 150 only the caller's own rows are returned. |
-| `DocumentReceiptFrom` | Managers (group ≤ 150) only: who the read receipt is requested from, as `user_group_id` and `user_id` lists. Both empty = every recipient. See [Who owes a read receipt](#who-owes-a-read-receipt). |
+| `DocumentReceiptFrom` | Callers holding `Document.manage` only: who the read receipt is requested from, as `user_group_id` and `user_id` lists. Both empty = every recipient. See [Who owes a read receipt](#who-owes-a-read-receipt). |
 | `DocumentFolder` | The folder the document is filed in; every field `null` for the Main Folder. |
 | `Upload[]` | Every active version, newest first. `Upload[].DocumentDownload` holds the caller's first read of that version, or is empty. |
-| `DocumentDownload[]` | Managers (group ≤ 150) only: everyone who has opened the latest version, with their group and name. |
-| `remainingusers` | Managers (group ≤ 150) only: who in the receipt pool has not opened the latest version. Same pool as [Document Statistics](#document-statistics). Empty when `requires_receipt` is `false`. `User.reminded_at` is the unix time of the last reminder about this document, or `null`. |
+| `DocumentDownload[]` | Callers holding `Document.manage` only: everyone who has opened the latest version, with their group and name. |
+| `remainingusers` | Callers holding `Document.manage` only: who in the receipt pool has not opened the latest version. Same pool as [Document Statistics](#document-statistics). Empty when `requires_receipt` is `false`. `User.reminded_at` is the unix time of the last reminder about this document, or `null`. |
 
 #### Errors
 
@@ -276,7 +293,7 @@ The 5 documents opened by the most people over the last 90 days. Each person cou
 
 Create a new document with its first file version.
 
-> **Access:** groups 1, 100–135 and 150 (see the top of this page). The same limit applies to editing, new versions, deleting documents and folder management; other groups get `403 Forbidden`.
+> **Access:** `Document.manage` (see [Managing the library](#managing-the-library)). The same permission applies to editing, new versions, deleting documents and folder management; other callers get `403 Not authorized`.
 
 The file reaches the API in one of two ways:
 
@@ -444,7 +461,7 @@ Delete one file version of a document. The document stays; the previous version 
 
 Send a reminder message (in-app, push and e-mail) to the users who have not opened the document's latest version.
 
-> **Access:** groups 1, 100–135 and 150, the managers who receive `remainingusers` from View Document. Other groups get `403 Forbidden`. `POST` only.
+> **Access:** `Document.manage`, the callers who receive `remainingusers` from View Document. Others get `403 You are not authorized to send document reminders`. `POST` only.
 
 #### Request Body
 
@@ -472,7 +489,7 @@ The automatic reminder on the 1st and 16th of each month is the company setting 
 
 Company-wide read-receipt compliance across all documents.
 
-> **Access:** groups 1 and 100–135 (Trainings Manager and above). Crew Scheduling (140), Flight Dispatcher (145) and every higher group get `403 Forbidden`.
+> **Access:** groups 1 and 100–135 (Trainings Manager and above), a fixed rule that does not follow `Document.manage`. Crew Scheduling (140), Flight Dispatcher (145) and every higher group get `403 You are not authorized to view document statistics`.
 
 A read receipt is **requested** once per document for each active user in one of the document's recipient groups (`flying_only` documents only count pilots) and for each active user named on it, narrowed to the document's `DocumentReceiptFrom` when it has one (see [Who owes a read receipt](#who-owes-a-read-receipt)). Documents with `requires_receipt` = `false` request none and are left out. A receipt is counted as **read** when that user has opened the document's **latest active upload**. Publishing a new version therefore resets everyone to unread. Deactivated and deleted users are excluded from the requested pool. An unread receipt is **overdue** once the document's `read_by` date has passed on the company calendar.
 
@@ -576,7 +593,7 @@ Per-user drilldown: every document that requests a read receipt of that user (th
 
 Create or update a document folder.
 
-> **Access:** `user_group_id` ≤ 150 (Chief Pilot and above). Higher groups get `403 Forbidden` ("You are not authorized to manage document folders").
+> **Access:** creating and editing need `Document.manage` (see [Managing the library](#managing-the-library)). Other callers get `403 Forbidden` ("You are not authorized to manage document folders").
 
 #### Request Body
 
@@ -640,7 +657,7 @@ Folders can nest up to **4 levels** deep. `document_folder_id` is validated on e
 
 Delete a folder, cascading to every subfolder nested inside it at any depth. The trailing `/true` some clients send (`/documents/delete_folder/{id}/true.json`) is ignored.
 
-> **Access:** groups 1, 100–135 and 150. Other groups get `403 Forbidden`; `404` ("Not your company folder to modify") when the folder is not in your company.
+> **Access:** `Document.manage`. Other callers get `403 Not authorized`; `404` ("Not your company folder to modify") when the folder is not in your company.
 
 Documents are never deleted by this call. Any document found anywhere in the deleted branch — in the folder itself or in any of its subfolders — is moved to the root folder (`document_folder_id` cleared) before the folder rows are removed.
 

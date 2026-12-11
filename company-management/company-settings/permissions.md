@@ -12,8 +12,10 @@ audience: [managers]
 * **Custom forms**: who can manage custom forms.
 * **Trainings**: who sees which students, who manages enrolments, who manages attendance and who approves.
 * **Schedule**: who manages other people's bookings, who sees drafts on the schedule board, who publishes the schedule, who manages bookings from Review, who opens Review and who edits the duty roster.
+* **Documents**: who manages the company documents.
+* **Certificates**: who edits and who deletes other people's certificates.
 
-**Company Administrators** and **Operations Managers** can open Company Settings and change these permissions. The tab is available on every plan. The features a permission is about need their own plan: see [Safety Reports](../../sms/safety-reports.md), [Audits](../../sms/audits.md) and [Custom forms](../custom-forms.md). The **Trainings** section is shown on the **Premium** and **Unlimited** plans, which include [trainings](../../training-courses/training-basics.md). The **Schedule** section is shown on the **Club Essentials**, **Premium** and **Unlimited** plans, which include the [schedule](../../schedules/schedule-edit-page.md).
+**Company Administrators** and **Operations Managers** can open Company Settings and change these permissions. The tab is available on every plan. The features a permission is about need their own plan: see [Safety Reports](../../sms/safety-reports.md), [Audits](../../sms/audits.md) and [Custom forms](../custom-forms.md). The **Trainings** section is shown on the **Premium** and **Unlimited** plans, which include [trainings](../../training-courses/training-basics.md). The **Schedule** section is shown on the **Club Essentials**, **Premium** and **Unlimited** plans, which include the [schedule](../../schedules/schedule-edit-page.md). The **Documents** and **Certificates** sections are shown on every plan.
 
 <figure><img src="../../.gitbook/assets/company-settings-permissions-tab.png" alt="Settings → Permissions: the Flights section with the three flight permissions, the user types that are always allowed and a switch per user type"><figcaption>Settings → Permissions</figcaption></figure>
 
@@ -35,6 +37,8 @@ Each permission lists the user types of your company that you can switch on or o
 * The **safety**, **audit** and **custom forms** permissions list the manager user types, from Compliance & Safety Manager down to Chief Pilot.
 * Each **trainings** permission has its own list, from Compliance & Safety Manager down to Flight Instructor or Theory Knowledge Instructor. The table under [Trainings permissions](#trainings-permissions) gives the list of each one.
 * Each **schedule** permission has its own list, from Compliance & Safety Manager down to Chief Pilot or Flight Instructor. The table under [Schedule permissions](#schedule-permissions) gives the list of each one.
+* The **documents** permission lists Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager and Chief Pilot.
+* The two **certificates** permissions list every user type from Compliance & Safety Manager down to Flight Instructor.
 * **Human Resources Manager** is in every list, so you can see and change its permissions like those of every other user type.
 * **Compliance & Safety Managers** always have the three flight permissions. They are not listed there: the **Always allowed** line under each flight permission names them. In the other sections they are listed like every other user type, switched on to start with.
 * **Auditors** always see every student. They are not listed there: the **Always allowed** line under **Who can see all students** names them.
@@ -257,3 +261,54 @@ To choose for these user types one by one, turn **FI Schedule Management** off i
 * **Delaying a booking from Review** also needs **Who can manage other people's bookings**. **Dispatching from Review** also follows the rules of the [Flight Dispatch Function](../../schedules/flight-dispatch-function.md#who-can-dispatch-a-flight). **Cancelling a flight from a pilot's profile** is offered to user types up to Trainings Manager.
 * **The instructors' availability calendar** on the Schedules page is shown to Chief Pilots and Flight Instructors only while **FI Schedule Management** is on. Switching Flight Instructor on under **Who can manage other people's bookings** does not add it.
 * **Review is for the manager user types.** Its pages are not offered to Flight Instructors, Theory Knowledge Instructors, Captains, pilots or students.
+
+### Documents permission
+
+The **Documents** section holds one permission. Your company sees this section on every plan.
+
+<figure><img src="../../.gitbook/assets/company-settings-permissions-documents.png" alt="The Documents section with Who can manage documents and a switch for Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager and Chief Pilot, all switched on"><figcaption>The Documents section, as it is until you change it</figcaption></figure>
+
+| Permission | What it allows | Switched on to start with | Can be switched on for |
+| --- | --- | --- | --- |
+| **Who can manage documents** | In the [Document Library](../../documents/document-library.md): add, edit and delete company documents, publish a new version and delete an older one, and create, rename, move and delete folders. On a document's page: see who has read it and who still has to, who the read receipt is requested from, and send reminders (see [Manager tools](../../documents/manager-tools.md)) | Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager and Chief Pilot | The same five user types |
+
+The buttons follow this permission. A user type that is switched off opens the documents addressed to it, without **New Document**, **New Folder**, the edit and delete buttons, or the read receipts panel.
+
+#### Rules that always apply
+
+* **Company Administrators and Operations Managers** always manage documents.
+* **Everyone reads the documents addressed to them.** This permission is about managing the library. Who opens each document is still set on the document itself: see [Group level access privileges](../../documents/document-library.md#group-level-access-privileges).
+* **Crew Scheduling and Flight Dispatcher** open the documents addressed to them. They do not manage documents or folders, and do not see the read receipts panel.
+* **Document Stats is for the managers.** The [Stats](../../documents/document-stats.md) page is for Company Administrators, Operations Managers and the user types from Compliance & Safety Manager down to Trainings Manager. It is not part of this permission.
+* **Aircraft documents keep their own rules.** The documents filed on an aircraft are managed by the people who edit that aircraft: see [Aircraft management](../../aircraft/aircraft-basics.md).
+
+### Certificates permissions
+
+The **Certificates** section holds two permissions. Each one is set on its own. Your company sees this section on every plan. They are about other people's certificates: licences, ratings, medicals and the other documents on a person's profile (see [Documents & Certificates](../../crew-management/document-and-certificates.md)).
+
+<figure><img src="../../.gitbook/assets/company-settings-permissions-certificates.png" alt="The Certificates section with Who can edit other people's certificates and Who can delete other people's certificates, each switched on for the user types from Compliance & Safety Manager down to Chief Pilot and switched off for Flight Instructor"><figcaption>The Certificates section, as it is until you change it</figcaption></figure>
+
+| Permission | What it allows | Switched on to start with | Can be switched on for |
+| --- | --- | --- | --- |
+| **Who can edit other people's certificates** | Add a certificate to another person's profile and change it: its dates, the aircraft it covers, the limitations of a medical, and its files (attach, rename, enter the period of a file, delete). Use **Read the document** to fill in a certificate on another person's profile | Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager, Crew Scheduling, Flight Dispatcher and Chief Pilot | Those seven, plus Flight Instructor |
+| **Who can delete other people's certificates** | Delete a certificate from another person's profile | Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager, Crew Scheduling, Flight Dispatcher and Chief Pilot | Those seven, plus Flight Instructor |
+
+The buttons follow these permissions. On another person's profile, a user type that is switched off sees the certificates read-only, without the buttons to add, edit or delete a certificate. Switch **Flight Instructor** on under **Who can edit other people's certificates** to let instructors keep their students' certificates up to date.
+
+#### Your own certificates
+
+These two permissions are about other people's certificates. Each person's own certificates follow **Allow pilots to edit their certificates**, in [Settings → Flight Crew](pilots.md#documentation-compliance):
+
+* **On** (the default): everyone adds, changes and deletes their own certificates and their files.
+* **Off**: Company Administrators, Operations Managers and the user types from Compliance & Safety Manager down to Chief Pilot still keep their own certificates. Flight Instructors, Theory Knowledge Instructors, Captains, pilots, students, cabin crew, specialists and mechanics cannot add, change or delete their own certificates or their files. If you switch **Flight Instructor** on under **Who can edit other people's certificates**, Flight Instructors keep their own certificates too.
+
+The switch applies everywhere a person can change a certificate: Flylogs on the web and in the Flylogs mobile apps.
+
+#### Rules that always apply
+
+* **Company Administrators and Operations Managers** always edit and delete other people's certificates.
+* **Auditors** see certificates read-only. They cannot be given these permissions.
+* **Viewing is not part of these permissions.** Who sees whose certificates is described in [Documents & Certificates](../../crew-management/document-and-certificates.md).
+* **The Comments box** of a certificate is for the user types up to Chief Pilot, whatever these permissions say.
+* **Files of a previous validity period are kept.** Nobody can delete them, whatever these permissions say: see [Files and the period they belong to](../../crew-management/document-and-certificates.md#files-and-the-period-they-belong-to).
+* **Medical limitations** in a person's certificate list are shown to that person, to Flight Instructors and to the user types switched on under **Who can edit other people's certificates**.

@@ -11,7 +11,7 @@ Using "My Certificates", users can create various types of documents, attach fil
 
 "My Certificates" is on the home dashboard of **every user**, whatever their role and whether they fly or not: managers, the safety, HR, finance, training and crew-scheduling managers, dispatchers, instructors, pilots, cabin crew and mechanics. Staff who don't fly keep their own trainings and ratings there too. The "pilot documents required" warning is shown only to users who fly.
 
-Managers can also keep these certificates up to date for other people. For flight crew, open the profile under **Flight Crew** and go to the **Qualifications** tab. For dispatchers, mechanics and other staff, open the profile under **Home > Staff** (available to the Company Administrator, Operations, Compliance & Safety and HR managers): its **Certificates** section lets them view, add, edit and delete that person's certificates and attach the document. Only management roles up to Chief Pilot can edit someone else's certificates; everyone else manages only their own.
+Managers can also keep these certificates up to date for other people. For flight crew, open the profile under **Flight Crew** and go to the **Qualifications** tab. For dispatchers, mechanics and other staff, open the profile under **Home > Staff** (available to the Company Administrator, Operations, Compliance & Safety and HR managers): its **Certificates** section lets them view, add, edit and delete that person's certificates and attach the document. Who can edit and who can delete someone else's certificates is set in [Settings → Permissions](../company-management/company-settings/permissions.md#certificates-permissions): to start with, the management roles up to Chief Pilot. Everyone else manages only their own. See [Who can edit whose documents](#who-can-edit-whose-documents).
 
 The **Comments** box on a certificate is for staff notes. Only management roles up to Chief Pilot see it and can write in it. Other users, including the certificate's owner, don't see the comments, and saving their own certificate leaves the comments as they are.
 
@@ -156,7 +156,7 @@ The codes are the ones in EASA AMC2 MED.B.001:
 
 **Who sees them:**
 
-* **In the certificate list:** the pilot, plus Flight Instructors, the Chief Pilot and managers of the company (user group 170 and below), who can also edit them. Colleagues who open the pilot's profile read-only see the certificates but not the limitations.
+* **In the certificate list:** the pilot, Flight Instructors, and the user types that can edit other people's certificates (to start with, the Chief Pilot and the managers of the company; see [Settings → Permissions](../company-management/company-settings/permissions.md#certificates-permissions)). Colleagues who open the pilot's profile read-only see the certificates but not the limitations.
 * **At dispatch:** the crew of that flight (PIC, SIC, supervisor) and staff who can dispatch any flight (user group 150 and below). RXO and SIC are follow-up examinations, so they are not shown at dispatch. See [Flight Dispatch Function](../schedules/flight-dispatch-function.md#crew-medical-limitations).
 
 **Who can change them:** the same people who can edit the certificate.
@@ -230,7 +230,7 @@ If you know which period an older file covers (you hold the paper, for example),
 
 The file is then labelled **Current** when the dates you entered are the certificate's dates now, otherwise **Previous**, and shows who entered the period and when. To fix a mistake press **Change period**: the new entry replaces the label, and the earlier one stays on record. **Clear period** sets the file back to not recorded. Entering a period does not change whether the file can be deleted.
 
-Only files attached before certificate history began can have their period entered. The period of a file attached since then is recorded automatically and cannot be changed. Anyone who can edit the certificate can enter periods: the certificate holder, and user groups 170 and below (managers, Chief Pilot, Flight Instructors).
+Only files attached before certificate history began can have their period entered. The period of a file attached since then is recorded automatically and cannot be changed. Anyone who can edit the certificate can enter periods: the certificate holder, when they can edit their own certificates, and the user types that can edit other people's certificates.
 
 #### Viewing the history
 
@@ -238,7 +238,7 @@ A certificate with earlier revisions shows a history button (<i class="fa fa-clo
 
 <figure><img src="../.gitbook/assets/cert-history-modal.png" alt=""><figcaption><p>The previous period of a Class 1 medical: replaced by a renewal on 3 June 2026, with the file filed against it.</p></figcaption></figure>
 
-**Who sees it:** everyone who can see the certificate. Medical limitations in the history follow the same rule as on the certificate: only the certificate holder and user groups 170 and below (managers, Chief Pilot, Flight Instructors). External auditors (group 250) see the history but cannot open the files.
+**Who sees it:** everyone who can see the certificate. Medical limitations in the history follow the same rule as on the certificate: only the certificate holder, Flight Instructors and the user types that can edit other people's certificates. External auditors (group 250) see the history but cannot open the files.
 
 ### Automatic Alerting
 
@@ -257,7 +257,14 @@ Reminders stop as soon as the user **renews the document**, whether by editing i
 
 ### Who can edit whose documents
 
-Company managers, the Chief Pilot and Flight Instructors can add and edit documents on any user of their company. Captains, pilots, students, cabin crew, specialists and mechanics only manage their own — they can open a colleague's profile, but the documents are read-only there (external auditors are read-only everywhere). Company administrators can also turn off *Allow pilots to edit their own certificates* in the company settings, leaving document filing to managers only.
+Two permissions in [Settings → Permissions](../company-management/company-settings/permissions.md#certificates-permissions) decide who looks after other people's documents:
+
+* **Who can edit other people's certificates**: add a certificate to someone else's profile, change it and its files. To start with, the managers of the company and the Chief Pilot. Your company can also switch it on for Flight Instructors, so they keep their students' documents up to date.
+* **Who can delete other people's certificates**: delete a certificate from someone else's profile. It starts with the same user types and can also be switched on for Flight Instructors.
+
+Company Administrators and Operations Managers always have both. Everyone else manages only their own documents: they can open a colleague's profile, but the documents are read-only there (external auditors are read-only everywhere).
+
+Company administrators can also turn off **Allow pilots to edit their certificates** in [Settings → Flight Crew](../company-management/company-settings/pilots.md#documentation-compliance), leaving document filing to the managers. While it is off, Flight Instructors, Theory Knowledge Instructors, Captains, pilots, students, cabin crew, specialists and mechanics cannot add, change or delete their own certificates or their files, on the web and in the Flylogs mobile apps. Company Administrators, Operations Managers and the user types from Compliance & Safety Manager down to Chief Pilot keep their own, and so do Flight Instructors when your company has switched them on under **Who can edit other people's certificates**.
 
 > A document always stays on the profile it belongs to. Editing someone else's document never moves it to the editor's profile.
 

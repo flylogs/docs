@@ -25,7 +25,8 @@ The Chief Pilot is the highest-level pilot account. It is designed for the perso
 * **Access the pilot audit page** for a consolidated view of crew activity.
 * **Manage FI assignments** (training organisations and aeroclubs only) — view which Flight Instructors are supervising which students, and identify students with no supervisor assigned.
 * **Access training student and session overviews** (Premium or Unlimited plan). With the starting settings a Chief Pilot sees the training records of every student, enrols students and manages their enrolments. Your company sets both in [Settings → Permissions](../company-management/company-settings/permissions.md#trainings-permissions).
-* **Manage the company document library** — publish new documents, upload new versions, edit or delete existing ones, and create, rename, move and delete folders.
+* **Manage the company document library** — publish new documents, upload new versions, edit or delete existing ones, and create, rename, move and delete folders. Your company sets this in [Settings → Permissions](../company-management/company-settings/permissions.md#documents-permission); the Chief Pilot has it to start with.
+* **Keep other people's certificates up to date** — add, edit and delete the certificates on a pilot's or student's profile. Your company sets this in [Settings → Permissions](../company-management/company-settings/permissions.md#certificates-permissions); the Chief Pilot has it to start with.
 * **View the aircraft fleet** — aircraft details, status, and each aircraft's document folder, which they can also upload to and edit. Creating or editing the aircraft themselves, and signing maintenance, stays with administrators, operations managers and mechanics.
 * **Log their own flights** in the same way any pilot would.
 
@@ -80,6 +81,7 @@ The supervised students are the instructor's **own students**: they are listed o
 * **Open the Trainings → Students overview** (Premium or Unlimited plan) — the list of enrolled students and their theory and flight progress, and each student's training record. With the starting settings an instructor sees every student of the company, not only the supervised ones. It is read-only for instructors: enrolling, editing, completing or resetting an enrolment is for the user types switched on under **Who can manage enrolments**, to start with the manager user types down to Trainings Manager and the Chief Pilot.
 * **Submit safety reports** for incidents or hazards they observe.
 * **Log their own flights** in the same way any pilot would.
+* **Keep their students' certificates up to date**, when your company switches **Flight Instructor** on under **Who can edit other people's certificates** in [Settings → Permissions](../company-management/company-settings/permissions.md#certificates-permissions). To start with, instructors see other people's certificates read-only.
 
 ### What an instructor sees of students
 
