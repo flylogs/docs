@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [You choose who manages documents and who edits other people's certificates](whats-new/documents-certificates-permissions.md)
   * [A shorter sign-up and a checklist for your first days](whats-new/faster-company-sign-up.md)
   * [Safety reports are easier to read](whats-new/safety-report-two-column-layout.md)
   * [US aircraft details from the FAA register](whats-new/faa-registry-lookup.md)

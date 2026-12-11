@@ -9,7 +9,7 @@ audience: [managers]
 
 Company managers have access to extra data on top of the regular document view, designed to help track who has read each document and to audit compliance with company publications.
 
-> Manager tools are available to users in **group level 150 or lower** (administrators and managers). Pilots and other regular members do not see them.
+> Manager tools are for Company Administrators, Operations Managers and the user types switched on under **Who can manage documents** in [Settings → Permissions](../company-management/company-settings/permissions.md#documents-permission). To start with, those are the Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager and Chief Pilot. Everyone else does not see them.
 
 ### Download registry
 
@@ -49,7 +49,7 @@ The read receipts panel has a **Remind all** button, and the **View details** li
 
 ![](../.gitbook/assets/doc-read-receipts-remind.png)
 
-Reminders are available to the same users who see the pending list (**group level 150 or lower**) and only on documents that require a read receipt.
+Reminders are available to the same users who see the pending list (the people who manage documents) and only on documents that require a read receipt.
 
 For a reminder that goes out on its own, switch on **Remind unread documents on the 1st and 16th** in [Company Settings → General](../company-management/company-settings/general.md#document-library): twice a month, each person who still has documents to read gets one message listing them all, overdue first.
 

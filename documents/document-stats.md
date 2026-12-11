@@ -7,7 +7,7 @@ audience: [managers]
 
 The **Stats** page (in the left menu, under Documents) gives a company-wide view of compliance, document status and staff read acknowledgements — rather than the per-document figures shown on each document's [Manager tools](manager-tools.md).
 
-> The Stats page is only visible and accessible to users in **group level 145 or lower**. It is hidden from the menu for everyone else, and opening its link directly shows an access-denied screen.
+> The Stats page is for Company Administrators, Operations Managers and the user types from Compliance & Safety Manager down to Trainings Manager. It is hidden from the menu for everyone else, and opening its link directly shows an access-denied screen. It does not follow **Who can manage documents** in Settings → Permissions.
 
 ![](../.gitbook/assets/document-stats.png)
 

@@ -56,7 +56,7 @@ The sidebar shows the full folder tree. Folders with subfolders get an expand/co
 
 Use folders and subfolders to separate operational manuals, training material, forms, etc. — for example an "Aircraft Manuals" folder holding one subfolder per aircraft type. The same access rules apply regardless of where in the tree a document lives.
 
-> Publishing, editing and deleting documents, as well as creating, renaming, moving and deleting folders, is available to users in **group level 150 or lower** (administrators and managers, up to and including the Chief Pilot). Other users can browse and open folders and read the documents their group is authorized for, but won't see the publishing or folder management controls.
+> Publishing, editing and deleting documents, as well as creating, renaming, moving and deleting folders, is for Company Administrators, Operations Managers and the user types switched on under **Who can manage documents** in [Settings → Permissions](../company-management/company-settings/permissions.md#documents-permission). To start with, those are the Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager and Chief Pilot. Other users can browse and open folders and read the documents addressed to them, but don't see the publishing or folder management controls.
 
 #### Creating and moving folders
 

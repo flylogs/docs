@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[You choose who manages documents and who edits other people's certificates](documents-certificates-permissions.md)** · Documents\
+Settings → Permissions has Documents and Certificates sections: choose per user type who manages the company documents, and who edits and deletes other people's certificates.\
+[Manual →](../company-management/company-settings/permissions.md#documents-permission)
+
 **[A shorter sign-up and a checklist for your first days](faster-company-sign-up.md)** · Getting started\
 New companies sign up in three steps, confirm with a code without leaving the page, and find a getting-started checklist on their Home page.\
 [Manual →](../first-steps/company-sign-up.md)

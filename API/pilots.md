@@ -693,6 +693,20 @@ Valid time strings only. Literal `"null"` is rejected; send an empty string or o
 
 ## Certificates
 
+### Certificate permissions
+
+Two [company permissions](company.md#company-permissions) decide who may change **other people's** certificates. A company sets them per role in **Settings → Permissions** (`POST /manager/companies/settings.json`, see [Saving permissions](company.md#saving-permissions)). `user_group_id` 1, 100 and 105 always hold both.
+
+| Key | Endpoints, on another user's certificate | While the company has not set it | Can be set for |
+|-----|-------------------------------------------|----------------------------------|----------------|
+| `Certificate.edit` | [Add / Edit Certificate](#add--edit-certificate) (create for another user, update), [Read Certificate Document](#read-certificate-document) with another `user_id`, the files of the certificate through [Uploads](uploads.md#documents-and-certificates) (attach, rename, set expiration, delete), and `PilotLimitation` in [List Certificates](#list-certificates), [View Certificate](#view-certificate) and the revisions | 110, 120, 130, 135, 140, 145, 150 | 110, 120, 130, 135, 140, 145, 150, 170 |
+| `Certificate.delete` | [Delete Certificate](#delete-certificate) | 110, 120, 130, 135, 140, 145, 150 | 110, 120, 130, 135, 140, 145, 150, 170 |
+
+* **Flight Instructors (170) on `Certificate.edit`.** The server admits 170 on `Certificate.edit` whatever the company set, as it did before the key existed. [`GET /companies/permissions.json`](company.md#company-permissions) answers 170's own value (`false` until the company switches it on), which NEO uses to show its controls. Switching 170 off changes nothing on the server. This allowance does not cover `Certificate.delete`, nor one's own certificates (below).
+* **One's own certificates** follow the company setting `allow_pilot_edit_certificates` (**Allow pilots to edit their certificates**, `CompanySetting`). While it is on (the default), everyone creates, edits and deletes their own certificates and their files. While it is off, a caller with `user_group_id` above 150 can do so only when the company switched their role on under `Certificate.edit` (the stored value: the 170 allowance above does not count). Otherwise [Add / Edit Certificate](#add--edit-certificate) and [Delete Certificate](#delete-certificate) answer `403 You cannot edit your own certificates`, and [Uploads](uploads.md#documents-and-certificates) refuses files on them. `user_group_id` up to 150 always keeps their own. Reading a document with [Read Certificate Document](#read-certificate-document) saves nothing and stays open for one's own profile.
+* **Viewing does not change.** Who reads whose certificates is described under [List Certificates](#list-certificates). The staff-only `comments` field stays with `user_group_id` up to 150.
+* **One role per check.** The keys are checked by the caller's `user_group_id`.
+
 ### Certificate Types
 
 <mark style="color:blue;">`GET`</mark> `/pilots/certificate_types.json`
@@ -748,7 +762,7 @@ Pilot (`190`), Student Pilot (`200`), Cabin Crew (`240`) and Specialist (`245`) 
 **Callers with `user_group_id` 250 (External Auditor)** get the full certificate list, but each `Uploads` entry has `url` (and `thumb_url` for photos) omitted — the file itself cannot be fetched, only its metadata (filename, mime, size). This applies to this endpoint and to `GET /uploads/index/UserCertificate/{certId}.json`.
 {% endhint %}
 
-`PilotLimitation` (the medical limitations of each certificate) is present only when the caller is the pilot themselves or has `user_group_id <= 170` (Flight Instructor and above, the people who can edit the pilot's certificates). Other colleagues get the list without it.
+`PilotLimitation` (the medical limitations of each certificate) is present only when the caller is the pilot themselves or holds `Certificate.edit` (the people who can edit the pilot's certificates, Flight Instructors included; see [Certificate permissions](#certificate-permissions)). Other colleagues get the list without it.
 
 `AircraftModel` (the aircraft models a Type Rating, SET Rating, TRI or TRE covers) is present on every certificate, for everyone who can read the list. It is `[]` for the other types. See [Aircraft models](#aircraft-models).
 
@@ -838,7 +852,7 @@ Special cases:
 
 <mark style="color:blue;">`GET`</mark> `/pilots/certificate/{certId}.json`
 
-Retrieve a single certificate with all its uploads (each with `period` and `protected`) and its kept `Revisions`, newest first. The certificate must belong to a user of the caller's company (`404` otherwise). `PilotLimitation` (its medical limitations) is included only for the certificate's owner and callers with `user_group_id <= 170`. `AircraftModel` (the models a Type Rating, TRI or TRE covers) is always included, `[]` for other types. External auditors (`user_group_id` 250) get the uploads without `url`.
+Retrieve a single certificate with all its uploads (each with `period` and `protected`) and its kept `Revisions`, newest first. The certificate must belong to a user of the caller's company (`404` otherwise). `PilotLimitation` (its medical limitations) is included only for the certificate's owner and callers holding `Certificate.edit` (see [Certificate permissions](#certificate-permissions)). `AircraftModel` (the models a Type Rating, TRI or TRE covers) is always included, `[]` for other types. External auditors (`user_group_id` 250) get the uploads without `url`.
 
 ```json
 {
@@ -1064,7 +1078,7 @@ On a licence, `ratings` lists what it endorses, each one a certificate the form 
 
 #### Authorization
 
-Same audience as [Add Certificate](#add--edit-certificate): anyone for their own profile; Flight Instructors and above (`user_group_id <= 170`) for any user of their company. Others get `403`, and a user outside the caller's company `404`. One read every 3 seconds per session (`400` otherwise).
+Anyone for their own profile (nothing is saved, so `allow_pilot_edit_certificates` does not apply); callers holding `Certificate.edit` for any user of their company (see [Certificate permissions](#certificate-permissions)). Others get `403 You cannot file certificates for another user`, and a user outside the caller's company `404`. One read every 3 seconds per session (`400` otherwise).
 
 The document is sent to the installation's AI processor (OpenCode Zen, an OpenAI model) with `store: false`. Setting `documentModel` to `''` in `app/Config/ai.php` turns the endpoint off (`reason: "disabled"`).
 
@@ -1139,8 +1153,9 @@ UserCertificate[file_periods]={"501":{"issue":"2023-06-01","expiration":"2024-06
 - **Aircraft category** (`UserCertificate[aircraft_category]`, optional): which category of aircraft a licence or rating is for: `airplane`, `helicopter`, `gyroplane`, `powered_lift`, `glider`, `balloon`, `airship` or `microlight`. Any other value is ignored and the stored one stays; when omitted, a new certificate gets `airplane`. Every certificate filed before this field existed is `airplane`. Certificates return it as `aircraft_category`. [Scheduling](schedules.md#aircraft-category-requirement) uses it to keep pilots out of aircraft of a category they hold no licence or rating for.
 - **Aircraft models** (`UserCertificate[aircraft_model_ids]`, a JSON array of [aircraft model](#aircraft-models) ids; a comma list or `aircraft_model_ids[]` form fields are also accepted): the models a `type_rating`, `set_rating`, `tri` or `tre` covers. They replace the stored set for this certificate. Ids that are not in the aircraft model catalogue and duplicates are dropped, and at most 50 models are kept. When the field is **omitted**, the stored models are left as they are. They are **always cleared** when the certificate type is anything else. Models that stay are not rewritten. The response's `result.AircraftModel` holds the stored set.
 
-- **Ownership.** On an update (`id` sent) the owner is always the one stored on the certificate: the posted `user_id` is ignored, so a certificate can never be moved between users. On a create, callers with `user_group_id > 170` (Captain, Pilot, Student Pilot, Cabin Crew, Specialist, Auditor, Mechanic) always file on their own profile — the posted `user_id` is replaced with the authenticated user.
-- Managers, Chief Pilots and Flight Instructors (`user_group_id <= 170` — Flight Instructor and above) can file and edit certificates for any user in their own company. Everyone else gets `403` when editing a certificate that is not theirs, and `404` when the certificate belongs to another company.
+- **Ownership.** On an update (`id` sent) the owner is always the one stored on the certificate: the posted `user_id` is ignored, so a certificate can never be moved between users. On a create, callers without `Certificate.edit` always file on their own profile — the posted `user_id` is replaced with the authenticated user.
+- Callers holding `Certificate.edit` (see [Certificate permissions](#certificate-permissions)) can file and edit certificates for any user in their own company. Everyone else gets `403` when editing a certificate that is not theirs, and `404` when the certificate belongs to another company.
+- **Own certificates.** While the company's `allow_pilot_edit_certificates` is off, a caller above `user_group_id` 150 whose role the company has not switched on under `Certificate.edit` gets `403 You cannot edit your own certificates` when creating or updating a certificate of their own. Nothing is saved.
 - `issue` and `expiration` must parse as `Y-m-d` or they are silently dropped. `issue` may be left empty for document types that do not require one.
 - `name` (the free-text description) is optional — `type` already identifies the document. When omitted it stores as an empty string, and the apps show the certificate type instead.
 - If `photo` is present and uploads cleanly, an `Upload` record is created (`type` is `photo`/`video`/`document` based on MIME) and the file is sent to S3.
@@ -1160,7 +1175,7 @@ UserCertificate[file_periods]={"501":{"issue":"2023-06-01","expiration":"2024-06
 
 <mark style="color:green;">`POST`</mark> `/pilots/delete_certificate/{id}.json`
 
-Delete a certificate. Callers with `user_group_id > 150` (Flight Instructor and below) can only delete their own certificates; managers can delete any certificate within their company.
+Delete a certificate. Callers holding `Certificate.delete` can delete any certificate within their company; everyone else only their own (see [Certificate permissions](#certificate-permissions)). While the company's `allow_pilot_edit_certificates` is off, deleting one's own certificate answers `403 You cannot edit your own certificates` for a caller above `user_group_id` 150 whose role the company has not switched on under `Certificate.edit`.
 
 The certificate's last state is kept as a [revision](#certificate-revisions) with `action: "delete"`, and its files are **kept** (they used to be deleted with it) as the evidence of that record.
 
