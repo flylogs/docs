@@ -287,6 +287,33 @@ data[CompanyPermission][Training.students.all][170]=0
 
 ---
 
+## Getting Started Checklist
+
+<mark style="color:blue;">`GET`</mark> `/manager/companies/onboarding.json`
+
+The getting-started checklist and trial status shown on the Home page of a new company. Company Administrators and Operations Managers (`user_group_id` 100, 105).
+
+```json
+{
+  "onboarding": {
+    "type": "school",
+    "created": 1796942050,
+    "trial": { "active": true, "ends": 1799534050, "days_left": 30 },
+    "steps": [
+      { "key": "aircraft", "done": false, "count": 0 },
+      { "key": "people",   "done": false, "count": 0 },
+      { "key": "booking",  "done": false, "count": 0 },
+      { "key": "flight",   "done": false, "count": 0 },
+      { "key": "training", "done": false, "count": 0 }
+    ],
+    "complete": false,
+    "call_url": null
+  }
+}
+```
+
+Unlike most endpoints, numbers and booleans here are JSON numbers and booleans. `created` and `trial.ends` are Unix timestamps (UTC); `trial.ends` is the end of the 30-day trial counted from `created`; `trial.days_left` is `0` when the trial is not active. The fifth step is `training` (training courses) for training organisations and `documents` for every other company type. `people` counts the users of the company other than its Company Administrators. `call_url` is a link to book a setup call, or `null`.
+
 ## Company Information
 
 <mark style="color:blue;">`GET`</mark> `/manager/companies/preferences.json`

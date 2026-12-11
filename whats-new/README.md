@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[A shorter sign-up and a checklist for your first days](faster-company-sign-up.md)** · Getting started\
+New companies sign up in three steps, confirm with a code without leaving the page, and find a getting-started checklist on their Home page.\
+[Manual →](../first-steps/company-sign-up.md)
+
 **[Safety reports are easier to read](safety-report-two-column-layout.md)** · Safety\
 The safety report page shows the report text on the left and the key facts (details, damages, flight, aircraft, people, attachments) on the right.\
 [Manual →](../sms/safety-reports.md#flight-safety-reports)
