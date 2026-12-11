@@ -297,7 +297,7 @@ The buttons follow these permissions. On another person's profile, a user type t
 
 #### Your own certificates
 
-These two permissions are about other people's certificates. Each person's own certificates follow **Allow pilots to edit their certificates**, in [Settings → Flight Crew](pilots.md#documentation-compliance):
+These two permissions are about other people's certificates. Each person's own certificates follow **Allow crew to edit their certificates**, in [Settings → Flight Crew](pilots.md#documentation-compliance):
 
 * **On** (the default): everyone adds, changes and deletes their own certificates and their files.
 * **Off**: Company Administrators, Operations Managers and the user types from Compliance & Safety Manager down to Chief Pilot still keep their own certificates. Flight Instructors, Theory Knowledge Instructors, Captains, pilots, students, cabin crew, specialists and mechanics cannot add, change or delete their own certificates or their files. If you switch **Flight Instructor** on under **Who can edit other people's certificates**, Flight Instructors keep their own certificates too.
