@@ -20,7 +20,7 @@ The view page shows:
 * Latest file with size, type and uploader
 * Authorized user groups (recipient list)
 
-The latest file is always shown first, prominently, as the current version to read or download. Older versions are still listed underneath for any user with access to the document (download or view, matching the document's own download setting); only managers get the option to delete a version.
+The latest file is always shown first, prominently, as the current version to read or download. Older versions are still listed underneath for any user with access to the document (download or view, matching the document's own download setting); only the people who manage documents get the option to delete a version (see [Manager tools](manager-tools.md)).
 
 ### Download
 
