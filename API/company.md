@@ -479,12 +479,15 @@ The permissions the company gives the caller's role, set by Company Administrato
 | `Document.manage` | Adding, editing and deleting company documents and folders, their versions, read reminders, and who read a document ([Documents](documents.md#managing-the-library), [Uploads](uploads.md#documents-and-certificates)) | 110, 120, 130, 135, 150 | 110, 120, 130, 135, 150 |
 | `Certificate.edit` | Filing and editing other people's certificates, their files and their medical limitations, and one's own certificates while `allow_pilot_edit_certificates` is off ([Pilots](pilots.md#certificate-permissions)) | 110, 120, 130, 135, 140, 145, 150 | 110, 120, 130, 135, 140, 145, 150, 170 |
 | `Certificate.delete` | Deleting other people's certificates ([Pilots](pilots.md#certificate-permissions)) | 110, 120, 130, 135, 140, 145, 150 | 110, 120, 130, 135, 140, 145, 150, 170 |
+| `Billing.manage` | Every bill, balance, package, rate and statistic of the company, package purchases and card payments, fuel and excise, and the pilots' own prices ([Bills](bills.md#billing-permissions), [Refuelings](refuelings.md)) | 110, 120, 130 | 110, 120, 130, 135, 140, 145, 150 |
+| `Billing.issue` | Creating, editing and deleting manual transactions, and the recurring charges ([Bills](bills.md#billing-permissions)) | 110, 120, 130 | 110, 120, 130, 135, 140, 145, 150 |
+| `Billing.flights` | Billing a flight, editing and deleting its bill, and choosing its payer and rate ([Bills](bills.md#billing-permissions)) | 110, 120, 130 | 110, 120, 130, 135, 140, 145, 150 |
 
 `user_group_id` up to 105 (Company Administrators and Operations Managers) always has every permission. The exact lists of a company come from `CompanyPermissionCatalog`. Only a role in a key's `configurable` list has a value of its own: for any other role the answer is the default, or `always`.
 
 The two `Schedule.*` keys with an overlay are granted to the overlay's roles while **FI Schedule Management** (`schedule_allow_fi_management`) is on, whatever the company set for them (see `overlay` in [Company Settings](#manager-company-settings)). On `Schedule.bookings.manage` and `Schedule.review.manage`, the server also admits Flight Dispatchers and Chief Pilots (145, 150) whatever their value; this map answers their value, which NEO uses to show its controls. Which endpoint asks which key is listed in [Schedules](schedules.md#schedule-permissions). The six `Schedule.*` keys are returned on every plan.
 
-The three `Document.*` and `Certificate.*` keys are returned on every plan. Which endpoint asks which key is listed in [Documents](documents.md#managing-the-library) and [Pilots](pilots.md#certificate-permissions).
+The three `Document.*` and `Certificate.*` keys are returned on every plan. Which endpoint asks which key is listed in [Documents](documents.md#managing-the-library) and [Pilots](pilots.md#certificate-permissions). The three `Billing.*` keys are returned on every plan too, while the billing endpoints themselves need a paid plan.
 
 A caller with `user_group_id` up to 175 who does not hold `Training.students.all` still sees their own students (the ones they supervise and the members of the pilot groups they instruct), and with `Training.students.taught` the students of the courses they teach: see [Student scope](trainings.md#student-scope). The five `Training.*` keys are returned on every plan.
 
@@ -514,7 +517,10 @@ A flat map of permission keys. For `user_group_id` below 110 the three flight pe
   "Schedule.roster.manage": true,
   "Document.manage": false,
   "Certificate.edit": true,
-  "Certificate.delete": true
+  "Certificate.delete": true,
+  "Billing.manage": false,
+  "Billing.issue": false,
+  "Billing.flights": false
 }
 ```
 

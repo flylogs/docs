@@ -8,6 +8,21 @@ Manager endpoints live under `/manager/bills/` (for example `/manager/bills/inde
 
 Several endpoints return a single value without a wrapping key: a bare number, list or object. Their examples below show the body exactly as it comes back.
 
+## Billing permissions
+
+Who works with other people's bills follows three [company permissions](company.md#company-permissions), which a company sets per role in **Settings → Permissions**. Each starts with `user_group_id` 110, 120 and 130; 1 to 105 always have all three.
+
+| Key | Endpoints |
+|-----|-----------|
+| `Billing.manage` | Every `/manager/bills/` list, statistic, balance, package and rate endpoint, the full-company download, and editing or deleting the bill of a package purchase or a card payment. Also [Refuelings](refuelings.md) and the pilots' own prices ([Aircraft](aircraft.md)) |
+| `Billing.issue` | [Next Bill Number](#next-bill-number), creating a manual transaction, editing or deleting one, and the recurring charges |
+| `Billing.flights` | Billing a flight, automatic re-billing, editing or deleting a flight's bill, the flight billing list, and `bill_to_id` / `bill_rate_id` of a [flight](flights.md) |
+
+* **Any of the three** is enough to read another pilot's transactions, balance, packages and download, any package of the company, and the list of billable pilots.
+* **Everyone reads their own** transactions, balance, packages and bills.
+* **The kind of a bill decides who changes it** (Create with an `id`, Delete): a bill with a `flight_id` needs `Billing.flights`; a card payment (`tx_id`) or a package purchase needs `Billing.manage`; any other bill needs `Billing.issue`. Otherwise `403` `You are not authorized to change this bill`.
+* [List Bills](#list-bills-pilot-wallet) and [Manager: List All Bills](#manager-list-all-bills) return `UserBill.package_purchase` (`true` for the purchase of a package), so a client can tell the kind of each bill.
+
 Amounts are in the company currency. Bill and package `created` / `modified` are Unix timestamps returned as strings.
 
 A flight bill (`flight_id` set) stores a positive `total` that is taken off the pilot's balance. Any other transaction (`flight_id` empty) is signed: negative is a charge, positive a credit. `balance` on each bill is the pilot's running balance after it.
@@ -24,7 +39,7 @@ A flight bill (`flight_id` set) stores a positive `total` that is taken off the 
 
 <mark style="color:blue;">`GET`</mark> `/bills/index/{userId}/{offset}.json`
 
-List wallet movement records for a pilot, newest first. All roles can call it. Roles up to Flight Dispatcher (`user_group_id ≤ 145`) can pass any billing pilot's `userId`; everyone else (`≥ 150`) always gets their own records, whatever `userId` says. Returns `404` when the pilot does not have billing enabled. Bills of flights that were cancelled or deleted are left out.
+List wallet movement records for a pilot, newest first. All roles can call it. Callers with any of the [billing permissions](#billing-permissions) can pass any billing pilot's `userId`; everyone else always gets their own records, whatever `userId` says. Returns `404` when the pilot does not have billing enabled. Bills of flights that were cancelled or deleted are left out.
 
 #### Path / Query Parameters
 
@@ -150,7 +165,7 @@ Returns `404` with `Bill not found` for an unknown ID.
 
 <mark style="color:blue;">`GET`</mark> `/bills/next_number.json?created={unix}`
 
-The bill number the next bill would receive, so a form can show it before saving. `created` (Unix timestamp, optional) is the bill date; it decides the year when the company restarts numbering yearly. Available to Company Administrator, Operations Manager, Compliance & Safety Manager, Human Resources Manager and Financial Manager (`user_group_id` 100 to 130). The value is informational: the number is assigned when the bill is saved, so another bill saved in between takes it.
+The bill number the next bill would receive, so a form can show it before saving. `created` (Unix timestamp, optional) is the bill date; it decides the year when the company restarts numbering yearly. Needs `Billing.issue` (see [Billing permissions](#billing-permissions)); other callers get `400`. The value is informational: the number is assigned when the bill is saved, so another bill saved in between takes it.
 
 ```json
 { "next": { "n_id": 505, "n_year": null } }
@@ -164,7 +179,7 @@ The bill number the next bill would receive, so a form can show it before saving
 
 <mark style="color:green;">`POST`</mark> `/bills/create.json`
 
-Create a manual wallet transaction for one or more pilots. If `id` is provided, updates an existing record. `user_id` can be a single pilot ID, an array of pilot IDs and/or pilot group UUIDs (group members are expanded automatically). Restricted to `user_group_id ≤ 145` (Flight Dispatcher and above); other roles get `400`.
+Create a manual wallet transaction for one or more pilots. If `id` is provided, updates an existing record. `user_id` can be a single pilot ID, an array of pilot IDs and/or pilot group UUIDs (group members are expanded automatically). A new transaction needs `Billing.issue` (see [Billing permissions](#billing-permissions)); other callers get `400`. With an `id`, the permission depends on the kind of bill.
 
 Only pilots of the company with billing enabled receive the transaction. Any other recipient (including group members without billing) is skipped with a line in `errors`, and `result` is `false`; the other recipients are still billed. If the same transaction was already created for a recipient moments before (a retried request), it is not created twice: it counts in `skipped`. Receipts are sent just after the response.
 
@@ -213,7 +228,7 @@ Each `UserBills` entry is the full saved bill row plus `creator` and `client` na
 
 <mark style="color:green;">`POST`</mark> `/bills/flight.json?id={flightId}`
 
-Retrieve flight billing data (GET) or create/update a flight bill (POST, any non-empty body). Flight must be confirmed (`status = LANDED`); otherwise `404` with `Flight not found, only confirmed and non deleted flights can be billed.` A flight has at most one bill: posting again updates it. Roles up to Chief Pilot (`user_group_id ≤ 150`).
+Retrieve flight billing data (GET) or create/update a flight bill (POST, any non-empty body). Flight must be confirmed (`status = LANDED`); otherwise `404` with `Flight not found, only confirmed and non deleted flights can be billed.` A flight has at most one bill: posting again updates it. Needs `Billing.flights` (see [Billing permissions](#billing-permissions)); other callers get `403`.
 
 On GET, `flight.Pic.hourly_price` and `flight.Sic.hourly_price` hold each pilot's own hourly price for the aircraft, or `null`.
 
@@ -262,7 +277,7 @@ On POST, `payment` is the flight's bill as it was before this save (`null` for a
 
 <mark style="color:green;">`POST`</mark> `/bills/delete.json`
 
-Delete a bill of the company and recalculate the pilot's balance. Roles up to Chief Pilot (`user_group_id ≤ 150`).
+Delete a bill of the company and recalculate the pilot's balance. The permission depends on the kind of bill (see [Billing permissions](#billing-permissions)); callers without any billing permission get `403`.
 
 #### Request Body
 
@@ -293,7 +308,7 @@ Delete a bill of the company and recalculate the pilot's balance. Roles up to Ch
 
 <mark style="color:green;">`POST`</mark> `/bills/autobill.json`
 
-Automatically generate a bill for a confirmed flight using the aircraft's default rate. Any existing bill for the flight is replaced; if the new bill cannot be made, the existing one is kept. Optionally override which pilot to bill (the choice is stored on the flight). The receipt is always emailed to the billed person. Available to all roles.
+Automatically generate a bill for a confirmed flight using the aircraft's default rate. Any existing bill for the flight is replaced; if the new bill cannot be made, the existing one is kept. Optionally override which pilot to bill (the choice is stored on the flight). The receipt is always emailed to the billed person. Needs `Billing.flights` (see [Billing permissions](#billing-permissions)); other callers get `403`.
 
 #### Request Body (POST)
 
@@ -322,7 +337,7 @@ Automatically generate a bill for a confirmed flight using the aircraft's defaul
 
 <mark style="color:blue;">`GET`</mark> `/bills/balance/{userId}.json`
 
-Returns the current wallet balance for a pilot. All roles can call it. Roles up to Flight Dispatcher (`user_group_id ≤ 145`) can query any billable pilot; everyone else always gets their own balance. Returns `404` when the pilot does not have billing enabled.
+Returns the current wallet balance for a pilot. All roles can call it. Callers with any of the [billing permissions](#billing-permissions) can query any billable pilot; everyone else always gets their own balance. Returns `404` when the pilot does not have billing enabled.
 
 #### Response
 
@@ -410,7 +425,7 @@ Records a finished Checkout session on the pilot's account as a `Stripe payment`
 
 <mark style="color:blue;">`GET`</mark> `/bills/download/{userId}?token={token}`
 
-Download a pilot's bills as an Excel file, oldest first. Call it without `.json` (the `.json` form has no JSON response) and pass the session token as `token`, so it can be opened in a new window. Without `userId`, roles up to Chief Pilot (`user_group_id ≤ 150`) get every bill of the company. Roles above Chief Pilot always get their own bills; a `userId` they send is ignored. Returns `404` when the pilot does not have billing enabled.
+Download a pilot's bills as an Excel file, oldest first. Call it without `.json` (the `.json` form has no JSON response) and pass the session token as `token`, so it can be opened in a new window. Without `userId`, callers with `Billing.manage` (see [Billing permissions](#billing-permissions)) get every bill of the company, and everyone else their own. With `userId`, callers with any of the billing permissions get that pilot's bills; for anyone else it is ignored. Returns `404` when the pilot does not have billing enabled.
 
 ---
 
@@ -472,7 +487,7 @@ A bare list of the rates linked to one of the company's aircraft, each `{ "Rate"
 
 <mark style="color:blue;">`GET`</mark> `/bills/packages/{userId}/true.json`
 
-List a pilot's prepaid packages, latest expiry first. Add any second segment (for example `true`) to return only valid packages: not expired (or without expiry) and with balance left. All roles can call it; roles from Chief Pilot down (`user_group_id ≥ 150`) always get their own packages. Returns `404` when the pilot does not have billing enabled.
+List a pilot's prepaid packages, latest expiry first. Add any second segment (for example `true`) to return only valid packages: not expired (or without expiry) and with balance left. All roles can call it; callers without a [billing permission](#billing-permissions) always get their own packages. Returns `404` when the pilot does not have billing enabled.
 
 A package is a prepaid amount in the company currency (`total`), spent on flights billed with one of its rates. `balance` is what is left.
 
@@ -509,7 +524,7 @@ A bare list:
 
 <mark style="color:blue;">`GET`</mark> `/bills/package/{id}.json`
 
-Full details for a package as one bare object: `UserBillPackage`, `User` and `Creator` (with names), `Rate`, `UserBill` (the purchase bill) and `Flight` (flights paid from it, with `FlightType`). All roles. `404` `Package not found`, `403` for a package of another company.
+Full details for a package as one bare object: `UserBillPackage`, `User` and `Creator` (with names), `Rate`, `UserBill` (the purchase bill) and `Flight` (flights paid from it, with `FlightType`). Everyone for their own packages; any package of the company with a [billing permission](#billing-permissions). `404` `Package not found` otherwise, `403` for a package of another company.
 
 ---
 
@@ -517,7 +532,7 @@ Full details for a package as one bare object: `UserBillPackage`, `User` and `Cr
 
 <mark style="color:green;">`POST`</mark> `/manager/bills/purchase_package.json`
 
-Create or update a prepaid package for a pilot. A new package can also create the purchase charge on the pilot's account. Company Administrator, Operations Manager, Compliance & Safety Manager, Human Resources Manager and Financial Manager (`user_group_id` 100 to 130).
+Create or update a prepaid package for a pilot. A new package can also create the purchase charge on the pilot's account. Needs `Billing.manage` (see [Billing permissions](#billing-permissions)); other callers get `403`.
 
 #### Request Body
 
@@ -549,7 +564,7 @@ Create or update a prepaid package for a pilot. A new package can also create th
 
 <mark style="color:green;">`POST`</mark> `/manager/bills/delete_package.json`
 
-Delete a package. Its purchase charge, if any, is deleted too and the pilot's balance recalculated. Same roles as Create / Update Package.
+Delete a package. Its purchase charge, if any, is deleted too and the pilot's balance recalculated. Same permission as Create / Update Package.
 
 #### Request Body
 
@@ -571,7 +586,7 @@ A bare boolean, `true` when deleted. `404` `Package not found`, `403` for a pack
 
 <mark style="color:green;">`POST`</mark> `/manager/bills/index/{type}.json`
 
-Paginated list of all company bills, newest first. `type` is `transactions` (default, every non-flight bill), `unnumbered` (non-flight bills without a bill number), `numbered` (non-flight bills with a bill number) or `flights` (flight-linked bills); any other value is read as `transactions`. The manager Bills page uses its tabs **Transactions** = `unnumbered`, **Bills** = `numbered` and **Flights** = `flights`. Company Administrator, Operations Manager, Compliance & Safety Manager, Human Resources Manager and Financial Manager (`user_group_id` 100 to 130).
+Paginated list of all company bills, newest first. `type` is `transactions` (default, every non-flight bill), `unnumbered` (non-flight bills without a bill number), `numbered` (non-flight bills with a bill number) or `flights` (flight-linked bills); any other value is read as `transactions`. The manager Bills page uses its tabs **Transactions** = `unnumbered`, **Bills** = `numbered` and **Flights** = `flights`. Needs `Billing.manage` (see [Billing permissions](#billing-permissions)); other callers get `403`.
 
 50 bills per page. When filters are posted, all matching bills (up to 10,000) come back in one page.
 
@@ -610,7 +625,7 @@ Each `UserBill` includes `recurring_bill_id`: the ID of the recurring charge tha
 
 <mark style="color:green;">`POST`</mark> `/manager/bills/stats/{type}.json`
 
-Aggregated stats over the **full** filtered set (not paginated). Same `type`, filters and roles as [Manager: List All Bills](#manager-list-all-bills) — `from`, `to`, `pilot`. Filters can be sent as POST body or query string (the body wins when both are sent). Designed to be fetched in parallel with the first page of the bill list and refetched on every filter change. Charts read from this response, not from the paginated bill list.
+Aggregated stats over the **full** filtered set (not paginated). Same `type`, filters and permission as [Manager: List All Bills](#manager-list-all-bills) — `from`, `to`, `pilot`. Filters can be sent as POST body or query string (the body wins when both are sent). Designed to be fetched in parallel with the first page of the bill list and refetched on every filter change. Charts read from this response, not from the paginated bill list.
 
 `type`: `transactions` (default, `flight_id = ''`), `unnumbered` (`flight_id = ''` and no `n_id`), `numbered` (`flight_id = ''` and `n_id > 0`) or `flights` (`flight_id <> ''`).
 
@@ -663,7 +678,7 @@ For `type=flights`, `totalSeconds` reflects flight billed time across the filter
 
 ## Manager: Recurring Charges
 
-A recurring charge posts a manual transaction (a charge) on a schedule to a set of pilots and/or pilot groups. Restricted to `user_group_id ≤ 145` and to companies with billing enabled; otherwise `403`. The four endpoints below live under `/manager/bills/`.
+A recurring charge posts a manual transaction (a charge) on a schedule to a set of pilots and/or pilot groups. Needs `Billing.issue` (see [Billing permissions](#billing-permissions)) and a company with billing enabled; otherwise `403`. The four endpoints below live under `/manager/bills/`.
 
 <mark style="color:blue;">`GET`</mark> `/manager/bills/recurring.json`
 
@@ -772,7 +787,7 @@ Errors use the usual `400` body, with the reason in `message`:
 
 <mark style="color:blue;">`GET`</mark> `/manager/bills/pilots/{aircraftId}.json`
 
-List the company's active pilots with `billing: true`, plus the caller when billing is on for them, ordered by group then name. If an aircraft ID is provided, also returns each pilot's own hourly price for that aircraft (`price`, `null` when none is set). Company Administrator, Operations Manager, Compliance & Safety Manager, Human Resources Manager and Financial Manager (`user_group_id` 100 to 130).
+List the company's active pilots with `billing: true`, plus the caller when billing is on for them, ordered by group then name. If an aircraft ID is provided, also returns each pilot's own hourly price for that aircraft (`price`, `null` when none is set). Needs any of the [billing permissions](#billing-permissions); other callers get `403`.
 
 #### Response
 
@@ -790,7 +805,7 @@ A bare list:
 
 <mark style="color:blue;">`GET`</mark> `/manager/bills/balances.json`
 
-The current balance of every active member of the company with billing enabled (pilot or not), ordered by name, plus company totals. Balances are worked out the same way as [Get Pilot Balance](#get-pilot-balance). Same roles as Manager: List Billable Pilots.
+The current balance of every active member of the company with billing enabled (pilot or not), ordered by name, plus company totals. Balances are worked out the same way as [Get Pilot Balance](#get-pilot-balance). Needs `Billing.manage` (see [Billing permissions](#billing-permissions)).
 
 #### Response
 
@@ -821,7 +836,7 @@ The current balance of every active member of the company with billing enabled (
 
 <mark style="color:blue;">`GET`</mark> `/manager/bills/packages/pilot_id:{userId}.json`
 
-All packages of the company's pilots (up to 200 per page, `page:{n}` for more), sorted by pilot name. `pilot_id` limits it to one pilot. Same roles as Manager: List Billable Pilots.
+All packages of the company's pilots (up to 200 per page, `page:{n}` for more), sorted by pilot name. `pilot_id` limits it to one pilot. Needs `Billing.manage` (see [Billing permissions](#billing-permissions)).
 
 #### Response
 
@@ -843,7 +858,7 @@ A bare list. `Rate` is a list of rate names:
 
 <mark style="color:blue;">`GET`</mark> `/manager/bills/flights/page:{n}/{filters}.json`
 
-Paginated list (20 per page) of confirmed flights on aircraft with billing enabled, newest first. Same roles as Manager: List Billable Pilots. Filters are named parameters, for example `/manager/bills/flights/page:1/status:notpaid/from:2026-11-01.json`:
+Paginated list (20 per page) of confirmed flights on aircraft with billing enabled, newest first. Needs `Billing.flights` or `Billing.manage` (see [Billing permissions](#billing-permissions)). Filters are named parameters, for example `/manager/bills/flights/page:1/status:notpaid/from:2026-11-01.json`:
 
 | Named Param | Description |
 |-------------|-------------|
@@ -884,7 +899,7 @@ A pilot's account is a running balance, so payments are not tied to one flight. 
 
 <mark style="color:green;">`POST`</mark> `/manager/bills/rate_edit.json`
 
-Create or update a billing rate and the aircraft it applies to. Same roles as Manager: List Billable Pilots.
+Create or update a billing rate and the aircraft it applies to. Needs `Billing.manage` (see [Billing permissions](#billing-permissions)).
 
 #### Request Body (form-encoded)
 
@@ -915,7 +930,7 @@ Errors: `400` `Missing rate name` / `Missing rate hourly price`, `404` for a rat
 
 <mark style="color:green;">`POST`</mark> `/manager/bills/rate_delete.json`
 
-Delete a rate and unlink its aircraft. Existing bills and packages keep their data. Same roles as Manager: List Billable Pilots.
+Delete a rate and unlink its aircraft. Existing bills and packages keep their data. Needs `Billing.manage` (see [Billing permissions](#billing-permissions)).
 
 #### Request Body (form-encoded)
 

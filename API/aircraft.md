@@ -851,7 +851,7 @@ One aircraft model with its manufacturer. `404` for an unknown id. Every group.
 
 <mark style="color:green;">`POST`</mark> `/manager/aircraft/pilot_prices/{pilotId}.json`
 
-Custom hourly price a pilot is billed for each aircraft. When one exists it replaces the aircraft's default rate and any rate chosen on the flight when a flight is billed to that pilot. Restricted to `user_group_id ≤ 130` (Financial Manager and above); any other caller gets `404`. The pilot must belong to the caller's company and have billing enabled, otherwise `404`.
+Custom hourly price a pilot is billed for each aircraft. When one exists it replaces the aircraft's default rate and any rate chosen on the flight when a flight is billed to that pilot. Needs the [company permission](company.md#company-permissions) `Billing.manage` (to start with, `user_group_id` up to 130); any other caller gets `404`. The pilot must belong to the caller's company and have billing enabled, otherwise `404`.
 
 #### Path Parameters
 

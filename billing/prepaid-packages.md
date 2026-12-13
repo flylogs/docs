@@ -26,7 +26,7 @@ When you delete a rate, it is also removed from every aircraft. A package that o
 
 <figure><img src="../.gitbook/assets/package-deleted-rate.png" alt="The Edit Package window with a deleted rate crossed out and a warning that no flight can be charged to the package"><figcaption><p>A package whose only rate was deleted</p></figcaption></figure>
 
-Managers with access to billing can change a package, on the plans that include billing.
+The user types with **Who can manage billing** in [Settings → Permissions](../company-management/company-settings/permissions.md#billing-permissions) can sell and change packages, on the plans that include billing.
 
 ### Manually billing using packages
 

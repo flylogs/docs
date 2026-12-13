@@ -35,7 +35,7 @@ All staff members require at least the following fields:
 * **Operations manager:** This profile has access to all options except the management of the administrator account.
 * **Compliance & Safety manager:** Access to reporting tools, docs, flights, trainings and SMS. Unless you change it, this is the user type that manages safety, audits and custom forms. You choose who does in [Settings → Permissions](company-settings/permissions.md).
 * **Human resources manager:** Create and manage any other company user.
-* **Financial manager:** Access to manage company billing and user account balances. Also has the ability to manage the Flylogs Premium subscription and download the bills.
+* **Financial manager:** Access to manage company billing and user account balances. Also has the ability to manage the Flylogs Premium subscription and download the bills. Who manages billing, who issues bills and who bills flights is set in [Settings → Permissions](company-settings/permissions.md#billing-permissions).
 * **Trainings manager:** Dedicated to managing the trainings module. Can create and edit training programs, schedule sessions, record attendance and manage exams and progress for students. Who sees which students, who manages enrolments and attendance, and who approves in trainings is set in [Settings → Permissions](company-settings/permissions.md#trainings-permissions).
 * **Crew Scheduling:** Limited access with privilege to manage the flight schedule and pilot info and availability. What each user type can do in the schedule is set in [Settings → Permissions](company-settings/permissions.md#schedule-permissions). Crew Scheduling reads the company documents addressed to it and does not manage the document library.
 * **Flight Dispatcher:** This profile dispatches scheduled flights and can confirm and enter flight details after their landings. To start with, a Flight Dispatcher sees the Schedule Manager and Schedule Review without changing other people's bookings. In [Settings → Permissions](company-settings/permissions.md#schedule-permissions) you can let them manage other people's bookings, manage bookings from Review, or both. **FI Schedule Management** in Settings → Schedule also lets them manage other people's bookings in the Schedule Manager. A Flight Dispatcher reads the company documents addressed to them and does not manage the document library.
@@ -155,8 +155,8 @@ Roles are listed from **most** to **least** privileged. Where the rest of this m
 |------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | Company Administrator | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Operations Manager | ⚠️ no admins | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Compliance & Safety Manager | — | — | ✅ | — | View | ✅ | ✅ |
-| Human Resources Manager | ✅ | — | — | — | — | View | — |
+| Compliance & Safety Manager | — | ✅ | ✅ | — | View | ✅ | ✅ |
+| Human Resources Manager | ✅ | ✅ | — | — | — | View | — |
 | Financial Manager | — | ✅ | View | — | — | View | — |
 | Trainings Manager | — | — | View | — | ✅ | View | ✅ |
 | Crew Scheduling | — | — | View | — | — | View | ✅ |
@@ -171,7 +171,7 @@ Roles are listed from **most** to **least** privileged. Where the rest of this m
 | Auditor | — | View | View | View | View | View | View |
 | Mechanic | — | — | View | ✅ | — | Own | — |
 
-The **Safety** column shows how each role starts. Who manages safety, who manages audits, who reads every safety report and who manages custom forms is your company's choice: a Company Administrator or an Operations Manager sets it in [Settings → Permissions](company-settings/permissions.md), together with who can create, confirm and edit flights.
+The **Billing** and **Safety** columns show how each role starts. Who manages billing, who issues bills and who bills flights is set in [Settings → Permissions](company-settings/permissions.md#billing-permissions). Who manages safety, who manages audits, who reads every safety report and who manages custom forms is your company's choice: a Company Administrator or an Operations Manager sets it in [Settings → Permissions](company-settings/permissions.md), together with who can create, confirm and edit flights.
 
 The **Trainings** column shows how each role starts too. Which students a user type sees, who manages enrolments, who manages attendance and who approves in trainings are set in the same tab, on the Premium and Unlimited plans. See [Trainings permissions](company-settings/permissions.md#trainings-permissions).
 
