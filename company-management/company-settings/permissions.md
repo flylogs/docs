@@ -14,8 +14,9 @@ audience: [managers]
 * **Schedule**: who manages other people's bookings, who sees drafts on the schedule board, who publishes the schedule, who manages bookings from Review, who opens Review and who edits the duty roster.
 * **Documents**: who manages the company documents.
 * **Certificates**: who edits and who deletes other people's certificates.
+* **Billing**: who manages billing, who issues bills and who bills flights.
 
-**Company Administrators** and **Operations Managers** can open Company Settings and change these permissions. The tab is available on every plan. The features a permission is about need their own plan: see [Safety Reports](../../sms/safety-reports.md), [Audits](../../sms/audits.md) and [Custom forms](../custom-forms.md). The **Trainings** section is shown on the **Premium** and **Unlimited** plans, which include [trainings](../../training-courses/training-basics.md). The **Schedule** section is shown on the **Club Essentials**, **Premium** and **Unlimited** plans, which include the [schedule](../../schedules/schedule-edit-page.md). The **Documents** and **Certificates** sections are shown on every plan.
+**Company Administrators** and **Operations Managers** can open Company Settings and change these permissions. The tab is available on every plan. The features a permission is about need their own plan: see [Safety Reports](../../sms/safety-reports.md), [Audits](../../sms/audits.md) and [Custom forms](../custom-forms.md). The **Trainings** section is shown on the **Premium** and **Unlimited** plans, which include [trainings](../../training-courses/training-basics.md). The **Schedule** section is shown on the **Club Essentials**, **Premium** and **Unlimited** plans, which include the [schedule](../../schedules/schedule-edit-page.md). The **Documents** and **Certificates** sections are shown on every plan. The **Billing** section is shown on the plans that include [billing](../../billing/introduction.md).
 
 <figure><img src="../../.gitbook/assets/company-settings-permissions-tab.png" alt="Settings → Permissions: the Flights section with the three flight permissions, the user types that are always allowed and a switch per user type"><figcaption>Settings → Permissions</figcaption></figure>
 
@@ -39,6 +40,7 @@ Each permission lists the user types of your company that you can switch on or o
 * Each **schedule** permission has its own list, from Compliance & Safety Manager down to Chief Pilot or Flight Instructor. The table under [Schedule permissions](#schedule-permissions) gives the list of each one.
 * The **documents** permission lists Compliance & Safety Manager, Human Resources Manager, Financial Manager, Trainings Manager and Chief Pilot.
 * The two **certificates** permissions list every user type from Compliance & Safety Manager down to Flight Instructor.
+* The three **billing** permissions list every user type from Compliance & Safety Manager down to Chief Pilot.
 * **Human Resources Manager** is in every list, so you can see and change its permissions like those of every other user type.
 * **Compliance & Safety Managers** always have the three flight permissions. They are not listed there: the **Always allowed** line under each flight permission names them. In the other sections they are listed like every other user type, switched on to start with.
 * **Auditors** always see every student. They are not listed there: the **Always allowed** line under **Who can see all students** names them.
@@ -312,3 +314,40 @@ The switch applies everywhere a person can change a certificate: Flylogs on the 
 * **The Comments box** of a certificate is for the user types up to Chief Pilot, whatever these permissions say.
 * **Files of a previous validity period are kept.** Nobody can delete them, whatever these permissions say: see [Files and the period they belong to](../../crew-management/document-and-certificates.md#files-and-the-period-they-belong-to).
 * **Medical limitations** in a person's certificate list are shown to that person, to Flight Instructors and to the user types switched on under **Who can edit other people's certificates**.
+
+### Billing permissions
+
+The **Billing** section holds three permissions. Each one is set on its own, so you can let one person bill the flights and keep the packages, the statistics and the payments with another. Your company sees this section on the plans that include [billing](../../billing/introduction.md).
+
+<figure><img src="../../.gitbook/assets/company-settings-permissions-billing.png" alt="The Billing section with Who can manage billing, Who can issue bills and Who can bill flights, each switched on for Compliance & Safety Manager, Human Resources Manager and Financial Manager, and off for Trainings Manager, Crew Scheduling, Flight Dispatcher and Chief Pilot"><figcaption>The Billing section, as it is until you change it</figcaption></figure>
+
+| Permission | What it allows | Switched on to start with | Can be switched on for |
+| --- | --- | --- | --- |
+| **Who can manage billing** | See every transaction and bill of the company, the statistics and the balances. Sell, change and delete [prepaid packages](../../billing/prepaid-packages.md), and change the bill of a package or a card payment. Open [Fuel & Excise](../../billing/fuel-and-excise.md) and set a pilot's own [aircraft prices](../../billing/billing-rates.md) | Compliance & Safety Manager, Human Resources Manager and Financial Manager | Those three, plus Trainings Manager, Crew Scheduling, Flight Dispatcher and Chief Pilot |
+| **Who can issue bills** | Add, change and delete [transactions](../../billing/billing-setup.md) typed by hand (charges and payments), and [recurring transactions](../../billing/billing-setup.md#recurring-transactions) | Compliance & Safety Manager, Human Resources Manager and Financial Manager | Those three, plus Trainings Manager, Crew Scheduling, Flight Dispatcher and Chief Pilot |
+| **Who can bill flights** | Open **Flight Billing**, bill a flight, change or delete its bill, and choose who pays a flight and at which rate on the flight form | Compliance & Safety Manager, Human Resources Manager and Financial Manager | Those three, plus Trainings Manager, Crew Scheduling, Flight Dispatcher and Chief Pilot |
+
+The menu and the buttons follow these permissions:
+
+* With only **Who can bill flights**, the **Billing** menu opens **Flight Billing**.
+* With only **Who can issue bills**, the **Bills** page shows the recurring transactions and the **Add Transaction** button. The company's list of bills and the statistics need **Who can manage billing**.
+* Anyone with one of the three permissions sees the **Billing** tab on a pilot's profile, with that pilot's balance, packages and transactions, and the buttons for what they can do there.
+
+#### Which permission changes a bill
+
+A bill is changed or deleted with the permission for its kind:
+
+| The bill | Permission |
+| --- | --- |
+| A flight's bill | **Who can bill flights** |
+| A transaction typed by hand, or posted by a recurring transaction | **Who can issue bills** |
+| The purchase of a package, or a card payment made online | **Who can manage billing** |
+
+#### Rules that always apply
+
+* **Company Administrators and Operations Managers** always have the three billing permissions.
+* **Pilots keep their own billing.** Everyone with billing enabled sees their own balance, packages and bills, and pays online when your company offers it, whatever these permissions say.
+* **Rates and billing settings** stay in [Settings → Billing](billing.md), for the people who can open Company Settings.
+* **A pilot's own aircraft prices** are set in the **Manager Area** of the pilot's profile, which Chief Pilots do not have.
+* **Automatic billing does not change.** A flight is still billed when it is confirmed, whoever confirms it.
+* **Who pays a flight** is chosen only with **Who can bill flights**. When somebody else edits the flight, the payer and the rate already chosen are kept.

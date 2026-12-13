@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[You choose who manages billing, who issues bills and who bills flights](billing-permissions.md)** · Billing\
+Settings → Permissions has a Billing section: choose per user type who manages billing, who issues bills and who bills flights.\
+[Manual →](../company-management/company-settings/permissions.md#billing-permissions)
+
 **[You choose who manages documents and who edits other people's certificates](documents-certificates-permissions.md)** · Documents\
 Settings → Permissions has Documents and Certificates sections: choose per user type who manages the company documents, and who edits and deletes other people's certificates.\
 [Manual →](../company-management/company-settings/permissions.md#documents-permission)
