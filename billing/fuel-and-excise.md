@@ -10,7 +10,7 @@ Fuel is usually an operator's largest variable cost, and a large slice of what y
 
 {% embed url="https://youtu.be/cwASq6hJSWI" %}
 
-**Who can see this page:** Financial Manager and above. It lives under **Billing → Fuel & Excise**, and like the rest of the billing module it needs a paid company plan. Pilots never see it.
+**Who can see this page:** the user types with **Who can manage billing** in [Settings → Permissions](../company-management/company-settings/permissions.md#billing-permissions), to start with Financial Manager and above. It lives under **Billing → Fuel & Excise**, and like the rest of the billing module it needs a paid company plan. Pilots never see it.
 
 <figure><img src="../.gitbook/assets/fuel-excise-refuellings.png" alt="The Fuel &#x26; Excise page listing refuellings, with period totals across the top"><figcaption><p>Every uplift in the period, with the totals above it</p></figcaption></figure>
 

@@ -35,7 +35,7 @@ Besides the aircraft rates, you can give a pilot a **custom hourly price for a s
 
 A custom price has priority over everything else when a flight is billed to that pilot: it replaces the aircraft's default rate and also a rate selected on the flight. The bill stores the resulting hourly price but no rate. Because it silently overrides your rates, review these prices regularly if a pilot's flights are billed at an unexpected amount.
 
-**Who can see and change them:** users with the role Company Administrator, Operations Manager, Compliance & Safety Manager, Human Resources Manager or Financial Manager (`user_group_id` 130 or lower). The pilot must have billing enabled. Other roles do not see the card.
+**Who can see and change them:** the user types with **Who can manage billing** in [Settings → Permissions](../company-management/company-settings/permissions.md#billing-permissions): to start with, Compliance & Safety Manager, Human Resources Manager and Financial Manager. Company Administrators and Operations Managers always can. The pilot must have billing enabled. Other user types do not see the card.
 
 #### Price change history
 

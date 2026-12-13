@@ -44,7 +44,7 @@ Flylogs will automatically multiply the flight, block, tach or Hobbs time (which
 
 The bill will appear in your flight billing list and also in the flight it self.
 
-This bill can be still edited or deleted if needed by you or any other billing manager you may have created.
+This bill can still be edited or deleted by you or by anyone with **Who can bill flights** in [Settings → Permissions](../company-management/company-settings/permissions.md#billing-permissions).
 
 The process takes into consideration all billing rates, company settings and available user packages as displayed in the following schema:
 
@@ -66,13 +66,13 @@ When a transaction goes to several pilots at once, each pilot's balance is shown
 
 <figure><img src="../.gitbook/assets/bill-transaction-balance.png" alt="Edit Transaction window showing the billed pilot, their account balance and the balance after the transaction"><figcaption><p>Edit Transaction: billed pilot, current balance and balance after saving</p></figcaption></figure>
 
-The transaction window is available to managers who can edit billing, from the manager **Bills** page and from a pilot's **Billing** tab.
+The transaction window is available to the user types with **Who can issue bills** in [Settings → Permissions](../company-management/company-settings/permissions.md#billing-permissions), from the manager **Bills** page and from a pilot's **Billing** tab.
 
 ### Recurring transactions
 
 Some charges come back every week, month or year: club membership, hangar fee, insurance. Instead of creating each one by hand, set it up once as a **recurring transaction** and Flylogs posts it for you on every due date.
 
-Recurring transactions are available to managers who can edit billing, on the **Club, Premium and Unlimited** plans (they need the billing system). Pilots see each charge on their own balance, like any other transaction.
+Recurring transactions are available to the user types with **Who can issue bills** in [Settings → Permissions](../company-management/company-settings/permissions.md#billing-permissions), on the **Club, Premium and Unlimited** plans (they need the billing system). Pilots see each charge on their own balance, like any other transaction.
 
 #### Create one
 
