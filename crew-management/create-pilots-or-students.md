@@ -41,6 +41,18 @@ The [technical log](../aircraft/technical-log.md#crew-codes) prints this code in
 
 Only management accounts can set it: on the pilot form, and on the edit form of staff users (**Manager → Users**). Pilots and students do not see the field on their own profile and cannot change their code. Every change is recorded in the account history.
 
+#### Positions
+
+Record the positions a person holds in your organisation, such as **Head of training** or **Safety manager**, in the **Positions** field of the **Personal** tab. A person can hold several.
+
+The list shows the positions that apply to your company: they depend on the company type and the regulation set under **Company Information**, and on the person's user type. If you change the user type later, the positions already chosen stay.
+
+<figure><img src="../.gitbook/assets/crew-positions-dropdown.png" alt="The Positions list on the Personal tab with Assistant chief instructor and Check instructor ticked"><figcaption><p>The positions offered to a Flight Instructor in an FAA school.</p></figcaption></figure>
+
+Positions are for information. They do not change what the person can do in Flylogs: that depends on the [user type](../company-management/account-types.md) and on [Settings → Permissions](../company-management/company-settings/permissions.md).
+
+Only management accounts can set them: on the pilot form, and on the edit form of staff users (**Manager → Users**). They are shown on the person's profile, and each person sees their own under **Edit My Details**. Every change is recorded in the account history.
+
 ### Account tab
 
 This is where the account's basic settings live: the **User Group** (Pilot Type, which defines the permissions given to the user — see [Pilot Account Types and options](pilot-accounts.md)), Base, Supervisor, and the **Active account** / **Flight privileges** toggles.

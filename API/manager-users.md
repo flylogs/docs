@@ -234,7 +234,7 @@ Create a new user account. This is also how pilot and student accounts are creat
 ```
 
 * `User` fields accepted: `user_group_id`, `base_id`, `supervisor_id`, `email`, `active`, `pilot`, `billing`, `self_booking_pic`, `expiration` (Unix timestamp). The company is always the caller's.
-* `UserDetail` fields accepted: `name`, `surname`, `dob`, `nationality`, `passport`, `companyid`, `crew_code`, `phonecode`, `phone`, `phonecode2`, `phone2`, `public_phone`, `address`, `city`, `pc`, `country_id`, `birthcountry_id`, `timezone_id`, `color`, `emergency_contact`, `flight_hours`. The timezone defaults to the caller's.
+* `UserDetail` fields accepted: `name`, `surname`, `dob`, `nationality`, `passport`, `companyid`, `crew_code`, `positions`, `phonecode`, `phone`, `phonecode2`, `phone2`, `public_phone`, `address`, `city`, `pc`, `country_id`, `birthcountry_id`, `timezone_id`, `color`, `emergency_contact`, `flight_hours`. The timezone defaults to the caller's.
 * `PilotGroup`, `FlightType` and `AttributedAircraft` (optional) are lists of ids: the pilot groups, the flight types and the aircraft attributed to the new user. Only ids of your own company are kept; any other id is ignored. Besides these three lists, only the `User` and `UserDetail` records are read; any other key in the body is ignored.
 * Password, two-factor method and notification preferences cannot be set here: they belong to the person's login.
 
@@ -310,7 +310,7 @@ Update an existing staff account (`PUT` is accepted too). The same External Audi
 
 * `User.id` and `User.user_group_id` are required (`400` otherwise). A user that is not a staff account of the caller's company, or is deleted, answers `404`.
 * `User` fields written: `user_group_id`, `email`, `base_id`, `active`, `pilot`, `self_booking_pic`, `expiration`. Moving a user to a group from 150 to 299 sets `pilot` to `true`.
-* `UserDetail` fields written: `name`, `surname`, `dob`, `phone`, `phone2`, `address`, `city`, `pc`, `passport`, `companyid`, `crew_code`, `country_id`, `timezone_id`.
+* `UserDetail` fields written: `name`, `surname`, `dob`, `phone`, `phone2`, `address`, `city`, `pc`, `passport`, `companyid`, `crew_code`, `positions`, `country_id`, `timezone_id`.
 * **Role changes.** The caller can neither edit someone who outranks them nor give anyone, themselves included, a group more senior than their own: `403` `You are not authorized to assign that user group.`
 * **Email changes.** A new address sets `email_status` to `unconfirmed`, moves the account to the login of that address and sends a confirmation email.
 * Every change is recorded in the [account history](#account-history).
@@ -332,6 +332,15 @@ Both **Create User** and **Edit User** accept `UserDetail.crew_code`, the operat
 * Only these manager endpoints and [`POST /pilots/edit.json`](pilots.md#edit-pilot) write it for other people. From [`POST /users/edit.json`](users.md#edit-profile) only `user_group_id` 100, 105, 110, 120 and 150 can set their own code.
 * Codes are not checked for uniqueness: two people can be given the same code.
 * Changes are recorded in the account history under the `crew_code` field.
+
+#### Positions (`UserDetail.positions`)
+
+The positions a person holds in the organisation, for information only: they have no effect on permissions. Both **Create User** and **Edit User** accept them, and so does [`POST /pilots/edit.json`](pilots.md#edit-pilot).
+
+* A string of up to ten codes separated by commas, for example `"head_of_training,safety_manager"`, or a list of codes. A code has 2 to 48 lower-case letters, digits or `_`; repeated and malformed codes are dropped.
+* An empty string clears them (`null` when read). Leave the key out to keep the stored ones.
+* A person cannot set their own from [`POST /users/edit.json`](users.md#edit-profile).
+* Changes are recorded in the account history under the `positions` field.
 
 ---
 
