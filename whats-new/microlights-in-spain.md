@@ -21,6 +21,8 @@ For companies whose country is **Spain**, following RD 182/2026:
 
 Flylogs does not check the flight with a microlight instructor, the recent experience or the separate logbook that the law asks for.
 
+Trikes are not checked separately either: Flylogs has one microlight category for three-axis microlights, trikes and paramotors. Check yourself that an aeroplane pilot's licence covers a trike before they fly it.
+
 ### Expiration dates under EASA rules
 
 * **Medicals** are proposed by the holder's age on the issue date. This needs the date of birth in the person's profile; without it, you type the date.

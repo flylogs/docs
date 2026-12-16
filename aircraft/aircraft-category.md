@@ -48,6 +48,7 @@ If your company's country is **Spain**, an **Airplane** licence also covers **Mi
 * It does not work the other way round: a pilot with only a microlight licence is not booked on an aeroplane unless an aeroplane instructor is in the other seat.
 * It covers flying, not teaching. When Flylogs or Auto Pilot picks an instructor for a microlight, it only picks one with a microlight licence or rating.
 * The law also asks for a flight of at least one hour with a microlight instructor, recent experience and a separate microlight logbook. Flylogs does not check these.
+* The law covers microlights of an equivalent category and class to the ones on the aeroplane licence. **Flylogs does not check trikes separately**: it has one microlight category, so it does not tell a three-axis microlight from a trike (weight-shift) or a paramotor. Before an aeroplane pilot flies one of those, check yourself that their licence covers it.
 
 To set it up, set your microlights to **Microlight / ultralight** on the aircraft, and the microlight licences and ratings (ULM, MAF, microlight instructor) to the same category on your pilots. Change the aircraft first: licences still set to **Airplane** cover it, so nobody is blocked while you change the rest.
 
