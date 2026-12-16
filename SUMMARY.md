@@ -5,7 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
-  * [Microlights in Spain, and better expiration dates](whats-new/microlights-in-spain.md)
+  * [Microlights by country, and better expiration dates](whats-new/microlights-and-expiration-dates.md)
   * [Chief Pilots can edit pilots](whats-new/chief-pilots-edit-pilots.md)
   * [You choose who manages billing, who issues bills and who bills flights](whats-new/billing-permissions.md)
   * [You choose who manages documents and who edits other people's certificates](whats-new/documents-certificates-permissions.md)

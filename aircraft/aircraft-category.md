@@ -41,20 +41,24 @@ A pilot is judged on their licences and ratings that have not been revoked:
 * If they hold licences or ratings and none is for the aircraft's category, they may not, **unless an instructor of that category sits in the other seat** (PIC or SIC): an aeroplane pilot converting to helicopters flies with a helicopter instructor. The instructor must be a Flight Instructor or a management role above it and hold a licence or rating for the category. A supervisor on the ground does not count.
 * A pilot with no licence or rating on file, such as a new student, is not judged here. What they fly is set by their course and the aircraft's flight types.
 
-### Microlights in Spain
+### Microlights
 
-If your company's country is **Spain**, an **Airplane** licence also covers **Microlight / ultralight** aircraft. Since 1 April 2026 (RD 182/2026), holders of a LAPL, PPL, CPL or ATPL may fly a microlight in Spain without a microlight licence.
+In some countries a pilot with an aeroplane licence (LAPL, PPL, CPL or ATPL) may fly a microlight without a microlight licence. If your company's country is one of these, an **Airplane** licence also covers **Microlight / ultralight** aircraft:
+
+**Austria, Bulgaria, Canada, Croatia, Denmark, Finland, Latvia, Norway, Spain and the United Kingdom.**
+
+In every other country, the pilot needs a licence or rating set to **Microlight / ultralight**. In the United States, leave light-sport aeroplanes as **Airplane**: they are flown on the aeroplane rating.
 
 * It does not work the other way round: a pilot with only a microlight licence is not booked on an aeroplane unless an aeroplane instructor is in the other seat.
 * It covers flying, not teaching. When Flylogs or Auto Pilot picks an instructor for a microlight, it only picks one with a microlight licence or rating.
-* The law also asks for a flight of at least one hour with a microlight instructor, recent experience and a separate microlight logbook. Flylogs does not check these.
-* The law covers microlights of an equivalent category and class to the ones on the aeroplane licence. **Flylogs does not check trikes separately**: it has one microlight category, so it does not tell a three-axis microlight from a trike (weight-shift) or a paramotor. Before an aeroplane pilot flies one of those, check yourself that their licence covers it.
+* The law of each country adds its own conditions, such as differences training, an exam or a check flight, recent experience, a separate logbook, membership of an association or limits on passengers. Flylogs does not check these.
+* In several of these countries an aeroplane licence only covers microlights that fly like an aeroplane. **Flylogs does not check trikes separately**: it has one microlight category, so it does not tell a three-axis microlight from a trike (weight-shift) or a paramotor. Before an aeroplane pilot flies one of those, check yourself that their licence covers it.
 
-To set it up, set your microlights to **Microlight / ultralight** on the aircraft, and the microlight licences and ratings (ULM, MAF, microlight instructor) to the same category on your pilots. Change the aircraft first: licences still set to **Airplane** cover it, so nobody is blocked while you change the rest.
+To set it up, set your microlights to **Microlight / ultralight** on the aircraft, and the microlight licences and ratings to the same category on your pilots. In the countries listed above, change the aircraft first: licences still set to **Airplane** cover it, so nobody is blocked while you change the rest. In other countries, change the aircraft and the licences of the pilots who fly it on the same day.
 
 A microlight pilot training for the PPL who flies an aeroplane solo is blocked by this rule, because the supervisor on the ground does not count. Leave their microlight licence as **Airplane** until their PPL is on file.
 
-Microlight ratings have no expiration date in Spain: see [Document & Certificates](../crew-management/document-and-certificates.md#the-expiration-date-flylogs-proposes).
+In some countries microlight ratings have no expiration date: see [Document & Certificates](../crew-management/document-and-certificates.md#the-expiration-date-flylogs-proposes).
 
 ### Where it applies
 

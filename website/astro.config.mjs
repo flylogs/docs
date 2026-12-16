@@ -6,6 +6,10 @@ import sidebar from './src/sidebar.json' with { type: 'json' };
 
 export default defineConfig({
   site: 'https://docs.flylogs.com',
+  // Pages renamed after they were published.
+  redirects: {
+    '/whats-new/microlights-in-spain': '/whats-new/microlights-and-expiration-dates/',
+  },
   integrations: [
     starlight({
       title: 'Flylogs Docs',
