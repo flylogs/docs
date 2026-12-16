@@ -39,6 +39,26 @@ Instructor and examiner certificates don't count as the pilot's class or type ra
 
 > Flylogs will send automatic expiration warnings, both to the user and the company managers.
 
+### The expiration date Flylogs proposes
+
+When you enter the issue date, Flylogs fills in the expiration date. It is a proposal: check it against the document, and type over it if the document says otherwise. The date you type is the one that is saved.
+
+If your company works under **EASA** rules, medicals are proposed by the holder's age on the issue date (MED.A.045):
+
+| Medical | Proposed validity |
+| --- | --- |
+| Class 1 | 12 months. From age 60, 6 months |
+| Class 2 | Before 40, 60 months, and never past the 42nd birthday. From 40 to 49, 24 months, and never past the 51st birthday. From 50, 12 months |
+| LAPL | Before 40, 60 months, and never past the 42nd birthday. From 40, 24 months |
+
+A Class 1 is also limited to 6 months from age 40 for single-pilot commercial flights carrying passengers. Flylogs cannot know that, so type the date in that case.
+
+The age comes from the **date of birth** in the person's profile. Without it, Flylogs proposes no date for these medicals and you type the one printed on the document.
+
+Also under EASA rules, ratings (SEP, MEP, SET, type rating, IR, FI) and instructor certificates are proposed to the **last day of the month**: an SEP rating issued on 10 March 2026 is proposed until 31 March 2028.
+
+If your company's country is **Spain**, ratings with **Aircraft category** **Microlight / ultralight** no longer expire (RD 182/2026), so the expiration date is optional and Flylogs proposes none. Enter a date only if the licence still shows one: the rating is valid until then. The microlight **instructor** rating does expire, every 3 years.
+
 {% embed url="https://youtu.be/Puba9spPksE" %}
 
 <figure><img src="../.gitbook/assets/Screenshot 2023-04-18 at 19.50.45.png" alt=""><figcaption><p>Quick view of My certificates available to any Flylogs user.</p></figcaption></figure>
