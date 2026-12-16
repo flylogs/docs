@@ -56,7 +56,7 @@ Pilots can also be created with or without flying privileges. This way, you can 
 
 #### Pilot account types:
 
-* **Chief Pilot:** This pilot has access to view all other pilots, flights, aircraft, SMS and schedules, and can publish and edit company documents and document folders as well as the documents attached to each aircraft. Editing the aircraft themselves and signing maintenance remains with administrators, operations managers and mechanics. Who manages the company documents, and who edits and deletes other people's certificates, is set in [Settings → Permissions](company-settings/permissions.md#documents-permission); to start with, the Chief Pilot does all three.
+* **Chief Pilot:** This pilot has access to view all other pilots, flights, aircraft, SMS and schedules, can edit the pilots' records and [attributions](../crew-management/pilot-attributions.md), and can publish and edit company documents and document folders as well as the documents attached to each aircraft. Editing the aircraft themselves and signing maintenance remains with administrators, operations managers and mechanics. Who manages the company documents, and who edits and deletes other people's certificates, is set in [Settings → Permissions](company-settings/permissions.md#documents-permission); to start with, the Chief Pilot does all three.
 * **Flight Instructors,** have a more limited access to view all their own flights, schedules and SMS. They also see the training records of every student, unless your company limits them to their own students in [Settings → Permissions](company-settings/permissions.md#which-students-a-person-sees). Your company can also let them manage other people's bookings in the Schedule Manager, and edit or delete other people's certificates, in Settings → Permissions (see [Schedule permissions](company-settings/permissions.md#schedule-permissions) and [Certificates permissions](company-settings/permissions.md#certificates-permissions)).
 * **Theory Knowledge Instructor (TKI):** ground-school teacher. Teaches theory classes and sees the students of the courses they teach, and their own students. Training organisations (ATO / DTO) and aeroclubs only. See [Theory Knowledge Instructors](#theory-knowledge-instructors) below.
 * **Captain:** Own flights and schedule view/edit only. Can also see the company's active aircraft under **Aircraft** (read only, including the aircraft documents, which they can open but not upload, edit or delete), and the **Fleet Maintenance Status** card on the home page.
@@ -161,7 +161,7 @@ Roles are listed from **most** to **least** privileged. Where the rest of this m
 | Trainings Manager | — | — | View | — | ✅ | View | ✅ |
 | Crew Scheduling | — | — | View | — | — | View | ✅ |
 | Flight Dispatcher | — | — | ✅ | View | — | View | View |
-| Chief Pilot | View pilots | — | View all | View | — | View | View all |
+| Chief Pilot | View and edit pilots | — | View all | View | — | View | View all |
 | Flight Instructor | View students | — | Own + students | — | Teach | Own | Own |
 | Theory Knowledge Instructor | View own students | — | Own | — | Teach theory (own courses) | Own | Own |
 | Captain | — | — | Own | — | — | Own | Own |
