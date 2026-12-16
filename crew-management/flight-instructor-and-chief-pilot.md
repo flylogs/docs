@@ -16,6 +16,7 @@ The Chief Pilot is the highest-level pilot account. It is designed for the perso
 ### What a Chief Pilot can do
 
 * **View all pilot profiles** in the organisation, including personal details, documents, medical and licence expiry dates.
+* **Edit pilots** — the **Edit** button on the profile of a Chief Pilot, instructor, captain, pilot or student opens their record: personal details, account and [attributions](pilot-attributions.md), such as the aircraft they fly.
 * **View all flights** — every flight logged by any pilot in the company, not just their own.
 * **Create and confirm flights** for themselves or any other pilot.
 * **Edit confirmed flights** — Chief Pilot is the only pilot account type that can modify a flight after it has been confirmed, with no time restriction.
@@ -43,7 +44,7 @@ The dashboard is oriented towards crew oversight:
 
 ### Limitations
 
-* Cannot create or edit pilot accounts — only managers with HR or administrator roles can do that.
+* Cannot create or delete accounts, edit managers, or give anybody a user type above Chief Pilot.
 * Cannot access billing, invoices or account balances.
 * Cannot modify company settings, bases or user permissions.
 * Cannot delete flights or safety reports.

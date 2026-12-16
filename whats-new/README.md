@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Chief Pilots can edit pilots](chief-pilots-edit-pilots.md)** · Flight crew\
+Chief Pilots have the Edit button on a pilot's profile, and can set the aircraft each pilot flies.\
+[Manual →](../crew-management/pilot-attributions.md)
+
 **[You choose who manages billing, who issues bills and who bills flights](billing-permissions.md)** · Billing\
 Settings → Permissions has a Billing section: choose per user type who manages billing, who issues bills and who bills flights.\
 [Manual →](../company-management/company-settings/permissions.md#billing-permissions)

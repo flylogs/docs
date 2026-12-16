@@ -11,7 +11,7 @@ The Pilot Attributions system in Flylogs is designed to enhance flight schedulin
 
 By setting attributions for each pilot, Flylogs ensures that no Pilot in Command (PIC) is scheduled for an aircraft or flight type outside their approved list. While this restriction primarily applies to PICs, Flylogs also provides warnings when a Second in Command (SIC) is assigned to an aircraft or flight type they are not qualified for.
 
-Administrators can assign aircraft and flight type permissions directly in each pilot’s profile using the Attributions tab. To view a pilot's attributions, simply navigate to their profile and select this tab. If no attributions are set (the default behavior), Flylogs will not impose any restrictions on the pilot’s flight assignments.
+Company Administrators, Operations Managers, Compliance & Safety Managers, Human Resources Managers and Chief Pilots set the aircraft and flight types of each pilot: open the pilot's profile, click **Edit** and select the **Attributions** tab. Available on all plans. If no attributions are set (the default behavior), Flylogs will not impose any restrictions on the pilot’s flight assignments.
 
 {% hint style="info" %}
 **No attributions means _every_ aircraft, not none.** A pilot whose **Limit aircraft attributed to this pilot** switch is off is treated as attributed to the whole fleet, so attributions alone cannot keep one aircraft for a few people — you would have to edit everybody else. To reserve an aircraft, use the **Only selected pilots** self-scheduling mode on the aircraft itself, which reads the natural way and overrides the attributions: [Self scheduling → Reserving one aircraft for a few pilots](../schedules/self-scheduling.md#reserving-one-aircraft-for-a-few-pilots).
