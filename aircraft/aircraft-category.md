@@ -41,11 +41,25 @@ A pilot is judged on their licences and ratings that have not been revoked:
 * If they hold licences or ratings and none is for the aircraft's category, they may not, **unless an instructor of that category sits in the other seat** (PIC or SIC): an aeroplane pilot converting to helicopters flies with a helicopter instructor. The instructor must be a Flight Instructor or a management role above it and hold a licence or rating for the category. A supervisor on the ground does not count.
 * A pilot with no licence or rating on file, such as a new student, is not judged here. What they fly is set by their course and the aircraft's flight types.
 
+### Microlights in Spain
+
+If your company's country is **Spain**, an **Airplane** licence also covers **Microlight / ultralight** aircraft. Since 1 April 2026 (RD 182/2026), holders of a LAPL, PPL, CPL or ATPL may fly a microlight in Spain without a microlight licence.
+
+* It does not work the other way round: a pilot with only a microlight licence is not booked on an aeroplane unless an aeroplane instructor is in the other seat.
+* It covers flying, not teaching. When Flylogs or Auto Pilot picks an instructor for a microlight, it only picks one with a microlight licence or rating.
+* The law also asks for a flight of at least one hour with a microlight instructor, recent experience and a separate microlight logbook. Flylogs does not check these.
+
+To set it up, set your microlights to **Microlight / ultralight** on the aircraft, and the microlight licences and ratings (ULM, MAF, microlight instructor) to the same category on your pilots. Change the aircraft first: licences still set to **Airplane** cover it, so nobody is blocked while you change the rest.
+
+A microlight pilot training for the PPL who flies an aeroplane solo is blocked by this rule, because the supervisor on the ground does not count. Leave their microlight licence as **Airplane** until their PPL is on file.
+
+Microlight ratings have no expiration date in Spain: see [Document & Certificates](../crew-management/document-and-certificates.md#the-expiration-date-flylogs-proposes).
+
 ### Where it applies
 
 | When | What happens |
 |---|---|
-| Booking on the schedule edit page | Pilots of another category show **other aircraft category** in the pilot list, and the seat shows why they cannot fly the aircraft. Saving is refused unless an instructor of the category is in the other seat. |
+| Booking on the schedule edit page | Pilots of another category show **other aircraft category** in the pilot list, and the seat shows why they cannot fly the aircraft. Saving is refused unless an instructor of the category is in the other seat. In a booking saved earlier, you can still change the time on the same day, the notes or the status: the check applies when the aircraft, the crew or the day changes. |
 | Self-booking | A pilot whose licences and ratings are for another category gets no slots on the aircraft, and a message telling them to ask the school to update their certificates. When Flylogs picks the instructor for a student's booking, it only picks one of the aircraft's category. |
 | Auto Pilot | Pilots and instructors are only placed on aircraft of their category. A course's lessons are planned in aircraft of the course's category. |
 | Dispatching the flight | Checked again, so a booking made before the setting, or whose crew changed since, is not dispatched with the wrong crew. |
