@@ -57,7 +57,11 @@ The age comes from the **date of birth** in the person's profile. Without it, Fl
 
 Also under EASA rules, ratings (SEP, MEP, SET, type rating, IR, FI) and instructor certificates are proposed to the **last day of the month**: an SEP rating issued on 10 March 2026 is proposed until 31 March 2028.
 
-If your company's country is **Spain**, ratings with **Aircraft category** **Microlight / ultralight** no longer expire (RD 182/2026), so the expiration date is optional and Flylogs proposes none. Enter a date only if the licence still shows one: the rating is valid until then. The microlight **instructor** rating does expire, every 3 years.
+In some countries microlight ratings do not expire: the pilot only needs recent experience. If your company's country is **Belgium, Canada, Croatia, Denmark, Estonia, France, Germany, Hungary, Latvia, Slovenia or Spain**, the expiration date is optional on ratings with **Aircraft category** **Microlight / ultralight**, and Flylogs proposes none. Enter a date only if the licence shows one: the rating is valid until then. Flylogs does not check the recent experience.
+
+This does not include the microlight **instructor** rating, which expires in most of these countries. Enter the date printed on it.
+
+In every other country, enter the expiration date of the microlight rating as usual.
 
 {% embed url="https://youtu.be/Puba9spPksE" %}
 

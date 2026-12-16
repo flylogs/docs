@@ -26,9 +26,9 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
-**[Microlights in Spain, and better expiration dates](microlights-in-spain.md)** · Flight crew\
-In Spain, aeroplane pilots can be booked on microlights and microlight ratings need no expiration date. Medicals are proposed by age, and ratings to the end of the month.\
-[Manual →](../aircraft/aircraft-category.md#microlights-in-spain)
+**[Microlights by country, and better expiration dates](microlights-and-expiration-dates.md)** · Flight crew\
+Who can be booked on a microlight, and whether its ratings expire, follow the law of your company's country. Medicals are proposed by age, and ratings to the end of the month.\
+[Manual →](../aircraft/aircraft-category.md#microlights)
 
 **[Chief Pilots can edit pilots](chief-pilots-edit-pilots.md)** · Flight crew\
 Chief Pilots have the Edit button on a pilot's profile, and can set the aircraft each pilot flies.\
