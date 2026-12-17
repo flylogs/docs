@@ -2855,7 +2855,7 @@ There is no stored access-mode field: whether an online exam is gated by a class
 Errors:
 
 - `400 BadRequest` — no filter provided.
-- `404 NotFound` — no exam matches.
+- `404 NotFound` — `exam:{exam_id}` matches no exam. The `lesson`, `subject` and `training` filters return an empty list instead.
 
 Response shape:
 
