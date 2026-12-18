@@ -49,9 +49,10 @@ The **FTL Compliance** section (right column) enables automatic Flight Duty Peri
 
 * **FTL enabled** — activates FDP calculation on every duty record. When a record is saved, the system calculates the FDP from the flights the pilot **operated** that day and compares it against the limit for that report time and number of sectors. Flights they only supervised count as duty but are not sectors — see [Duty is not FDP](../../schedules/ftl-compliance-forecast.md#duty-is-not-fdp). Violations are flagged in red across duty reports and the pilot view.
 * **Notify crew** — sends the pilot an automatic message when a violation is detected.
+* **Send managers a daily digest** — every morning, one message lists the crew members who exceeded a limit the day before: an FDP over its maximum, a daily or weekly rest that was too short, or cumulative duty over the 7, 14 or 28-day limit. It goes to the Company Administrators, Operations Managers and Crew Scheduling users of your company, and links to **Flight Crew → Duty times**. Nothing is sent on a day without violations. On by default.
 
 **FTL Profiles** define which regulatory scheme applies and from when. Click **Add** to create a profile, choose the scheme (`ORO.FTL`, `14 CFR Part 117`, or `Custom`), and set an effective date. The profile active as of the duty record date is the one used for limit lookups. Multiple profiles can coexist to handle regulatory transitions.
 
-<figure><img src="../../.gitbook/assets/ftl-compliance-settings.png" alt="FTL Compliance section showing toggles and profile list"><figcaption>The FTL Compliance section in Settings → Duty Limits. Click a profile name to view its full FDP limit matrix.</figcaption></figure>
+<figure><img src="../../.gitbook/assets/ftl-compliance-settings.png" alt="FTL Compliance section with the Enable FTL compliance, Notify crew of violations and Send managers a daily digest switches, and the profile list"><figcaption>The FTL Compliance section in Settings → Duty Limits. Click a profile name to view its full FDP limit matrix.</figcaption></figure>
 
 For a full description of how FDP is calculated, what violations look like across the system, and how to use the **FTL Forecast** planning page, see [FTL Compliance & Forecast](../../schedules/ftl-compliance-forecast.md).

@@ -863,7 +863,7 @@ The Flight Time Limitations schemes the company applies to its crew. Premium and
     }
   ],
   "defaults": { "oro_ftl": {...}, "faa_117": {...}, "custom": {...} },
-  "settings": { "enabled": true, "block_overtime": false, "notify_crew": true }
+  "settings": { "enabled": true, "block_overtime": false, "notify_crew": true, "notify_managers": true }
 }
 ```
 
@@ -894,7 +894,7 @@ Body: `id`. The profile is kept but set inactive. Answers `{ "deleted": true }`.
 
 <mark style="color:green;">`POST`</mark> `/manager/companies/ftl_settings_save.json`
 
-Any of `enabled` (FTL compliance on), `block_overtime` (schedule slots that would exceed a limit are refused instead of only warned about) and `notify_crew` (the pilot gets an automatic message when a violation is detected), as `1`/`0`. See [Duty limits](../company-management/company-settings/duty-limits.md). Fields left out keep their value. Answers `{ "settings": { "enabled": true, "block_overtime": false, "notify_crew": true } }`.
+Any of `enabled` (FTL compliance on), `block_overtime` (schedule slots that would exceed a limit are refused instead of only warned about), `notify_crew` (the pilot gets an automatic message when a violation is detected) and `notify_managers` (Company Administrators, Operations Managers and Crew Scheduling get one message each morning listing the previous day's violations; on by default), as `1`/`0`. See [Duty limits](../company-management/company-settings/duty-limits.md). Fields left out keep their value. Answers `{ "settings": { "enabled": true, "block_overtime": false, "notify_crew": true, "notify_managers": true } }`.
 
 ---
 

@@ -26,7 +26,7 @@ Turn on the **FTL enabled** toggle. From this point on, every duty record saved 
 
 > **Note:** existing duty records saved before FTL was enabled will not have FDP data until they are re-saved. New records created after enabling will calculate correctly.
 
-Optionally enable **Notify crew** to send an automatic message to a pilot when their FDP is projected to be close to or over the limit.
+Optionally enable **Notify crew** to send a pilot an automatic message when they exceed a limit, and **Send managers a daily digest** so that Company Administrators, Operations Managers and Crew Scheduling receive every morning one message listing the crew who exceeded a limit the day before (see [Daily digest for managers](#daily-digest-for-managers)).
 
 ### 2 — Create an FTL profile
 
@@ -44,7 +44,7 @@ Click **Save**. You can have multiple profiles with different effective dates to
 
 The system always picks the most recently effective active profile when calculating limits.
 
-<figure><img src="../.gitbook/assets/ftl-compliance-settings.png" alt="FTL Compliance section in Settings showing two active profiles"><figcaption>The FTL Compliance section. Profile names are clickable to view the full FDP limit table for that profile.</figcaption></figure>
+<figure><img src="../.gitbook/assets/ftl-compliance-settings.png" alt="FTL Compliance section in Settings with its three switches and the profile list"><figcaption>The FTL Compliance section. Profile names are clickable to view the full FDP limit table for that profile.</figcaption></figure>
 
 ### Viewing the FDP limit table
 
@@ -138,6 +138,10 @@ When you create, edit, drag or resize a booking, Flylogs projects the pilot's FD
 
 Simulator bookings follow the same rules as flown simulator sessions: one before the first flight opens the FDP, one after the last flight does not extend it, and they never count as sectors or flight time.
 
+When the projected FDP reaches **80 %** of the limit without going over it, you get an **FDP close to the limit** caution instead, with the projected FDP, the limit and the number of sectors. It is the same amber band as on the FTL Forecast page. A caution never stops the booking from being saved, even with **Block overtime scheduling** on.
+
+<figure><img src="../.gitbook/assets/ftl-fdp-near-limit-caution.png" alt="A booking in the Schedule Manager with the caution FDP close to the limit (11:00 / 13:00 hrs, 2 sectors) and the Save button enabled"><figcaption><p>The pilot's second booking of the day takes the projected FDP to 11:00 of a 13:00 maximum. The booking can still be saved.</p></figcaption></figure>
+
 Draft and cancelled bookings are not counted. A booking where the pilot is the Supervisor opens the FDP when it comes before a flight they operate, but is never a sector. A multi-leg booking counts one sector per leg.
 
 ### Pilot duty times grid (Pilots → Duty Times)
@@ -153,6 +157,16 @@ Each pilot's profile page shows the current FDP and limit for recent duty record
 ### FTL Forecast page (Schedule → FTL)
 
 See the section below.
+
+### Daily digest for managers
+
+Every night Flylogs checks the duty records of the previous day against your FTL profile: the FDP of each duty, the daily rest before it, the time since the last weekly rest, and cumulative duty over 7, 14 and 28 days.
+
+With **Send managers a daily digest** on (Settings → Duty Limits, FTL Compliance), the Company Administrators, Operations Managers and Crew Scheduling users of your company receive one message that lists, for each crew member who exceeded a limit, what was exceeded and by how much. Open it to go to **Flight Crew → Duty times**. No message is sent on a day without violations.
+
+<figure><img src="../.gitbook/assets/ftl-manager-digest-message.png" alt="The FTL limits exceeded message: one crew member over the FDP maximum, another with a short daily rest and 7-day duty over the limit"><figcaption><p>The daily digest. <strong>Open record</strong> goes to Flight Crew → Duty times.</p></figcaption></figure>
+
+The pilot is told separately, when **Notify crew** is on: about an FDP over its maximum as soon as the duty record is saved, and about rest and cumulative duty the next morning.
 
 ---
 
