@@ -80,7 +80,7 @@ Form-encoded. Creates or fully replaces the profile. Each field can be sent flat
 | notes | string | |
 | template_key | string | Informational |
 
-Station fields: `key` (`[A-Za-z0-9_-]`, unique), `name`, `type` (`seat` | `baggage` | `fuel` | `other`), `arm`, `max_mass`; fuel stations also `fuel_unit`, `fuel_density` (required, > 0), `fuel_capacity`. Maximum 40 stations and 20 points per envelope limit.
+Station fields: `key` (`[A-Za-z0-9_-]`, unique), `name`, `type` (`seat` | `baggage` | `fuel` | `other`), `arm`, `max_mass`; fuel stations also `fuel_unit`, `fuel_density` (required, > 0), `fuel_capacity`. Maximum 40 stations and 20 points per envelope limit. `key` is cut to 40 characters and `name` to 60 (characters, not bytes, so accented names are kept whole).
 
 Validation failure returns `result: false` with field errors:
 
@@ -160,7 +160,7 @@ Loadsheets already saved keep their own profile copy. Returns `{ result, message
 |-----------|------|-------------|
 | inputs | string (JSON) | `{ "loads": { stationKey: mass }, "fuel": { stationKey: { "takeoff": vol, "taxi": vol, "burn": vol } }, "labels": { stationKey: text }, "occupants": { seatStationKey: [{ "name": text, "mass": mass }] } }` |
 
-Calculated with the aircraft's **current** profile (`400` if the flight has no aircraft or the aircraft has no profile). Unknown station keys are dropped. Saving different numbers clears any signature; saving identical numbers keeps it. Returns `{ result, message, loadsheet }`.
+Calculated with the aircraft's **current** profile (`400` if the flight has no aircraft or the aircraft has no profile). Unknown station keys are dropped, and so are loads on a station the profile no longer has. A mass or volume may be a number or a numeric string with a decimal point or comma (`"82,5"`); anything else counts as empty. Labels are cut to 100 characters. Saving different numbers clears any signature; saving identical numbers keeps it. Returns `{ result, message, loadsheet }`.
 
 `occupants` (optional) lists the people on a **seat** station, each with their own name and mass. `name` is free text (up to 100 characters; the person does not need a Flylogs account) and `mass` may be `null` when not known yet. For a seat station listed in `occupants` the server ignores any `loads`/`labels` sent for it and derives them: the load is the sum of the entered masses (a negative mass is kept on its own so it is reported as `NEGATIVE_INPUT`) and the label is the names joined with ` / `. Rows with neither a name nor a mass are dropped; at most 20 people per station. Without `occupants`, `loads` and `labels` work as before. A saved loadsheet returns `occupants` in `inputs` only when it has any.
 
