@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Daily FTL digest for managers, and a warning before the FDP limit](whats-new/ftl-manager-digest-and-near-limit-warning.md)
   * [Microlights by country, and better expiration dates](whats-new/microlights-and-expiration-dates.md)
   * [Chief Pilots can edit pilots](whats-new/chief-pilots-edit-pilots.md)
   * [You choose who manages billing, who issues bills and who bills flights](whats-new/billing-permissions.md)
