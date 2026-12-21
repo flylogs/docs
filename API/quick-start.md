@@ -95,10 +95,11 @@ Use empty string for filters you want to skip.
 
 ### File Downloads
 
-Export endpoints (XLS, PDF) that open in a browser window can take the key as a query parameter:
+Export endpoints (XLS, PDF) take the key in the same `Authorization` header; save the response body as the file:
 
-```
-https://fmc.flylogs.com/v1/safety_reports/index/excel:true?token=<api-key>
+```bash
+curl -H "Authorization: Bearer <api-key>" -o safety-reports.xls \
+  "https://fmc.flylogs.com/v1/safety_reports/index/excel:true"
 ```
 
 ### Error Handling

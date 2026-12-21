@@ -771,7 +771,7 @@ The invoice of a payment, as a PDF: an invoice once paid, a proforma while pendi
 
 <mark style="color:blue;">`GET`</mark> `/manager/companies/contract`
 
-The company's Flylogs service agreement as a PDF, with the current plan and payment. Marked **PREVIEW ONLY** while the company has no paid plan.
+The company's Flylogs service agreement as a PDF, with the current plan and payment. Marked **PREVIEW ONLY** while the company has no paid plan. It opens in a browser window, so it is the one endpoint that also takes the session token as `?token=` (GET only; an API key is not accepted in the URL).
 
 ---
 

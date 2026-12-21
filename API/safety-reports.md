@@ -445,9 +445,9 @@ Same access as [View](#view-safety-report): a report the caller may not view ans
 
 ## Export Safety Reports (XLS)
 
-<mark style="color:blue;">`GET`</mark> `/safety_reports/index/from:{from}/to:{to}/status:{status}/report_category:{category}/severity:{severity}/excel:true?token=<token>`
+<mark style="color:blue;">`GET`</mark> `/safety_reports/index/from:{from}/to:{to}/status:{status}/report_category:{category}/severity:{severity}/excel:true`
 
-Download filtered safety reports as Excel. Same named params as the list endpoint.
+Download filtered safety reports as Excel. Same named params as the list endpoint. Send the `Authorization` header as on every call.
 
 ---
 

@@ -36,11 +36,7 @@ Don't have a key yet? See **[API Keys](api-keys.md)** for how a Company Administ
 | Permissions | Inherited from the user the key is bound to |
 | Company requirement | API access active on the company (paid plan with the API add-on, or Unlimited) |
 
-The key may also be supplied as a `?token=` query parameter. Use that only for links that open in a browser window, such as XLS and PDF downloads, because a URL ends up in browser history and server logs:
-
-```
-https://fmc.flylogs.com/v1/safety_reports/index/excel:true?token=<api-key>
-```
+Always send the key in the `Authorization` header, downloads (XLS, PDF) included. A key in the URL (`?token=`) is not accepted: a URL ends up in browser history and server logs.
 
 ## Session tokens are not an API credential
 
@@ -157,7 +153,7 @@ Some errors add fields of their own next to these; they are listed with the endp
 | 404 | `NOT_FOUND` | No such record in your company, or no such endpoint |
 | 405 | `METHOD_NOT_ALLOWED` | Wrong HTTP method |
 | 429 | | Too many requests (sign-in throttling, or traffic limits). Wait and retry |
-| 500 | `INTERNAL_ERROR` | Server error |
+| 500 | `INTERNAL_ERROR` | Server error. The message is always `An Internal Error Has Occurred.`; the details are in our logs |
 
 ```json
 {
