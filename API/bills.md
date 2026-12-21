@@ -421,11 +421,11 @@ Records a finished Checkout session on the pilot's account as a `Stripe payment`
 
 ## Download Bills (XLS)
 
-<mark style="color:blue;">`GET`</mark> `/bills/download?token={token}`
+<mark style="color:blue;">`GET`</mark> `/bills/download`
 
-<mark style="color:blue;">`GET`</mark> `/bills/download/{userId}?token={token}`
+<mark style="color:blue;">`GET`</mark> `/bills/download/{userId}`
 
-Download a pilot's bills as an Excel file, oldest first. Call it without `.json` (the `.json` form has no JSON response) and pass the session token as `token`, so it can be opened in a new window. Without `userId`, callers with `Billing.manage` (see [Billing permissions](#billing-permissions)) get every bill of the company, and everyone else their own. With `userId`, callers with any of the billing permissions get that pilot's bills; for anyone else it is ignored. Returns `404` when the pilot does not have billing enabled.
+Download a pilot's bills as an Excel file, oldest first. Call it without `.json` (the `.json` form has no JSON response), with the usual `Authorization` header. Without `userId`, callers with `Billing.manage` (see [Billing permissions](#billing-permissions)) get every bill of the company, and everyone else their own. With `userId`, callers with any of the billing permissions get that pilot's bills; for anyone else it is ignored. Returns `404` when the pilot does not have billing enabled.
 
 ---
 
@@ -598,7 +598,7 @@ Paginated list of all company bills, newest first. `type` is `transactions` (def
 | to | End date, company time. A date without a time includes the whole day |
 | pilot | Pilot user ID |
 
-For an Excel file instead of JSON, call `/manager/bills/index/{type}/excel:1?token={token}` (without `.json`).
+For an Excel file instead of JSON, call `/manager/bills/index/{type}/excel:1` (without `.json`), with the usual `Authorization` header.
 
 #### Response
 
