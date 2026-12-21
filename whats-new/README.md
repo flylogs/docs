@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Clearer maintenance reminders, and stop tracking instead of deleting](maintenance-reminders-clearer.md)** · Aircraft maintenance\
+Each maintenance reminder names the job it comes from. Link older jobs to your maintenance plan, stop tracking a job without deleting it, and see plan items that were never signed off.\
+[Manual →](../aircraft/aircraft-maintenance/README.md#which-job-each-reminder-comes-from)
+
 **[Daily FTL digest for managers, and a warning before the FDP limit](ftl-manager-digest-and-near-limit-warning.md)** · Schedule\
 Managers receive every morning one message listing the crew who exceeded an FTL limit the day before. The Schedule Manager warns when a booking takes a pilot close to the maximum FDP.\
 [Manual →](../schedules/ftl-compliance-forecast.md#daily-digest-for-managers)
