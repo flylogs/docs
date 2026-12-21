@@ -103,6 +103,60 @@ Flylogs displays this information in your aircraft page and also in your manager
 
 ![](../../.gitbook/assets/aircraftMaintenacneDetail.png)
 
+### Which job each reminder comes from
+
+A maintenance job counts down its interval only while it is the **latest** of its kind. When a newer job of the same check is signed, the older one becomes history. Flylogs decides what "the same check" means like this:
+
+* **Jobs linked to an item of your [maintenance plan](maintenance-plans.md)** belong to that item. Only the item's latest signed job counts, with the item's own interval when the job carries none. A job named exactly like a plan item (case and spaces aside) belongs to it too.
+* **Jobs not linked to any plan item** are tracked together, as **one** recurring check. The most recently signed of them drives the reminder for all of them, whatever their names.
+
+On the aircraft's **Maintenance** tab, the second group is shown as **Not linked to a maintenance plan**. The job that drives its reminder carries the countdown bar and says so: *Newest job not linked to a plan item: it drives the reminder for all of them.*
+
+<figure><img src="../../.gitbook/assets/mx-jobs-not-linked.png" alt="Maintenance tab: a suggestion to link three older 100 hr jobs to the plan item 100-Hour Inspection, and the group of jobs not linked to a maintenance plan, whose newest job shows 22.4 h remaining with Stop tracking and Link to plan buttons"><figcaption><p>Older jobs not linked to the plan, the suggestion to link them, and the job that drives their reminder.</p></figcaption></figure>
+
+This matters when the plan was set up after some jobs were already recorded. Old jobs typed by hand ("50 Hour", "50 hr", "Annual"…) are not linked to the plan, so they keep reporting a reminder of their own next to the plan's valid checks. Deleting the job that shows the reminder does not help: the previous one simply takes its place. Use one of the options below instead.
+
+#### Link older jobs to the plan item
+
+* When older jobs have a name that looks like a plan item ("100 hr" and "100-Hour Inspection", "50 Hour" and "50h Check"), the Maintenance tab suggests it: **Older jobs that look like "…"**, with the list of jobs and a **Link them to the plan** button. After linking, only the plan item's latest job counts.
+* To link a single job, open it with the pencil (or **Link to plan** under its countdown) and choose the item in **Counts as**. Choose **Not part of the maintenance plan** to unlink it.
+
+Linking only changes which check the job belongs to: its dates, readings, CRS and work orders stay as they are.
+
+<figure><img src="../../.gitbook/assets/mx-edit-tracking.png" alt="Tracking section of the job form: Counts as, set to Not part of the maintenance plan, and the Stop tracking this job's interval checkbox"><figcaption><p>The <strong>Tracking</strong> section of the job form.</p></figcaption></figure>
+
+#### Stop tracking a job's interval
+
+**Stop tracking** keeps a job in the aircraft's maintenance history but its hours, landings and expiry no longer raise any reminder. Use it for a check that no longer applies, instead of deleting a signed record. As the newest job of its group it still replaces the older ones, so stopping it silences the whole group.
+
+* On the Maintenance tab, the **Stop tracking** button appears under the countdown of a job not linked to a plan item when it is due soon or overdue.
+* In the job form, tick **Stop tracking this job's interval** (untick it to track it again). On the job page, a stopped job shows **Not tracked**, with a **Track again** button.
+* Stopping the latest job of a **plan item** stops that whole item until a new job of it is signed. It is only offered in the job form, so it is never done by accident.
+
+Deleting a signed job now warns that it removes the job from the aircraft's maintenance history, and offers **Stop tracking instead**.
+
+<figure><img src="../../.gitbook/assets/mx-delete-signed-job.png" alt="Delete this maintenance job? dialog with a warning that the job is signed off and a Stop tracking instead button"><figcaption><p>Deleting a signed job offers to stop tracking it instead.</p></figcaption></figure>
+
+#### Plan items with no signed job yet
+
+Flylogs counts a plan item's interval from its last signed job. An item assigned to the aircraft that has never been signed off is not tracked at all. The **Maintenance Plans** card on the aircraft marks it **Not tracked yet: no signed job**, with **Record when it was last done**, which opens a new job for that item. Sign its CRS with the readings of the last time the work was done, and the item is tracked from then on.
+
+<figure><img src="../../.gitbook/assets/mx-plan-not-started.png" alt="Maintenance Plans card with the 200h Check marked Not tracked yet: no signed job, and a Record when it was last done link"><figcaption><p>A plan item that has never been signed off.</p></figcaption></figure>
+
+#### Annual inspections are calendar items
+
+An annual inspection is usually valid for 12 months, not for a number of flight hours. When you sign or edit the CRS of a job whose name reads like an annual inspection or an airworthiness review, the **Validity Period** suggests it: **Set 12 months** fills **CRS valid until** 12 months after the job. Untick **Flight Hours** if the inspection has no hours limit.
+
+<figure><img src="../../.gitbook/assets/mx-crs-annual-hint.png" alt="Edit CRS window: Validity Period with the suggestion An annual inspection is usually valid for 12 months from its sign-off and a Set 12 months link"><figcaption><p>The 12-month suggestion for an annual inspection.</p></figcaption></figure>
+
+#### The overdue counter
+
+The **Overdue** counter at the top of the Maintenance tab counts the open jobs past their date, the signed jobs whose interval the aircraft has already flown past, and the item the [next maintenance forecast](next-maintenance-forecast.md) reports as overdue. A job whose tracking you stopped is not counted.
+
+{% hint style="info" %}
+**Who can do this:** linking jobs to the plan, stopping and restarting tracking, and recording a plan item's last job are available to the roles that edit maintenance jobs (**Company Administrators, Operations Managers, Compliance & Safety Managers and Mechanics**) and to the aircraft's manager. Everyone who can see the aircraft's maintenance sees which job each reminder comes from. Maintenance needs a **Club**, **Premium** or **Unlimited** subscription.
+{% endhint %}
+
 ### Flight time maintenance due warning
 
 Every time a new flight is created, Flylogs will check the aircraft maintenance period. If the remaining hours are less than the entered flight hours, an error will be triggered alerting the flight crew of the aircraft´s upcomming maintenance.

@@ -44,6 +44,10 @@ Grouping is optional and purely organizational: an action with no programme work
 
 When you create a new maintenance job and select an aircraft with a plan, Flylogs shows the plan actions for that aircraft and highlights the **next due** one. Picking an action fills in the job title and description and copies all its template work orders into the job.
 
+### Jobs recorded before the plan
+
+Jobs recorded before the plan existed are not linked to it. Link them to their plan action from the aircraft's Maintenance tab, where Flylogs suggests the ones whose names look alike, or one by one with **Counts as** in the job form. A plan action that has never been signed off on an aircraft shows **Not tracked yet** on the aircraft's Maintenance Plans card, with a button to record when it was last done. See [Which job each reminder comes from](README.md#which-job-each-reminder-comes-from).
+
 ### Automatic scheduling of the next action
 
 When a plan job is completed and the **CRS is signed**, Flylogs checks the aircraft maintenance plan, finds the next action in your order, and **creates its job in the future automatically**, dated on the day the signed CRS says the next maintenance is expected. The new job arrives with all its work orders ready, and the scheduling agenda of the aircraft is blocked accordingly.

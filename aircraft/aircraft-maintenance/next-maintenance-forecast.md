@@ -18,6 +18,10 @@ An estimate is a suggestion, never a commitment. It never blocks a booking, neve
 
 **Aircraft page.** A card under the aircraft header with the predicted date, the job it refers to, and the likely window it will fall in. If the aircraft has already run past an interval the card turns red and reports how many hours it is over.
 
+The card names the job the reminder comes from (*From job #46 · Annual Inspection*) and links to it. When that job is not linked to an item of your maintenance plan, the card says so and offers **Stop tracking**, and **Review maintenance jobs** opens the aircraft's Maintenance tab. See [Which job each reminder comes from](README.md#which-job-each-reminder-comes-from).
+
+<figure><img src="../../.gitbook/assets/mx-forecast-from-job.png" alt="Maintenance overdue card on the aircraft page: 12-07-2026, From job #46 · Annual Inspection, and a Review maintenance jobs button"><figcaption><p>The forecast card names the job it comes from.</p></figcaption></figure>
+
 **Schedule Manager calendar.** Aircraft with no maintenance booked get a blue all‑day marker on their estimated date. It is a suggestion: you can book flights on that day exactly as before, and the marker will not raise a conflict. Aircraft that already have a job booked keep the amber block they have always had — nothing changes for them.
 
 **Schedules page.** Under your upcoming flights, one line per aircraft you are booked on, so nobody turns up to a flight on an aircraft that is about to go into the shop.
@@ -49,7 +53,7 @@ Everything is editable before you save. Nothing is created until you press **Cre
 
 ### How the estimate is calculated
 
-Where the aircraft is on a maintenance plan, the interval comes from the plan (see below). Otherwise Flylogs takes the interval recorded when the last check of that type was signed off (the airframe reading at the time, plus the validity interval), and works out how long the remaining hours will take to fly.
+Where the aircraft is on a maintenance plan, the interval comes from the plan (see below). Otherwise Flylogs takes the interval recorded when the last check of that type was signed off (the airframe reading at the time, plus the validity interval), and works out how long the remaining hours will take to fly. "Last" is the most recently signed job, the same one the Maintenance tab shows with its countdown, and a job whose tracking was stopped raises nothing.
 
 The utilisation rate blends the **last 90 days** and the **last 12 months** of flying, counting every calendar day — including days the aircraft did not fly, because grounded days are part of how long an interval really takes to burn.
 
@@ -71,7 +75,7 @@ This matters most for aircraft that are not driven by flight hours at all. A sim
 
 Plans take precedence over the job card for the checks they own, and only for those. An aircraft on an annual plan that also runs 50‑hour checks recorded as ordinary jobs keeps both: the annual comes from the plan, the 50‑hour from the job history.
 
-Jobs created before plans existed usually carry no link back to one, so Flylogs also matches a plan to its jobs **by name**. Naming a job exactly as its plan action is what keeps the chain intact — which is why a job created from a suggestion is named after the plan action rather than after the prediction, and arrives with that action already selected.
+Jobs created before plans existed usually carry no link back to one, so Flylogs also matches a plan to its jobs **by name**. Naming a job exactly as its plan action is what keeps the chain intact — which is why a job created from a suggestion is named after the plan action rather than after the prediction, and arrives with that action already selected. All the jobs of a plan action, not only its latest one, belong to it, so an older job of the action never reports a reminder of its own. Jobs named differently can be [linked to the plan action](README.md#link-older-jobs-to-the-plan-item) afterwards.
 
 ### An aircraft with no maintenance history
 
