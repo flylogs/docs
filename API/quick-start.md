@@ -68,7 +68,7 @@ curl https://fmc.flylogs.com/v1/users/view.json \
 ### Request and response format
 
 * Add `.json` to every path. Send `POST` bodies as JSON (`Content-Type: application/json`) or as form data (`data[Model][field]=value`); file uploads use `multipart/form-data`.
-* Numbers come back as strings (`"id": "1234"`), on/off fields as booleans, dates as `YYYY-MM-DD` and date-times as `YYYY-MM-DD HH:MM:SS`. Many timestamps are Unix seconds; each endpoint says which.
+* Numbers come back as JSON numbers (`"id": 1234`, `"hours": 23.45`), on/off fields as booleans, dates as `YYYY-MM-DD` and date-times as `YYYY-MM-DD HH:MM:SS`. Many timestamps are Unix seconds; each endpoint says which.
 * Times are stored in UTC and shown in the company's timezone. Durations are whole seconds unless an endpoint says otherwise.
 
 ### Pagination

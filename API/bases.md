@@ -62,7 +62,7 @@ List all bases for the company, ordered by name. The response is a bare array (n
 | user_id | Base manager (user id), or `null` |
 | photo | Picture file name; `base.jpg` when none was uploaded |
 | user_count, aircraft_count, flight_count | Counters kept by the server |
-| created, modified | Unix timestamps (seconds), as strings |
+| created, modified | Unix timestamps (seconds) |
 
 ---
 

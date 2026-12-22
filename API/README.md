@@ -29,7 +29,7 @@ Every path ends in `.json`.
 
 ## Response Format
 
-All responses return JSON (except PDF and XLS downloads). Successful responses typically contain the requested data directly. Numbers come back as strings, on/off fields as booleans, dates as `YYYY-MM-DD` and date-times as `YYYY-MM-DD HH:MM:SS`; many timestamps are Unix seconds, as noted per endpoint.
+All responses return JSON (except PDF and XLS downloads). Successful responses typically contain the requested data directly. Numbers come back as JSON numbers, on/off fields as booleans, dates as `YYYY-MM-DD` and date-times as `YYYY-MM-DD HH:MM:SS`; many timestamps are Unix seconds, as noted per endpoint.
 
 Error responses have the same shape everywhere. Branch on `error`, never on `message`:
 

@@ -23,7 +23,7 @@ Who works with other people's bills follows three [company permissions](company.
 * **The kind of a bill decides who changes it** (Create with an `id`, Delete): a bill with a `flight_id` needs `Billing.flights`; a card payment (`tx_id`) or a package purchase needs `Billing.manage`; any other bill needs `Billing.issue`. Otherwise `403` `You are not authorized to change this bill`.
 * [List Bills](#list-bills-pilot-wallet) and [Manager: List All Bills](#manager-list-all-bills) return `UserBill.package_purchase` (`true` for the purchase of a package), so a client can tell the kind of each bill.
 
-Amounts are in the company currency. Bill and package `created` / `modified` are Unix timestamps returned as strings.
+Amounts are in the company currency. Bill and package `created` / `modified` are Unix timestamps.
 
 A flight bill (`flight_id` set) stores a positive `total` that is taken off the pilot's balance. Any other transaction (`flight_id` empty) is signed: negative is a charge, positive a credit. `balance` on each bill is the pilot's running balance after it.
 
