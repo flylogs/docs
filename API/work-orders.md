@@ -34,8 +34,8 @@ Retrieve one work order with its job, the job's aircraft, the assigned user and 
   "WorkOrder": {
     "id": "98fb67bd-36af-45c3-93e2-d0607294d312",
     "job_id": "2da78891-64a9-4065-b456-b4a8f902d579",
-    "n_id": "1",
-    "sort_order": "1",
+    "n_id": 1,
+    "sort_order": 1,
     "status": "pending",
     "name": "Check oil",
     "ata": "72",
@@ -44,52 +44,52 @@ Retrieve one work order with its job, the job's aircraft, the assigned user and 
     "user_id": null,
     "supervisor_id": null,
     "signature_id": null,
-    "created": "1745855373"
+    "created": 1745855373
   },
   "Job": {
     "id": "2da78891-64a9-4065-b456-b4a8f902d579",
     "deleted": false,
-    "n_id": "2",
-    "user_id": "3",
-    "aircraft_id": "45",
+    "n_id": 2,
+    "user_id": 3,
+    "aircraft_id": 45,
     "maintenance_plan_id": null,
     "completed": false,
     "oncondition": false,
     "type": "Scheduled",
     "repeat": "NEVER",
     "name": "50 hour check",
-    "start": "1645186500",
-    "finish": "1645272900",
-    "hours_now": "134.65",
-    "hours_added": "50.00",
-    "created": "1644574569",
-    "modified": "1775372832",
+    "start": 1645186500,
+    "finish": 1645272900,
+    "hours_now": 134.65,
+    "hours_added": 50,
+    "created": 1644574569,
+    "modified": 1775372832,
     "release_reference": null,
     "Aircraft": {
-      "id": "45",
+      "id": 45,
       "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
       "registration": "EC-ABC",
-      "aircraft_model_id": "1132",
-      "hours": "101.78335",
-      "landings": "249",
-      "log_reference": "1794056940",
+      "aircraft_model_id": 1132,
+      "hours": 101.78335,
+      "landings": 249,
+      "log_reference": 1794056940,
       "AircraftModel": {
         "name": "C172",
-        "aircraft_manufacturer_id": "292",
+        "aircraft_manufacturer_id": 292,
         "AircraftManufacturer": { "name": "CESSNA" }
       }
     }
   },
   "User": {
-    "id": "123",
-    "UserDetail": { "name": "John", "surname": "Doe", "id": "122" }
+    "id": 123,
+    "UserDetail": { "name": "John", "surname": "Doe", "id": 122 }
   },
   "InventoryUnit": [
     {
       "id": "148968b1-c886-4a96-9c3f-1485d6625feb",
       "workorder_id": "98fb67bd-36af-45c3-93e2-d0607294d312",
       "inventory_id": "98901804-a498-4399-b040-604678d0cfbe",
-      "aircraft_id": "45",
+      "aircraft_id": 45,
       "status": "installed",
       "condition": "NEW",
       "serial_number": "1",

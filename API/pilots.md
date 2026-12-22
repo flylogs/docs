@@ -30,8 +30,8 @@ The body is the array itself:
 
 ```json
 [
-  { "id": "123", "name": "John", "surname": "Doe", "user_group_id": "150", "active": true, "pilot": true },
-  { "id": "124", "name": "Jane", "surname": "Smith", "user_group_id": "190", "active": true, "pilot": true }
+  { "id": 123, "name": "John", "surname": "Doe", "user_group_id": 150, "active": true, "pilot": true },
+  { "id": 124, "name": "Jane", "surname": "Smith", "user_group_id": 190, "active": true, "pilot": true }
 ]
 ```
 
@@ -82,14 +82,14 @@ When no `search`, `user_group_id`, `pilot_group` or `base_id` filter is set and 
   "pilots": [
     {
       "User": {
-        "id": "123",
+        "id": 123,
         "active": true,
         "pilot": true,
         "email": "john@example.com",
         "email_status": "confirmed",
-        "user_group_id": "110",
-        "created": "1673740800",
-        "user_credential_id": "5012",
+        "user_group_id": 110,
+        "created": 1673740800,
+        "user_credential_id": 5012,
         "billing": true
       },
       "UserDetail": {
@@ -169,8 +169,8 @@ The **basic card** is an allowlist, nothing else is returned:
 
 ```json
 {
-  "User": { "id": "123", "user_group_id": "170", "pilot": true, "active": true },
-  "UserDetail": { "id": "123", "name": "John", "surname": "Doe", "photo": "https://...", "color": "#3498db", "public_phone": true },
+  "User": { "id": 123, "user_group_id": 170, "pilot": true, "active": true },
+  "UserDetail": { "id": 123, "name": "John", "surname": "Doe", "photo": "https://...", "color": "#3498db", "public_phone": true },
   "UserGroup": { "name": "Flight Instructor" },
   "Base": { "id": "5", "name": "Madrid Base", "airport_id": "100" },
   "Company": { "name": "Acme Flight School" },
@@ -185,8 +185,8 @@ The body is the profile itself (no wrapper key). Full payload:
 ```json
 {
   "User": {
-    "id": "123",
-    "user_group_id": "110",
+    "id": 123,
+    "user_group_id": 110,
     "email": "john@example.com",
     "email_status": "confirmed",
     "billing": true,
@@ -194,15 +194,15 @@ The body is the profile itself (no wrapper key). Full payload:
     "self_booking_pic": true,
     "active": true,
     "expiration": null,
-    "created": "1673740800",
-    "user_login_count": "42",
+    "created": 1673740800,
+    "user_login_count": 42,
     "alerts": true,
     "message_alerts": true,
     "newsletter": false,
     "whatsapp": false
   },
   "UserDetail": {
-    "id": "123",
+    "id": 123,
     "name": "John",
     "surname": "Doe",
     "photo": "https://...",
@@ -216,8 +216,8 @@ The body is the profile itself (no wrapper key). Full payload:
     "address": "123 Airport Road",
     "city": "Madrid",
     "pc": "28001",
-    "country_id": "195",
-    "birthcountry_id": "195",
+    "country_id": 195,
+    "birthcountry_id": 195,
     "nationality": "ESP",
     "companyid": "EMP-001",
     "crew_code": "JDO",
@@ -231,18 +231,18 @@ The body is the profile itself (no wrapper key). Full payload:
     "Timezone": { "name": "Europe/Madrid" },
     "CountryOfBirth": { "name": "Spain" }
   },
-  "UserCredential": { "user_login_count": "42", "alerts": true, "message_alerts": true, "newsletter": false, "whatsapp": false },
+  "UserCredential": { "user_login_count": 42, "alerts": true, "message_alerts": true, "newsletter": false, "whatsapp": false },
   "UserGroup": { "name": "Company Administrator" },
   "Company": { "name": "Acme Flight School" },
   "Base": { "id": "5", "name": "Madrid Base" },
   "Supervisor": {
-    "id": "101",
+    "id": 101,
     "UserDetail": { "name": "Maria", "surname": "Garcia" }
   },
   "UserCertificate": [
     {
       "id": "300",
-      "user_id": "123",
+      "user_id": 123,
       "type": "medical_class_1",
       "name": "Class 1 Medical",
       "issue": "2024-06-01",
@@ -253,8 +253,8 @@ The body is the profile itself (no wrapper key). Full payload:
         "filename": "med_class1_2024.pdf",
         "type": "document",
         "mime": "application/pdf",
-        "size": "245678",
-        "created": "1717232400"
+        "size": 245678,
+        "created": 1717232400
       }
     }
   ],
@@ -264,7 +264,7 @@ The body is the profile itself (no wrapper key). Full payload:
   "AttributedAircraft": { "45": "EC-ABC", "46": "EC-DEF" },
   "FlightType": [],
   "UserLogin": [
-    { "id": "9001", "modified": "2026-04-30 08:12:11" }
+    { "id": 9001, "modified": "2026-04-30 08:12:11" }
   ],
   "valid": { "result": true, "licence": true, "rating": true, "medical": true, "training": true, "...": "..." }
 }
@@ -344,13 +344,13 @@ The account history of a pilot: creation, edits (with the fields that changed), 
 {
   "changes": [
     {
-      "id": "77",
+      "id": 77,
       "action": "edit",
       "meta": { "name": "Edited", "color": "#d97706", "bg": "#fef3c7", "icon": "fa-pen" },
       "fields": { "surname": { "old": "Doe", "new": "Doe-Smith" } },
       "comments": "",
       "ip": "203.0.113.10",
-      "actor_id": "2960",
+      "actor_id": 2960,
       "actor_name": "Maria Garcia",
       "created": 1795400000
     }
@@ -382,7 +382,7 @@ Pilot (`190`), Student Pilot (`200`), Cabin Crew (`240`) and Specialist (`245`) 
 ```json
 {
   "user": {
-    "id": "123",
+    "id": 123,
     "previous_time": 36000,
     "other_companies": 7200
   },
@@ -459,8 +459,8 @@ The body is the result itself (no wrapper key):
     "hours1": 3600, "hours2": 18000, "hours3": 0
   },
   "requirements": {
-    "hours1": "0", "hours2": "0", "hours3": "0",
-    "landings1": "3", "landings2": "6", "landings3": null
+    "hours1": 0, "hours2": 0, "hours3": 0,
+    "landings1": 3, "landings2": 6, "landings3": null
   }
 }
 ```
@@ -508,7 +508,7 @@ Two modes: by default the endpoint reports the **calendar month** the timestamp 
   },
   "duty": {
     "month": { "2026-04-01": 6.0, "2026-04-02": 5.5 },
-    "totals": { "month": "78.00", "year": "412.50" }
+    "totals": { "month": 78, "year": 412.5 }
   }
 }
 ```
@@ -529,7 +529,7 @@ The daily dictionary and its total move from the `month` key to a `period` key, 
   },
   "duty": {
     "period": { "2026-07-30": 6.0 },
-    "totals": { "period": "78.00", "year": "412.50" }
+    "totals": { "period": 78, "year": 412.5 }
   }
 }
 ```
@@ -655,7 +655,7 @@ The body is the array itself, newest day first:
   {
     "date": "2026-05-03",
     "label": "03 May",
-    "id": "910",
+    "id": 910,
     "in_duty": "08:00:00",
     "out_duty": "16:30:00",
     "in_work": "08:30:00",
@@ -780,16 +780,16 @@ Each file also carries `user_name`, the name of the person who uploaded it (`nul
   "UserCertificate": [
     {
       "id": "300",
-      "user_id": "123",
+      "user_id": 123,
       "type": "medical_class_1",
       "name": "Class 1 Medical",
       "issue": "2024-06-01",
       "expiration": "2025-06-01",
       "revision_count": 1,
       "Uploads": [
-        { "id": "502", "filename": "...", "display_name": "Class 1 medical 2024.pdf", "type": "document", "mime": "application/pdf", "size": "245678", "created": "1717232400", "user_name": "Maria Garcia", "url": "https://cdn.../signed...",
+        { "id": "502", "filename": "...", "display_name": "Class 1 medical 2024.pdf", "type": "document", "mime": "application/pdf", "size": 245678, "created": 1717232400, "user_name": "Maria Garcia", "url": "https://cdn.../signed...",
           "period": { "state": "current", "source": "recorded", "revision": null, "issue": "2024-06-01", "expiration": "2025-06-01", "uploaded": "2024-06-01", "entered": null }, "protected": false },
-        { "id": "501", "filename": "...", "display_name": "Class 1 medical 2023.pdf", "type": "document", "mime": "application/pdf", "size": "198112", "created": "1685610000", "url": "https://cdn.../signed...",
+        { "id": "501", "filename": "...", "display_name": "Class 1 medical 2023.pdf", "type": "document", "mime": "application/pdf", "size": 198112, "created": 1685610000, "url": "https://cdn.../signed...",
           "period": { "state": "unknown", "source": null, "revision": null, "issue": null, "expiration": null, "uploaded": "2023-06-01", "entered": null }, "protected": true }
       ],
       "PilotLimitation": [
@@ -800,16 +800,16 @@ Each file also carries `user_name`, the name of the person who uploaded it (`nul
     },
     {
       "id": "301",
-      "user_id": "123",
+      "user_id": 123,
       "type": "type_rating",
       "name": "A320 family",
       "issue": "2026-03-01",
       "expiration": "2027-03-01",
       "Uploads": [],
       "AircraftModel": [
-        { "id": "571", "name": "A-319", "icao": "A319", "manufacturer": "AIRBUS" },
-        { "id": "573", "name": "A-320", "icao": "A320", "manufacturer": "AIRBUS" },
-        { "id": "574", "name": "A-321", "icao": "A321", "manufacturer": "AIRBUS" }
+        { "id": 571, "name": "A-319", "icao": "A319", "manufacturer": "AIRBUS" },
+        { "id": 573, "name": "A-320", "icao": "A320", "manufacturer": "AIRBUS" },
+        { "id": 574, "name": "A-321", "icao": "A321", "manufacturer": "AIRBUS" }
       ]
     }
   ],
@@ -862,9 +862,9 @@ Retrieve a single certificate with all its uploads (each with `period` and `prot
   "cert": {
     "UserCertificate": { "id": "300", "name": "Class 1 Medical", "revision_count": 1, "...": "..." },
     "Uploads": [
-      { "id": "502", "filename": "...", "display_name": "Class 1 medical 2024.pdf", "type": "document", "mime": "application/pdf", "size": "245678", "created": "1717232400", "user_name": "Maria Garcia",
+      { "id": "502", "filename": "...", "display_name": "Class 1 medical 2024.pdf", "type": "document", "mime": "application/pdf", "size": 245678, "created": 1717232400, "user_name": "Maria Garcia",
         "period": { "state": "current", "source": "recorded", "revision": null, "issue": "2024-06-01", "expiration": "2025-06-01", "uploaded": "2024-06-01", "entered": null }, "protected": false },
-      { "id": "501", "filename": "...", "display_name": "Class 1 medical 2023.pdf", "type": "document", "mime": "application/pdf", "size": "198112", "created": "1685610000",
+      { "id": "501", "filename": "...", "display_name": "Class 1 medical 2023.pdf", "type": "document", "mime": "application/pdf", "size": 198112, "created": 1685610000,
         "period": { "state": "unknown", "source": null, "revision": null, "issue": null, "expiration": null, "uploaded": "2023-06-01", "entered": null }, "protected": true }
     ],
     "PilotLimitation": [ { "id": "8c1a…", "code": "VML", "detail": null } ],
@@ -947,7 +947,7 @@ Rows built from a revision carry that revision's `PilotLimitation` (same audienc
 ```json
 {
   "UserCertificate": [
-    { "id": "300", "user_id": "123", "type": "medical_class_1", "name": "Class 1 Medical",
+    { "id": "300", "user_id": 123, "type": "medical_class_1", "name": "Class 1 Medical",
       "issue": "2023-06-01", "expiration": "2024-06-01", "revision": 1, "revision_action": "renewal",
       "superseded_at": 1717232400, "deleted": false, "AircraftModel": [],
       "Uploads": [ { "id": "501", "filename": "...", "display_name": "Class 1 medical 2023.pdf", "created": 1685610000,
@@ -1280,7 +1280,7 @@ Open to `user_group_id <= 150`, Flight Instructors (`170`) and Auditors (`250`).
     }
   ],
   "unAssignedStudents": [
-    { "User": { "id": "201" }, "UserDetail": { "name": "Sam", "surname": "Lee" } }
+    { "User": { "id": 201 }, "UserDetail": { "name": "Sam", "surname": "Lee" } }
   ]
 }
 ```
@@ -1334,7 +1334,7 @@ Per-pilot daily breakdown of duty / FDP / work time for a single month, for the 
 {
   "pilots": [
     {
-      "User": { "id": "123", "email": "..." },
+      "User": { "id": 123, "email": "..." },
       "UserDetail": { "name": "John", "surname": "Doe" },
       "PilotDutyRecord": [
         { "date": "2026-05-01", "start": "08:00:00", "end": "16:00:00", "total": 28800 }

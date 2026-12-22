@@ -44,19 +44,19 @@ The news of the caller's company, newest first, 10 per page (`/news/news/company
         "slug": "winter_operations_update",
         "name": "Winter Operations Update",
         "category": "procedures",
-        "view_count": "0",
+        "view_count": 0,
         "sign": true,
-        "created": "1794663506",
+        "created": 1794663506,
         "read_users": 12,
         "signed_users": 9
       },
-      "NewsRecipient": { "user_group_id": "100" },
+      "NewsRecipient": { "user_group_id": 100 },
       "Base": { "id": null, "name": null },
       "NewsRead": [
-        { "id": "187d5b52-81df-4989-9768-f86daa1362d1", "news_id": "616f6674-9931-415b-b1b7-6189e758ad34", "signed": true, "created": "1794670000" }
+        { "id": "187d5b52-81df-4989-9768-f86daa1362d1", "news_id": "616f6674-9931-415b-b1b7-6189e758ad34", "signed": true, "created": 1794670000 }
       ],
       "NewsSignature": [
-        { "id": "187d5b52-81df-4989-9768-f86daa1362d1", "news_id": "616f6674-9931-415b-b1b7-6189e758ad34", "user_id": "100", "signed": true, "read_count": "2", "created": "1794670000", "modified": "1794680000" }
+        { "id": "187d5b52-81df-4989-9768-f86daa1362d1", "news_id": "616f6674-9931-415b-b1b7-6189e758ad34", "user_id": 100, "signed": true, "read_count": 2, "created": 1794670000, "modified": 1794680000 }
       ]
     }
   ],
@@ -122,41 +122,41 @@ The article is returned at the top level:
   "News": {
     "id": "616f6674-9931-415b-b1b7-6189e758ad34",
     "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
-    "user_id": "100",
+    "user_id": 100,
     "base_id": null,
     "slug": "winter_operations_update",
     "category": "procedures",
-    "view_count": "0",
+    "view_count": 0,
     "sign": true,
-    "notification": "1794663600",
+    "notification": 1794663600,
     "name": "Winter Operations Update",
     "entry": "<p>Important information about winter operations...</p>",
-    "created": "1794663506",
-    "modified": "1794663506"
+    "created": 1794663506,
+    "modified": 1794663506
   },
   "NewsRecipient": ["150", "170", "190"],
   "NewsRead": [
     {
       "id": "187d5b52-81df-4989-9768-f86daa1362d1",
       "news_id": "616f6674-9931-415b-b1b7-6189e758ad34",
-      "user_id": "190",
+      "user_id": 190,
       "signed": true,
-      "read_count": "2",
-      "created": "1794670000",
-      "modified": "1794680000",
-      "User": { "id": "190", "UserDetail": { "id": "190", "fullname": "John Doe" } }
+      "read_count": 2,
+      "created": 1794670000,
+      "modified": 1794680000,
+      "User": { "id": 190, "UserDetail": { "id": 190, "fullname": "John Doe" } }
     }
   ],
   "NewsSignature": [
     {
       "id": "187d5b52-81df-4989-9768-f86daa1362d1",
       "news_id": "616f6674-9931-415b-b1b7-6189e758ad34",
-      "user_id": "190",
+      "user_id": 190,
       "signed": true,
-      "read_count": "2",
-      "created": "1794670000",
-      "modified": "1794680000",
-      "User": { "id": "190", "UserDetail": { "id": "190", "fullname": "John Doe" } }
+      "read_count": 2,
+      "created": 1794670000,
+      "modified": 1794680000,
+      "User": { "id": 190, "UserDetail": { "id": 190, "fullname": "John Doe" } }
     }
   ],
   "NewsRecipientUsers": 42,
@@ -306,7 +306,7 @@ The public news feed of Flylogs itself (the articles shown on www.flylogs.com), 
         "slug": "operating_hours_can_now_follow_sunrise_and_sunset",
         "name": "Operating hours can now follow sunrise and sunset",
         "category": "features",
-        "created": "1794778481",
+        "created": 1794778481,
         "entry": "<p>...</p>"
       }
     }

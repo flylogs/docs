@@ -34,14 +34,14 @@ Included: bookings ending in the last 48 hours or later that are `PENDING`, `SCH
         "title": "EC-ABC",
         "departure_airport": "LEMD",
         "landing_airport": "LEMD",
-        "start": "1750000000",
-        "end": "1750007200",
+        "start": 1750000000,
+        "end": 1750007200,
         "notes": "Circuit training",
-        "aircraft_id": "45",
-        "pic_id": "123",
+        "aircraft_id": 45,
+        "pic_id": 123,
         "sic_id": null,
         "supervisor_id": null,
-        "flight_type_id": "1",
+        "flight_type_id": 1,
         "flight_id": null,
         "series_id": null,
         "pic_status": "ACCEPTED",
@@ -50,7 +50,7 @@ Included: bookings ending in the last 48 hours or later that are `PENDING`, `SCH
         "user_status": "ACCEPTED"
       },
       "Pic": {
-        "id": "123",
+        "id": 123,
         "UserGroup": { "name": "Pilot" },
         "UserDetail": { "name": "John", "surname": "Doe" }
       },
@@ -113,10 +113,10 @@ The body is an array of calendar events:
     "status": "SCHEDULED",
     "start": 1750000000000,
     "end": 1750007200000,
-    "resourceId": "45",
-    "user_id": "123",
-    "flight_type_id": "1",
-    "pic_id": "123",
+    "resourceId": 45,
+    "user_id": 123,
+    "flight_type_id": 1,
+    "pic_id": 123,
     "sic_id": null,
     "supervisor_id": null,
     "pic_training_flight_id": null,
@@ -166,28 +166,28 @@ The body is the booking itself (no wrapper key):
     "id": "8a1f3c2e-5b7d-4e9a-9c1f-2d3e4f5a6b7c",
     "status": "SCHEDULED",
     "title": "EC-ABC",
-    "start": "1750000000",
-    "end": "1750007200",
-    "aircraft_id": "45",
-    "pic_id": "123",
+    "start": 1750000000,
+    "end": 1750007200,
+    "aircraft_id": 45,
+    "pic_id": 123,
     "pic_status": "ACCEPTED",
     "series_id": null,
     "...": "..."
   },
   "ScheduleHistory": [
     {
-      "id": "100",
+      "id": 100,
       "schedule_id": "8a1f3c2e-5b7d-4e9a-9c1f-2d3e4f5a6b7c",
       "action": "CREATED",
       "text": null,
-      "created": "1749900000",
-      "User": { "id": "2960", "UserDetail": { "name": "Maria", "surname": "Garcia" } }
+      "created": 1749900000,
+      "User": { "id": 2960, "UserDetail": { "name": "Maria", "surname": "Garcia" } }
     }
   ],
-  "Aircraft": { "id": "45", "company_id": "5eb8…", "registration": "EC-ABC", "photo": null, "AircraftModel": { "name": "C172" } },
+  "Aircraft": { "id": 45, "company_id": "5eb8…", "registration": "EC-ABC", "photo": null, "AircraftModel": { "name": "C172" } },
   "FlightType": { "name": "Training", "color": "#3498db" },
   "Flight": { "id": null, "...": "..." },
-  "Pic": { "id": "123", "email": "john@example.com", "UserDetail": { "name": "John", "surname": "Doe" } },
+  "Pic": { "id": 123, "email": "john@example.com", "UserDetail": { "name": "John", "surname": "Doe" } },
   "Sic": { "id": null },
   "Supervisor": { "id": null },
   "PicTrainingFlight": { "name": null, "tg": null, "crosscountry": null },
@@ -615,7 +615,7 @@ Each person keeps their own availability: `AVAILABLE`, `UNAVAILABLE` and `MAYBE`
 Reads the caller's free-text scheduling notes and whether an `ALWAYS` record is active. `POST` `schedule_notes` to replace the notes first.
 
 ```json
-{ "user": { "UserDetail": { "id": "123", "schedule_notes": "No flights on Tuesday mornings" } }, "always": false }
+{ "user": { "UserDetail": { "id": 123, "schedule_notes": "No flights on Tuesday mornings" } }, "always": false }
 ```
 
 ### Get Availability
@@ -749,13 +749,13 @@ Every active pilot with their availability records in a range, their scheduling 
 {
   "users": [
     {
-      "User": { "id": "123" },
-      "ScheduleAvailability": [ { "id": "500", "type": "AVAILABLE", "start": "1750000000", "end": "1750028800", "...": "..." } ],
+      "User": { "id": 123 },
+      "ScheduleAvailability": [ { "id": "500", "type": "AVAILABLE", "start": 1750000000, "end": 1750028800, "...": "..." } ],
       "UserDetail": { "name": "John", "surname": "Doe", "schedule_notes": null },
-      "MyFlight": [ { "date": "2026-11-28", "aircraft_id": "45", "FlightType": { "name": "Training", "color": "#3498db" }, "Aircraft": { "registration": "EC-ABC" } } ]
+      "MyFlight": [ { "date": "2026-11-28", "aircraft_id": 45, "FlightType": { "name": "Training", "color": "#3498db" }, "Aircraft": { "registration": "EC-ABC" } } ]
     }
   ],
-  "params": { "start": "1750000000", "end": "1750604800" }
+  "params": { "start": 1750000000, "end": 1750604800 }
 }
 ```
 
@@ -793,7 +793,7 @@ Retrieve calendar events (schedules, classes, exams) within a date range.
     "end": 1710496800,
     "eventType": "schedule",
     "color": "#3498db",
-    "resourceId": "45",
+    "resourceId": 45,
     "location": "LEMD",
     "url": "/schedules/view/789",
     "status": "confirmed",
@@ -838,8 +838,8 @@ Aggregate counts of `ScheduleHistory.reason` for a given action within a month, 
 ```json
 {
   "totals": [
-    { "name": "weather", "color": "#1f77b4", "total": "12" },
-    { "name": "maintenance", "color": "#d62728", "total": "3" }
+    { "name": "weather", "color": "#1f77b4", "total": 12 },
+    { "name": "maintenance", "color": "#d62728", "total": 3 }
   ]
 }
 ```
@@ -926,7 +926,7 @@ Selection rules: the FI must have `user_group_id <= 170` (Flight Instructor and 
 #### Response
 
 ```json
-{ "fi": { "id": "456", "name": "Jane Smith" } }
+{ "fi": { "id": 456, "name": "Jane Smith" } }
 ```
 
 `fi` is `null` when no instructor is available.
@@ -1119,7 +1119,7 @@ Weekly availability of all Flight Instructors (`user_group_id <= 170` — Flight
 {
   "instructors": [
     {
-      "User": { "id": "456", "user_group_id": "170" },
+      "User": { "id": 456, "user_group_id": 170 },
       "UserDetail": { "name": "Jane", "surname": "Smith", "photo": null },
       "ScheduleAvailability": [
         { "id": "a1", "type": "AVAILABLE", "start": 1750000000, "end": 1750028800 }
@@ -1145,8 +1145,8 @@ Lists the authenticated user's future slot watchlist entries. When a booking ove
 {
   "watchlists": [
     {
-      "ScheduleWatchlist": { "id": "w1", "aircraft_id": "45", "start": 1750000000, "end": 1750014400, "available": false, "created": 1749900000 },
-      "Aircraft": { "id": "45", "registration": "EC-ABC" }
+      "ScheduleWatchlist": { "id": "w1", "aircraft_id": 45, "start": 1750000000, "end": 1750014400, "available": false, "created": 1749900000 },
+      "Aircraft": { "id": 45, "registration": "EC-ABC" }
     }
   ]
 }
@@ -1213,11 +1213,11 @@ The company's bookings as a filterable list (at most 600, oldest first), for NEO
 {
   "events": [
     {
-      "Schedule": { "id": "8a1f…", "status": "DRAFT", "start": "1750000000", "end": "1750007200", "...": "..." },
-      "Aircraft": { "id": "45", "registration": "EC-ABC", "AircraftModel": { "name": "C172", "AircraftManufacturer": { "name": "Cessna" } } },
+      "Schedule": { "id": "8a1f…", "status": "DRAFT", "start": 1750000000, "end": 1750007200, "...": "..." },
+      "Aircraft": { "id": 45, "registration": "EC-ABC", "AircraftModel": { "name": "C172", "AircraftManufacturer": { "name": "Cessna" } } },
       "Flight": { "id": null, "status": null },
       "FlightType": { "name": "Training", "color": "#3498db" },
-      "Pic": { "id": "123", "UserDetail": { "name": "John", "surname": "Doe" } },
+      "Pic": { "id": 123, "UserDetail": { "name": "John", "surname": "Doe" } },
       "Sic": { "id": null },
       "Upload": []
     }
@@ -1240,11 +1240,11 @@ One booking with its aircraft, PIC, SIC and every `ScheduleHistory` row (with th
   "event": {
     "Schedule": { "id": "8a1f…", "...": "..." },
     "Aircraft": { "registration": "EC-ABC", "photo": null, "AircraftModel": { "icao": "C172", "AircraftManufacturer": { "name": "Cessna" } } },
-    "Pic": { "id": "123", "UserDetail": { "name": "John", "surname": "Doe" } },
+    "Pic": { "id": 123, "UserDetail": { "name": "John", "surname": "Doe" } },
     "Sic": { "id": null },
     "ScheduleHistory": [
-      { "id": "100", "action": "CREATED", "reason": null, "text": null, "user_id": "2960", "created": "1749900000",
-        "User": { "id": "2960", "UserDetail": { "name": "Maria", "surname": "Garcia" } } }
+      { "id": 100, "action": "CREATED", "reason": null, "text": null, "user_id": 2960, "created": 1749900000,
+        "User": { "id": 2960, "UserDetail": { "name": "Maria", "surname": "Garcia" } } }
     ]
   },
   "status": { "CREATED": { "color": "#2e6da4", "class": "text-info", "name": "Schedule created" }, "...": "..." }
@@ -1310,13 +1310,13 @@ Who cancelled and rejected most in a month (company timezone, default the curren
 
 ```json
 {
-  "topCancellingPilots": [ { "0": { "total": "4" }, "User": { "id": "123", "user_group_id": "190", "UserGroup": { "name": "Pilot" }, "UserDetail": { "name": "John", "surname": "Doe" } } } ],
+  "topCancellingPilots": [ { "0": { "total": 4 }, "User": { "id": 123, "user_group_id": 190, "UserGroup": { "name": "Pilot" }, "UserDetail": { "name": "John", "surname": "Doe" } } } ],
   "topRejectingPilots": [],
   "selectedDate": 1764543600,
   "startYear": "2019",
   "listOfCancellations": [
-    { "ScheduleHistory": { "id": "900", "action": "CANCELED", "reason": "MET", "text": "", "inferred_reason": null, "inferred_confidence": null, "created": "1765000000", "...": "..." },
-      "User": { "...": "..." }, "Schedule": { "id": "8a1f…", "title": "EC-ABC", "aircraft_id": "45", "start": "1765010000", "end": "1765017200" } }
+    { "ScheduleHistory": { "id": 900, "action": "CANCELED", "reason": "MET", "text": "", "inferred_reason": null, "inferred_confidence": null, "created": 1765000000, "...": "..." },
+      "User": { "...": "..." }, "Schedule": { "id": "8a1f…", "title": "EC-ABC", "aircraft_id": 45, "start": 1765010000, "end": 1765017200 } }
   ]
 }
 ```
@@ -1330,7 +1330,7 @@ The top lists hold at most 50 people each. To correct a reason, see [Edit Cancel
 The `CANCELED` or `REJECTED` history rows of one person (`status`, required; anything else returns `400`), at most 20, plus cancelled bookings they had accepted and left as PIC or SIC. `month` is optional: `YYYY-MM`, `YYYY-MM-DD` or a unix time inside the month. Open to `user_group_id <= 150`, Flight Instructors (`170`) and Mechanics (`300`).
 
 ```json
-{ "history": [ { "ScheduleHistory": { "action": "CANCELED", "reason": "PIC", "text": "", "created": "1765000000", "...": "..." }, "Schedule": { "flight_id": null, "title": "EC-ABC", "start": "1765010000", "end": "1765017200" } } ] }
+{ "history": [ { "ScheduleHistory": { "action": "CANCELED", "reason": "PIC", "text": "", "created": 1765000000, "...": "..." }, "Schedule": { "flight_id": null, "title": "EC-ABC", "start": 1765010000, "end": 1765017200 } } ] }
 ```
 
 ---

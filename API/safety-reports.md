@@ -195,25 +195,25 @@ List safety reports for the company, newest first (by creation). Only top-level 
         "mitigated_risk_probability": "improbable",
         "mitigated_risk_severity": "negligible",
         "risk_accepted_at": null,
-        "safety_report_department_id": "2"
+        "safety_report_department_id": 2
       },
       "Reviewer": {
-        "id": "131",
+        "id": 131,
         "UserDetail": { "name": "Jane", "surname": "Smith" }
       },
       "Flight": {
-        "user_id": "123",
-        "pic_id": "123",
+        "user_id": 123,
+        "pic_id": 123,
         "sic_id": null,
         "supervisor_id": null
       },
       "SafetyReportCategory": {
-        "id": "3",
+        "id": 3,
         "short": "OPS",
         "name": "Operational"
       },
       "SafetyReportDepartment": {
-        "id": "2",
+        "id": 2,
         "name": "Flight Operations - ATO/DTO"
       },
       "ChildSafetyReport": []
@@ -284,14 +284,14 @@ Full details for a single report including flight, aircraft, and reporter.
     "SafetyReport": {
       "id": "150",
       "company_id": "42",
-      "user_id": "123",
+      "user_id": 123,
       "flight_id": "5678",
       "idn": "2025/00042",
-      "safety_report_category_id": "3",
-      "safety_report_department_id": "2",
+      "safety_report_category_id": 3,
+      "safety_report_department_id": 2,
       "reported": true,
       "parent_id": null,
-      "flight_type_id": "1",
+      "flight_type_id": 1,
       "status": "open",
       "severity": "incident",
       "type": "OCCURRENCE",
@@ -318,29 +318,29 @@ Full details for a single report including flight, aircraft, and reporter.
       "modified": 1741617000
     },
     "Reporter": {
-      "id": "123",
-      "UserDetail": { "name": "John", "surname": "Doe", "id": "123" },
+      "id": 123,
+      "UserDetail": { "name": "John", "surname": "Doe", "id": 123 },
       "UserGroup": { "name": "Pilot" }
     },
     "Reviewer": {
-      "id": "131",
-      "UserDetail": { "name": "Jane", "surname": "Smith", "id": "131" },
+      "id": 131,
+      "UserDetail": { "name": "Jane", "surname": "Smith", "id": 131 },
       "UserGroup": { "name": "Compliance & Safety Manager" }
     },
     "User": [
       {
-        "id": "178",
-        "UserDetail": { "name": "Ann", "surname": "Lee", "id": "178" },
+        "id": 178,
+        "UserDetail": { "name": "Ann", "surname": "Lee", "id": 178 },
         "UserGroup": { "name": "Student" }
       }
     ],
-    "SafetyReportCategory": { "id": "3", "short": "OPS", "name": "Operational" },
-    "SafetyReportDepartment": { "id": "2", "name": "Flight Operations - ATO/DTO" },
+    "SafetyReportCategory": { "id": 3, "short": "OPS", "name": "Operational" },
+    "SafetyReportDepartment": { "id": 2, "name": "Flight Operations - ATO/DTO" },
     "ParentSafetyReport": { "idn": null, "ParentSafetyReport": [] },
     "FlightType": { "name": "Training" },
     "Aircraft": [
       {
-        "id": "45",
+        "id": 45,
         "registration": "EC-ABC",
         "photo": "https://...",
         "AircraftModel": {
@@ -352,15 +352,15 @@ Full details for a single report including flight, aircraft, and reporter.
     "Flight": {
       "id": "5678",
       "date": "2025-03-10",
-      "user_id": "123",
+      "user_id": 123,
       "callsign": "EC-ABC",
       "departure_airport": "LEBL",
       "landing_airport": "LEMD",
       "offblocks_time": "07:30:00",
       "onblocks_time": "09:25:00",
-      "block_time": "6900",
+      "block_time": 6900,
       "rules": "IFR",
-      "Pic": { "id": "123", "UserDetail": { "name": "John", "surname": "Doe", "id": "123" } },
+      "Pic": { "id": 123, "UserDetail": { "name": "John", "surname": "Doe", "id": 123 } },
       "Sic": null,
       "AircraftLog": []
     },
@@ -526,7 +526,7 @@ The saved report itself, not wrapped in a key: every `SafetyReport` column plus 
     "datetime": "2025-03-10 08:15:00"
   },
   "Aircraft": [
-    { "id": "45", "registration": "EC-ABC" }
+    { "id": 45, "registration": "EC-ABC" }
   ]
 }
 ```
@@ -644,14 +644,14 @@ is absent from the payload altogether. There is no separate endpoint.
 ```json
 "SafetyReportChange": [
   {
-    "id": "412",
+    "id": 412,
     "action": "edit",
     "label": "Modified",
     "icon": "fa fa-pen-to-square",
     "class": "warning",
     "comments": null,
     "created": 1756636800,
-    "user": { "id": "123", "name": "John", "surname": "Doe" },
+    "user": { "id": 123, "name": "John", "surname": "Doe" },
     "fields": [
       {
         "field": "status",
@@ -1015,18 +1015,18 @@ The filter is on the offered list only: it never rejects a `safety_report_depart
 {
   "departments": [
     {
-      "id": "2",
+      "id": 2,
       "name": "Flight Operations - ATO/DTO",
       "categories": [
-        { "id": "131", "name": "Bird strike" },
-        { "id": "133", "name": "Runway excursion" }
+        { "id": 131, "name": "Bird strike" },
+        { "id": 133, "name": "Runway excursion" }
       ]
     },
     {
-      "id": "4",
+      "id": 4,
       "name": "Maintenance & Engineering - CAMO",
       "categories": [
-        { "id": "142", "name": "Equipment failure" }
+        { "id": 142, "name": "Equipment failure" }
       ]
     }
   ]

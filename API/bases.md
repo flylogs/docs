@@ -41,15 +41,15 @@ List all bases for the company, ordered by name. The response is a bare array (n
       "deleted": false,
       "deleted_at": null,
       "airport_id": "LEMD",
-      "user_id": "789",
+      "user_id": 789,
       "photo": "base.jpg",
       "name": "Madrid Base",
       "description": "Main training base",
-      "user_count": "24",
-      "aircraft_count": "6",
-      "flight_count": "1520",
-      "created": "1590760625",
-      "modified": "1593970357"
+      "user_count": 24,
+      "aircraft_count": 6,
+      "flight_count": 1520,
+      "created": 1590760625,
+      "modified": 1593970357
     }
   }
 ]
@@ -90,39 +90,39 @@ If `{id}` is omitted (`/bases/view.json`), returns the company's default base, o
     "default": true,
     "deleted": false,
     "airport_id": "LEMD",
-    "user_id": "789",
+    "user_id": 789,
     "photo": "base.jpg",
     "description": "Main training base",
-    "user_count": "24",
-    "aircraft_count": "6",
-    "flight_count": "1520"
+    "user_count": 24,
+    "aircraft_count": 6,
+    "flight_count": 1520
   },
   "User": {
-    "id": "789",
-    "user_group_id": "105",
+    "id": 789,
+    "user_group_id": 105,
     "UserGroup": { "name": "Operations Manager", "role": "COMPANY" },
-    "UserDetail": { "id": "801", "name": "Bob", "surname": "Johnson", "photo": null }
+    "UserDetail": { "id": 801, "name": "Bob", "surname": "Johnson", "photo": null }
   },
   "Airport": {
     "id": "LEMD",
     "icao": "LEMD",
     "iata": "MAD",
     "name": "Adolfo Suárez Madrid–Barajas Airport",
-    "lat": "40.47193",
-    "lon": "-3.56264",
-    "elevation": "1998",
+    "lat": 40.47193,
+    "lon": -3.56264,
+    "elevation": 1998,
     "city": "Madrid",
     "SunInfo": { "sunrise": 1736494860, "sunset": 1736529780, "civil_twilight_begin": 1736493060, "civil_twilight_end": 1736531580 },
     "AirportRunway": [
-      { "id": "235001", "airport_id": "LEMD", "length": "13711", "width": "197", "surface": "ASP", "lights": true, "closed": false, "ident1": "18L", "ident2": "36R" }
+      { "id": 235001, "airport_id": "LEMD", "length": 13711, "width": 197, "surface": "ASP", "lights": true, "closed": false, "ident1": "18L", "ident2": "36R" }
     ],
     "AirportFrequency": [
-      { "id": "52001", "airport_id": "LEMD", "type": "TWR", "description": "Madrid Tower", "frequency": "118.15" }
+      { "id": 52001, "airport_id": "LEMD", "type": "TWR", "description": "Madrid Tower", "frequency": "118.15" }
     ]
   },
   "Aircraft": [
     {
-      "id": "45",
+      "id": 45,
       "registration": "EC-ABC",
       "base_id": "0b3c6a52-7d1e-4f0a-9a7e-2f5c1d8e4b10",
       "AircraftModel": {
@@ -155,7 +155,7 @@ Lists the users assigned to the base, oldest account first. Despite the endpoint
 ```json
 [
   {
-    "Mechanic": { "id": "456", "user_group_id": "300" },
+    "Mechanic": { "id": 456, "user_group_id": 300 },
     "UserDetail": { "name": "Jane", "surname": "Smith", "photo": "456_1650826971.jpeg" }
   }
 ]
@@ -276,7 +276,7 @@ Get the active users assigned to a base (every role), sorted by name, formatted 
 ```json
 [
   {
-    "id": "123",
+    "id": 123,
     "title": "John Doe",
     "eventColor": "#3788d8"
   }
@@ -328,12 +328,12 @@ Without a valid `start`/`end` pair (both set, `end` after `start`), the range is
     {
       "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
       "base_id": "0b3c6a52-7d1e-4f0a-9a7e-2f5c1d8e4b10",
-      "pilot_id": "123",
+      "pilot_id": 123,
       "aircraft_id": null,
-      "start": "1714003200",
-      "end": "1714046400",
+      "start": 1714003200,
+      "end": 1714046400,
       "type": "DUTY",
-      "user_group_id": "190",
+      "user_group_id": 190,
       "name": "John",
       "surname": "Doe"
     }
@@ -374,20 +374,20 @@ Without a valid `start`/`end` pair, the range is the current week, Monday 00:00 
       "BaseSchedule": {
         "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
         "base_id": "0b3c6a52-7d1e-4f0a-9a7e-2f5c1d8e4b10",
-        "pilot_id": "123",
+        "pilot_id": 123,
         "aircraft_id": null,
-        "start": "1714003200",
-        "end": "1714046400",
+        "start": 1714003200,
+        "end": 1714046400,
         "type": "DUTY",
-        "created": "1713800000",
-        "modified": "1713800000"
+        "created": 1713800000,
+        "modified": 1713800000
       },
       "Base": { "id": "0b3c6a52-7d1e-4f0a-9a7e-2f5c1d8e4b10", "name": "Madrid Base", "airport_id": "LEMD" },
       "Aircraft": { "id": null, "registration": null }
     }
   ],
   "pilot": {
-    "User": { "id": "123", "user_group_id": "190", "company_id": "c1d2e3f4-a5b6-7890-abcd-ef1234567890", "base_id": "0b3c6a52-7d1e-4f0a-9a7e-2f5c1d8e4b10", "active": true },
+    "User": { "id": 123, "user_group_id": 190, "company_id": "c1d2e3f4-a5b6-7890-abcd-ef1234567890", "base_id": "0b3c6a52-7d1e-4f0a-9a7e-2f5c1d8e4b10", "active": true },
     "UserDetail": { "name": "John", "surname": "Doe" }
   },
   "start": 1713744000,

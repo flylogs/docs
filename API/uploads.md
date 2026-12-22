@@ -97,19 +97,19 @@ The body is a bare array:
   {
     "Upload": {
       "id": "088c119d-e625-4e3f-824f-5dac4d168774",
-      "user_id": "100",
+      "user_id": 100,
       "filename": "preflight-photo.jpg",
       "display_name": "Preflight photo.jpg",
       "type": "photo",
       "mime": "image/jpeg",
       "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
       "model": "Aircraft",
-      "size": "204800",
-      "width": "1920",
-      "height": "1080",
+      "size": 204800,
+      "width": 1920,
+      "height": 1080,
       "active": true,
       "expiration": null,
-      "created": "1788524764.5211",
+      "created": 1788524764.5211,
       "icon": "fa-image",
       "folder": "/files/5eb83b98-16a8-4e19-aa62-603bb22030ad/Aircraft/",
       "url": "https://.../files/5eb83b98-.../Aircraft/preflight-photo.jpg?Expires=...&Signature=...",
@@ -154,21 +154,21 @@ Full details of one upload, including the photo's EXIF data. Only the user who u
 {
   "Upload": {
     "id": "088c119d-e625-4e3f-824f-5dac4d168774",
-    "user_id": "100",
+    "user_id": 100,
     "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
     "foreign_key": "35",
     "type": "photo",
     "model": "Aircraft",
     "mime": "image/jpeg",
-    "size": "204800",
+    "size": 204800,
     "active": true,
     "filename": "preflight-photo.jpg",
     "display_name": "Preflight photo.jpg",
     "exif": { "Make": "Apple", "Model": "iPhone 15" },
     "expiration": null,
-    "width": "1920",
-    "height": "1080",
-    "created": "1788524764.5211",
+    "width": 1920,
+    "height": 1080,
+    "created": 1788524764.5211,
     "url": "https://...",
     "thumb_url": "https://..."
   }
@@ -270,7 +270,7 @@ For images, this call also extracts EXIF data and pixel dimensions and generates
     "display_name": "preflight-photo.jpg",
     "type": "photo",
     "mime": "image/jpeg",
-    "size": "204800",
+    "size": 204800,
     "active": true,
     "model": "Aircraft",
     "foreign_key": "35",
@@ -331,7 +331,7 @@ This endpoint remains fully supported. Requests are subject to a **100 MB** limi
     "display_name": "preflight-photo.jpg",
     "type": "photo",
     "mime": "image/jpeg",
-    "size": "204800",
+    "size": 204800,
     "active": false,
     "model": null,
     "foreign_key": null
@@ -461,7 +461,7 @@ Set or clear the expiration date of an upload. Groups 1–170, 180 and 300; grou
     "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
     "model": "AircraftCertInsurance",
     "foreign_key": "35",
-    "user_id": "100",
+    "user_id": 100,
     "expiration": "2027-01-01"
   }
 }
@@ -536,24 +536,24 @@ Sent as `/manager/uploads/audit/type:photo/page:2.json`.
     {
       "Upload": {
         "id": "bd9cf1d4-1d14-412b-b59d-1d3ad868d231",
-        "user_id": "3",
+        "user_id": 3,
         "filename": "lesson-1-briefing.png",
         "display_name": "Lesson 1 briefing.png",
         "type": "photo",
         "mime": "image/png",
         "model": "TrainingSubjectLesson",
         "foreign_key": "0831d9ba-e491-4d51-878e-6088477c2d80",
-        "size": "1329160",
+        "size": 1329160,
         "active": true,
         "expiration": null,
-        "created": "1791711384.3033",
+        "created": 1791711384.3033,
         "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
         "url": "https://...",
         "thumb_url": "https://...",
         "record_label": "Lesson: Lesson 1",
         "record_found": true
       },
-      "User": { "id": "3", "UserDetail": { "id": "3", "name": "Martha", "surname": "Smith" } }
+      "User": { "id": 3, "UserDetail": { "id": 3, "name": "Martha", "surname": "Smith" } }
     }
   ],
   "paginate": { "page": 1, "current": 25, "count": 64, "prevPage": false, "nextPage": true, "pageCount": 3, "limit": 25 },

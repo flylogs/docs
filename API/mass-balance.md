@@ -36,7 +36,7 @@ Auditors (250) are read-only: `can_edit`, `can_sign` and `can_edit_profile` are 
 {
   "result": true,
   "can_edit": true,
-  "aircraft": { "id": "136", "registration": "FL-YME", "aircraft_model_id": "6367", "aircraft_model": "Seneca", "icao": "PA34", "weight_exp": null },
+  "aircraft": { "id": 136, "registration": "FL-YME", "aircraft_model_id": 6367, "aircraft_model": "Seneca", "icao": "PA34", "weight_exp": null },
   "profile": {
     "id": "0f6c…",
     "aircraft_id": 136,
@@ -113,7 +113,7 @@ Loadsheets already saved keep their own profile copy. Returns `{ result, message
 ```json
 {
   "result": true,
-  "flight": { "id": "e733…", "date": "2026-08-27", "status": "LANDED", "callsign": "FL-BLY", "departure_airport": "CYYG", "landing_airport": "CYSU", "aircraft_id": "136", "registration": "FL-YME", "aircraft_model": "Seneca" },
+  "flight": { "id": "e733…", "date": "2026-08-27", "status": "LANDED", "callsign": "FL-BLY", "departure_airport": "CYYG", "landing_airport": "CYSU", "aircraft_id": 136, "registration": "FL-YME", "aircraft_model": "Seneca" },
   "crew": [{ "role": "PIC", "user_id": 490, "name": "Martha Smith" }],
   "passengers": [],
   "profile": { "…": "current aircraft profile, as above, or null" },

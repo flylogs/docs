@@ -63,7 +63,7 @@ The folder tree itself is not part of this response: read it from [List Folders]
         "id": "a1b2c3d4-…",
         "company_id": "5eb83b98-…",
         "document_folder_id": "",
-        "user_id": "100",
+        "user_id": 100,
         "name": "Safety Policy",
         "description": "<p>Company safety policy</p>",
         "deleted": false,
@@ -72,8 +72,8 @@ The folder tree itself is not part of this response: read it from [List Folders]
         "requires_receipt": true,
         "read_by": "2026-12-15",
         "expiration": null,
-        "created": "1717200000",
-        "modified": "1736500000",
+        "created": 1717200000,
+        "modified": 1736500000,
         "receipt_from_me": true
       },
       "Upload": [
@@ -82,29 +82,29 @@ The folder tree itself is not part of this response: read it from [List Folders]
           "company_id": "5eb83b98-…",
           "active": true,
           "type": "document",
-          "user_id": "100",
+          "user_id": 100,
           "filename": "20260601_1200_safety-policy.pdf",
           "display_name": "safety-policy.pdf",
           "model": "Document",
           "foreign_key": "a1b2c3d4-…",
-          "size": "2456789",
+          "size": 2456789,
           "mime": "application/pdf",
           "expiration": null,
           "exif": false,
           "caption": "Revision 3.2",
           "width": null,
           "height": null,
-          "created": "1717200000",
-          "modified": "1717200000",
+          "created": 1717200000,
+          "modified": 1717200000,
           "icon": "fa-file-pdf",
           "folder": "/files/5eb83b98-…/Document/",
           "url": "https://…",
           "User": {
-            "id": "100",
-            "UserDetail": { "name": "Ada", "surname": "Lovelace", "id": "100" }
+            "id": 100,
+            "UserDetail": { "name": "Ada", "surname": "Lovelace", "id": 100 }
           },
           "DocumentDownload": [
-            { "id": "300", "created": "1717300000" }
+            { "id": 300, "created": 1717300000 }
           ]
         }
       ]
@@ -146,8 +146,8 @@ Every document folder of the company, as a flat array ordered by name. Build the
       "document_folder_id": "",
       "name": "Operations Manual",
       "description": "OM Parts A-D",
-      "created": "1725374366",
-      "modified": "1775297809"
+      "created": 1725374366,
+      "modified": 1775297809
     }
   }
 ]
@@ -188,17 +188,17 @@ Opening the document does not record a read: the client calls [Mark as Read](#ma
     },
     "DocumentFolder": { "id": "7e1f…", "name": "Operations Manual", ... },
     "DocumentRecipient": [
-      { "id": "120910", "document_id": "a1b…", "user_group_id": "190", "user_id": null, "created": "1795120272", "UserGroup": { "id": "190", "name": "Pilot" }, "User": [] },
-      { "id": "120911", "document_id": "a1b…", "user_group_id": null, "user_id": "805", "created": "1795120272", "UserGroup": [], "User": { "id": "805", "UserDetail": { "name": "Ada", "surname": "Lovelace" } } }
+      { "id": 120910, "document_id": "a1b…", "user_group_id": 190, "user_id": null, "created": 1795120272, "UserGroup": { "id": 190, "name": "Pilot" }, "User": [] },
+      { "id": 120911, "document_id": "a1b…", "user_group_id": null, "user_id": 805, "created": 1795120272, "UserGroup": [], "User": { "id": 805, "UserDetail": { "name": "Ada", "surname": "Lovelace" } } }
     ],
     "DocumentReceiptFrom": { "user_group_id": [150, 170], "user_id": [] },
     "Upload": [
-      { "id": "e5f6…", "caption": "Revision 14", "mime": "application/pdf", "url": "https://…", "User": { ... }, "DocumentDownload": [ { "created": "1795200000" } ], ... }
+      { "id": "e5f6…", "caption": "Revision 14", "mime": "application/pdf", "url": "https://…", "User": { ... }, "DocumentDownload": [ { "created": 1795200000 } ], ... }
     ],
     "DocumentDownload": [
       {
-        "DocumentDownload": { "id": "1652", "document_id": "a1b…", "upload_id": "e5f6…", "user_id": "805", "created": "1795200000" },
-        "User": { "id": "805", "user_group_id": "190", "UserGroup": { "id": "190", "name": "Pilot" }, "UserDetail": { "name": "Ada", "surname": "Lovelace" } }
+        "DocumentDownload": { "id": 1652, "document_id": "a1b…", "upload_id": "e5f6…", "user_id": 805, "created": 1795200000 },
+        "User": { "id": 805, "user_group_id": 190, "UserGroup": { "id": 190, "name": "Pilot" }, "UserDetail": { "name": "Ada", "surname": "Lovelace" } }
       }
     ]
   },
@@ -324,7 +324,7 @@ Plus the read-receipt and recipient fields below.
 {
   "result": true,
   "message": "The new document was created.",
-  "document": { "Document": { "id": "a1b…", "name": "Safety Policy", "created": "1795200000", ... } }
+  "document": { "Document": { "id": "a1b…", "name": "Safety Policy", "created": 1795200000, ... } }
 }
 ```
 
@@ -512,7 +512,7 @@ A read receipt is **requested** once per document for each active user in one of
     { "id": 805, "name": "Ada", "surname": "Lovelace", "user_group_id": 190, "group_name": "Pilot", "requested": 14, "read": 12, "overdue": 1 }
   ],
   "documents": [
-    { "id": "a1b…", "name": "Operations Manual", "created": "1717000000", "expiration": null, "flying_only": true, "read_by": "2026-12-01", "requested": 42, "read": 39, "overdue": 0 }
+    { "id": "a1b…", "name": "Operations Manual", "created": 1717000000, "expiration": null, "flying_only": true, "read_by": "2026-12-01", "requested": 42, "read": 39, "overdue": 0 }
   ]
 }
 ```
@@ -574,11 +574,11 @@ Per-user drilldown: every document that requests a read receipt of that user (th
 
 ```json
 {
-  "user": { "id": "9f3…", "name": "Ada", "surname": "Lovelace", "user_group_id": "120", "group_name": "Pilots" },
+  "user": { "id": "9f3…", "name": "Ada", "surname": "Lovelace", "user_group_id": 120, "group_name": "Pilots" },
   "totals": { "requested": 14, "read": 12, "pending": 2, "overdue": 1 },
   "documents": [
-    { "id": "a1b…", "name": "Operations Manual", "created": "1717000000", "expiration": null, "flying_only": true, "read_by": null, "read": true, "read_at": "1717500000", "overdue": false },
-    { "id": "c4d…", "name": "Safety Bulletin 2026-03", "created": "1718000000", "expiration": null, "flying_only": false, "read_by": "2026-11-10", "read": false, "read_at": null, "overdue": true }
+    { "id": "a1b…", "name": "Operations Manual", "created": 1717000000, "expiration": null, "flying_only": true, "read_by": null, "read": true, "read_at": 1717500000, "overdue": false },
+    { "id": "c4d…", "name": "Safety Bulletin 2026-03", "created": 1718000000, "expiration": null, "flying_only": false, "read_by": "2026-11-10", "read": false, "read_at": null, "overdue": true }
   ]
 }
 ```
@@ -621,7 +621,7 @@ The fields can also be sent nested as `DocumentFolder: {…}`.
 One folder of your company. Open to every role. `404` ("Not your company folder") otherwise.
 
 ```json
-{ "folder": { "DocumentFolder": { "id": "7e1f…", "company_id": "5eb83b98-…", "document_folder_id": "", "name": "Operations Manual", "description": "OM Parts A-D", "created": "1725374366", "modified": "1775297809" } } }
+{ "folder": { "DocumentFolder": { "id": "7e1f…", "company_id": "5eb83b98-…", "document_folder_id": "", "name": "Operations Manual", "description": "OM Parts A-D", "created": 1725374366, "modified": 1775297809 } } }
 ```
 
 #### Plan limit

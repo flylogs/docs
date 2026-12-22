@@ -80,7 +80,7 @@ Retrieve the fleet list, in the fleet order set with [Reorder Fleet](#reorder-fl
 [
   {
     "Aircraft": {
-      "id": "45",
+      "id": 45,
       "registration": "EC-ABC",
       "active": true,
       "multiengine": false,
@@ -95,28 +95,28 @@ Retrieve the fleet list, in the fleet order set with [Reorder Fleet](#reorder-fl
       "weight_exp": null,
       "billing": false,
       "photo": "EC_ABC.1682241511.jpg",
-      "flight_count": "450",
+      "flight_count": 450,
       "order": "a0",
       "created": "2020-01-15 10:00:00",
-      "hours": "4966.00000",
-      "landings": "8239",
-      "log_reference": "1795472580",
+      "hours": 4966,
+      "landings": 8239,
+      "log_reference": 1795472580,
       "require_type_rating": false
     },
     "AircraftLogReference": {
-      "total_time": "0.00000",
-      "landings": "0"
+      "total_time": 0,
+      "landings": 0
     },
     "AircraftModel": {
       "name": "C172",
       "icao": "C172",
-      "aircraft_manufacturer_id": "292",
-      "id": "2018",
+      "aircraft_manufacturer_id": 292,
+      "id": 2018,
       "AircraftManufacturer": { "name": "CESSNA" }
     },
     "Base": { "id": "b1", "name": "Madrid Base" },
     "Manager": [
-      { "id": "123", "UserDetail": { "name": "John", "surname": "Doe", "id": "122" } }
+      { "id": 123, "UserDetail": { "name": "John", "surname": "Doe", "id": 122 } }
     ]
   }
 ]
@@ -144,7 +144,7 @@ included — a manager keeps access to a parked aeroplane's history — deleted 
 {
   "aircraft": [
     {
-      "id": "45",
+      "id": 45,
       "active": true,
       "title": "EC-ABC",
       "photo": "https://...",
@@ -171,7 +171,7 @@ The aircraft a pilot may book for themselves (see [Aircraft gate on self-booking
 {
   "aircraft": [
     {
-      "id": "4549",
+      "id": 4549,
       "title": "EC-ABC",
       "photo": "",
       "base_id": "0b00e877-fc85-4d11-948a-ed95c8bf5cf4",
@@ -207,7 +207,7 @@ Retrieve full details for a single aircraft, including maintenance, rates, its l
 ```json
 {
   "Aircraft": {
-    "id": "45",
+    "id": 45,
     "active": true,
     "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
     "base_id": "a7981ae1-d377-4343-a2ec-2b6f0b74fd27",
@@ -215,7 +215,7 @@ Retrieve full details for a single aircraft, including maintenance, rates, its l
     "billing_timer": "htime",
     "auto_bill": true,
     "serial": "172-12345",
-    "default_rate": "1024",
+    "default_rate": 1024,
     "airworthiness_exp": null,
     "insurance_exp": "2027-03-31",
     "radio_exp": null,
@@ -236,71 +236,71 @@ Retrieve full details for a single aircraft, including maintenance, rates, its l
     "fuel_tracking": "usgal",
     "fuel_type": "AVGAS100LL",
     "oil_tracking": "usgal-quarter",
-    "flight_count": "148",
+    "flight_count": 148,
     "modified": "2026-11-24 19:31:18",
     "created": "2026-11-24 19:07:53",
-    "hours": "4966.00000",
-    "landings": "8239",
-    "log_reference": "1795472580",
+    "hours": 4966,
+    "landings": 8239,
+    "log_reference": 1795472580,
     "require_type_rating": false
   },
   "AircraftModel": {
     "name": "172 Skyhawk",
     "icao": "C172",
-    "aircraft_manufacturer_id": "292",
-    "id": "2009",
+    "aircraft_manufacturer_id": 292,
+    "id": 2009,
     "AircraftManufacturer": { "name": "CESSNA" }
   },
   "Base": { "name": "Madrid Base", "id": "a7981ae1-d377-4343-a2ec-2b6f0b74fd27", "airport_id": "LEMD" },
-  "DefaultRate": { "name": "C172 wet", "hourly_price": "179.00", "id": "1024" },
+  "DefaultRate": { "name": "C172 wet", "hourly_price": 179, "id": 1024 },
   "AircraftLog": [
     {
-      "id": "343475",
-      "user_id": "618",
-      "aircraft_id": "45",
-      "time": "0.80000",
+      "id": 343475,
+      "user_id": 618,
+      "aircraft_id": 45,
+      "time": 0.8,
       "meter": null,
-      "total_time": "4966.00000",
-      "landings": "1",
-      "total_landings": "8239",
+      "total_time": 4966,
+      "landings": 1,
+      "total_landings": 8239,
       "type": "Flight",
       "mode": "ttime",
       "foreign_key": "92cdc037-c235-4760-9a9b-f3e6cc968336",
-      "created": "1795472580",
-      "modified": "1795548031",
-      "Flight": { "hobbs_end": "4999.30", "tach_end": "4280.00", "onblocks_time": "1795472580" }
+      "created": 1795472580,
+      "modified": 1795548031,
+      "Flight": { "hobbs_end": 4999.3, "tach_end": 4280, "onblocks_time": 1795472580 }
     }
   ],
   "Manager": [
-    { "id": "123", "UserDetail": { "name": "John", "surname": "Doe", "id": "122" } }
+    { "id": 123, "UserDetail": { "name": "John", "surname": "Doe", "id": 122 } }
   ],
   "Rate": [
     {
-      "id": "1024",
+      "id": 1024,
       "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
       "deleted": false,
       "name": "C172 wet",
       "description": null,
-      "hourly_price": "179.00",
+      "hourly_price": 179,
       "pack": false,
       "hours": null,
-      "created": "1795547264",
-      "modified": "1795547264",
-      "AircraftRate": { "id": "1", "rate_id": "1024", "aircraft_id": "45", "created": "1795547264" }
+      "created": 1795547264,
+      "modified": 1795547264,
+      "AircraftRate": { "id": 1, "rate_id": 1024, "aircraft_id": 45, "created": 1795547264 }
     }
   ],
   "FlightType": [],
   "ManagerIds": ["123"],
   "CertificateFiles": {
     "insurance_exp": {
-      "latest": { "id": "88123", "filename": "policy-2027.pdf", "display_name": "Policy 2027", "mime": "application/pdf", "size": "182044", "expiration": "2027-03-31", "created": "1795547300" },
+      "latest": { "id": 88123, "filename": "policy-2027.pdf", "display_name": "Policy 2027", "mime": "application/pdf", "size": 182044, "expiration": "2027-03-31", "created": 1795547300 },
       "versions": 2
     }
   },
   "SelfSchedulePilots": { "all": 169, "certified": 94, "instructors": 14, "pilots": 0 },
   "SelfSchedulePilotIds": [],
   "SelfSchedulePilotOptions": [
-    { "id": "3898", "name": "Jane Roe", "user_group_id": 200 }
+    { "id": 3898, "name": "Jane Roe", "user_group_id": 200 }
   ],
   "AdsbHealth": {
     "flights": { "found": 18, "not_found": 2, "pending": 1 },
@@ -313,21 +313,21 @@ Retrieve full details for a single aircraft, including maintenance, rates, its l
       {
         "Job": {
           "id": "325cc0ef-2d93-4b9a-b160-0448b3e3b772",
-          "n_id": "14",
-          "aircraft_id": "45",
+          "n_id": 14,
+          "aircraft_id": 45,
           "maintenance_plan_id": "3a0b33da-79a4-4efb-93b6-5e96521d7057",
           "completed": true,
           "type": "Scheduled",
           "name": "100-Hour Inspection",
-          "start": "1794805200",
-          "finish": "1794805200",
-          "hours_now": "4954.60",
-          "hours_added": "50.00",
-          "landings_now": "8155",
+          "start": 1794805200,
+          "finish": 1794805200,
+          "hours_now": 4954.6,
+          "hours_added": 50,
+          "landings_now": 8155,
           "expiration": null,
           "release_reference": "A&P/IA 3528114"
         },
-        "User": { "id": "618", "UserDetail": { "name": "John", "surname": "Doe", "id": "617" } },
+        "User": { "id": 618, "UserDetail": { "name": "John", "surname": "Doe", "id": 617 } },
         "Uploads": []
       }
     ],
@@ -507,19 +507,19 @@ For an aircraft that tracks fuel, each flight carries `fuel` (its own uplift), `
   "logbook": [
     {
       "AircraftLog": {
-        "id": "343475",
-        "user_id": "618",
-        "aircraft_id": "45",
-        "time": "0.80000",
+        "id": 343475,
+        "user_id": 618,
+        "aircraft_id": 45,
+        "time": 0.8,
         "meter": null,
-        "total_time": "4966.00000",
-        "landings": "1",
-        "total_landings": "8239",
+        "total_time": 4966,
+        "landings": 1,
+        "total_landings": 8239,
         "type": "Flight",
         "mode": "ttime",
         "foreign_key": "92cdc037-c235-4760-9a9b-f3e6cc968336",
-        "created": "1795472580",
-        "modified": "1795548031"
+        "created": 1795472580,
+        "modified": 1795548031
       },
       "Flight": {
         "id": "92cdc037-c235-4760-9a9b-f3e6cc968336",
@@ -527,25 +527,25 @@ For an aircraft that tracks fuel, each flight carries `fuel` (its own uplift), `
         "callsign": "EC-ABC",
         "departure_airport": "LEMD",
         "landing_airport": "LEBL",
-        "offblocks_time": "1795469100",
-        "onblocks_time": "1795472580",
-        "takeoff_time": "1795470000",
-        "landing_time": "1795472100",
-        "tach_start": "4279.20",
-        "tach_end": "4280.00",
-        "hobbs_start": "4998.30",
-        "hobbs_end": "4999.30",
-        "fuel": "40.00",
-        "fuel_start": "150.00",
-        "fuel_end": "110.00",
+        "offblocks_time": 1795469100,
+        "onblocks_time": 1795472580,
+        "takeoff_time": 1795470000,
+        "landing_time": 1795472100,
+        "tach_start": 4279.2,
+        "tach_end": 4280,
+        "hobbs_start": 4998.3,
+        "hobbs_end": 4999.3,
+        "fuel": 40,
+        "fuel_start": 150,
+        "fuel_end": 110,
         "rules": "VFR",
-        "landings": "1",
-        "created": "1795547833",
-        "modified": "1795548031",
-        "pic_id": "18767",
+        "landings": 1,
+        "created": 1795547833,
+        "modified": 1795548031,
+        "pic_id": 18767,
         "Pic": {
-          "id": "18767",
-          "UserDetail": { "name": "John", "surname": "Doe", "id": "18680" }
+          "id": 18767,
+          "UserDetail": { "name": "John", "surname": "Doe", "id": 18680 }
         },
         "fuel_uplift": 40,
         "fuel_used": 80
@@ -681,18 +681,18 @@ Retrieve monthly fuel and oil consumption rates, per block hour of confirmed fli
 [
   [
     {
-      "month_unix": "1709251200",
+      "month_unix": 1709251200,
       "month": "2025 Mar",
-      "trailing_fuel_per_block_hour": "34.1",
-      "trailing_oil_per_block_hour": "0.2",
-      "measured_fuel_per_block_hour": "31.8",
-      "measured_hours": "42.5",
-      "fuel_per_block_hour": "31.8",
+      "trailing_fuel_per_block_hour": 34.1,
+      "trailing_oil_per_block_hour": 0.2,
+      "measured_fuel_per_block_hour": 31.8,
+      "measured_hours": 42.5,
+      "fuel_per_block_hour": 31.8,
       "fuel_source": "measured",
-      "rolling_fuel_per_block_hour": "32.2",
+      "rolling_fuel_per_block_hour": 32.2,
       "rolling_fuel_source": "measured",
-      "rolling_measured_hours": "310.4",
-      "rolling_oil_per_block_hour": "0.21"
+      "rolling_measured_hours": 310.4,
+      "rolling_oil_per_block_hour": 0.21
     }
   ]
 ]
@@ -718,11 +718,11 @@ Retrieve recent ADS-B positions for every active aircraft of the fleet with an A
 [
   {
     "Aircraft": {
-      "id": "45",
+      "id": 45,
       "adsb": "ABC123",
       "registration": "EC-ABC",
-      "hours": "12500",
-      "landings": "8900"
+      "hours": 12500,
+      "landings": 8900
     },
     "AircraftModel": {
       "name": "C172",
@@ -731,27 +731,27 @@ Retrieve recent ADS-B positions for every active aircraft of the fleet with an A
     },
     "AircraftPosition": [
       {
-        "id": "9999",
-        "aircraft_id": "45",
-        "lat": "40.4719",
-        "lon": "-3.5626",
-        "speed": "120",
-        "alt": "5500",
+        "id": 9999,
+        "aircraft_id": 45,
+        "lat": 40.4719,
+        "lon": -3.5626,
+        "speed": 120,
+        "alt": 5500,
         "ground": false,
-        "track": "090",
+        "track": 90,
         "created": "2025-03-10 12:00:00"
       }
     ],
     "lastKnownPosition": [
       {
         "AircraftPosition": {
-          "id": "9999",
-          "lat": "40.4719",
-          "lon": "-3.5626",
-          "speed": "120",
-          "alt": "5500",
+          "id": 9999,
+          "lat": 40.4719,
+          "lon": -3.5626,
+          "speed": 120,
+          "alt": 5500,
           "ground": false,
-          "track": "090",
+          "track": 90,
           "created": "2025-03-10 12:00:00"
         }
       }
@@ -823,20 +823,20 @@ One aircraft model with its manufacturer. `404` for an unknown id. Every group.
 ```json
 {
   "AircraftModel": {
-    "id": "2009",
-    "aircraft_manufacturer_id": "292",
+    "id": 2009,
+    "aircraft_manufacturer_id": 292,
     "icao": "C172",
     "name": "172 Skyhawk",
     "type": "L1P",
     "wtc": "L"
   },
   "AircraftManufacturer": {
-    "id": "292",
-    "country_id": "226",
+    "id": 292,
+    "country_id": 226,
     "name": "CESSNA",
     "description": "Cessna Aircraft Company (United States)",
-    "created": "0",
-    "modified": "1793527807"
+    "created": 0,
+    "modified": 1793527807
   }
 }
 ```
@@ -865,20 +865,20 @@ Custom hourly price a pilot is billed for each aircraft. When one exists it repl
 {
   "aircraft": [
     {
-      "Aircraft": { "id": "12", "registration": "EC-KHZ" },
+      "Aircraft": { "id": 12, "registration": "EC-KHZ" },
       "AircraftModel": { "name": "C172", "AircraftManufacturer": { "name": "Cessna" } },
-      "DefaultRate": { "hourly_price": "275.00" },
+      "DefaultRate": { "hourly_price": 275 },
       "PilotAircraftPrice": [{ "id": "2558", "hourly_price": "225.00" }]
     }
   ],
   "history": [
     {
-      "id": "41",
+      "id": 41,
       "registration": "EC-KHZ",
-      "old_price": "215.00",
-      "new_price": "225.00",
+      "old_price": 215,
+      "new_price": 225,
       "changed_by": "Amparo Moreno",
-      "created": "1792055597"
+      "created": 1792055597
     }
   ]
 }
@@ -899,7 +899,7 @@ The submitted list **replaces** all of the pilot's custom prices: aircraft not s
 ```json
 {
   "result": true,
-  "prices": [{ "PilotAircraftPrice": { "id": "2559", "aircraft_id": "12", "user_id": "8226", "hourly_price": "225.00" } }]
+  "prices": [{ "PilotAircraftPrice": { "id": "2559", "aircraft_id": 12, "user_id": "8226", "hourly_price": "225.00" } }]
 }
 ```
 
@@ -966,7 +966,7 @@ and those columns can only be changed by staff.
 {
   "result": true,
   "message": "The changes were saved!",
-  "aircraft": { "Aircraft": { "id": "45", "registration": "EC-ABC" } },
+  "aircraft": { "Aircraft": { "id": 45, "registration": "EC-ABC" } },
   "errors": [],
   "type_rating_uncovered": null
 }
@@ -1207,23 +1207,23 @@ The audit trail of the aircraft's hours: logbook entries added, changed or remov
   "history": [
     {
       "AircraftHistory": {
-        "id": "57023",
-        "aircraft_id": "45",
+        "id": 57023,
+        "aircraft_id": 45,
         "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
         "target": "AircraftLog",
         "event": "flight_create",
         "trigger_type": "Flight",
         "trigger_key": "92cdc037-c235-4760-9a9b-f3e6cc968336",
-        "user_id": "618",
+        "user_id": 618,
         "source": "api",
-        "created": "1795548031",
-        "rows_touched": "84",
-        "total_before": "4965.20000",
-        "total_after": "4966.00000",
+        "created": 1795548031,
+        "rows_touched": 84,
+        "total_before": 4965.2,
+        "total_after": 4966,
         "payload": "[{\"log_id\":\"342039\",\"time\":1.2,\"old_total\":4882.1,\"new_total\":4882.1,\"old_landings\":null,\"new_landings\":7914}]",
         "note": null
       },
-      "User": { "id": "618", "UserDetail": { "name": "John", "surname": "Doe", "id": "617" } }
+      "User": { "id": 618, "UserDetail": { "name": "John", "surname": "Doe", "id": 617 } }
     }
   ],
   "paging": { "page": 1, "current": 1, "count": 148, "prevPage": false, "nextPage": true, "pageCount": 148, "limit": 1 }
@@ -1252,16 +1252,16 @@ The billing rates linked to the aircraft (not deleted). Every group.
   "rates": [
     {
       "Rate": {
-        "id": "1024",
+        "id": 1024,
         "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
         "deleted": false,
         "name": "C172 wet",
         "description": null,
-        "hourly_price": "179.00",
+        "hourly_price": 179,
         "pack": false,
         "hours": null,
-        "created": "1795547264",
-        "modified": "1795547264"
+        "created": 1795547264,
+        "modified": 1795547264
       }
     }
   ]
@@ -1282,7 +1282,7 @@ The aircraft's maintenance jobs, 5 at a time from `offset` (default 0), most rec
 
 ```json
 {
-  "aircraft": { "Aircraft": { "id": "45", "registration": "EC-ABC", "hours": "4966.00000", "landings": "8239", "log_reference": "1795472580" } },
+  "aircraft": { "Aircraft": { "id": 45, "registration": "EC-ABC", "hours": 4966, "landings": 8239, "log_reference": 1795472580 } },
   "maintenances": [
     { "Job": { "id": "325cc0ef-2d93-4b9a-b160-0448b3e3b772", "name": "100-Hour Inspection", "completed": true }, "Uploads": [] }
   ]

@@ -53,22 +53,22 @@ Returns a page of uplifts plus totals and a per-airport rollup. **The totals and
       "Refueling": {
         "id": "8f1c…",
         "company_id": "5ef1…",
-        "aircraft_id": "48",
+        "aircraft_id": 48,
         "flight_id": "0000f43c-…",
         "date": "2026-06-01",
         "airport": "LELL",
         "supplier": "Repsol",
         "fuel_type": "AVGAS100LL",
-        "quantity": "1000.000",
+        "quantity": 1000,
         "unit": "l",
-        "quantity_l": "1000.000",
+        "quantity_l": 1000,
         "currency": "EUR",
-        "unit_price": "2.1000",
-        "net_amount": "2100.00",
-        "excise_amount": "406.20",
-        "vat_rate": "21.00",
-        "vat_amount": "441.00",
-        "total_amount": "2541.00",
+        "unit_price": 2.1,
+        "net_amount": 2100,
+        "excise_amount": 406.2,
+        "vat_rate": 21,
+        "vat_amount": 441,
+        "total_amount": 2541,
         "excise_recoverable": true,
         "excise_reclaimed_on": null,
         "invoice_ref": "F-2026-0431",
@@ -76,7 +76,7 @@ Returns a page of uplifts plus totals and a per-airport rollup. **The totals and
         "status": "PRICED",
         "source": "FLIGHT"
       },
-      "Aircraft": { "id": "48", "registration": "EC-KMH" },
+      "Aircraft": { "id": 48, "registration": "EC-KMH" },
       "Flight": { "id": "0000f43c-…", "date": "2026-06-01", "departure_airport": "LELL", "landing_airport": "LELL" }
     }
   ],
@@ -111,7 +111,7 @@ Aircraft, and the supplier and airport values already in use, for filters and th
 ```json
 {
   "options": {
-    "aircraft": [ { "Aircraft": { "id": "48", "registration": "EC-KMH", "fuel_tracking": "l", "fuel_type": "AVGAS100LL", "active": true } } ],
+    "aircraft": [ { "Aircraft": { "id": 48, "registration": "EC-KMH", "fuel_tracking": "l", "fuel_type": "AVGAS100LL", "active": true } } ],
     "suppliers": ["Repsol", "Shell"],
     "airports": ["LELL", "LEPP"],
     "fuel_types": ["AVGAS100LL", "JETA1", "JETA", "MOGAS", "SAF", "OTHER"],
@@ -202,7 +202,7 @@ Excise is a fixed amount per litre set by the country of purchase, never a perce
 {
   "rates": [
     { "FuelDutyRate": { "id": "a1…", "company_id": "5ef1…", "country": "ES",
-      "fuel_type": "AVGAS100LL", "amount_per_litre": "0.40620", "currency": "EUR",
+      "fuel_type": "AVGAS100LL", "amount_per_litre": 0.4062, "currency": "EUR",
       "valid_from": "2026-01-01", "valid_to": null } }
   ]
 }
@@ -284,7 +284,7 @@ Only `LANDED` flights count. A flight with no flight type counts as **qualifying
       "vat": 504.94, "reclaimable": 445.99, "litres": 1097.9 }
   ],
   "by_flight_type": [
-    { "flight_type_id": "312", "name": "SOLO", "recoverable": true, "flights": 1204, "seconds": 7217640 }
+    { "flight_type_id": 312, "name": "SOLO", "recoverable": true, "flights": 1204, "seconds": 7217640 }
   ],
   "warnings": { "unpriced": 2231, "missing_litres": 0, "missing_duty": 2, "missing_airport": 0 }
 }

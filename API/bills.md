@@ -59,24 +59,24 @@ List wallet movement records for a pilot, newest first. All roles can call it. C
     {
       "UserBill": {
         "id": "xyz789",
-        "user_id": "100",
+        "user_id": 100,
         "company_id": "42",
         "flight_id": "5678",
         "name": "2025-01-10 LEBL-LEMD",
-        "price": "120.00",
-        "total": "120.00",
-        "balance": "-240.00",
-        "n_id": "12",
+        "price": 120,
+        "total": 120,
+        "balance": -240,
+        "n_id": 12,
         "n_year": null,
         "receipt": false,
-        "created": "1736521200"
+        "created": 1736521200
       },
       "Flight": {
         "status": "LANDED",
         "callsign": "EC-ABC",
         "rules": "IFR",
-        "offblocks_time": "1736505000",
-        "block_time": "6900"
+        "offblocks_time": 1736505000,
+        "block_time": 6900
       }
     }
   ],
@@ -122,21 +122,21 @@ Full detail for a single bill including client info, company billing settings, a
       "balance": -120.00,
       "extras": [],
       "receipt": false,
-      "created": "1736521200"
+      "created": 1736521200
     },
     "Flight": {
       "date": "2025-01-10",
       "callsign": "EC-ABC",
       "departure_airport": "LEBL",
       "landing_airport": "LEMD",
-      "flight_time": "6900",
-      "block_time": "6900",
+      "flight_time": 6900,
+      "block_time": 6900,
       "rules": "IFR",
-      "landings": "1",
+      "landings": 1,
       "Aircraft": { "registration": "EC-ABC", "billing_timer": "btime" }
     },
     "Client": {
-      "id": "100",
+      "id": 100,
       "email": "john@example.com",
       "UserDetail": { "name": "John", "surname": "Doe", "passport": "AB123456", "phone": "+34600000000", "address": "...", "city": "Barcelona", "pc": "08001", "Country": { "name": "Spain" } },
       "Company": {
@@ -144,11 +144,11 @@ Full detail for a single bill including client info, company billing settings, a
         "name": "My FTO",
         "CompanyTheme": { "...": "..." },
         "CompanyDetail": { "Country": { "name": "Spain" } },
-        "CompanyBillingSetting": { "tax": "21", "billed_person": "pilot", "send_notification": true, "bill_notes": "IBAN: NL00 BANK 0123 4567 89" }
+        "CompanyBillingSetting": { "tax": 21, "billed_person": "pilot", "send_notification": true, "bill_notes": "IBAN: NL00 BANK 0123 4567 89" }
       }
     },
     "Creator": {
-      "id": "50",
+      "id": 50,
       "UserDetail": { "name": "Admin", "surname": "User" }
     },
     "UserBillPackageFlight": []
@@ -206,9 +206,9 @@ To post a charge on a schedule instead, see [Recurring charges](#manager-recurri
   "UserBills": [
     {
       "id": "xyz789",
-      "user_id": "100",
+      "user_id": 100,
       "name": "Manual adjustment",
-      "price": "-50.00",
+      "price": -50,
       "creator": "Admin User",
       "client": "John Doe"
     }
@@ -262,7 +262,7 @@ The billed time is the flight's block time.
 
 ```json
 {
-  "defaults": { "tax": "21", "default_airport": "0", ... },
+  "defaults": { "tax": 21, "default_airport": 0, ... },
   "payment": { "UserBill": { ... } },
   "flight": { "Flight": { ... }, "Aircraft": { ... }, "UserBill": { ... } },
   "errors": null
@@ -292,7 +292,7 @@ Delete a bill of the company and recalculate the pilot's balance. The permission
   "result": true,
   "message": "The transaction has been deleted",
   "balance": -240.00,
-  "bill": { "UserBill": { "id": "xyz789", "user_id": "100", "n_id": "12", "name": "...", "total": "120.00" } }
+  "bill": { "UserBill": { "id": "xyz789", "user_id": 100, "n_id": 12, "name": "...", "total": 120 } }
 }
 ```
 
@@ -445,19 +445,19 @@ A bare list:
 [
   {
     "Rate": {
-      "id": "31",
+      "id": 31,
       "company_id": "42",
       "deleted": false,
       "name": "C172 Standard",
       "description": null,
-      "hourly_price": "120.00",
+      "hourly_price": 120,
       "pack": false,
       "hours": null,
-      "created": "1636985087",
-      "modified": "1638384128"
+      "created": 1636985087,
+      "modified": 1638384128
     },
     "Aircraft": [
-      { "id": "45", "registration": "EC-ABC", "AircraftRate": { "id": "31", "rate_id": "31", "aircraft_id": "45" } }
+      { "id": 45, "registration": "EC-ABC", "AircraftRate": { "id": 31, "rate_id": 31, "aircraft_id": 45 } }
     ]
   }
 ]
@@ -500,17 +500,17 @@ A bare list:
   {
     "UserBillPackage": {
       "id": "77b04a61-a0f6-4c4f-b5a4-53fa43cc07c4",
-      "creator_id": "50",
-      "user_id": "100",
-      "total": "1570.00",
-      "balance": "1102.50",
+      "creator_id": 50,
+      "user_id": 100,
+      "total": 1570,
+      "balance": 1102.5,
       "bill_id": "b170f355-c6e8-4b8a-bbd4-2a3bfd83ac5e",
       "expiration": "2026-12-31",
-      "created": "1675178977",
-      "modified": "1675178977"
+      "created": 1675178977,
+      "modified": 1675178977
     },
     "Rate": [
-      { "id": "195", "name": "C172 10 h pack", "hourly_price": "157.00", "pack": true, "hours": "10", "...": "..." }
+      { "id": 195, "name": "C172 10 h pack", "hourly_price": 157, "pack": true, "hours": 10, "...": "..." }
     ]
   }
 ]
@@ -550,7 +550,7 @@ Create or update a prepaid package for a pilot. A new package can also create th
 ```json
 {
   "new": true,
-  "package": { "UserBillPackage": { "id": "77b04a61-a0f6-4c4f-b5a4-53fa43cc07c4", "user_id": "100", "total": "1570.00", "...": "..." } },
+  "package": { "UserBillPackage": { "id": "77b04a61-a0f6-4c4f-b5a4-53fa43cc07c4", "user_id": 100, "total": 1570, "...": "..." } },
   "bill": "b170f355-c6e8-4b8a-bbd4-2a3bfd83ac5e",
   "errors": null
 }
@@ -606,9 +606,9 @@ For an Excel file instead of JSON, call `/manager/bills/index/{type}/excel:1` (w
 {
   "bills": [
     {
-      "UserBill": { "id": "xyz789", "user_id": "100", "flight_id": "", "name": "Club membership", "total": "-72.60", "n_id": "15", "recurring_bill_id": "b15c0c4e-5b7e-4a58-9d2a-0d6f2f3e8a11", "created": "1764547200", "...": "..." },
+      "UserBill": { "id": "xyz789", "user_id": 100, "flight_id": "", "name": "Club membership", "total": -72.6, "n_id": 15, "recurring_bill_id": "b15c0c4e-5b7e-4a58-9d2a-0d6f2f3e8a11", "created": 1764547200, "...": "..." },
       "Flight": { "date": null, "departure_airport": null, "landing_airport": null, "Aircraft": { "registration": null } },
-      "Client": { "id": "100", "deleted": false, "UserDetail": { "name": "John", "surname": "Doe" } }
+      "Client": { "id": 100, "deleted": false, "UserDetail": { "name": "John", "surname": "Doe" } }
     }
   ],
   "paginate": { "page": 1, "current": 50, "count": 1842, "prevPage": false, "nextPage": true, "pageCount": 37, "limit": 50 }
@@ -662,7 +662,7 @@ Aggregated stats over the **full** filtered set (not paginated). Same `type`, fi
   ],
   "topClients": [
     {
-      "user_id": "100",
+      "user_id": 100,
       "name": "John Doe",
       "count": 87,
       "total": 9420.00,
@@ -795,7 +795,7 @@ A bare list:
 
 ```json
 [
-  { "id": "100", "name": "John Doe", "group": "190", "groupname": "Pilot", "price": "120.00" }
+  { "id": 100, "name": "John Doe", "group": 190, "groupname": "Pilot", "price": 120 }
 ]
 ```
 
@@ -812,8 +812,8 @@ The current balance of every active member of the company with billing enabled (
 ```json
 {
   "balances": [
-    { "id": "100", "name": "John Doe", "balance": -240.5 },
-    { "id": "101", "name": "Jane Roe", "balance": 150 }
+    { "id": 100, "name": "John Doe", "balance": -240.5 },
+    { "id": 101, "name": "Jane Roe", "balance": 150 }
   ],
   "net": -90.5,
   "credit": 150,
@@ -845,9 +845,9 @@ A bare list. `Rate` is a list of rate names:
 ```json
 [
   {
-    "UserBillPackage": { "id": "77b04a61-a0f6-4c4f-b5a4-53fa43cc07c4", "user_id": "100", "total": "1570.00", "balance": "1102.50", "expiration": "2026-12-31", "...": "..." },
+    "UserBillPackage": { "id": "77b04a61-a0f6-4c4f-b5a4-53fa43cc07c4", "user_id": 100, "total": 1570, "balance": 1102.5, "expiration": "2026-12-31", "...": "..." },
     "Rate": ["C172 10 h pack"],
-    "User": { "id": "100", "UserDetail": { "name": "John", "surname": "Doe" } }
+    "User": { "id": 100, "UserDetail": { "name": "John", "surname": "Doe" } }
   }
 ]
 ```
@@ -878,12 +878,12 @@ A pilot's account is a running balance, so payments are not tied to one flight. 
 {
   "flights": [
     {
-      "Flight": { "id": "a041fa25-...", "date": "2026-11-28", "callsign": "D-EIIL", "departure_airport": "EIAB", "landing_airport": "EIAB", "offblocks_time": "1795881780", "onblocks_time": "1795884360", "block_time": "2580", "flight_time": "2220", "...": "..." },
+      "Flight": { "id": "a041fa25-...", "date": "2026-11-28", "callsign": "D-EIIL", "departure_airport": "EIAB", "landing_airport": "EIAB", "offblocks_time": 1795881780, "onblocks_time": 1795884360, "block_time": 2580, "flight_time": 2220, "...": "..." },
       "FlightType": { "name": "Training", "color": "#1954cf" },
-      "UserBill": { "id": "7873f05d-...", "user_id": "100", "total": "101.50", "paid": true, "Client": { "id": "100", "UserDetail": { "name": "John", "surname": "Doe" } }, "...": "..." },
-      "Aircraft": { "id": "45", "registration": "D-EIIL", "billing_timer": "btime", "AircraftModel": { "name": "C172", "icao": "C172" }, "...": "..." },
+      "UserBill": { "id": "7873f05d-...", "user_id": 100, "total": 101.5, "paid": true, "Client": { "id": 100, "UserDetail": { "name": "John", "surname": "Doe" } }, "...": "..." },
+      "Aircraft": { "id": 45, "registration": "D-EIIL", "billing_timer": "btime", "AircraftModel": { "name": "C172", "icao": "C172" }, "...": "..." },
       "Base": { "name": "Main base" },
-      "Pic": { "id": "100", "user_group_id": "190", "UserDetail": { "name": "John", "surname": "Doe" } },
+      "Pic": { "id": 100, "user_group_id": 190, "UserDetail": { "name": "John", "surname": "Doe" } },
       "Sic": { "id": null }
     }
   ],
@@ -917,7 +917,7 @@ The saved rate as a bare object, or `false` when it could not be saved:
 
 ```json
 {
-  "Rate": { "id": "31", "company_id": "42", "name": "C172 Standard", "hourly_price": "120", "pack": "0" },
+  "Rate": { "id": "31", "company_id": "42", "name": "C172 Standard", "hourly_price": "120", "pack": false },
   "Aircraft": ["45", "46"]
 }
 ```
