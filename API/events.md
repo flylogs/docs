@@ -82,7 +82,7 @@ A bare array. `start` and `end` are **milliseconds**; `end` is `0` for an all-da
     "end": 1736509200000,
     "base_id": "0b3c6a52-7d1e-4f0a-9a7e-2f5c1d8e4b10",
     "details": "Safety Briefing",
-    "modified": "1736496000",
+    "modified": 1736496000,
     "title": "Safety Briefing",
     "eventType": "Meetings",
     "color": "#907630",
@@ -117,41 +117,41 @@ Groups 100 to 140 can open any event of the company. Any other group (145 Flight
 {
   "Event": {
     "id": "3512bd57-c6c5-493c-bc63-eaf6749aa784",
-    "event_type_id": "1",
-    "user_id": "50",
+    "event_type_id": 1,
+    "user_id": 50,
     "company_id": "c1d2e3f4-a5b6-7890-abcd-ef1234567890",
     "base_id": "0b3c6a52-7d1e-4f0a-9a7e-2f5c1d8e4b10",
     "foreign_id": null,
     "name": "Safety Briefing",
     "details": "<p>Monthly safety meeting</p>",
-    "start": "1736505600",
-    "end": "1736509200",
+    "start": 1736505600,
+    "end": 1736509200,
     "all_day": false,
     "status": "suggested",
-    "view_count": "0",
-    "created": "1736496000",
-    "modified": "1736496000"
+    "view_count": 0,
+    "created": 1736496000,
+    "modified": 1736496000
   },
   "EventType": { "name": "Meetings" },
   "Base": { "name": "Madrid Base" },
   "EventRecipient": [
     {
-      "id": "5343",
+      "id": 5343,
       "event_id": "3512bd57-c6c5-493c-bc63-eaf6749aa784",
-      "user_group_id": "190",
+      "user_group_id": 190,
       "user_id": null,
-      "created": "1736496000",
+      "created": 1736496000,
       "UserGroup": { "name": "Pilot" },
       "User": []
     },
     {
-      "id": "5344",
+      "id": 5344,
       "event_id": "3512bd57-c6c5-493c-bc63-eaf6749aa784",
       "user_group_id": null,
-      "user_id": "100",
-      "created": "1736496000",
+      "user_id": 100,
+      "created": 1736496000,
       "UserGroup": { "name": null },
-      "User": { "id": "100", "UserDetail": { "name": "John", "surname": "Doe" } }
+      "User": { "id": 100, "UserDetail": { "name": "John", "surname": "Doe" } }
     }
   ]
 }
@@ -278,16 +278,16 @@ Called with `.json`, the response is JSON. Without it (the subscription URL), it
 
 #### Response
 
-A bare array. `start` and `end` are **unix seconds** (unlike [List Events](#list-events), which uses milliseconds); they come as strings except for roster blocks and student classes.
+A bare array. `start` and `end` are **unix seconds** (unlike [List Events](#list-events), which uses milliseconds); every row type sends them as numbers.
 
 ```json
 [
   {
     "id": "3512bd57-c6c5-493c-bc63-eaf6749aa784",
-    "start": "1736505600",
-    "end": "1736509200",
+    "start": 1736505600,
+    "end": 1736509200,
     "details": "<p>Monthly safety meeting</p>",
-    "modified": "1736496000",
+    "modified": 1736496000,
     "title": "Safety Briefing",
     "eventType": "Meetings",
     "color": "#907630",
@@ -300,28 +300,28 @@ A bare array. `start` and `end` are **unix seconds** (unlike [List Events](#list
     "id": "88120",
     "title": "EC-ABC LEBL LEMD",
     "details": "EC-ABC IFR Training\nJohn Doe",
-    "start": "1736505000",
-    "end": "1736511900",
+    "start": 1736505000,
+    "end": 1736511900,
     "eventType": "Flight",
     "color": "#8fff1e",
-    "resourceId": "45",
+    "resourceId": 45,
     "location": "LEBL LEMD",
     "url": "/flights/view/88120",
-    "modified": "1736512000"
+    "modified": 1736512000
   },
   {
     "id": "40123",
     "title": "EC-ABC LEBL LEMD",
     "details": "Training 0800-1000Z\n[LEBL -> LEMD] \nAC EC-ABC (C172) \nPIC John Doe +34600000000\n",
-    "start": "1736503200",
-    "end": "1736510400",
+    "start": 1736503200,
+    "end": 1736510400,
     "eventType": "Scheduled Flight",
     "color": "#1089e0",
-    "resourceId": "45",
+    "resourceId": 45,
     "location": "LEBL LEMD",
     "url": "/schedules/view/40123",
     "status": "SCHEDULED",
-    "modified": "1736500000"
+    "modified": 1736500000
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
@@ -334,7 +334,7 @@ A bare array. `start` and `end` are **unix seconds** (unlike [List Events](#list
     "resourceId": "",
     "location": "Madrid Base",
     "url": "/bases/view/0b3c6a52-7d1e-4f0a-9a7e-2f5c1d8e4b10",
-    "modified": "1736400000"
+    "modified": 1736400000
   },
   {
     "id": "7c1e9a20-1b2c-4d3e-8f90-a1b2c3d4e5f6",
@@ -348,7 +348,7 @@ A bare array. `start` and `end` are **unix seconds** (unlike [List Events](#list
     "resourceId": "7c1e9a20-1b2c-4d3e-8f90-a1b2c3d4e5f6",
     "location": "Classroom A",
     "url": "/trainings/onsite/class/7c1e9a20-1b2c-4d3e-8f90-a1b2c3d4e5f6",
-    "modified": "1736300000"
+    "modified": 1736300000
   }
 ]
 ```
@@ -359,7 +359,7 @@ A bare array. `start` and `end` are **unix seconds** (unlike [List Events](#list
 | resourceId | Aircraft ID for flights and bookings, class ID for training classes, empty otherwise |
 | base | Events only: base name, or `null` |
 | date | Classes the user attends as a student only: the class start in ISO 8601 |
-| modified | Unix seconds (as strings), the last change; for classes, their creation time |
+| modified | Unix seconds, the last change; for classes, their creation time |
 
 ### Company bookings feed
 

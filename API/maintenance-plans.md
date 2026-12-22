@@ -52,25 +52,25 @@ Returns all plan actions of the company (deleted ones excluded), ordered by `sor
       "MaintenancePlan": {
         "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
         "company_id": "c1d2e3f4-a5b6-7890-abcd-ef1234567890",
-        "user_id": "123",
+        "user_id": 123,
         "name": "50h Inspection",
         "description": "Standard 50 hour check",
-        "hours_interval": "50.00",
+        "hours_interval": 50,
         "landings_interval": null,
         "repeat": "QUARTER",
         "maintenance_programme_id": "e9f8a7b6-c5d4-3210-fedc-ba9876543210",
-        "sort_order": "1",
+        "sort_order": 1,
         "deleted": false,
-        "created": "1778485469",
-        "modified": "1778485469"
+        "created": 1778485469,
+        "modified": 1778485469
       },
       "Aircraft": [
-        { "id": "45", "registration": "EC-ABC" }
+        { "id": 45, "registration": "EC-ABC" }
       ],
       "MaintenanceProgramme": {
         "id": "e9f8a7b6-c5d4-3210-fedc-ba9876543210",
         "name": "C172 Programme",
-        "sort_order": "1"
+        "sort_order": 1
       },
       "PlanWorkOrder": [
         {
@@ -79,10 +79,10 @@ Returns all plan actions of the company (deleted ones excluded), ordered by `sor
           "name": "Oil change",
           "description": "Drain and refill engine oil",
           "ata": "79",
-          "time": "1.50",
-          "sort_order": "1",
-          "created": "1778485469",
-          "modified": "1778485469"
+          "time": 1.5,
+          "sort_order": 1,
+          "created": 1778485469,
+          "modified": 1778485469
         }
       ]
     }
@@ -217,7 +217,7 @@ Returns a light summary of the plan actions assigned to one aircraft — no jobs
     {
       "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
       "name": "50h Inspection",
-      "hours_interval": "50.00",
+      "hours_interval": 50,
       "landings_interval": null,
       "repeat": "NEVER",
       "maintenance_programme_id": "e9f8a7b6-c5d4-3210-fedc-ba9876543210",

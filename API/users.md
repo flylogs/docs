@@ -49,18 +49,18 @@ Retrieve the authenticated user's profile, including personal details, notificat
 ```json
 {
   "User": {
-    "id": "1234",
+    "id": 1234,
     "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
     "active": true,
     "pilot": true,
     "self_booking_pic": true,
     "schedule_notify_all": false,
     "billing": true,
-    "user_group_id": "190",
+    "user_group_id": 190,
     "base_id": "5",
     "supervisor_id": null,
     "email": "pilot@example.com",
-    "created": "1673778600",
+    "created": 1673778600,
     "expiration": null,
     "two_factor_onboarded": true,
     "two_factor": "EMAIL",
@@ -71,7 +71,7 @@ Retrieve the authenticated user's profile, including personal details, notificat
     "message_alerts": true
   },
   "UserDetail": {
-    "id": "1234",
+    "id": 1234,
     "name": "John",
     "surname": "Doe",
     "licence_number": "ES.FCL.12345",
@@ -88,19 +88,19 @@ Retrieve the authenticated user's profile, including personal details, notificat
     "address": "123 Airport Road",
     "pc": "28001",
     "city": "Madrid",
-    "country_id": "195",
-    "timezone_id": "85",
+    "country_id": 195,
+    "timezone_id": 85,
     "nationality": "Spanish",
-    "birthcountry_id": "195",
+    "birthcountry_id": 195,
     "photo": "https://static.flylogs.com/users/1234_1718000000.jpg",
     "flight_hours": "1250:30",
     "color": "#3498db",
     "lock_screen": true,
-    "modified": "1741616520",
-    "Timezone": { "id": "85", "name": "Europe/Madrid" }
+    "modified": 1741616520,
+    "Timezone": { "id": 85, "name": "Europe/Madrid" }
   },
-  "UserGroup": { "name": "Pilot", "id": "190" },
-  "UserCredential": { "id": "13580", "two_factor": "EMAIL", "language": "en", "whatsapp": false, "newsletter": true, "alerts": true, "message_alerts": true }
+  "UserGroup": { "name": "Pilot", "id": 190 },
+  "UserCredential": { "id": 13580, "two_factor": "EMAIL", "language": "en", "whatsapp": false, "newsletter": true, "alerts": true, "message_alerts": true }
 }
 ```
 
@@ -253,7 +253,7 @@ Change the authenticated user's password. The password belongs to the login, so 
 {
   "result": true,
   "currentUser": {
-    "User": { "id": "1234", "email": "pilot@example.com" },
+    "User": { "id": 1234, "email": "pilot@example.com" },
     "UserDetail": { "name": "John", "phonecode": "+34", "phone": "600123456" },
     "UserCredential": { "whatsapp": false }
   }
@@ -414,13 +414,13 @@ Recent sign-ins (10 per page, newest first; `?page=2` for more) and the sessions
   "logins": [
     {
       "UserLogin": {
-        "id": "626649",
+        "id": 626649,
         "city": "Barcelona",
         "browser": "Google Chrome 152.0.0.0 - Mac",
         "country": "ES",
         "provider": "AS12479 Example ISP",
         "ip": "192.0.2.10",
-        "modified": "1788513386"
+        "modified": 1788513386
       }
     }
   ],
@@ -430,8 +430,8 @@ Recent sign-ins (10 per page, newest first; `?page=2` for more) and the sessions
         "id": "2a943ea564d015bedb10b7a8ab90b4e8",
         "device": "Chrome / macOS",
         "ip": "192.0.2.10",
-        "expires": "1796767339",
-        "modified": "1796162539",
+        "expires": 1796767339,
+        "modified": 1796162539,
         "city": "Barcelona",
         "country": "ES"
       }
@@ -548,7 +548,7 @@ Returns a map keyed by company ID:
 ```json
 {
   "5eb83b98-16a8-4e19-aa62-603bb22030ad": {
-    "id": "1234",
+    "id": 1234,
     "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
     "active": true,
     "group": "Pilot",

@@ -63,8 +63,8 @@ rows) when one exists — see [MEL and CDL items](#mel-and-cdl-items) below for 
     {
       "AircraftReport": {
         "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-        "aircraft_id": "45",
-        "user_id": "123",
+        "aircraft_id": 45,
+        "user_id": 123,
         "type": "DEFECT",
         "title": "Nose gear shimmy above 80kt",
         "description": "Noticeable shimmy on landing roll and takeoff above 80 knots.",
@@ -74,13 +74,13 @@ rows) when one exists — see [MEL and CDL items](#mel-and-cdl-items) below for 
         "aircraft_status": "FLYABLE",
         "dispatch_condition": "MONITOR",
         "status": "OPEN",
-        "hours": "12500.300",
-        "cycles": "8900",
+        "hours": 12500.3,
+        "cycles": 8900,
         "deferred_until": null,
         "deferred_reference": null,
         "closed_by": null,
         "closed": null,
-        "created": "1714003200",
+        "created": 1714003200,
         "maintenance_job_id": null
       },
       "Job": {
@@ -90,11 +90,11 @@ rows) when one exists — see [MEL and CDL items](#mel-and-cdl-items) below for 
         "completed": null
       },
       "Aircraft": {
-        "id": "45",
+        "id": 45,
         "registration": "EC-ABC"
       },
       "User": {
-        "id": "123",
+        "id": 123,
         "UserDetail": {
           "name": "John",
           "surname": "Doe"
@@ -135,8 +135,8 @@ Retrieve full details for a single aircraft report.
   "report": {
     "AircraftReport": {
       "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-      "aircraft_id": "45",
-      "user_id": "123",
+      "aircraft_id": 45,
+      "user_id": 123,
       "type": "DEFECT",
       "title": "Nose gear shimmy above 80kt",
       "description": "Noticeable shimmy on landing roll and takeoff above 80 knots.",
@@ -146,16 +146,16 @@ Retrieve full details for a single aircraft report.
       "aircraft_status": "FLYABLE",
       "dispatch_condition": "MONITOR",
       "status": "DEFERRED",
-      "hours": "12500.300",
-      "cycles": "8900",
-      "deferred_until": "1717200000",
+      "hours": 12500.3,
+      "cycles": 8900,
+      "deferred_until": 1717200000,
       "deferred_reference": "MEL-32-01",
       "closed_by": null,
       "closed": null,
-      "created": "1714003200"
+      "created": 1714003200
     },
     "Aircraft": {
-      "id": "45",
+      "id": 45,
       "registration": "EC-ABC",
       "AircraftModel": {
         "name": "C172",
@@ -165,7 +165,7 @@ Retrieve full details for a single aircraft report.
       }
     },
     "User": {
-      "id": "123",
+      "id": 123,
       "UserDetail": {
         "name": "John",
         "surname": "Doe"
@@ -183,8 +183,8 @@ Retrieve full details for a single aircraft report.
       "name": "100h Inspection",
       "status": null,
       "crs": null,
-      "start": "1714003200",
-      "end": "1714089600"
+      "start": 1714003200,
+      "end": 1714089600
     }
   }
 }
@@ -269,8 +269,8 @@ timezone) with at least one logged flight from its `starts`.
     "dispatch_condition": "MONITOR",
     "hours": "12500.300",
     "cycles": "8900",
-    "user_id": "123",
-    "created": "1714003200"
+    "user_id": 123,
+    "created": 1714003200
   },
   "result": {
     "AircraftReport": {
@@ -370,8 +370,8 @@ Closure is derived from `status`, never taken from the request:
   "data": {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "status": "CLOSED",
-    "closed_by": "456",
-    "closed": "1714608000"
+    "closed_by": 456,
+    "closed": 1714608000
   },
   "result": {
     "AircraftReport": {
@@ -408,7 +408,7 @@ Delete an aircraft report, with its MEL/CDL item. Allowed to `user_group_id` 1, 
       "title": "Nose gear shimmy above 80kt"
     },
     "Aircraft": {
-      "id": "45",
+      "id": 45,
       "registration": "EC-ABC"
     }
   }
@@ -470,7 +470,7 @@ populating the releaser picker on the report form.
 {
   "releasers": [
     {
-      "User": { "id": "123", "user_group_id": "300" },
+      "User": { "id": 123, "user_group_id": 300 },
       "UserDetail": { "name": "John", "surname": "Doe" }
     }
   ]
@@ -559,8 +559,8 @@ as **any** item in `items` is `EXPIRED`, or the aircraft is [grounded](#grounded
 
 ```json
 "grounded": [
-  { "id": "c3d4...", "aircraft_id": "12", "title": "Left brake soft", "ata_chapter": "32",
-    "status": "OPEN", "aircraft_status": "GROUNDED", "dispatch_condition": "NONE", "created": "1730600000" }
+  { "id": "c3d4...", "aircraft_id": 12, "title": "Left brake soft", "ata_chapter": "32",
+    "status": "OPEN", "aircraft_status": "GROUNDED", "dispatch_condition": "NONE", "created": 1730600000 }
 ]
 ```
 
@@ -774,7 +774,7 @@ Hints while a report is being written. **Nothing is saved or linked.**
 {
   "suggestion": {
     "ata": { "value": "24", "confidence": 0.91 },
-    "report": { "value": "3f2c…", "confidence": 0.98, "title": "Low voltage light flickers on taxi", "created": "1791800000" },
+    "report": { "value": "3f2c…", "confidence": 0.98, "title": "Low voltage light flickers on taxi", "created": 1791800000 },
     "job": null
   }
 }

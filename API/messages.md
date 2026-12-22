@@ -30,10 +30,10 @@ The caller's unread messages that are not archived or deleted, oldest first, at 
       "Message": {
         "id": "9b0c6f3e-2d41-4a8e-9f8c-1a2b3c4d5e6f",
         "subject": "Schedule change tomorrow",
-        "created": "1794663506"
+        "created": 1794663506
       },
       "Sender": {
-        "id": "101",
+        "id": 101,
         "email": "manager@example.com",
         "pic": "https://...",
         "name": "Maria Garcia"
@@ -77,26 +77,26 @@ The inbox shows one row per conversation. In `sent`, `Recipient` lists every rec
         "urgent": false,
         "starred": false,
         "parent_id": "9b0c6f3e-2d41-4a8e-9f8c-1a2b3c4d5e6f",
-        "created": "1794663506"
+        "created": 1794663506
       },
       "Sender": {
-        "id": "101",
-        "UserDetail": { "id": "101", "name": "Maria" },
+        "id": 101,
+        "UserDetail": { "id": 101, "name": "Maria" },
         "pic": "https://...",
         "name": "Maria Garcia"
       },
       "Recipient": [
         {
-          "id": "2001",
-          "user_id": "123",
+          "id": 2001,
+          "user_id": 123,
           "message_id": "9b0c6f3e-2d41-4a8e-9f8c-1a2b3c4d5e6f",
           "read": false,
           "notified": true,
           "starred": false,
           "archived": false,
-          "created": "1794663506",
+          "created": 1794663506,
           "name": "John Doe",
-          "user_group_id": "190",
+          "user_group_id": 190,
           "email": "john@example.com",
           "pic": null,
           "pilot": true,
@@ -141,13 +141,13 @@ A message and its conversation. Only the sender and the recipients can open it; 
       "redirect": null,
       "starred": false,
       "body": "<p>Your flight has been moved to 10:00.</p>",
-      "created": "1794663506"
+      "created": 1794663506
     },
-    "Sender": { "id": "101", "name": "Maria Garcia", "pic": "https://...", "email": "manager@example.com" },
-    "Recipient": [ { "id": "2001", "user_id": "123", "read": true, "name": "John Doe" } ]
+    "Sender": { "id": 101, "name": "Maria Garcia", "pic": "https://...", "email": "manager@example.com" },
+    "Recipient": [ { "id": 2001, "user_id": 123, "read": true, "name": "John Doe" } ]
   },
   "family": [
-    { "Message": { "id": "…", "sender_id": "123", "parent_id": "…", "subject": "Re: Schedule change tomorrow", "body": "…", "created": "1794670000" }, "Sender": { }, "Recipient": [ ] },
+    { "Message": { "id": "…", "sender_id": 123, "parent_id": "…", "subject": "Re: Schedule change tomorrow", "body": "…", "created": 1794670000 }, "Sender": { }, "Recipient": [ ] },
     { "Message": { "id": "9b0c6f3e-2d41-4a8e-9f8c-1a2b3c4d5e6f", "…": "…" }, "Sender": { }, "Recipient": [ ] }
   ]
 }
@@ -266,8 +266,8 @@ The values to pre-fill a reply to a message: the conversation id, the subject an
       "archived": false,
       "read": false,
       "deleted": false,
-      "created": "1794663506",
-      "modified": "1794663506"
+      "created": 1794663506,
+      "modified": 1794663506
     },
     "Recipient": { "Recipient": ["101"] }
   }

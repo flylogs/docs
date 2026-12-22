@@ -60,13 +60,13 @@ A bare array, not wrapped in a key:
 [
   {
     "FlightType": {
-      "id": "5",
+      "id": 5,
       "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
       "deleted": false,
       "name": "Training",
       "description": "",
       "color": "#3498db",
-      "order": "0",
+      "order": 0,
       "pic_flight_time": "fi",
       "sic_flight_time": "dual",
       "supervisor_flight_time": "none",
@@ -103,7 +103,7 @@ Wrapped in `flightTypes` (unlike `index`). Each row has the same `FlightType` an
 {
   "flightTypes": [
     {
-      "FlightType": { "id": "5", "name": "Training", "deleted": false, "…": "…" },
+      "FlightType": { "id": 5, "name": "Training", "deleted": false, "…": "…" },
       "FlightTypeRequiredCertificate": [
         { "id": "31", "flight_type_id": "5", "role": "pic", "certificate_type": "licence" }
       ],
@@ -133,13 +133,13 @@ Retrieve a single flight type by ID.
 {
   "result": {
     "FlightType": {
-      "id": "5",
+      "id": 5,
       "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
       "name": "Training",
       "color": "#3498db",
       "booking": true,
       "require_frat": false,
-      "order": "0",
+      "order": 0,
       "deleted": false,
       "…": "every field listed under List Flight Types"
     }
@@ -319,7 +319,7 @@ A validation failure answers HTTP `400` with `result: false` and the field messa
 
 ```json
 {
-  "FlightType": { "id": "5", "name": "Training", "…": "…" },
+  "FlightType": { "id": 5, "name": "Training", "…": "…" },
   "flights": 42,
   "flightClassification": { ... },
   "requiredCertificates": [
@@ -416,7 +416,7 @@ Per-seat breakdown. For each seat: `compliant` is `false` when any required type
   "result": {
     "flight_type_id": "5",
     "flight_type": "Dual",
-    "user_id": "123",
+    "user_id": 123,
     "at": 1785000000,
     "compliance": {
       "pic": {
@@ -470,7 +470,7 @@ With `aircraft_id` the answer also carries `type_rating`: whether that aircraft 
   "result": {
     "flight_type_id": null,
     "flight_type": null,
-    "user_id": "618",
+    "user_id": 618,
     "at": 1797325200,
     "compliance": null,
     "type_rating": {

@@ -162,29 +162,29 @@ Retrieve the maintenance jobs of the company fleet (deleted aircraft excluded), 
       "Job": {
         "id": "e042e1e7-1605-42aa-859a-06e25e59f911",
         "name": "Replace left landing light",
-        "n_id": "136",
+        "n_id": 136,
         "type": "Unscheduled",
-        "aircraft_id": "45",
-        "start": "1795669200",
-        "finish": "1795669200",
+        "aircraft_id": 45,
+        "start": 1795669200,
+        "finish": 1795669200,
         "completed": false,
         "expiration": null,
         "hours_added": null,
-        "hours_now": "4966.00",
+        "hours_now": 4966,
         "landings_added": null,
         "landings_now": null,
         "maintenance_plan_id": null,
-        "created": "1795548421",
+        "created": 1795548421,
         "overdue": false
       },
       "Aircraft": {
-        "id": "45",
+        "id": 45,
         "registration": "EC-ABC",
         "base_id": "a7981ae1-d377-4343-a2ec-2b6f0b74fd27",
         "Base": { "name": "Madrid Base" },
-        "hours": "4966.00000",
-        "landings": "8239",
-        "log_reference": "1795472580"
+        "hours": 4966,
+        "landings": 8239,
+        "log_reference": 1795472580
       },
       "WorkOrder": [
         { "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901", "name": "Oil change", "ata": "79", "status": "pending" }
@@ -227,9 +227,9 @@ Retrieve full details for a single maintenance job, including work orders, file 
   "Job": {
     "id": "2bcbbe23-3c06-498a-a3c0-1a427b9e05f3",
     "deleted": false,
-    "n_id": "135",
-    "user_id": "618",
-    "aircraft_id": "45",
+    "n_id": 135,
+    "user_id": 618,
+    "aircraft_id": 45,
     "maintenance_plan_id": null,
     "completed": true,
     "oncondition": false,
@@ -239,44 +239,44 @@ Retrieve full details for a single maintenance job, including work orders, file 
     "ata": "85",
     "log": null,
     "leg": null,
-    "start": "1795150800",
-    "finish": "1795150800",
+    "start": 1795150800,
+    "finish": 1795150800,
     "comments": "Cylinder replaced, compression 76/80.",
-    "hours_now": "4954.60",
-    "hours_added": "50.00",
-    "landings_now": "8155",
+    "hours_now": 4954.6,
+    "hours_added": 50,
+    "landings_now": 8155,
     "landings_added": null,
     "expiration": null,
-    "created": "1795548421",
-    "modified": "1795550349",
+    "created": 1795548421,
+    "modified": 1795550349,
     "release_reference": "EASA.145.0123"
   },
   "Aircraft": {
-    "id": "45",
+    "id": 45,
     "registration": "EC-ABC",
     "active": true,
     "maintenance": "ttime",
-    "flight_count": "69",
-    "aircraft_model_id": "2005",
-    "AircraftModel": { "name": "152", "aircraft_manufacturer_id": "292", "AircraftManufacturer": { "name": "CESSNA" } },
-    "hours": "4966.00000",
-    "landings": "8239",
-    "log_reference": "1795472580"
+    "flight_count": 69,
+    "aircraft_model_id": 2005,
+    "AircraftModel": { "name": "152", "aircraft_manufacturer_id": 292, "AircraftManufacturer": { "name": "CESSNA" } },
+    "hours": 4966,
+    "landings": 8239,
+    "log_reference": 1795472580
   },
   "Uploads": [],
   "JobChange": [
     {
-      "id": "6507",
-      "user_id": "123",
+      "id": 6507,
+      "user_id": 123,
       "action": "SIGN",
       "model": "Job",
       "foreign_key": "2bcbbe23-3c06-498a-a3c0-1a427b9e05f3",
-      "created": "1795550349",
-      "User": { "id": "123", "UserDetail": { "name": "John", "surname": "Doe" } }
+      "created": 1795550349,
+      "User": { "id": 123, "UserDetail": { "name": "John", "surname": "Doe" } }
     }
   ],
   "WorkOrder": [
-    { "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901", "status": "completed", "name": "Replace cylinder", "created": "1795548500" }
+    { "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901", "status": "completed", "name": "Replace cylinder", "created": 1795548500 }
   ],
   "AircraftReport": [
     {
@@ -289,7 +289,7 @@ Retrieve full details for a single maintenance job, including work orders, file 
       "ata_chapter": "85",
       "system": null,
       "dispatch_condition": "GROUNDED",
-      "created": "1795547929",
+      "created": 1795547929,
       "maintenance_job_id": "2bcbbe23-3c06-498a-a3c0-1a427b9e05f3",
       "MelItem": []
     }
@@ -355,7 +355,7 @@ Create a new maintenance job, or update one by sending its `Job[id]`. See [Acces
     "hours_now": "4966.0",
     "hours_added": "",
     "expiration": "",
-    "user_id": "123",
+    "user_id": 123,
     "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
     "n_id": 137,
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
@@ -449,16 +449,16 @@ Every recorded change of the job and of its work orders, newest first (up to 200
 [
   {
     "JobChange": {
-      "id": "6507",
-      "user_id": "123",
+      "id": 6507,
+      "user_id": 123,
       "action": "SIGN",
       "model": "Job",
       "foreign_key": "325cc0ef-2d93-4b9a-b160-0448b3e3b772",
-      "created": "1795550349",
+      "created": 1795550349,
       "user_name": "John Doe",
       "subject_name": null
     },
-    "User": { "id": "123" }
+    "User": { "id": 123 }
   }
 ]
 ```
@@ -478,8 +478,8 @@ Every job of every non-deleted company aircraft, with where its interval stands 
   {
     "id": "4487fc10-db4a-4428-ade4-7805895efe3b",
     "name": "50 hour maintenance",
-    "n_id": "1",
-    "aircraft_id": "45",
+    "n_id": 1,
+    "aircraft_id": 45,
     "aircraft_reg": "EC-ABC",
     "completed": true,
     "start": 1638993600,
@@ -605,7 +605,7 @@ Delete a maintenance job. The job is hidden from every list but kept on record. 
       "name": "100h Inspection"
     },
     "Aircraft": {
-      "id": "45",
+      "id": 45,
       "registration": "EC-ABC"
     }
   }

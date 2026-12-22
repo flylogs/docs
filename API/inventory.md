@@ -76,9 +76,9 @@ Retrieve every inventory part for the company, ordered by part number. The list 
         "certification": "EASA Form 1",
         "ata_chapter": "79",
         "dimensions": "4x3x3",
-        "weight": "0.55",
+        "weight": 0.55,
         "description": "Standard oil filter for Lycoming engines.",
-        "created": "1780531200"
+        "created": 1780531200
       },
       "InventoryProvider": {
         "id": "f6a7b8c9-d0e1-2345-fghi-j12345678901",
@@ -87,7 +87,7 @@ Retrieve every inventory part for the company, ordered by part number. The list 
       "InventoryUnit": [
         {
           "id": "e5f6a7b8-c9d0-1234-efgh-i12345678901",
-          "aircraft_id": "45",
+          "aircraft_id": 45,
           "status": "installed",
           "base_id": "b1c2d3e4-f5a6-7890-abcd-ef1234567890",
           "inventory_id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
@@ -211,9 +211,9 @@ Each unit's `Aircraft` carries its current `hours` (decimal) and `landings`, so 
     "certification": "EASA Form 1",
     "ata_chapter": "79",
     "dimensions": "4x3x3",
-    "weight": "0.55",
+    "weight": 0.55,
     "description": "Standard oil filter for Lycoming engines.",
-    "created": "1780531200"
+    "created": 1780531200
   },
   "InventoryProvider": {
     "id": "f6a7b8c9-d0e1-2345-fghi-j12345678901",
@@ -228,15 +228,15 @@ Each unit's `Aircraft` carries its current `hours` (decimal) and `landings`, so 
     "account_number": "FL-0042",
     "notes": null,
     "deleted": false,
-    "created": "1793025958",
-    "modified": "1793025958"
+    "created": 1793025958,
+    "modified": 1793025958
   },
   "InventoryUnit": [
     {
       "id": "e5f6a7b8-c9d0-1234-efgh-i12345678901",
       "workorder_id": null,
       "inventory_id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
-      "aircraft_id": "45",
+      "aircraft_id": 45,
       "base_id": "b1c2d3e4-f5a6-7890-abcd-ef1234567890",
       "deleted": false,
       "status": "installed",
@@ -250,56 +250,56 @@ Each unit's `Aircraft` carries its current `hours` (decimal) and `landings`, so 
       "supplier_id": "f6a7b8c9-d0e1-2345-fghi-j12345678901",
       "alternate_part_numbers": null,
       "installation_date": "2026-01-15",
-      "installed_aircraft_seconds": "16273800",
-      "installed_aircraft_cycles": "11230",
-      "used_seconds": "0",
-      "used_cycles": "0",
+      "installed_aircraft_seconds": 16273800,
+      "installed_aircraft_cycles": 11230,
+      "used_seconds": 0,
+      "used_cycles": 0,
       "last_inspection_date": "2026-01-15",
       "next_due_inspection": null,
       "life_limit_cycles": null,
-      "life_limit_hours": "500.00",
+      "life_limit_hours": 500,
       "expiration": null,
       "remarks": null,
-      "created": "1780531200",
-      "modified": "1780531200",
+      "created": 1780531200,
+      "modified": 1780531200,
       "Base": { "name": "Main base" },
       "InventoryProvider": {
         "id": "f6a7b8c9-d0e1-2345-fghi-j12345678901",
         "name": "Aviation Parts Inc."
       },
       "Aircraft": {
-        "id": "45",
+        "id": 45,
         "registration": "EC-ABC",
         "active": true,
         "maintenance": "htime",
-        "flight_count": "1200",
+        "flight_count": 1200,
         "AircraftModel": {
           "name": "C172",
           "AircraftManufacturer": { "name": "Cessna" }
         },
-        "hours": "4560.50000",
-        "landings": "11290"
+        "hours": 4560.5,
+        "landings": 11290
       }
     }
   ],
   "InventoryChange": [
     {
-      "id": "912",
-      "user_id": "123",
+      "id": 912,
+      "user_id": 123,
       "action": "INSTALL",
       "model": "InventoryUnit",
       "foreign_key": "e5f6a7b8-c9d0-1234-efgh-i12345678901",
       "inventory_id": "d4e5f6a7-b8c9-0123-defg-h12345678901",
       "serial_number": "SN-001234",
-      "aircraft_id": "45",
-      "aircraft_seconds": "16273800",
-      "aircraft_cycles": "11230",
-      "created": "1714003200",
+      "aircraft_id": 45,
+      "aircraft_seconds": 16273800,
+      "aircraft_cycles": 11230,
+      "created": 1714003200,
       "User": {
-        "id": "123",
+        "id": 123,
         "UserDetail": { "name": "John", "surname": "Doe" }
       },
-      "Aircraft": { "id": "45", "registration": "EC-ABC" }
+      "Aircraft": { "id": 45, "registration": "EC-ABC" }
     }
   ]
 }
@@ -437,8 +437,8 @@ A JSON array:
       "account_number": "FL-0042",
       "notes": "Net 30",
       "deleted": false,
-      "created": "1793025958",
-      "modified": "1793025958",
+      "created": 1793025958,
+      "modified": 1793025958,
       "parts": 4,
       "units": 27
     }

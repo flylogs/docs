@@ -32,19 +32,19 @@ Retrieve the company profile, theme, operational settings and billing configurat
   "CompanyTheme": {
     "logo": "https://...",
     "color": "#3498db",
-    "id": "42"
+    "id": 42
   },
   "CompanyDetail": {
-    "id": "42",
+    "id": 42,
     "currency": "EUR",
     "icao": "LEMD",
     "phone": "+34 910 000 000",
     "city": "Madrid",
-    "timezone_id": "85",
-    "country_id": "195",
+    "timezone_id": 85,
+    "country_id": 195,
     "zip": "28001",
     "Timezone": {
-      "id": "85",
+      "id": 85,
       "name": "Europe/Madrid",
       "description": "Central European Time",
       "offset_hours": "1",
@@ -52,28 +52,28 @@ Retrieve the company profile, theme, operational settings and billing configurat
       "country_iso": "ES"
     },
     "Country": {
-      "id": "195",
+      "id": 195,
       "name": "Spain",
       "iso2": "ES"
     }
   },
   "CompanySetting": {
-    "id": "42",
+    "id": 42,
     "company_id": "42",
-    "flight_timezone_id": "90",
+    "flight_timezone_id": 90,
     "date_format": "DD-MM-YYYY",
     "time_format": "24",
     "duration_format": "time",
     "aoc": false,
     "extracrew": false,
     "cabincrew": false,
-    "max_duty_hours": "14",
-    "max_flight_hours_year": "900",
+    "max_duty_hours": "14:00",
+    "max_flight_hours_year": 900,
     "aircraft_report_without_flight": true,
     "aircraft_grounding_enforced": true,
     "fuel_uplift_unit": "l",
     "FlightTimezone": {
-      "id": "90",
+      "id": 90,
       "name": "Atlantic/Canary",
       "description": "Western European Time",
       "offset_hours": "0",
@@ -82,11 +82,11 @@ Retrieve the company profile, theme, operational settings and billing configurat
     }
   },
   "CompanyBillingSetting": {
-    "id": "42",
+    "id": 42,
     "company_id": "42",
     "enabled": true,
     "billed_person": "pic",
-    "tax": "21",
+    "tax": 21,
     "send_notification": true,
     "bill_notes": "Account holder: My FTO\nIBAN: NL00 BANK 0123 4567 89",
     "stripe_public_key": "pk_...",
@@ -171,7 +171,7 @@ Only Company Administrators and Operations Managers (`user_group_id` 100, 105) c
 ```json
 {
   "CompanySetting": {
-    "id": "42",
+    "id": 42,
     "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
     "date_format": "DD-MM-YYYY",
     "time_format": "24",
@@ -191,7 +191,7 @@ Only Company Administrators and Operations Managers (`user_group_id` 100, 105) c
     "spidertracks_enabled": false,
     "spidertracks_connected": false,
     "spidertracks_allowed": true,
-    "training_exam_score": "75"
+    "training_exam_score": 75
   },
   "TrainingOrganisation": {
     "legal_name": "Acme Flight School S.L.",
@@ -200,7 +200,7 @@ Only Company Administrators and Operations Managers (`user_group_id` 100, 105) c
     "regulatory_basis": null,
     "certificate_prefix": "ACME",
     "certificate_pattern": "{prefix}{year}-{seq:4}",
-    "certificate_next_number": "18"
+    "certificate_next_number": 18
   },
   "CompanyBillingSetting": {
     "enabled": true,
@@ -211,7 +211,7 @@ Only Company Administrators and Operations Managers (`user_group_id` 100, 105) c
     "stripe_secret_rejected": false,
     "bill_notes": "IBAN: NL00 BANK 0123 4567 89"
   },
-  "CompanyIpAddress": { "id": "3", "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad", "address": "192.0.2.10" },
+  "CompanyIpAddress": { "id": 3, "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad", "address": "192.0.2.10" },
   "CompanyPermissionFlightCreate": { "190": true, "200": true },
   "CompanyPermissionFlightConfirm": { "190": true },
   "CompanyPermissionFlightEdit": {},
@@ -361,13 +361,13 @@ Kept out of `/companies/settings.json` on purpose: overrides accumulate indefini
 ```json
 {
   "rows": [
-    { "id": "…", "base_id": null, "weekday": "0", "override_date": null, "closed": false, "start_kind": "FIXED", "end_kind": "FIXED", "start_minute": "480", "end_minute": "720" },
-    { "id": "…", "base_id": null, "weekday": "5", "override_date": null, "closed": false, "start_kind": "SUNRISE", "end_kind": "SUNSET", "start_minute": "0", "end_minute": "0" },
-    { "id": "…", "base_id": null, "weekday": "0", "override_date": null, "closed": false, "start_minute": "840", "end_minute": "1140" },
-    { "id": "…", "base_id": null, "weekday": "6", "override_date": null, "closed": true,  "start_minute": "0",   "end_minute": "0" },
-    { "id": "…", "base_id": "17", "weekday": null, "override_date": "2026-12-25", "closed": true, "start_minute": "0", "end_minute": "0" }
+    { "id": "…", "base_id": null, "weekday": 0, "override_date": null, "closed": false, "start_kind": "FIXED", "end_kind": "FIXED", "start_minute": 480, "end_minute": 720 },
+    { "id": "…", "base_id": null, "weekday": 5, "override_date": null, "closed": false, "start_kind": "SUNRISE", "end_kind": "SUNSET", "start_minute": 0, "end_minute": 0 },
+    { "id": "…", "base_id": null, "weekday": 0, "override_date": null, "closed": false, "start_minute": 840, "end_minute": 1140 },
+    { "id": "…", "base_id": null, "weekday": 6, "override_date": null, "closed": true,  "start_minute": 0,   "end_minute": 0 },
+    { "id": "…", "base_id": "17", "weekday": null, "override_date": "2026-12-25", "closed": true, "start_minute": 0, "end_minute": 0 }
   ],
-  "bases": [{ "id": "17", "name": "Valencia Airport", "default": "1" }],
+  "bases": [{ "id": "17", "name": "Valencia Airport", "default": true }],
   "range": { "from": "2026-08-06", "to": "2027-08-13" },
   "updated_at": 1786000000,
   "sun": { "17": { "2026-08-03": [405, 1275], "2026-08-10": [412, 1268] } }
@@ -788,7 +788,7 @@ Which aircraft are tracked through Airbly. Premium and Unlimited plans (`403` ot
 `GET` answers every aircraft of the company:
 
 ```json
-{ "aircraft": [ { "id": "45", "registration": "EC-ABC", "model": "Cessna 172", "active": true, "airbly_enabled": true } ] }
+{ "aircraft": [ { "id": 45, "registration": "EC-ABC", "model": "Cessna 172", "active": true, "airbly_enabled": true } ] }
 ```
 
 `POST` with `aircraft_ids` (array of aircraft ids) replaces the tracked set; ids that are not active aircraft of the company are ignored. Answers `{ "success": true }`.
@@ -850,15 +850,15 @@ The Flight Time Limitations schemes the company applies to its crew. Premium and
   "profiles": [
     {
       "FtlProfile": {
-        "id": "7",
+        "id": 7,
         "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
         "name": "EASA ORO.FTL",
         "scheme": "oro_ftl",
         "rules": null,
         "effective_from": "2026-01-01",
         "active": true,
-        "created": "1767225600",
-        "modified": "1767225600"
+        "created": 1767225600,
+        "modified": 1767225600
       }
     }
   ],
@@ -921,8 +921,8 @@ The tickets filed by anyone in the caller's company, most recently changed first
   "tasks": [
     {
       "Task": {
-        "id": "1482",
-        "user_id": "1234",
+        "id": 1482,
+        "user_id": 1234,
         "title": "Export button does nothing",
         "description": "<p>...</p>",
         "product": "Flights",

@@ -33,8 +33,8 @@ Search airports, up to 10 results. First matches the start of the ICAO code or t
         "icao": "LEBL",
         "iata": "BCN",
         "name": "Josep Tarradellas Barcelona-El Prat Airport",
-        "lat": "41.29710",
-        "lon": "2.07846",
+        "lat": 41.2971,
+        "lon": 2.07846,
         "SunInfo": {
           "sunrise": 1796194738,
           "sunset": 1796228591,
@@ -47,8 +47,8 @@ Search airports, up to 10 results. First matches the start of the ICAO code or t
           "astronomical_twilight_end": 1796234488
         }
       },
-      "Country": { "id": "199", "name": "Spain" },
-      "Timezone": { "id": "153", "name": "Europe/Madrid" }
+      "Country": { "id": 199, "name": "Spain" },
+      "Timezone": { "id": 153, "name": "Europe/Madrid" }
     }
   ]
 }
@@ -84,13 +84,13 @@ Retrieve full airport details including country and timezone, with the sun times
     "superseded_by": null,
     "type": "large_airport",
     "name": "Josep Tarradellas Barcelona-El Prat Airport",
-    "timezone_id": "153",
-    "lat": "41.29710",
-    "lon": "2.07846",
-    "elevation": "12",
+    "timezone_id": 153,
+    "lat": 41.2971,
+    "lon": 2.07846,
+    "elevation": 12,
     "continent": "EU",
     "country": "ES",
-    "country_id": "199",
+    "country_id": 199,
     "region": "ES-CT",
     "city": "Barcelona",
     "iata": "BCN",
@@ -108,7 +108,7 @@ Retrieve full airport details including country and timezone, with the sun times
     }
   },
   "Country": {
-    "id": "199",
+    "id": 199,
     "iso2": "ES",
     "name2": "SPAIN",
     "name": "Spain",
@@ -116,15 +116,15 @@ Retrieve full airport details including country and timezone, with the sun times
     "continent": "EU",
     "vat_liable": true,
     "enabled": true,
-    "numcode": "724",
-    "phonecode": "34"
+    "numcode": 724,
+    "phonecode": 34
   },
   "Timezone": {
-    "id": "153",
+    "id": 153,
     "name": "Europe/Madrid",
     "description": " Madrid",
     "offset_hours": "+01:00",
-    "offset": "-3600",
+    "offset": -3600,
     "country_iso": "ES"
   }
 }

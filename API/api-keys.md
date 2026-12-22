@@ -54,15 +54,15 @@ Returns the company's keys, newest first, revoked and expired ones included. The
     {
       "ApiKey": {
         "id": "8f1c2b7e-...",
-        "user_id": "1234",
+        "user_id": 1234,
         "name": "Ops dashboard",
         "key_prefix": "flk_3pQ8XnX1",
-        "last_used_at": "1718450000",
+        "last_used_at": 1718450000,
         "expires": null,
         "revoked": false,
-        "created": "1718000000"
+        "created": 1718000000
       },
-      "User": { "id": "1234", "email": "integration@example.com" }
+      "User": { "id": 1234, "email": "integration@example.com" }
     }
   ]
 }

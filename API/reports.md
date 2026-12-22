@@ -83,13 +83,13 @@ The same, for the flights of one user (as PIC or SIC).
 {
   "types": [
     {
-      "id": "19",
+      "id": 19,
       "name": "Dual",
       "color": "#d72e87",
       "total": 45000
     },
     {
-      "id": "20",
+      "id": 20,
       "name": "Solo",
       "color": "#3279cc",
       "total": 120000
@@ -396,7 +396,7 @@ Each finding:
   "digests": [
     {
       "FlightRemarkDigest": {
-        "id": "7",
+        "id": 7,
         "period_start": "2026-08-23",
         "period_end": "2026-08-23",
         "remarks_total": 3,

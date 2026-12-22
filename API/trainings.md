@@ -218,13 +218,13 @@ The legacy per-row `Training.Progress` field has been **replaced** by `Training.
         "name": "PPL Ground School",
         "validity": null,
         "flights": false,
-        "flights_count": "0",
+        "flights_count": 0,
         "theory": true,
         "time_online": true,
         "training_id": "10",
         "enrollment_id": "500",
         "enrollment": "1714003200",
-        "supervisor_id": "101",
+        "supervisor_id": 101,
         "flight_phase": null,
         "status": "ACTIVE",
         "status_reason": null,
@@ -257,8 +257,8 @@ The legacy per-row `Training.Progress` field has been **replaced** by `Training.
         "id": "20",
         "code": "MET",
         "name": "Meteorology",
-        "hours": "40",
-        "lessons": "12"
+        "hours": 40,
+        "lessons": 12
       },
       "Training": { "name": "PPL Ground School", "id": "10" }
     }
@@ -270,9 +270,9 @@ The legacy per-row `Training.Progress` field has been **replaced** by `Training.
         "training_activity_id": "act-50",
         "datetime": "2025-03-15 09:00:00",
         "status": "scheduled",
-        "teacher_id": "101",
+        "teacher_id": 101,
         "signature": null,
-        "minutes": "120",
+        "minutes": 120,
         "location_id": "5",
         "remarks": ""
       },
@@ -290,8 +290,8 @@ The legacy per-row `Training.Progress` field has been **replaced** by `Training.
       },
       "Exam": null,
       "Teacher": {
-        "id": "101",
-        "UserDetail": { "name": "Maria", "surname": "Garcia", "id": "101" }
+        "id": 101,
+        "UserDetail": { "name": "Maria", "surname": "Garcia", "id": 101 }
       }
     }
   ]
@@ -328,7 +328,7 @@ The previous `Student` and `TrainingSubject` association arrays are no longer re
         "active": true,
         "theory": true,
         "flights": false,
-        "flights_count": "0",
+        "flights_count": 0,
         "competencies": false,
         "metrics": false,
         "announcement": null,
@@ -336,8 +336,8 @@ The previous `Student` and `TrainingSubject` association arrays are no longer re
         "end": null,
         "color": "#1f77b4",
         "created": "2025-01-15",
-        "students_count": "24",
-        "subjects_count": "8"
+        "students_count": 24,
+        "subjects_count": 8
       }
     }
   ]
@@ -366,8 +366,8 @@ Retrieve full details for a specific training enrollment.
     "TrainingsUser": {
       "id": "500",
       "training_id": "10",
-      "user_id": "123",
-      "supervisor_id": "101",
+      "user_id": 123,
+      "supervisor_id": 101,
       "finish_before": "2025-12-31",
       "status": "ACTIVE",
       "status_reason": null,
@@ -396,11 +396,11 @@ Retrieve full details for a specific training enrollment.
           "id": "20",
           "code": "MET",
           "name": "Meteorology",
-          "hours": "40",
-          "lessons": "12",
+          "hours": 40,
+          "lessons": 12,
           "training_id": "10",
           "Lesson": [
-            { "id": "50", "minutes": "120", "training_subject_id": "20", "mandatory": true }
+            { "id": "50", "minutes": 120, "training_subject_id": "20", "mandatory": true }
           ],
           "Exam": [],
           "TrainingActivity": [
@@ -411,22 +411,22 @@ Retrieve full details for a specific training enrollment.
       ],
       "TrainingFlight": [],
       "Manager": {
-        "id": "100",
-        "UserDetail": { "name": "Admin", "surname": "User", "id": "100" }
+        "id": 100,
+        "UserDetail": { "name": "Admin", "surname": "User", "id": 100 }
       }
     },
     "User": {
-      "id": "123",
-      "UserDetail": { "name": "John", "surname": "Doe", "id": "123" }
+      "id": 123,
+      "UserDetail": { "name": "John", "surname": "Doe", "id": 123 }
     },
     "Supervisor": {
-      "id": "101",
+      "id": 101,
       "email": "maria@example.com",
-      "UserDetail": { "name": "Maria", "surname": "Garcia", "photo": null, "id": "101" }
+      "UserDetail": { "name": "Maria", "surname": "Garcia", "photo": null, "id": 101 }
     },
     "Function": "student",
     "weeklytime": [
-      { "week_name": "Week 10", "year": "2025", "week": "10", "week_time": "480" }
+      { "week_name": "Week 10", "year": "2025", "week": "10", "week_time": 480 }
     ],
     "Progress": { "total": 12, "completed": 5, "finished": false },
     "TrainingFlightTypes": {},
@@ -435,10 +435,10 @@ Retrieve full details for a specific training enrollment.
         "id": "0b06c152-…",
         "exam_id": "6305fe63-…",
         "training_subject_id": "60288e6f-…",
-        "start": "1599429600",
-        "finish": "1599429600",
+        "start": 1599429600,
+        "finish": 1599429600,
         "status": "FINISHED",
-        "score": "30",
+        "score": 30,
         "passed": false,
         "Exam": {
           "id": "6305fe63-…",
@@ -487,8 +487,8 @@ Aggregate counts and durations for a training's ground-school structure and flig
     "ground_hours_total": 76.0,
     "missions_total": 22,
     "flights_per_flight_type": [
-      { "id": "1", "name": "Dual", "missions": 14, "hours": 21.5 },
-      { "id": "2", "name": "Solo", "missions": 8,  "hours": 12.0 }
+      { "id": 1, "name": "Dual", "missions": 14, "hours": 21.5 },
+      { "id": 2, "name": "Solo", "missions": 8,  "hours": 12.0 }
     ],
     "flight_hours_total": 33.5
   }
@@ -534,7 +534,7 @@ Compact progress + attendance roll-up for an enrollment. Cheap to call (no neste
   "result": {
     "training_id":   "1a2b...",
     "enrollment_id": "9f8e...",
-    "user_id":       "42",
+    "user_id":       42,
     "status":        "ACTIVE",
     "status_reason": null,
     "theory": {
@@ -584,7 +584,7 @@ Retrieve subjects assigned to the authenticated user (as student).
   {
     "Training": { "id": "10", "name": "PPL Ground School" },
     "TrainingSubject": [
-      { "id": "20", "code": "MET", "name": "Meteorology", "teacher_id": "101", "training_id": "10" }
+      { "id": "20", "code": "MET", "name": "Meteorology", "teacher_id": 101, "training_id": "10" }
     ]
   }
 ]
@@ -675,22 +675,22 @@ Notes:
       "name": "Meteorology",
       "code": "MET",
       "description": "Weather theory for pilots",
-      "hours": "40",
-      "teacher_id": "101",
+      "hours": 40,
+      "teacher_id": 101,
       "active": true,
       "total_minutes": 2400
     },
     "Lesson": [
-      { "id": "50", "name": "Cloud Formation", "minutes": "120", "order": "1", "mandatory": true }
+      { "id": "50", "name": "Cloud Formation", "minutes": 120, "order": 1, "mandatory": true }
     ],
     "Exam": [
       { "id": "e-9", "name": "Final", "type": "ONSITE", "mandatory": true, "order": "1" }
     ],
     "TrainingActivity": [
-      { "id": "act-50", "kind": "LESSON", "lesson_id": "50", "exam_id": null, "order": "1", "mandatory": true },
-      { "id": "act-e9", "kind": "EXAM",   "lesson_id": null, "exam_id": "e-9", "order": "2", "mandatory": true }
+      { "id": "act-50", "kind": "LESSON", "lesson_id": "50", "exam_id": null, "order": 1, "mandatory": true },
+      { "id": "act-e9", "kind": "EXAM",   "lesson_id": null, "exam_id": "e-9", "order": 2, "mandatory": true }
     ],
-    "Teacher": { "id": "101" }
+    "Teacher": { "id": 101 }
   }
 }
 ```
@@ -946,7 +946,7 @@ The fields always written on save are `training_id`, `training_subject_id`, `typ
     }
   },
   "subject": {
-    "TrainingSubject": { "id": "a12b…", "training_id": "6f1c…", "teacher_id": "512", "name": "Meteorology", "…": "…" },
+    "TrainingSubject": { "id": "a12b…", "training_id": "6f1c…", "teacher_id": 512, "name": "Meteorology", "…": "…" },
     "Training": { "id": "6f1c…", "company_id": "5eb8…", "active": true }
   }
 }
@@ -1058,14 +1058,14 @@ Retrieve subject details with the full unified activity list (lessons + exams) a
 {
   "trainingsUserId": "500",
   "displayDetails": false,
-  "enrollment": { "TrainingsUser": { "id": "500", "user_id": "900", "training_id": "10" } },
+  "enrollment": { "TrainingsUser": { "id": "500", "user_id": 900, "training_id": "10" } },
   "subject": {
     "TrainingSubject": {
       "id": "20",
       "training_id": "10",
       "name": "Meteorology",
       "code": "MET",
-      "teacher_id": "101"
+      "teacher_id": 101
     },
     "Training": {
       "id": "10",
@@ -1109,7 +1109,7 @@ Retrieve subject details with the full unified activity list (lessons + exams) a
         "TrainingActivity": { "id": "act-e9", "kind": "EXAM", "lesson_id": null, "exam_id": "e-9", "order": 99, "mandatory": true },
         "Exam": { "id": "e-9", "name": "Final", "type": "ONSITE", "training_subject_id": "20", "training_subject_lesson_id": null, "ExamAttempt": [] },
         "ActivityProgress": [
-          { "id": "ap-2", "value": 1, "score": "85", "code": "PASS", "session_id": "s-3", "created": "2025-03-15 10:00:00", "Session": { "id": "s-3", "datetime": "2025-03-15 10:00:00" } }
+          { "id": "ap-2", "value": 1, "score": 85, "code": "PASS", "session_id": "s-3", "created": "2025-03-15 10:00:00", "Session": { "id": "s-3", "datetime": "2025-03-15 10:00:00" } }
         ]
       }
     ],
@@ -1143,12 +1143,12 @@ Families of the company with their live members. With `?candidates=1` it also re
       "id": "5f0c…",
       "name": "Air Law",
       "members": [
-        { "subject_id": "…", "name": "Air Law", "code": "010", "hours": "20.00", "source": true,
-          "training_id": "…", "training_name": "PPL(A)", "training_version": "1" }
+        { "subject_id": "…", "name": "Air Law", "code": "010", "hours": 20, "source": true,
+          "training_id": "…", "training_name": "PPL(A)", "training_version": 1 }
       ]
     }
   ],
-  "candidates": [ { "subject_id": "…", "name": "Meteorology", "code": "MET", "hours": "8.00", "training_id": "…", "training_name": "SPL", "training_version": "1" } ]
+  "candidates": [ { "subject_id": "…", "name": "Meteorology", "code": "MET", "hours": 8, "training_id": "…", "training_name": "SPL", "training_version": 1 } ]
 }
 ```
 
@@ -1227,7 +1227,7 @@ Read-only. What pushing the source's content would do to each other live member.
       "ops": [
         { "op": "update", "entity": "LESSON", "fid": "…", "label": "Privileges",
           "source_row_id": "…", "target_row_id": "…", "parent_fid": null,
-          "changes": [ { "field": "minutes", "from": "60", "to": "90" } ] }
+          "changes": [ { "field": "minutes", "from": 60, "to": 90 } ] }
       ]
     }
   ]
@@ -1302,7 +1302,7 @@ The subject with its lessons (name and description) and each lesson's text slide
     "code": "010",
     "name": "Air Law",
     "description": "<p>…</p>",
-    "hours": "3.00"
+    "hours": 3
   },
   "Training": { "id": "116d…", "company_id": "5eb8…", "name": "PPL(A)" },
   "Lesson": [
@@ -1311,7 +1311,7 @@ The subject with its lessons (name and description) and each lesson's text slide
       "training_subject_id": "d1c3…",
       "name": "Rules of the air",
       "description": "<p>…</p>",
-      "LessonSlide": [ { "id": "3120", "name": "Right-of-way rules" } ]
+      "LessonSlide": [ { "id": 3120, "name": "Right-of-way rules" } ]
     }
   ]
 }
@@ -1330,15 +1330,15 @@ One learning objective with the lesson it belongs to.
 ```json
 {
   "LearningObjective": {
-    "id": "57",
+    "id": 57,
     "training_id": "116d…",
     "training_subject_id": "d1c3…",
     "training_subject_lesson_id": "e601…",
     "name": "Explain the right-of-way rules",
     "description": "<p>…</p>",
     "deleted": false,
-    "created": "1795612336",
-    "modified": "1795612336"
+    "created": 1795612336,
+    "modified": 1795612336
   },
   "Lesson": {
     "id": "e601…",
@@ -1564,7 +1564,7 @@ The subject's lessons with the fields a lesson picker needs, in course order.
         "name": "Rules of the air",
         "code": "010-01",
         "description": "<p>…</p>",
-        "minutes": "180"
+        "minutes": 180
       }
     }
   ]
@@ -1632,19 +1632,19 @@ The fields may also be sent without the `data[Lesson]` wrapper.
       "description": "<p>…</p>",
       "goals": "",
       "evaluation": "",
-      "minutes": "180",
-      "order": "1",
+      "minutes": 180,
+      "order": 1,
       "mandatory": true,
-      "created": "1795612336",
-      "modified": "1795615858"
+      "created": 1795612336,
+      "modified": 1795615858
     },
-    "LearningObjective": [ { "id": "57", "name": "Explain the right-of-way rules", "description": "" } ],
+    "LearningObjective": [ { "id": 57, "name": "Explain the right-of-way rules", "description": "" } ],
     "TrainingSubject": {
       "id": "d1c3…",
       "name": "Air Law",
-      "teacher_id": "4860",
+      "teacher_id": 4860,
       "template_subject_id": null,
-      "Teacher": { "id": "4860", "UserDetail": { "name": "Ana", "surname": "Ruiz" } },
+      "Teacher": { "id": 4860, "UserDetail": { "name": "Ana", "surname": "Ruiz" } },
       "Training": {
         "id": "116d…",
         "name": "PPL(A)",
@@ -1652,12 +1652,12 @@ The fields may also be sent without the `data[Lesson]` wrapper.
         "template_id": null,
         "company_id": "5eb8…",
         "Student": [
-          { "id": "8385", "UserDetail": { "name": "Leo", "surname": "Marsh" }, "UserGroup": { "name": "Student Pilot" } }
+          { "id": 8385, "UserDetail": { "name": "Leo", "surname": "Marsh" }, "UserGroup": { "name": "Student Pilot" } }
         ]
       }
     },
     "Upload": [ { "id": "…", "filename": "airspace.pdf", "filesize": "120400", "filetype": "application/pdf", "created": "…" } ],
-    "LessonSlide": [ { "id": "3120", "type": "TEXT", "name": "Right-of-way rules" } ]
+    "LessonSlide": [ { "id": 3120, "type": "TEXT", "name": "Right-of-way rules" } ]
   }
 }
 ```
@@ -1776,7 +1776,7 @@ Delete a slide from a lesson and renumber the remaining slides. Deleting a quest
 {
   "delete": true,
   "slide": {
-    "LessonSlide": { "id": "3121", "training_subject_lesson_id": "e601…", "type": "TEXT", "question_id": null, "name": "Airspace classes", "order": "4" },
+    "LessonSlide": { "id": 3121, "training_subject_lesson_id": "e601…", "type": "TEXT", "question_id": null, "name": "Airspace classes", "order": 4 },
     "Lesson": { "id": "e601…", "name": "Rules of the air", "TrainingSubject": { "id": "d1c3…", "name": "Air Law", "Training": { "id": "116d…", "name": "PPL(A)", "company_id": "5eb8…" } } }
   }
 }
@@ -1803,17 +1803,17 @@ One exam with its activity and the students' results on it (`TrainingActivity.Ac
     "name": "Meteorology",
     "reference": "",
     "description": "<p>…</p>",
-    "minutes": "25",
+    "minutes": 25,
     "mandatory": true,
     "caa_exam": false,
-    "access_window_days": "10",
+    "access_window_days": 10,
     "modified": "2026-10-19 23:27:26"
   },
   "TrainingSubject": { "training_id": "297b…" },
   "TrainingActivity": {
     "id": "0821…",
     "ActivityProgress": [
-      { "id": "0cb5…", "trainings_user_id": "1815…", "user_id": "15043", "value": true, "score": "100.00", "attempts_count": "2", "source": "NORMAL", "modified": "1778803431" }
+      { "id": "0cb5…", "trainings_user_id": "1815…", "user_id": 15043, "value": true, "score": 100, "attempts_count": 2, "source": "NORMAL", "modified": 1778803431 }
     ]
   }
 }
@@ -2305,10 +2305,10 @@ Each row carries `type`, and `flight_id` on a debriefing row. `session_id`, `sub
 ```json
 { "pending": [ {
   "type": "attendance",
-  "session_student_id": "123", "session_id": "…", "flight_id": null, "session_datetime": 1789000000,
+  "session_student_id": 123, "session_id": "…", "flight_id": null, "session_datetime": 1789000000,
   "training_id": "…", "training_name": "ATPL(A) - INTEGRATED",
   "subject_name": "Air Law", "item_name": "Lesson 1", "kind": "LESSON",
-  "user_id": "42", "user_name": "Ada Lovelace",
+  "user_id": 42, "user_name": "Ada Lovelace",
   "attendance_status": "attended", "requested_at": null, "can_still_sign": true
 } ] }
 ```
@@ -2665,7 +2665,7 @@ Fetch the attendance row plus stored objective and metric ratings for a student 
       { "objective_id": "12", "rating": "STD" }
     ],
     "UserTrainingMetric": [
-      { "metric_id": "7", "rating": "3", "comments": null }
+      { "metric_id": 7, "rating": "3", "comments": null }
     ]
   }
 }
@@ -2955,7 +2955,7 @@ One question with its options and attached files. The correct answer (`TrainingQ
       "modified": "2026-11-27 20:47:17"
     },
     "TrainingQuestionOption": [
-      { "id": "195364", "name": "An illusion of movement of a fixed light", "value": true, "training_question_id": "1381…" }
+      { "id": 195364, "name": "An illusion of movement of a fixed light", "value": true, "training_question_id": "1381…" }
     ],
     "Upload": [],
     "ExamAttemptDetail": { "correct": 14, "failed": 3 }
@@ -2982,8 +2982,8 @@ Check the answer a student picked on a lesson's practice question (a question sl
   "question": {
     "TrainingQuestion": { "id": "1381…", "name": "What is autokinesis?" },
     "TrainingQuestionOption": [
-      { "id": "195364", "name": "An illusion of movement of a fixed light", "value": true, "training_question_id": "1381…" },
-      { "id": "195365", "name": "A form of hypoxia", "value": false, "training_question_id": "1381…" }
+      { "id": 195364, "name": "An illusion of movement of a fixed light", "value": true, "training_question_id": "1381…" },
+      { "id": 195365, "name": "A form of hypoxia", "value": false, "training_question_id": "1381…" }
     ]
   },
   "answer": true
@@ -3022,7 +3022,7 @@ A subject or course exam created here gets no activity row, so it is not ordered
 
 ```json
 {
-  "result": { "Exam": { "id": "c3d4…", "training_id": "6f1c…", "training_subject_lesson_id": "9a8b…", "minutes": "20", "questions": "10", "attempts": "3", "score": "70", "show_answers": "1" } },
+  "result": { "Exam": { "id": "c3d4…", "training_id": "6f1c…", "training_subject_lesson_id": "9a8b…", "minutes": "20", "questions": "10", "attempts": "3", "score": "70", "show_answers": true } },
   "errors": []
 }
 ```
@@ -3122,15 +3122,15 @@ The answer options (`TrainingQuestionOption`, with `value` = correct) are includ
 {
   "attemp": {
     "ExamAttempt": {
-      "id": "77aa…", "user_id": "512", "trainings_user_id": "1d2e…", "exam_id": "c3d4…",
+      "id": "77aa…", "user_id": 512, "trainings_user_id": "1d2e…", "exam_id": "c3d4…",
       "training_subject_id": "a12b…", "session_id": null, "ip": "203.0.113.7",
       "start": 1764670000, "finish": 1764671500, "status": "FINISHED",
-      "notes": null, "score": "80", "passed": true, "created": 1764670000, "modified": 1764671500
+      "notes": null, "score": 80, "passed": true, "created": 1764670000, "modified": 1764671500
     },
-    "Exam": { "id": "c3d4…", "name": "Meteorology progress test", "type": "ONLINE", "score": "75", "show_answers": true, "training_subject_id": "a12b…", "training_subject_lesson_id": null },
+    "Exam": { "id": "c3d4…", "name": "Meteorology progress test", "type": "ONLINE", "score": 75, "show_answers": true, "training_subject_id": "a12b…", "training_subject_lesson_id": null },
     "ExamAttemptDetail": [
       {
-        "id": "9001", "exam_attempt_id": "77aa…", "training_question_id": "q1…",
+        "id": 9001, "exam_attempt_id": "77aa…", "training_question_id": "q1…",
         "training_question_option_id": "o2…", "result": true,
         "TrainingQuestion": {
           "id": "q1…", "name": "What is the transition altitude?",
@@ -3464,14 +3464,14 @@ Changes the enrollment details of one student on one course: flight phase, super
       "flights": true
     },
     "Student": {
-      "id": "490",
+      "id": 490,
       "TrainingsUser": {
         "id": "6f1c2d3e-0000-4000-8000-000000000101",
         "training_id": "6f1c2d3e-0000-4000-8000-000000000010",
-        "user_id": "490",
-        "supervisor_id": "212",
-        "finish_before": "1798675200",
-        "flight_phase": "2",
+        "user_id": 490,
+        "supervisor_id": 212,
+        "finish_before": 1798675200,
+        "flight_phase": 2,
         "status": "ACTIVE",
         "created": "2026-09-01 00:00:00"
       }
@@ -3583,13 +3583,13 @@ How the figures are counted:
   ],
   "subject": null,
   "audit": [
-    { "user_id": "490", "enrollment_id": "6f1c…0101", "name": "Alex Doe", "exam_fails": 1, "exam_avg": 82, "noshows": 2 }
+    { "user_id": 490, "enrollment_id": "6f1c…0101", "name": "Alex Doe", "exam_fails": 1, "exam_avg": 82, "noshows": 2 }
   ],
   "worst": [
-    { "user_id": "490", "enrollment_id": "6f1c…0101", "name": "Alex Doe", "exam_fails": 1, "exam_avg": 82, "noshows": 2 }
+    { "user_id": 490, "enrollment_id": "6f1c…0101", "name": "Alex Doe", "exam_fails": 1, "exam_avg": 82, "noshows": 2 }
   ],
   "best": [
-    { "user_id": "490", "enrollment_id": "6f1c…0101", "name": "Alex Doe", "exam_fails": 1, "exam_avg": 82, "noshows": 2 }
+    { "user_id": 490, "enrollment_id": "6f1c…0101", "name": "Alex Doe", "exam_fails": 1, "exam_avg": 82, "noshows": 2 }
   ]
 }
 ```
@@ -3650,8 +3650,8 @@ Every transition is appended to `trainings_user_status_changes` and returned as 
     "id": "b171362d-…",
     "status": "STOPPED",
     "reason": "Left the school",
-    "changed_by": "3",
-    "created": "1787673311",
+    "changed_by": 3,
+    "created": 1787673311,
     "changed_by_name": "Flylogs Support"
   }
 ]
@@ -3841,20 +3841,20 @@ Rows carry the full record including `snapshot`, plus `Editor` and `Revoker` alo
   "certificates": [
     {
       "TrainingCertificate": {
-        "id": "…", "number": "EGM-2026-0001", "sequence": "1",
-        "issued_at": "1789200000", "issued_by": "618",
-        "trainings_user_id": "…", "training_id": "…", "user_id": "377",
+        "id": "…", "number": "EGM-2026-0001", "sequence": 1,
+        "issued_at": 1789200000, "issued_by": 618,
+        "trainings_user_id": "…", "training_id": "…", "user_id": 377,
         "status": "MODIFIED", "issued_by_preview": true,
-        "edited_at": "1789300000", "edited_by": "618",
+        "edited_at": 1789300000, "edited_by": 618,
         "revoked_at": null, "revoked_by": null, "revoke_reason": null,
         "replaces_id": null, "replaced_by_id": null,
         "replaces_number": null, "replaced_by_number": null,
         "snapshot": { "…": "every printed field" }
       },
       "Training": { "id": "…", "name": "ATPL(A) - INTEGRATED", "color": "#249ac3" },
-      "User": { "id": "377", "UserDetail": { "name": "Martha", "surname": "Smith" } },
-      "Issuer": { "id": "618", "UserDetail": { "name": "Iñigo", "surname": "García" } },
-      "Editor": { "id": "618", "UserDetail": { "name": "Iñigo", "surname": "García" } },
+      "User": { "id": 377, "UserDetail": { "name": "Martha", "surname": "Smith" } },
+      "Issuer": { "id": 618, "UserDetail": { "name": "Iñigo", "surname": "García" } },
+      "Editor": { "id": 618, "UserDetail": { "name": "Iñigo", "surname": "García" } },
       "Revoker": { "id": null, "UserDetail": null }
     }
   ],
@@ -3996,8 +3996,8 @@ curl -X POST -H "Authorization: Bearer $TOKEN" \
     "id": "db963496-fc8f-457b-8393-825c337e06f2",
     "number": "2026-0001",
     "status": "REVOKED",
-    "revoked_at": "1790068739",
-    "revoked_by": "3443",
+    "revoked_at": 1790068739,
+    "revoked_by": 3443,
     "revoke_reason": "Issued with the wrong signatory; reissued under a corrected record.",
     "snapshot": { "…": "unchanged, plus status: REVOKED" }
   }
@@ -4029,9 +4029,9 @@ Reading the report never issues a certificate; only the certificate endpoint all
     "Training": { "name": "EASA PPL(A) / National PPL(A)", "…": "…" },
     "TrainingCertificate": {
       "number": "2026-0004",
-      "issued_at": "1790068731",
+      "issued_at": 1790068731,
       "status": "REVOKED",
-      "revoked_at": "1790068739",
+      "revoked_at": 1790068739,
       "revoke_reason": "Issued with the wrong signatory; reissued under a corrected record."
     }
   }
@@ -4098,10 +4098,10 @@ All locations of your company.
       "description": "",
       "address": "Hangar 3, Main apron",
       "phone": "",
-      "country_id": "73",
-      "timezone_id": "312",
-      "created": "1704905640",
-      "modified": "1704905640"
+      "country_id": 73,
+      "timezone_id": 312,
+      "created": 1704905640,
+      "modified": 1704905640
     }
   }
 ]
@@ -4124,10 +4124,10 @@ One location with its upcoming classes (`Session[]`, classes whose date is in th
     {
       "id": "a8f0…",
       "training_activity_id": "0821…",
-      "datetime": "1796400000",
+      "datetime": 1796400000,
       "status": "scheduled",
-      "teacher_id": "4860",
-      "minutes": "90",
+      "teacher_id": 4860,
+      "minutes": 90,
       "location_id": "6c1e…",
       "remarks": ""
     }
@@ -4199,10 +4199,10 @@ The flight missions of one course, in course order, each with its flight type.
       "TrainingFlight": {
         "id": "b7c1…0001",
         "training_id": "6f1c…0010",
-        "flight_type_id": "4",
+        "flight_type_id": 4,
         "rules": "VFR",
-        "order": "1",
-        "hours": "1.00",
+        "order": 1,
+        "hours": 1,
         "name": "Effects of controls",
         "description": "<p>…</p>",
         "tg": false,
@@ -4211,10 +4211,10 @@ The flight missions of one course, in course order, each with its flight type.
         "training_stage_id": null,
         "require_authorization": null,
         "required_lesson_ids": null,
-        "created": "1790000000",
-        "modified": "1790000000"
+        "created": 1790000000,
+        "modified": 1790000000
       },
-      "FlightType": { "id": "4", "name": "Dual", "color": "#3b82f6" }
+      "FlightType": { "id": 4, "name": "Dual", "color": "#3b82f6" }
     }
   ]
 }
@@ -4239,8 +4239,8 @@ Each mission is rounded to the minute before it is added. `totalSeconds` and `se
   "totalHours": 45.5,
   "totalSeconds": 163800,
   "flightTypes": [
-    { "id": "4", "name": "Dual", "color": "#3b82f6", "missions": 28, "hours": 35.5, "seconds": 127800 },
-    { "id": "5", "name": "Solo", "color": "#22c55e", "missions": 8, "hours": 10, "seconds": 36000 }
+    { "id": 4, "name": "Dual", "color": "#3b82f6", "missions": 28, "hours": 35.5, "seconds": 127800 },
+    { "id": 5, "name": "Solo", "color": "#22c55e", "missions": 8, "hours": 10, "seconds": 36000 }
   ]
 }
 ```
@@ -4263,9 +4263,9 @@ One flight mission with its course settings, stage, flight type and exercises. W
       "id": "b7c1…0001",
       "training_id": "6f1c…0010",
       "name": "Effects of controls",
-      "hours": "1.00",
+      "hours": 1,
       "rules": "VFR",
-      "order": "1",
+      "order": 1,
       "tg": false,
       "crosscountry": false,
       "mandatory": true,
@@ -4282,9 +4282,9 @@ One flight mission with its course settings, stage, flight type and exercises. W
       "Metric": []
     },
     "TrainingStage": { "id": null, "code": null, "name": null, "order": null },
-    "FlightType": { "id": "4", "name": "Dual", "color": "#3b82f6" },
+    "FlightType": { "id": 4, "name": "Dual", "color": "#3b82f6" },
     "TrainingFlightExercise": [
-      { "id": "e1…", "name": "Primary effects of elevator", "type": "EXERCISE", "order": "1", "result": "4" }
+      { "id": "e1…", "name": "Primary effects of elevator", "type": "EXERCISE", "order": 1, "result": "4" }
     ]
   }
 }
@@ -4332,8 +4332,8 @@ On an edit, send **every exercise the mission keeps**. An existing exercise whos
 ```json
 {
   "flight": {
-    "TrainingFlight": { "id": "b7c1…0001", "training_id": "6f1c…0010", "name": "Effects of controls", "hours": "1.50", "order": "12", "tg": false, "crosscountry": false, "mandatory": true },
-    "FlightType": { "id": "4", "name": "Dual", "color": "#3b82f6" }
+    "TrainingFlight": { "id": "b7c1…0001", "training_id": "6f1c…0010", "name": "Effects of controls", "hours": 1.5, "order": 12, "tg": false, "crosscountry": false, "mandatory": true },
+    "FlightType": { "id": 4, "name": "Dual", "color": "#3b82f6" }
   }
 }
 ```
@@ -4418,19 +4418,19 @@ Every mission of every active course the student is enrolled on (enrollment stat
         "id": "b7c1…0003",
         "training_id": "6f1c…0010",
         "name": "First solo",
-        "order": "3",
-        "hours": "0.50",
-        "require_authorization": "150",
+        "order": 3,
+        "hours": 0.5,
+        "require_authorization": 150,
         "completed": false,
         "requires_authorization": true,
         "authorized": true,
-        "authorization": { "granted_by_name": "Sam Chief", "granted_at": "1790000000", "limitations": "Circuits only, wind below 15 kt" },
+        "authorization": { "granted_by_name": "Sam Chief", "granted_at": 1790000000, "limitations": "Circuits only, wind below 15 kt" },
         "bookable": false,
         "booking_block": "NOT_NEXT_MISSION",
         "missing_lessons": []
       },
       "Training": { "id": "6f1c…0010", "name": "PPL(A) Integrated", "stage_checks": true },
-      "FlightType": { "id": "5", "name": "Solo" }
+      "FlightType": { "id": 5, "name": "Solo" }
     }
   ],
   "performedFlightTrainings": ["b7c1…0001", "b7c1…0002"]
@@ -4460,16 +4460,16 @@ Returns all flight mission attendance records for the authenticated user that ar
   "missions": [
     {
       "UserTrainingFlight": {
-        "id": "800",
+        "id": 800,
         "training_flight_id": "tf-uuid-1",
         "flight_id": "flight-uuid-1",
         "completed": "2025-04-15 14:30:00",
-        "time": "5400"
+        "time": 5400
       },
       "TrainingFlight": {
         "id": "tf-uuid-1",
         "name": "Solo Navigation",
-        "order": "3",
+        "order": 3,
         "Training": {
           "id": "10",
           "name": "CPL Flight Training",
@@ -4584,18 +4584,18 @@ The course as the course editor shows it: settings, subjects with their lessons 
   "training": {
     "Training": { "id": "6750e1a2-…", "name": "PPL(A)", "type": "ONSITE", "active": true, "theory": true, "flights": true, "evaluation_method": "STD", "…": "…" },
     "TrainingSubject": [
-      { "id": "a1…", "name": "Air Law", "code": "010", "teacher_id": "512", "hours": "10.00", "Teacher": { "id": "512", "UserDetail": { "name": "Ana", "surname": "Ruiz" } }, "Lesson": [ { "minutes": "60", "name": "Lesson 1", "order": "1" } ] }
+      { "id": "a1…", "name": "Air Law", "code": "010", "teacher_id": 512, "hours": 10, "Teacher": { "id": 512, "UserDetail": { "name": "Ana", "surname": "Ruiz" } }, "Lesson": [ { "minutes": 60, "name": "Lesson 1", "order": 1 } ] }
     ],
-    "Manager": { "id": "3", "UserDetail": { "name": "Carlos", "surname": "Garcia" } },
+    "Manager": { "id": 3, "UserDetail": { "name": "Carlos", "surname": "Garcia" } },
     "TrainingFlight": [
-      { "id": "f1…", "name": "First solo", "hours": "1.00", "mandatory": true, "training_stage_id": null, "FlightType": { "name": "Solo", "color": "#3b82f6" }, "TrainingStage": { "id": null } }
+      { "id": "f1…", "name": "First solo", "hours": 1, "mandatory": true, "training_stage_id": null, "FlightType": { "name": "Solo", "color": "#3b82f6" }, "TrainingStage": { "id": null } }
     ],
     "Metric": []
   },
   "flightTypes": { "12": "Dual", "13": "Solo" },
   "trainingEvaluationMethods": { "STD": "Standard, above or below", "NUMERIC": "1 to 5 scale", "NICE": "NICE grading" },
   "revision": null,
-  "approved_revision": { "revision": 3, "approved_at": "1764590400", "by": "Carlos Garcia" },
+  "approved_revision": { "revision": 3, "approved_at": 1764590400, "by": "Carlos Garcia" },
   "can_approve": true,
   "company_defaults": { "evaluation_method": "STD" }
 }
@@ -4702,9 +4702,9 @@ The latest 500 entries of the course change log, newest first. See **Course chan
       "entity": "SUBJECT",
       "entity_name": "Air Law",
       "action": "UPDATED",
-      "changes": { "hours": { "from": "10.00", "to": "12" } },
+      "changes": { "hours": { "from": 10, "to": "12" } },
       "by": "Carlos Garcia",
-      "created": "1764590400",
+      "created": 1764590400,
       "revision": 4,
       "approved": false,
       "reverted_at": null,
@@ -4789,9 +4789,9 @@ A bare array (no wrapping key):
 ```json
 [
   {
-    "TrainingsUser": { "id": "9f1…", "training_id": "6750e1a2-…", "user_id": "490", "status": "ACTIVE", "flight_phase": "13", "…": "…" },
+    "TrainingsUser": { "id": "9f1…", "training_id": "6750e1a2-…", "user_id": 490, "status": "ACTIVE", "flight_phase": 13, "…": "…" },
     "User": {
-      "id": "490",
+      "id": 490,
       "UserDetail": { "name": "Laura", "surname": "Diaz", "photo": "…" },
       "PilotGroup": [ { "name": "Morning", "color": "#22c55e" } ]
     }
@@ -4830,8 +4830,8 @@ Active enrolments grouped by the flight type of their current phase, largest gro
 
 ```json
 [
-  { "id": "13", "name": "Solo", "color": "#3b82f6", "total": "8" },
-  { "id": "12", "name": "Dual", "color": "#f97316", "total": "5" }
+  { "id": 13, "name": "Solo", "color": "#3b82f6", "total": 8 },
+  { "id": 12, "name": "Dual", "color": "#f97316", "total": 5 }
 ]
 ```
 
@@ -4845,8 +4845,8 @@ The ten missions with the most not-completed attempts (`failed`) and the ten wit
 
 ```json
 {
-  "failed": [ { "fails": "4", "id": "f1…", "name": "Stalls" } ],
-  "repeated": [ { "repeats": "9", "id": "f2…", "name": "Circuits" } ]
+  "failed": [ { "fails": 4, "id": "f1…", "name": "Stalls" } ],
+  "repeated": [ { "repeats": 9, "id": "f2…", "name": "Circuits" } ]
 }
 ```
 
@@ -5066,18 +5066,18 @@ While the company has not changed the permissions, `user_group_id <= 170` and Au
 ```json
 {
   "flight": {
-    "Flight": { "id": null, "date": "1790006400", "callsign": null, "block_time": null, "scheduled_start": "1790006400", "scheduled_end": "1790010000" },
-    "Aircraft": { "id": "12", "registration": "EC-ABC", "AircraftModel": { "id": "3", "name": "Cessna 172" } },
-    "FlightType": { "id": "5", "name": "Solo" }
+    "Flight": { "id": null, "date": "1790006400", "callsign": null, "block_time": null, "scheduled_start": 1790006400, "scheduled_end": 1790010000 },
+    "Aircraft": { "id": 12, "registration": "EC-ABC", "AircraftModel": { "id": 3, "name": "Cessna 172" } },
+    "FlightType": { "id": 5, "name": "Solo" }
   },
   "dispatch": { "departure_airport": "LEBL", "landing_airport": "LEBL", "alternate_airport": null, "pax": null, "pob": null, "endurance": null },
   "crew": [
-    { "role": "PIC", "user_id": "490", "name": "Alex", "surname": "Doe", "passport": "X1234567", "phone": "+34 600000000", "companyid": "ST-042" },
-    { "role": "APPROVER", "user_id": "212", "name": "Sam", "surname": "Chief", "passport": null, "phone": null, "companyid": null }
+    { "role": "PIC", "user_id": 490, "name": "Alex", "surname": "Doe", "passport": "X1234567", "phone": "+34 600000000", "companyid": "ST-042" },
+    { "role": "APPROVER", "user_id": 212, "name": "Sam", "surname": "Chief", "passport": null, "phone": null, "companyid": null }
   ],
   "auth": {
     "mission_name": "First solo",
-    "granted_at": "1790000000",
+    "granted_at": 1790000000,
     "limitations": "Circuits only, wind below 15 kt",
     "remarks": null,
     "signature": "{…}"
@@ -5227,11 +5227,11 @@ Returns the course's requirements, ordered by kind and then creation time.
         "kind": "HOURS",
         "certificate_type": null,
         "hours_function": "pic",
-        "hours_min": "50.00",
+        "hours_min": 50,
         "required_training_id": null,
         "min_age": null,
-        "created": "1790000000",
-        "modified": "1790000000"
+        "created": 1790000000,
+        "modified": 1790000000
       }
     }
   ],
@@ -5390,7 +5390,7 @@ Subjects carry `id`, `code`, `name`, `hours` and `order` only. This page is read
     "enrollment_mode": "REQUEST"
   },
   "Subjects": [
-    { "id": "7b1e…", "code": "010", "name": "Air Law", "hours": "52.00", "order": 1 }
+    { "id": "7b1e…", "code": "010", "name": "Air Law", "hours": 52, "order": 1 }
   ],
   "Intakes": [
     { "id": "06236fe7…", "name": "Jan 2027", "status": "PUBLISHED", "seats_left": 2, "full": false }
@@ -5631,7 +5631,7 @@ Open applications also appear on the existing approvals endpoint, as a third que
         "status": "PENDING",
         "student_note": "Evenings please",
         "created": "1789...",
-        "user_id": "490"
+        "user_id": 490
       },
       "Training": { "id": "602852d0…", "name": "ATPL (A)" },
       "TrainingIntake": { "id": "06236fe7…", "name": "Jan 2027", "seats_taken": 0, "seats": 2 },

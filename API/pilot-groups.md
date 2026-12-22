@@ -40,8 +40,8 @@ All pilot groups of the company, ordered by name, each with a `pilot_count` and 
         "color": "#0079cc",
         "start": null,
         "end": null,
-        "created": "1750000000",
-        "modified": "1750000000",
+        "created": 1750000000,
+        "modified": 1750000000,
         "pilot_count": 5
       },
       "Instructor": [
@@ -80,17 +80,17 @@ One group with its members (deleted users are left out) and its instructors. Eac
     "color": "#0079cc",
     "start": null,
     "end": null,
-    "created": "1750000000",
-    "modified": "1750000000"
+    "created": 1750000000,
+    "modified": 1750000000
   },
   "User": [
     {
-      "id": "100",
+      "id": 100,
       "active": true,
       "email": "pilot@example.com",
       "email_status": "confirmed",
-      "user_group_id": "170",
-      "PilotGroupsUser": { "id": "9001", "user_id": "100", "pilot_group_id": "6f1c2a7e-0b8d-4c55-9e3a-2d1f0c9b7a10" },
+      "user_group_id": 170,
+      "PilotGroupsUser": { "id": 9001, "user_id": 100, "pilot_group_id": "6f1c2a7e-0b8d-4c55-9e3a-2d1f0c9b7a10" },
       "UserGroup": { "name": "Flight Instructor" },
       "UserDetail": { "name": "John", "surname": "Doe" },
       "PilotGroups": []
@@ -127,12 +127,12 @@ The body is the array itself:
 ```json
 [
   {
-    "id": "100",
+    "id": 100,
     "email": "pilot@example.com",
     "email_status": "confirmed",
     "name": "John",
     "surname": "Doe",
-    "user_group_id": "170",
+    "user_group_id": 170,
     "active": true,
     "passport": "X1234567",
     "dob": "1990-05-14",
@@ -141,7 +141,7 @@ The body is the array itself:
     "phonecode2": null,
     "phone2": null,
     "nationality": "ES",
-    "created": "1750000000"
+    "created": 1750000000
   }
 ]
 ```

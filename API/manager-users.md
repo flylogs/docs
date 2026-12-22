@@ -36,14 +36,14 @@ All staff accounts of the company (every `user_group_id` except 150–201, 240 a
 [
   {
     "User": {
-      "id": "123",
+      "id": 123,
       "active": true,
       "pilot": false,
       "email": "john@example.com",
       "email_status": "confirmed",
-      "user_group_id": "105",
+      "user_group_id": 105,
       "expiration": null,
-      "user_credential_id": "13580",
+      "user_credential_id": 13580,
       "two_factor": "EMAIL"
     },
     "UserDetail": {
@@ -51,8 +51,8 @@ All staff accounts of the company (every `user_group_id` except 150–201, 240 a
       "surname": "Doe",
       "photo": "1234_1718000000.jpg"
     },
-    "UserGroup": { "name": "Operations Manager", "id": "105" },
-    "UserCredential": { "two_factor": "EMAIL", "id": "13580" }
+    "UserGroup": { "name": "Operations Manager", "id": 105 },
+    "UserCredential": { "two_factor": "EMAIL", "id": 13580 }
   }
 ]
 ```
@@ -104,21 +104,21 @@ Full details of one staff account, with its latest sign-in. A pilot or student a
 ```json
 {
   "User": {
-    "id": "123",
+    "id": 123,
     "base_id": "5",
-    "user_group_id": "110",
+    "user_group_id": 110,
     "active": true,
     "pilot": false,
     "self_booking_pic": true,
     "email": "john@example.com",
     "email_status": "confirmed",
     "expiration": null,
-    "created": "1673778600",
-    "user_login_count": "42",
+    "created": 1673778600,
+    "user_login_count": 42,
     "two_factor": "TOTP"
   },
   "UserDetail": {
-    "id": "123",
+    "id": 123,
     "name": "John",
     "surname": "Doe",
     "color": "#3498db",
@@ -133,24 +133,24 @@ Full details of one staff account, with its latest sign-in. A pilot or student a
     "passport": "AB123456",
     "companyid": "EMP-001",
     "crew_code": "JDO",
-    "country_id": "195",
-    "Timezone": { "id": "85", "name": "Europe/Madrid" }
+    "country_id": 195,
+    "Timezone": { "id": 85, "name": "Europe/Madrid" }
   },
   "Company": { "name": "Acme Flight School" },
-  "UserGroup": { "id": "110", "name": "Compliance & Safety Manager" },
+  "UserGroup": { "id": 110, "name": "Compliance & Safety Manager" },
   "UserLogin": [
     {
-      "id": "999",
-      "user_id": "123",
+      "id": 999,
+      "user_id": 123,
       "city": "Madrid",
       "country": "ES",
       "provider": "AS12479 Example ISP",
       "browser": "Google Chrome 152.0.0.0 - Mac",
       "ip": "192.0.2.10",
-      "modified": "1788513386"
+      "modified": 1788513386
     }
   ],
-  "UserCredential": { "user_login_count": "42", "two_factor": "TOTP" }
+  "UserCredential": { "user_login_count": 42, "two_factor": "TOTP" }
 }
 ```
 
@@ -170,13 +170,13 @@ The account's change log, newest first (at most 200 entries): creation, edits wi
 {
   "changes": [
     {
-      "id": "77",
+      "id": 77,
       "action": "edit",
       "meta": { "name": "Edited", "color": "#2563eb", "bg": "#dbeafe", "icon": "fa-pen" },
       "fields": { "crew_code": { "old": "", "new": "JDO" } },
       "comments": "",
       "ip": "192.0.2.10",
-      "actor_id": "100",
+      "actor_id": 100,
       "actor_name": "Mary Manager",
       "created": 1788513386
     }
@@ -379,7 +379,7 @@ Delete a user account, in two steps. Company Administrators and Operations Manag
 | confirm | string | Yes | The same user id as in the path |
 
 ```json
-{ "result": true, "user": { "id": "125", "active": true, "user_group_id": "190", "deleted": false } }
+{ "result": true, "user": { "id": 125, "active": true, "user_group_id": 190, "deleted": false } }
 ```
 
 The account is deactivated and marked as deleted; its flights, bookings and other records are kept. `user` is the account as it was before the deletion. A user of another company answers `result: false`.
@@ -466,6 +466,6 @@ The active users with billing enabled (pilots, and the caller), for billing scre
 
 ```json
 [
-  { "id": "124", "name": "Jane Smith", "group": "190", "groupname": "Pilot", "price": "145.00" }
+  { "id": 124, "name": "Jane Smith", "group": 190, "groupname": "Pilot", "price": 145 }
 ]
 ```

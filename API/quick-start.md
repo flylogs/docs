@@ -43,12 +43,12 @@ curl https://fmc.flylogs.com/v1/users/view.json \
 ```json
 {
   "User": {
-    "id": "1234",
+    "id": 1234,
     "company_id": "5eb83b98-16a8-4e19-aa62-603bb22030ad",
     "email": "integration@example.com",
     "active": true,
     "pilot": false,
-    "user_group_id": "105"
+    "user_group_id": 105
   },
   "UserDetail": {
     "name": "John",
@@ -56,7 +56,7 @@ curl https://fmc.flylogs.com/v1/users/view.json \
   },
   "UserGroup": {
     "name": "Operations Manager",
-    "id": "105"
+    "id": 105
   }
 }
 ```

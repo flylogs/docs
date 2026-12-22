@@ -107,30 +107,30 @@ GET /flights/index/page:1/from:2025-01-01/to:2025-03-31/aircraft:/pilot:/base:/f
         "callsign": "EC-ABC",
         "departure_airport": "LEMD",
         "landing_airport": "LEBL",
-        "offblocks_time": "1741593600",
-        "takeoff_time": "1741594500",
-        "landing_time": "1741598100",
-        "onblocks_time": "1741598700",
-        "block_time": "5100",
-        "flight_time": "3600",
+        "offblocks_time": 1741593600,
+        "takeoff_time": 1741594500,
+        "landing_time": 1741598100,
+        "onblocks_time": 1741598700,
+        "block_time": 5100,
+        "flight_time": 3600,
         "rules": "VFR",
-        "landings": "1",
-        "engine_starts": "1",
+        "landings": 1,
+        "engine_starts": 1,
         "pax": "2",
-        "oil": "0.5",
-        "fuel": "45",
+        "oil": 0.5,
+        "fuel": 45,
         "fuel_start": null,
         "fuel_end": null,
         "cargo": "0",
-        "night_flight_time": "0",
-        "ifr_flight_time": "0"
+        "night_flight_time": 0,
+        "ifr_flight_time": 0
       },
       "Base": {
         "id": "5",
         "name": "Madrid Base"
       },
       "Aircraft": {
-        "id": "45",
+        "id": 45,
         "registration": "EC-ABC",
         "multiengine": false,
         "multipilot": false,
@@ -142,7 +142,7 @@ GET /flights/index/page:1/from:2025-01-01/to:2025-03-31/aircraft:/pilot:/base:/f
         }
       },
       "FlightType": {
-        "id": "1",
+        "id": 1,
         "name": "Training",
         "color": "#3498db",
         "pic_flight_time": "pic",
@@ -150,12 +150,12 @@ GET /flights/index/page:1/from:2025-01-01/to:2025-03-31/aircraft:/pilot:/base:/f
         "supervisor_flight_time": "none"
       },
       "Pic": {
-        "id": "123",
-        "user_group_id": "110",
+        "id": 123,
+        "user_group_id": 110,
         "UserDetail": {
           "name": "John",
           "surname": "Doe",
-          "id": "123"
+          "id": 123
         }
       },
       "Sic": null,
@@ -173,7 +173,7 @@ GET /flights/index/page:1/from:2025-01-01/to:2025-03-31/aircraft:/pilot:/base:/f
     "pageCount": 7,
     "limit": 25
   },
-  "time": "804600"
+  "time": 804600
 }
 ```
 
@@ -227,32 +227,32 @@ Users with `user_group_id` 171–249 (Theory Knowledge Instructor, Captain, Pilo
       "callsign": "EC-ABC",
       "departure_airport": "LEMD",
       "landing_airport": "LEBL",
-      "offblocks_time": "1741593600",
-      "takeoff_time": "1741594500",
-      "landing_time": "1741598100",
-      "onblocks_time": "1741598700",
-      "block_time": "5100",
-      "flight_time": "3600",
-      "night_flight_time": "0",
-      "ifr_flight_time": "0",
+      "offblocks_time": 1741593600,
+      "takeoff_time": 1741594500,
+      "landing_time": 1741598100,
+      "onblocks_time": 1741598700,
+      "block_time": 5100,
+      "flight_time": 3600,
+      "night_flight_time": 0,
+      "ifr_flight_time": 0,
       "rules": "VFR",
       "crosscountry": true,
       "multiengine": false,
-      "landings": "1",
-      "fuel": "45.5",
+      "landings": 1,
+      "fuel": 45.5,
       "oil": null,
       "pax": "1",
       "cargo": null,
       "route": "LEMD DCT LEBL",
       "remarks": "",
       "pf": "PIC",
-      "pic_id": "123",
+      "pic_id": 123,
       "sic_id": null,
       "can_manage_links": true
     },
     "Base": { "id": "5", "name": "Madrid Base", "airport_id": "100" },
     "Aircraft": {
-      "id": "45",
+      "id": 45,
       "registration": "EC-ABC",
       "photo": "https://...",
       "adsb": "ABC123",
@@ -263,23 +263,23 @@ Users with `user_group_id` 171–249 (Theory Knowledge Instructor, Captain, Pilo
         "icao": "C172",
         "AircraftManufacturer": { "name": "Cessna" }
       },
-      "hours": "12500",
-      "landings": "8900"
+      "hours": 12500,
+      "landings": 8900
     },
     "FlightType": {
-      "id": "1",
+      "id": 1,
       "name": "Training",
       "color": "#3498db",
       "description": "Training flights"
     },
     "Pic": {
-      "id": "123",
+      "id": 123,
       "active": true,
       "pilot": true,
       "deleted": false,
-      "user_group_id": "110",
+      "user_group_id": 110,
       "UserGroup": { "role": "pilot", "name": "Pilot" },
-      "UserDetail": { "name": "John", "surname": "Doe", "photo": null, "id": "123" },
+      "UserDetail": { "name": "John", "surname": "Doe", "photo": null, "id": 123 },
       "function": "Pilot in Command"
     },
     "Sic": null,
@@ -287,27 +287,27 @@ Users with `user_group_id` 171–249 (Theory Knowledge Instructor, Captain, Pilo
     "DepartureAirport": {
       "id": "100",
       "name": "Adolfo Suárez Madrid–Barajas",
-      "lat": "40.4719",
-      "lon": "-3.5626"
+      "lat": 40.4719,
+      "lon": -3.5626
     },
     "LandingAirport": {
       "id": "101",
       "name": "Josep Tarradellas Barcelona–El Prat",
-      "lat": "41.2971",
-      "lon": "2.0785"
+      "lat": 41.2971,
+      "lon": 2.0785
     },
     "FlightChange": [
       {
-        "id": "890",
+        "id": 890,
         "flight_id": "5678",
-        "user_id": "123",
+        "user_id": 123,
         "action": "create",
         "fields": null,
         "comments": null,
-        "created": "1741600200",
+        "created": 1741600200,
         "User": {
-          "id": "123",
-          "UserDetail": { "name": "John", "surname": "Doe", "id": "123" },
+          "id": 123,
+          "UserDetail": { "name": "John", "surname": "Doe", "id": 123 },
           "UserGroup": { "role": "pilot" }
         }
       }
@@ -499,8 +499,8 @@ On success the API returns the saved flight with its aircraft and crew:
     "block_time": 5100,
     "flight_time": 3600
   },
-  "Aircraft": { "id": "45", "registration": "EC-ABC" },
-  "Pic": { "id": "123" },
+  "Aircraft": { "id": 45, "registration": "EC-ABC" },
+  "Pic": { "id": 123 },
   "Sic": null,
   "premium_process": true
 }
@@ -657,10 +657,10 @@ Confirm an unconfirmed flight (moves it to `status = LANDED`, updates aircraft b
 {
   "result": {
     "flight": "d8341df8-dec4-4e5e-9ee3-74780b3e0f41",
-    "block_time": "5100",
-    "flight_time": "3600",
+    "block_time": 5100,
+    "flight_time": 3600,
     "callsign": "EC-ABC",
-    "aircraft_time": "3330.62",
+    "aircraft_time": 3330.62,
     "aircraft_landings": null,
     "status": "LANDED",
     "change": true,
@@ -930,7 +930,7 @@ Track lookups for confirmed flights run in the background on the server, usually
     }
   ],
   "positions": [
-    { "lat": "41.52080", "lon": "2.10510", "alt": "1500", "speed": "95", "vspeed": "0", "track": "090", "ground": false, "source": "fr24", "created": "1791628500" }
+    { "lat": 41.5208, "lon": 2.1051, "alt": 1500, "speed": 95, "vspeed": 0, "track": "090", "ground": false, "source": "fr24", "created": 1791628500 }
   ]
 }
 ```
@@ -1107,13 +1107,13 @@ Every confirmed flight of the company in a period, with crew, aircraft, legs and
   "totals": { "flights": 412, "block_time": 1488600, "flight_time": 1321200 },
   "flights": [
     {
-      "Flight": { "id": "7d23…", "date": "2026-10-02", "callsign": "EC-ABC", "offblocks_time": "1790935200", "block_time": "3600", "hobbs_start": null, "tach_start": "1200.50", "crosscountry": false, "created": "1790940000", "…": "…" },
-      "User": { "id": "618", "UserDetail": { "name": "…", "surname": "…" } },
+      "Flight": { "id": "7d23…", "date": "2026-10-02", "callsign": "EC-ABC", "offblocks_time": 1790935200, "block_time": 3600, "hobbs_start": null, "tach_start": 1200.5, "crosscountry": false, "created": 1790940000, "…": "…" },
+      "User": { "id": 618, "UserDetail": { "name": "…", "surname": "…" } },
       "Pic": { "…": "…" }, "Sic": null, "Supervisor": null,
-      "FlightType": { "id": "5", "name": "Dual", "color": "#d72e87", "pic_flight_time": "fi", "sic_flight_time": "dual", "supervisor_flight_time": "none" },
+      "FlightType": { "id": 5, "name": "Dual", "color": "#d72e87", "pic_flight_time": "fi", "sic_flight_time": "dual", "supervisor_flight_time": "none" },
       "FlightLeg": [],
       "Base": { "id": "…", "name": "…" },
-      "Aircraft": { "id": "48", "registration": "EC-KMH", "tach": true, "hobbs": false, "simulator": false, "fuel_tracking": "l", "fuel_type": "AVGAS100LL", "AircraftModel": { "…": "…" } }
+      "Aircraft": { "id": 48, "registration": "EC-KMH", "tach": true, "hobbs": false, "simulator": false, "fuel_tracking": "l", "fuel_type": "AVGAS100LL", "AircraftModel": { "…": "…" } }
     }
   ],
   "peakm": 18874368,
@@ -1131,7 +1131,7 @@ The audit response carries `edits`: for every returned flight that was edited af
 {
   "edits": {
     "7d2326f8-2074-46bf-98b3-a7f39d7ff4df": [
-      { "id": "831880", "created": "1792183239", "user_id": "18196",
+      { "id": 831880, "created": 1792183239, "user_id": 18196,
         "comments": "Landing time was wrong, corrected from the tech log",
         "reason": "TIMES", "confidence": 1 }
     ]
@@ -1168,7 +1168,7 @@ For `pilots`, users with `user_group_id > 150` get only their own row.
   "type": "aircraft",
   "month": { "days": "31", "start": 1790812800, "end": 1793404800 },
   "records": [
-    { "Aircraft": { "id": "48", "registration": "EC-KMH" }, "AircraftModel": { "name": "C172" },
+    { "Aircraft": { "id": 48, "registration": "EC-KMH" }, "AircraftModel": { "name": "C172" },
       "totals": { "1": 0, "2": 5400, "3": 0 }, "total": 5400 }
   ]
 }
@@ -1198,8 +1198,8 @@ Users with `user_group_id > 150` get only their own row (and, for `aircraft`, on
   "startYear": "2026",
   "type": "aircraft",
   "aircraft": [
-    { "Aircraft": { "id": "48", "registration": "EC-KMH" }, "AircraftModel": { "name": "C172" },
-      "totals": { "1": { "monthname": "January", "time": "36000" }, "2": { "monthname": "February", "time": 0 } },
+    { "Aircraft": { "id": 48, "registration": "EC-KMH" }, "AircraftModel": { "name": "C172" },
+      "totals": { "1": { "monthname": "January", "time": 36000 }, "2": { "monthname": "February", "time": 0 } },
       "total": 36000 }
   ]
 }
@@ -1357,13 +1357,13 @@ What one entry of the flight's change history (`flight.FlightChange[].id`) chang
 ```json
 {
   "diff": [
-    { "label": "Landing Time", "type": "datetime", "before": "1796161200", "after": "1796161500" },
+    { "label": "Landing Time", "type": "datetime", "before": 1796161200, "after": 1796161500 },
     { "label": "PIC", "type": "text", "before": "Anna Lee", "after": "Tom Hart" }
   ],
   "action": "edit",
   "comments": "Landing time was wrong",
-  "created": "1796163600",
-  "User": { "id": "618", "UserDetail": { "name": "Sam", "surname": "Chase" } }
+  "created": 1796163600,
+  "User": { "id": 618, "UserDetail": { "name": "Sam", "surname": "Chase" } }
 }
 ```
 
@@ -1380,15 +1380,15 @@ Everything the printable dispatch document needs: the flight, its dispatch data,
 ```json
 {
   "flight": {
-    "Flight": { "id": "d834…", "date": "2026-12-01", "callsign": "EC-KMH", "status": "DISPATCHED", "scheduled_start": "1796158000", "scheduled_end": "1796165200", "…": "…" },
-    "Aircraft": { "id": "48", "registration": "EC-KMH", "AircraftModel": { "id": "6", "name": "C172" } },
-    "FlightType": { "id": "5", "name": "Dual" },
+    "Flight": { "id": "d834…", "date": "2026-12-01", "callsign": "EC-KMH", "status": "DISPATCHED", "scheduled_start": 1796158000, "scheduled_end": 1796165200, "…": "…" },
+    "Aircraft": { "id": 48, "registration": "EC-KMH", "AircraftModel": { "id": 6, "name": "C172" } },
+    "FlightType": { "id": 5, "name": "Dual" },
     "DepartureAirport": { "id": "LELL", "name": "Sabadell", "city": "Sabadell", "country": "ES" },
     "LandingAirport": { "id": "LELL", "name": "Sabadell", "city": "Sabadell", "country": "ES" }
   },
-  "dispatch": { "departure_airport": "LELL", "landing_airport": "LELL", "alternate_airport": null, "pax": "0", "pob": "2", "endurance": "14400" },
+  "dispatch": { "departure_airport": "LELL", "landing_airport": "LELL", "alternate_airport": null, "pax": "0", "pob": 2, "endurance": 14400 },
   "crew": [
-    { "role": "PIC", "user_id": "306", "name": "Andrew", "surname": "Flyers", "passport": "X1234567", "phone": "+34 600000000", "companyid": "FI-12" }
+    { "role": "PIC", "user_id": 306, "name": "Andrew", "surname": "Flyers", "passport": "X1234567", "phone": "+34 600000000", "companyid": "FI-12" }
   ],
   "auth": { "mission_name": "Solo circuit", "granted_at": "…", "limitations": "Max crosswind 10 kt", "remarks": null, "signature": "…" }
 }
