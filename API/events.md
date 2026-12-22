@@ -157,7 +157,7 @@ Groups 100 to 140 can open any event of the company. Any other group (145 Flight
 }
 ```
 
-`start`, `end`, `created` and `modified` are unix seconds (as strings). `details` is rich text (HTML).
+`start`, `end`, `created` and `modified` are unix seconds. `details` is rich text (HTML).
 
 ---
 

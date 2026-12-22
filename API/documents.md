@@ -12,7 +12,7 @@ The Document Library holds the company's manuals, procedures and notices, filed 
 * **`user_group_id` ≤ 105** (Company Administrator, Operations Manager) see every document of the company.
 * **Above 105** a user sees the documents addressed to their user group (pilots only when the document is `flying_only`), the documents that name them as a recipient, and the documents they uploaded themselves. A document whose publish date (`created`) is still in the future is hidden from them until that day.
 
-Dates on documents and folders (`created`, `modified`, `expiration`) are unix timestamps returned as strings. `read_by` is a company calendar day, `YYYY-MM-DD`.
+Dates on documents and folders (`created`, `modified`, `expiration`) are unix timestamps. `read_by` is a company calendar day, `YYYY-MM-DD`.
 
 ### Managing the library
 

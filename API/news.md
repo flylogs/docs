@@ -9,7 +9,7 @@ plan: api
 
 Company news: articles a manager publishes to chosen user groups, with an optional signed read receipt. Every signed-in user can read the news addressed to their group; managers (`user_group_id` ≤ 135) create, edit and delete articles and see who has read them.
 
-Dates: `created` (the publication time) and `modified` are unix seconds, returned as strings. An article dated in the future stays hidden from users above group 105 until that time.
+Dates: `created` (the publication time) and `modified` are unix seconds. An article dated in the future stays hidden from users above group 105 until that time.
 
 Categories (`category`): `product`, `features`, `company`, `aviation`, `events`, `procedures`, or `null`.
 
