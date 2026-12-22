@@ -332,7 +332,9 @@ The API server version. **No authentication required.**
 | Field | Description |
 |-------|-------------|
 | vnum / build | Version and build of the deployed API |
-| server | `online` when the database answers, `offline` otherwise |
+| server | `online` when the API is working, `offline` otherwise |
+
+The response can hold other fields. They are for Flylogs' own use and can change without notice.
 
 ---
 
