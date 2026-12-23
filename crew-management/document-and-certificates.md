@@ -13,6 +13,20 @@ Using "My Certificates", users can create various types of documents, attach fil
 
 Managers can also keep these certificates up to date for other people. For flight crew, open the profile under **Flight Crew** and go to the **Qualifications** tab. For dispatchers, mechanics and other staff, open the profile under **Home > Staff** (available to the Company Administrator, Operations, Compliance & Safety and HR managers): its **Certificates** section lets them view, add, edit and delete that person's certificates and attach the document. Who can edit and who can delete someone else's certificates is set in [Settings → Permissions](../company-management/company-settings/permissions.md#certificates-permissions): to start with, the management roles up to Chief Pilot. Everyone else manages only their own. See [Who can edit whose documents](#who-can-edit-whose-documents).
 
+### User Document Folder
+
+Some staff papers have no expiry date to track: an employment contract, a copy of a passport, a course certificate. Keep them in the **User Document Folder** on the staff member's profile, the staff equivalent of the Flight Crew Document Folder on a pilot's **Qualifications** tab.
+
+1. Go to **Home > Staff** and open the staff member.
+2. Under **Certificates**, find the **User Document Folder** box.
+3. Click **Upload**, or drag the files onto the box.
+
+You can rename each file, give it an expiry date if it has one, and delete it.
+
+<figure><img src="../.gitbook/assets/userDocumentFolder.png" alt="User Document Folder box on a staff profile with three files"><figcaption><p>The User Document Folder on a staff profile.</p></figcaption></figure>
+
+Only the users who open **Home > Staff** see the folder: the Company Administrator, Operations, Compliance &amp; Safety and HR managers. The staff member the folder belongs to and other users don't see it. It is on every plan.
+
 The **Comments** box on a certificate is for staff notes. Only management roles up to Chief Pilot see it and can write in it. Other users, including the certificate's owner, don't see the comments, and saving their own certificate leaves the comments as they are.
 
 ### Certificate types

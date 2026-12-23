@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[A document folder on every staff profile](user-document-folder.md)** · Crew management\
+Staff profiles now have a User Document Folder for contracts, passport copies and other papers with no expiry date to track.\
+[Manual →](../crew-management/document-and-certificates.md#user-document-folder)
+
 **[Aircraft hours that follow the tach](tach-meter-hours.md)** · Aircraft maintenance\
 A new Tach meter option sets the aircraft's hours to the tach reading of each flight, so the total always matches the tach and picks up tach run between logged flights.\
 [Manual →](../aircraft/aircraft-logbook.md#make-the-hours-follow-the-tach-or-hobbs)
