@@ -565,9 +565,9 @@ For an aircraft that tracks fuel, each flight carries `fuel` (its own uplift), `
 }
 ```
 
-`AircraftLog.type` is `Flight` (a flight's entry, `foreign_key` = flight id) or `Setup` (a logbook reference point set on the aircraft form: `total_time` and `landings` are the totals declared at that date, and every `Flight` field is `null`). `time` and `total_time` are decimal hours; `created` and every flight time are Unix timestamps. `AircraftLog.mode` is the clock the entry was counted on (`btime`, `ftime`, `ttime`, `htime`, see [Clocks](#clocks)).
+`AircraftLog.type` is `Flight` (a flight's entry, `foreign_key` = flight id) or `Setup` (a logbook reference point set on the aircraft form: `total_time` and `landings` are the totals declared at that date, and every `Flight` field is `null`). `time` and `total_time` are decimal hours; `created` and every flight time are Unix timestamps. `AircraftLog.mode` is the clock the entry was counted on (`btime`, `ftime`, `ttime`, `htime`, `tmeter`, see [Clocks](#clocks)); `null` on old entries.
 
-`AircraftLog.meter` is the absolute meter reading of the flight on an aircraft counted on Hobbs time, and `null` otherwise. A reading below the running total is not used: the row adds `AircraftLog.time` instead, so `total_time` ends above `meter`. NEO shows a warning on such a row.
+`AircraftLog.meter` is the absolute meter reading of the flight (the Hobbs end on `htime`, the tach end on `tmeter`), and `null` on the other clocks. A reading below the running total is not used: the row adds `AircraftLog.time` instead, so `total_time` ends above `meter`. NEO shows a warning on such a row.
 
 ---
 
@@ -1029,7 +1029,7 @@ The **uplift** unit (the unit fuel is bought in) is a company setting, `CompanyS
 
 #### Clocks
 
-Two fields choose which clock drives a computation. Both accept the same vocabulary and are validated: an unknown value is refused with `result: false` and a field error under `errors.<field>`, e.g. `{"maintenance": ["Must be one of btime, ftime, ttime, htime"]}`.
+Two fields choose which clock drives a computation. Both are validated: an unknown value is refused with `result: false` and a field error under `errors.<field>`, e.g. `{"maintenance": ["Must be one of btime, ftime, ttime, htime, tmeter"]}`. `tmeter` is accepted by `Aircraft.maintenance` only; `billing_timer` takes the first four.
 
 | Value | Meaning |
 |-------|---------|
@@ -1037,13 +1037,14 @@ Two fields choose which clock drives a computation. Both accept the same vocabul
 | `ftime` | Flight time (take-off → landing) |
 | `ttime` | Tach: `abs(tach_end − tach_start)` from the readings entered on the flight |
 | `htime` | Hobbs: `abs(hobbs_end − hobbs_start)` from the readings entered on the flight |
+| `tmeter` | Tach meter (`maintenance` only): the tach end reading is the airframe's absolute value |
 
 | Field | Type | Description |
 |-------|------|-------------|
-| Aircraft.maintenance | string | Clock that advances the airframe hours. `htime` treats the Hobbs end reading as the airframe's absolute value (see [Maintenance Jobs](maintenance-jobs.md)). |
+| Aircraft.maintenance | string | Clock that advances the airframe hours. `htime` and `tmeter` treat the Hobbs or tach end reading as the airframe's absolute value (see [Maintenance Jobs](maintenance-jobs.md)); `ttime` adds `abs(tach_end − tach_start)`. |
 | Aircraft.billing_timer | string | Clock a flight is billed on when billing is enabled for the aircraft. For `ttime` and `htime` a flight missing either reading, or whose readings differ by more than 24 h, is **not** auto-billed. Only read when `Aircraft.billing` is `1`. |
 
-`Aircraft.maintenance` set to `ttime` or `htime` needs the matching `Aircraft.tach` / `Aircraft.hobbs` reading switched on: otherwise the save is refused with a field error under `errors.maintenance` (or under `tach` / `hobbs` when the request switches the reading off). The NEO client switches the Hobbs reading on for you when either clock is set to `htime`.
+`Aircraft.maintenance` set to `ttime`, `tmeter` or `htime` needs the matching `Aircraft.tach` / `Aircraft.hobbs` reading switched on: otherwise the save is refused with a field error under `errors.maintenance` (or under `tach` / `hobbs` when the request switches the reading off). The NEO client switches the Hobbs reading on for you when either clock is set to `htime`.
 
 Changing `Aircraft.maintenance` on an aircraft that already has logbook entries freezes the airframe total at that moment: earlier entries keep the hours measured on the old clock, and the new clock counts on from the same total. The anchor appears in the logbook as a `Setup` entry and in the [Aircraft History](#aircraft-history).
 

@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Aircraft hours that follow the tach](tach-meter-hours.md)** · Aircraft maintenance\
+A new Tach meter option sets the aircraft's hours to the tach reading of each flight, so the total always matches the tach and picks up tach run between logged flights.\
+[Manual →](../aircraft/aircraft-logbook.md#make-the-hours-follow-the-tach-or-hobbs)
+
 **[Clearer maintenance reminders, and stop tracking instead of deleting](maintenance-reminders-clearer.md)** · Aircraft maintenance\
 Each maintenance reminder names the job it comes from. Link older jobs to your maintenance plan, stop tracking a job without deleting it, and see plan items that were never signed off.\
 [Manual →](../aircraft/aircraft-maintenance/README.md#which-job-each-reminder-comes-from)
