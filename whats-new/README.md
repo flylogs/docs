@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**Tach or Hobbs replaced: first flight from 0.00** · Aircraft maintenance\
+The first flight on a new tach or Hobbs can now start at 0.00, and the aircraft keeps its total hours.\
+[Manual →](../aircraft/aircraft-logbook.md#when-the-tach-or-hobbs-is-replaced)
+
 **[A document folder on every staff profile](user-document-folder.md)** · Crew management\
 Staff profiles now have a User Document Folder for contracts, passport copies and other papers with no expiry date to track.\
 [Manual →](../crew-management/document-and-certificates.md#user-document-folder)

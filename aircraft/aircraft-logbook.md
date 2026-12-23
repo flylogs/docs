@@ -92,6 +92,14 @@ To clear the warning, do one of these:
 * **The reading is wrong:** correct it on the flight. The logbook is recalculated when you save.
 * **The recorded hours are wrong:** use **Correct airframe hours** under **Advanced** on the aircraft edit page.
 
+### When the tach or Hobbs is replaced
+
+A new tach or Hobbs starts again from zero, but the aircraft keeps its hours. Count the hours on **Tach time** (or **Block time** or **Flight time**) from then on. Each flight then adds its own time to the aircraft's total, so the total carries on from where it was. There is no need to correct the airframe hours.
+
+Do not use **Tach meter** or **Hobbs time** on an aircraft whose meter has been replaced. They set the hours to the meter reading, and a new meter no longer shows the aircraft's total hours.
+
+On the first flight with the new meter, enter the start reading as it reads, usually **0.00**. Flylogs accepts a start of 0.00 when the end reading matches the flight: it can be at most the flight's block time × 1.2 plus 30 minutes. A start of 0.00 with a higher end reading is still treated as a reading that was not entered.
+
 ### Downloading the logbook
 
 Use the **Download** button on the Logbook tab to export the full logbook as an Excel file, with the same columns as the on-screen table.
