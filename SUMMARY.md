@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [A document folder on every staff profile](whats-new/user-document-folder.md)
   * [Aircraft hours that follow the tach](whats-new/tach-meter-hours.md)
   * [Clearer maintenance reminders, and stop tracking instead of deleting](whats-new/maintenance-reminders-clearer.md)
   * [Daily FTL digest for managers, and a warning before the FDP limit](whats-new/ftl-manager-digest-and-near-limit-warning.md)
