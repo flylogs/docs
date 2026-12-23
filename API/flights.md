@@ -440,7 +440,7 @@ Send a JSON body with a top-level `Flight` object:
 | pic_id | integer | No at creation, **required to confirm** | Pilot in command. |
 | sic_id | integer | No | Second in command. |
 | supervisor_id | integer | No | Supervisor. |
-| tach_start, tach_end | number | Conditional | Tach readings. Required to confirm when the aircraft counts its airframe hours on the tach. The end cannot be lower than the start. |
+| tach_start, tach_end | number | Conditional | Tach readings. Required to confirm when the aircraft counts its airframe hours on the tach. The end cannot be lower than the start. `0` counts as not entered, except a `0` start on a new meter: accepted when the end is at most 1.2 × the longer of `block_time` and `flight_time` (in hours) + 0.5. The same applies to the Hobbs readings. |
 | hobbs_start, hobbs_end | number | Conditional | Hobbs readings. Required to confirm when the aircraft counts its airframe hours on the Hobbs meter. The end cannot be lower than the start. |
 | fuel | number | No | Fuel **uplifted** with the flight (before or after it), in the uplift unit (`CompanySetting.fuel_uplift_unit`, else the aircraft's `fuel_tracking`). Seeds the flight's refuelling, see [Refuelings](refuelings.md). |
 | fuel_start, fuel_end | number | No | Fuel on board at engine start / shutdown, in the aircraft's gauge unit (`Aircraft.fuel_tracking`). Fuel used is worked out from them and the legs' uplifts, never stored: see [Flight legs → Fuel](flight-legs.md#fuel). |
