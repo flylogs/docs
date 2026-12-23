@@ -423,6 +423,41 @@ Pilot (`190`), Student Pilot (`200`), Cabin Crew (`240`) and Specialist (`245`) 
 
 ---
 
+## Wallet Pass
+
+The session user's own pilot card as an Apple Wallet or Google Wallet pass: company colour and logo, name, Company ID (`UserDetail.companyid`), total flight hours (the sum of [Pilot Totals](#pilot-totals): `total_time + user.previous_time + user.other_companies`) and the trainings in progress or completed. The pass always belongs to the authenticated user and company; there is no user id parameter.
+
+Same access as [Pilot Totals](#pilot-totals). Every plan.
+
+### Which wallets are available
+
+<mark style="color:blue;">`GET`</mark> `/pilots/wallet.json`
+
+```json
+{ "apple": true, "google": true }
+```
+
+`false` when that wallet is not set up on the server. Hide its button.
+
+### Pass link
+
+<mark style="color:blue;">`GET`</mark> `/pilots/wallet/{wallet}.json`
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| wallet | string | `apple` or `google` |
+
+```json
+{ "url": "https://fmc.flylogs.com/v1/pilots/wallet_apple/eyJ1Ijo..." }
+```
+
+* `apple`: a download link for the `.pkpass` file (`application/vnd.apple.pkpass`), valid for **10 minutes**. Open it by plain navigation (Safari and Wallet do not send the `Authorization` header). Downloading it again replaces the pass already in Wallet.
+* `google`: a `https://pay.google.com/gp/v/save/...` link. Opening it adds the pass to Google Wallet; the pass already saved is updated to the current hours.
+
+`404` when that wallet is not set up, for an unknown `wallet`, or when the link has expired.
+
+---
+
 ## Pilot Currency
 
 <mark style="color:blue;">`GET`</mark> `/pilots/get_currency/{userId}/{d1}/{d2}/{d3}.json`

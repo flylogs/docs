@@ -30,6 +30,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 Staff profiles now have a User Document Folder for contracts, passport copies and other papers with no expiry date to track.\
 [Manual →](../crew-management/document-and-certificates.md#user-document-folder)
 
+**[Your pilot card in Apple Wallet and Google Wallet](pilot-card-wallet-pass.md)** · Crew management\
+Add your pilot card to your phone's wallet, in your company's colour and logo, with your Company ID, total flight hours and trainings.\
+[Manual →](../crew-management/wallet-pass.md)
+
 **[Aircraft hours that follow the tach](tach-meter-hours.md)** · Aircraft maintenance\
 A new Tach meter option sets the aircraft's hours to the tach reading of each flight, so the total always matches the tach and picks up tach run between logged flights.\
 [Manual →](../aircraft/aircraft-logbook.md#make-the-hours-follow-the-tach-or-hobbs)
