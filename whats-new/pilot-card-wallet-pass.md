@@ -12,9 +12,9 @@ You can now add your pilot card to Apple Wallet or Google Wallet. It is in your 
 
 ### Your card, on your phone
 
-On your own profile, the new **Wallet pass** card has two buttons: **Add to Apple Wallet** and **Save to Google Wallet**. One tap and the card is in your phone's wallet, ready to show at the front desk, at an event or to an examiner.
+On your Home dashboard, the **{your company} Badge** card has two buttons: **Add to Apple Wallet** and **Save to Google Wallet**. One tap and the card is in your phone's wallet, ready to show at the front desk, at an event or to an examiner.
 
-<figure><img src="../.gitbook/assets/walletPassCard.png" alt="Wallet pass card with the Add to Apple Wallet and Save to Google Wallet buttons"><figcaption><p>The Wallet pass card on your profile.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/walletPassCard.png" alt="Flylogs Badge card with the Add to Apple Wallet and Save to Google Wallet buttons"><figcaption><p>The badge card on your dashboard.</p></figcaption></figure>
 
 The card shows:
 
@@ -24,8 +24,8 @@ The card shows:
 
 To bring the hours up to date, add the card again: it replaces the one in your wallet.
 
-Every user can add their own card, on every plan.
+Every user can add their own badge, whatever their role, on every plan.
 
 ***
 
-See [Pilot card in your wallet](../crew-management/wallet-pass.md) for the full reference.
+See [Company badge in your wallet](../crew-management/wallet-pass.md) for the full reference.

@@ -136,7 +136,7 @@
 * [Messaging System](crew-management/messaging-system.md)
 * [Base management](crew-management/base-management.md)
 * [Pilot currency checks](crew-management/pilot-currency-checks.md)
-* [Pilot card in your wallet](crew-management/wallet-pass.md)
+* [Company badge in your wallet](crew-management/wallet-pass.md)
 * [Pilot Attributions](crew-management/pilot-attributions.md)
 * [Duty and Flight time storage](crew-management/duty-and-flight-time-storage.md)
 * [Document & Certificates](crew-management/document-and-certificates.md)
