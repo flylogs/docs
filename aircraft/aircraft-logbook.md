@@ -17,7 +17,7 @@ There are three types of aircraft log entries:
 
 | Type | Created | What it means |
 |---|---|---|
-| **Setup / Logbook reference** | Manually, when the aircraft is created (or via "Reset aircraft hours") | Establishes the aircraft's baseline hours and landings, e.g. "this aircraft has 1234.5 hours and 567 landings as of today" |
+| **Setup / Logbook reference** | Manually, when the aircraft is created (or via **Correct airframe hours**), and automatically when the maintenance criteria changes | Establishes the aircraft's baseline hours and landings, e.g. "this aircraft has 1234.5 hours and 567 landings as of today" |
 | **Flight** | Automatically, every time a pilot saves a completed flight | Records the flight's block time and landings, and the aircraft's new cumulative totals after that flight |
 | **Maintenance** | Automatically, when a maintenance job affects aircraft totals (e.g. an overhaul or component replacement) | Adjusts the aircraft's hours/landings to reflect the maintenance event |
 
@@ -38,27 +38,50 @@ Hovering a row shows extra detail: flight rules (IFR/VFR) and PIC for flights, o
 
 ### Which clock counts the hours
 
-**Hours counted from**, next to **Total Hours** at the top of the aircraft page, shows what the aircraft's hours follow: flight time, block time, tach time or Hobbs time. Everyone who can open the aircraft sees it. To change it, edit the aircraft and pick another **Maintenance time based on** option. The same value is also listed in the **Details** card.
+**Hours counted from**, next to **Total Hours** at the top of the aircraft page, shows what the aircraft's hours follow: flight time, block time, tach time, tach meter or Hobbs time. Everyone who can open the aircraft sees it. To change it, edit the aircraft and choose another option under **Maintenance criteria**, in **Hours & meters**. The same value is also listed in the **Details** card.
 
 <figure><img src="../.gitbook/assets/hoursCountedFrom.png" alt="Aircraft summary bar showing Total Hours 1005:00 and Hours counted from Hobbs Time"><figcaption><p>Hours counted from sits next to the aircraft's total.</p></figcaption></figure>
 
+Each option on the edit form comes with an explanation of what it does: click the one you want. They work in two ways:
+
+| Maintenance criteria | What each flight does to the aircraft's hours |
+|---|---|
+| **Flight time**, **Block time** | Adds the flight's duration. |
+| **Tach time** | Adds the difference between the flight's tach start and tach end. |
+| **Tach meter** | Sets the hours to the flight's tach end reading. |
+| **Hobbs time** | Sets the hours to the flight's Hobbs end reading. |
+
+With **Tach time**, the hours add up the tach of the flights logged in Flylogs. They stay equal to the tach on the aircraft only while every flight starts exactly where the previous one ended. Tach run between two logged flights (a ground run, a flight logged elsewhere) is not counted, and a start reading typed below the previous end is counted twice. With **Tach meter** or **Hobbs time**, the next flight's reading takes the hours to the meter, so these gaps are absorbed. Tach meter and Hobbs time need the matching **Tach timer** or **Hobbs timer** switched on, so crews enter the reading on every flight.
+
+Company managers and the aircraft's managers can change the maintenance criteria, on every plan.
+
 An aircraft can record a Hobbs or tach meter on every flight without counting its hours on that meter. If **Hours counted from** shows **Block Time**, for example, the Hobbs readings are stored on the flights, but the hours add up block time and will drift away from the Hobbs on the aircraft.
 
-To make the hours follow the meter, do both of these in one save on the aircraft edit page:
+### Make the hours follow the tach or Hobbs
 
-1. Set **Maintenance time based on** to the meter.
-2. Use **Reset aircraft hours** to set the hours to the latest meter reading, dated after the last flight landed.
+Do both of these in one save on the aircraft edit page:
 
-Do both, because changing the clock alone keeps the hours where they are, and a Hobbs reading lower than those hours is not used (see below).
+1. Under **Hours & meters**, choose **Tach meter** (or **Hobbs time**) under **Maintenance criteria**.
+2. Under **Advanced**, press **Edit** next to **Correct airframe hours**. Enter the latest meter reading as **Flight hours**, the current landings, and a date and time after the last flight landed.
 
-### When a Hobbs reading is not used
+<figure><img src="../.gitbook/assets/tachMeterCriteria.png" alt="Hours and meters section with Maintenance criteria set to Tach meter, each option with its explanation"><figcaption><p>Tach meter: the hours follow the tach reading entered on each flight.</p></figcaption></figure>
 
-On an aircraft counted on Hobbs time, the Hobbs end reading of each flight becomes the aircraft's hours. As a safeguard, a reading **lower than the recorded hours** is not used, so a mistyped value cannot wind the hours back. The flight adds its own time instead: the difference between its Hobbs start and end readings.
+<figure><img src="../.gitbook/assets/tachMeterCorrectHours.png" alt="Correct airframe hours with flight hours 4280.00, 8239 landings and a date"><figcaption><p>Set the hours to the tach as it reads now.</p></figcaption></figure>
 
-Flylogs now shows when this has happened, to everyone who can see the logbook or the flight:
+Do both, because changing the criteria alone keeps the hours where they are, and a reading lower than those hours is not used (see below). Earlier flights keep the hours they were counted with.
+
+From then on, each confirmed flight sets the hours to its end reading. In the example below, the tach ran 0.6 h between the two flights of 22 December. The second flight added 0.8 h of its own, and the hours still went to its end reading, 4282.50.
+
+<figure><img src="../.gitbook/assets/tachMeterLogbook.png" alt="Aircraft page showing Total Hours 4282.50, Hours counted from Tach meter, and a logbook with two flights after a logbook reference at 4280.00"><figcaption><p>The total follows the last tach reading.</p></figcaption></figure>
+
+### When a meter reading is not used
+
+On an aircraft counted on **Tach meter** or **Hobbs time**, the end reading of each flight becomes the aircraft's hours. As a safeguard, a reading **lower than the recorded hours** is not used, so a mistyped value cannot wind the hours back. The flight adds its own time instead: the difference between its start and end readings.
+
+Flylogs shows when this has happened, to everyone who can see the logbook or the flight:
 
 * **In the logbook**, a warning triangle appears on that flight's **Time** column. Hover over it to read the explanation.
-* **On the flight page**, the same explanation appears under the Hobbs reading.
+* **On the flight page**, the same explanation appears under the reading.
 
 <figure><img src="../.gitbook/assets/logbookIgnoredReading.png" alt="Aircraft logbook with a warning triangle on the flight of 5 November"><figcaption><p>The flight of 5 November has a warning: its Hobbs reading was not used.</p></figcaption></figure>
 
@@ -67,7 +90,7 @@ Flylogs now shows when this has happened, to everyone who can see the logbook or
 To clear the warning, do one of these:
 
 * **The reading is wrong:** correct it on the flight. The logbook is recalculated when you save.
-* **The recorded hours are wrong:** use **Reset aircraft hours** on the aircraft edit page (staff/admin roles).
+* **The recorded hours are wrong:** use **Correct airframe hours** under **Advanced** on the aircraft edit page.
 
 ### Downloading the logbook
 

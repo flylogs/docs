@@ -341,7 +341,7 @@ Users with `user_group_id` 171–249 (Theory Knowledge Instructor, Captain, Pilo
 
 #### Aircraft log row
 
-`flight.AircraftLog` is this flight's row in the aircraft logbook, with `total_time`, `meter` and `time`. The fields are `null` until the flight is confirmed. `meter` is the flight's Hobbs end reading on an aircraft counted on Hobbs time, and `null` otherwise. If `total_time` is above `meter`, the reading was below the recorded hours and was not used: the flight added `time` instead. See [Aircraft logbook](../aircraft/aircraft-logbook.md#when-a-hobbs-reading-is-not-used).
+`flight.AircraftLog` is this flight's row in the aircraft logbook, with `total_time`, `meter` and `time`. The fields are `null` until the flight is confirmed. `meter` is the flight's Hobbs end reading on an aircraft counted on Hobbs time (`htime`), its tach end reading on one counted on Tach meter (`tmeter`), and `null` otherwise. If `total_time` is above `meter`, the reading was below the recorded hours and was not used: the flight added `time` instead. See [Aircraft logbook](../aircraft/aircraft-logbook.md#when-a-meter-reading-is-not-used).
 
 #### Other blocks
 
