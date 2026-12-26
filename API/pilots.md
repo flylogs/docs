@@ -1118,7 +1118,7 @@ On a licence, `ratings` lists what it endorses, each one a certificate the form 
 
 Anyone for their own profile (nothing is saved, so `allow_pilot_edit_certificates` does not apply); callers holding `Certificate.edit` for any user of their company (see [Certificate permissions](#certificate-permissions)). Others get `403 You cannot file certificates for another user`, and a user outside the caller's company `404`. One read every 3 seconds per session (`400` otherwise).
 
-The document is sent to the installation's AI processor (OpenCode Zen, an OpenAI model) with `store: false`. Setting `documentModel` to `''` in `app/Config/ai.php` turns the endpoint off (`reason: "disabled"`).
+The document is sent to the installation's AI processor. Setting `documentModel` to `''` in `config/local/ai.php` turns the endpoint off (`reason: "disabled"`).
 
 ### Update Identity
 
