@@ -68,8 +68,11 @@ The **Dispatch Flight** window is the same dispatch box crews see when they disp
 
 * **Departure and Arrival airports** (required, pre-filled from the booking)
 * **PAX**, **POB**, **Endurance** and **Alternate**. PAX is required for operators that are not schools.
+* **Endurance** is always in hours and minutes (HH:MM), also when your company shows durations in decimal hours. Type `2:40` or just `240` for 2 hours 40 minutes. It is shown the same way on the flight, on the booking and in the dispatch PDF.
 * **Passenger list**: as soon as PAX is above 0, one row per passenger opens for their name and surname. The details icon on each row adds the document, date of birth and seat. Raising PAX adds rows; lowering it removes only empty rows, never a passenger you already named. Listing more passengers than PAX raises PAX to match. Leaving the rows empty is allowed.
 * **Callsign**, **Flight type**, **Cargo** (when Pax Cargo Fields is on), **Route** and **Remarks**
+
+<figure><img src="../.gitbook/assets/dispatchEnduranceHhmm.png" alt="Dispatch data with PAX, POB, Endurance 2:40 and Alternate"><figcaption><p>Endurance is entered in hours and minutes.</p></figcaption></figure>
 
 <figure><img src="../.gitbook/assets/manager-review-dispatch.png" alt="Dispatch Flight window on the Schedule Review page with PAX 2 and two passengers listed"><figcaption><p>Dispatching from Schedule Review: PAX 2 opens two passenger rows.</p></figcaption></figure>
 
