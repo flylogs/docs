@@ -59,4 +59,4 @@ Pushes to `master` publish the site to GitHub Pages (`.github/workflows/pages.ym
 - Each page says which roles and which plans can use the feature it describes.
 - A docs task changes this repo only, not `neo`.
 - Every customer-visible change gets an article in `whats-new/` and a link to the matching reference page. Add the entry at the top of the current month in `whats-new/README.md`, in the shape given in the comment at the top of that file. Also list the article in `SUMMARY.md` under "Latest updates". The site turns `whats-new/` into an RSS feed, which the marketing site reads.
-- `superpowers/` holds internal plans and specs. It is not published.
+- This repo is public. Internal plans and specs go in `flylogs/docs/superpowers/` (private repo), never here.
