@@ -63,6 +63,8 @@ Routes missing either airport's coordinates are left out. Results are ordered by
 
 ## Flight Type Statistics
 
+User groups above 170 (pilots, students, cabin crew and others) only get their own figures: another `userId` is replaced by the caller's.
+
 <mark style="color:blue;">`GET`</mark> `/reports/stats_flight_types.json`
 
 Block time per flight type for the caller's company. Deleted flight types are left out.
@@ -108,6 +110,8 @@ The same, for the flights of one user (as PIC or SIC).
 ---
 
 ## Flight Hours by Month
+
+User groups above 170 (pilots, students, cabin crew and others) only get their own figures: another `userId` is replaced by the caller's.
 
 <mark style="color:blue;">`GET`</mark> `/reports/flight_hours_by_month/{months}.json`
 

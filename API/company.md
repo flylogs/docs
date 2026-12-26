@@ -950,7 +950,7 @@ With `scope=company`, `unread` says whether the ticket changed or got a reply si
 
 <mark style="color:blue;">`GET`</mark> `/tasks/view/{id}.json`
 
-One ticket of the caller's company (or of the public roadmap), with its status history (`StatusLog`), the reporter (`Creator`: name, email, company) and, when tickets were merged, `MergedInto` / `MergedTasks`. Opening it marks it as read for the caller. A ticket of another company answers `404`.
+One ticket of the caller's company (or of the public roadmap), with its status history (`StatusLog`), the reporter (`Creator`: name, email, company) and, when tickets were merged, `MergedInto` / `MergedTasks`. Opening it marks it as read for the caller. A ticket of another company answers `404`. On public roadmap tickets `user_details` is `null`, and `StatusLog` rows carry no `user_email` or `user_name`.
 
 ### File a ticket
 

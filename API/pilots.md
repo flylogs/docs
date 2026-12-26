@@ -1137,7 +1137,7 @@ Writes the identity fields the GenDec crew table prints, usually after a passpor
 - **Access:**
   - On your own profile: `nationality`, `dob` and `licence_number`, plus `passport` for `user_group_id <= 150`.
   - On another user of your company: `user_group_id <= 150` only.
-  - Sending a field you may not write is a `403` (never silently dropped). A user outside your company gives `404`.
+  - Sending a field you may not write is a `403` (never silently dropped). So is any request about a user you may not edit, even with no field in it. A user outside your company gives `404`.
 - **Validation:** `dob` must be a real past `Y-m-d` from 1900 on (empty clears it). `passport` and `licence_number` take up to 64 characters, `nationality` up to 128. Anything else is a `400`.
 
 ### Read Logbook Page
