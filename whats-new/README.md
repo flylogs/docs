@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Endurance in hours and minutes](endurance-hours-minutes.md)** · Schedule\
+The dispatch endurance is now always entered and shown as HH:MM, also in companies that use decimal hours.\
+[Manual →](../schedules/flight-dispatch-function.md)
+
 **Tach or Hobbs replaced: first flight from 0.00** · Aircraft maintenance\
 The first flight on a new tach or Hobbs can now start at 0.00, and the aircraft keeps its total hours.\
 [Manual →](../aircraft/aircraft-logbook.md#when-the-tach-or-hobbs-is-replaced)
