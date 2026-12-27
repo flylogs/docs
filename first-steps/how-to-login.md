@@ -79,7 +79,7 @@ This limit only applies to the **password** login. **Passkey** sign-in, entering
 Wrong two-factor codes are limited too, so a correct password on its own is never enough to get in.
 
 * **Authenticator app (TOTP)** — after **10 wrong codes**, verification is blocked for **15 minutes** for that account, and the login page shows _"Too many failed verification attempts. Try again in 15 minutes"_. A correct code clears the counter immediately.
-* **Emailed code** — each emailed code is destroyed after **5 wrong tries**. Request a new code (start the login again) to get a fresh one.
+* **Emailed code** — each emailed code is destroyed after **5 wrong tries**. Request a new code (start the login again) to get a fresh one. After **10 wrong codes** in total within 15 minutes, verification is blocked for **15 minutes** for that account. You can request up to **5 codes** every 15 minutes; after that, wait 15 minutes to request another.
 
 This limit is per account, and it is separate from the password limit above: being blocked on codes does not lock your password, and vice versa.
 

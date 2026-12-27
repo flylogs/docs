@@ -115,7 +115,7 @@ The answer is wrapped in `response`:
 | Status | When |
 |--------|------|
 | 403 | `response.error` = `TURNSTILE_REQUIRED`: after repeated failures, a human check is needed before the password is checked |
-| 429 | Too many failed sign-ins from this source, or too many wrong second-step codes (10 within 15 minutes). The `Retry-After` header gives the wait in seconds |
+| 429 | Too many failed sign-ins from this source, or too many second-step tries for this account: 10 wrong codes or passkeys within 15 minutes (each emailed code also stops working after 5 wrong tries), or more than 5 emailed codes requested within 15 minutes. The `Retry-After` header gives the wait in seconds |
 
 ## Error responses
 
