@@ -145,7 +145,7 @@ Update the authenticated user's own profile. A deactivated user gets `404` (`Ina
 
 A `User` object is required (it may be empty); every field is optional — only include fields you want to update.
 
-* **`UserDetail`** fields written: `name`, `surname`, `dob`, `licence_number`, `passport`, `phonecode`, `phone`, `phonecode2`, `phone2`, `public_phone`, `address`, `city`, `pc`, `flight_hours`, `country_id`, `timezone_id`, `nationality`, `birthcountry_id`, `lock_screen`. Anything else is ignored. For `user_group_id` > 150, `name`, `surname`, `passport`, `companyid` and `flight_hours` are ignored too: those are set by the company.
+* **`UserDetail`** fields written: `name`, `surname`, `dob`, `licence_number`, `passport`, `companyid`, `phonecode`, `phone`, `phonecode2`, `phone2`, `public_phone`, `emergency_contact`, `address`, `city`, `pc`, `flight_hours`, `country_id`, `timezone_id`, `nationality`, `birthcountry_id`, `lock_screen`. Anything else is ignored. For `user_group_id` > 150, `name`, `surname`, `passport`, `companyid` and `flight_hours` are ignored too: those are set by the company.
 * **`UserDetail.crew_code`** (the 3-letter crew code) is written only when the caller is a Company Administrator, Operations Manager, Compliance & Safety Manager, Human Resources Manager or Chief Pilot (`user_group_id` 100, 105, 110, 120, 150), who may set their own code here. For everyone else it is ignored: the code is assigned by the operator through [`POST /pilots/edit.json`](pilots.md#edit-pilot) or [`POST /manager/users/edit.json`](manager-users.md#edit-user).
 * **`User.email`** is not changed here; use [Change Email](#change-email).
 * **`User.language`, `newsletter`, `alerts`, `message_alerts`** are saved on the login. A preference left out keeps its value.
