@@ -50,7 +50,7 @@ To do so, open the **Qualifications** tab and click **Add** on the **Pilot Certi
 
 Flylogs will remind you (via email) to renew your certificates 90 days before they expire. Once a certificate is renewed, do not forget to upload the new version as otherwise you may not be able to fly.
 
-On **My Account** (**Edit My Details**), you will also find a **Calendar Subscription** card — a private feed URL you can add to Google Calendar, Apple Calendar or Outlook, showing your scheduled flights, recorded flights, events and training sessions. It's read-only: you still need to log in to Flylogs to confirm or reject a flight.
+On **My Account** (**Edit My Details**), you will also find a **Calendar Subscription** card — a private feed URL you can add to Google Calendar, Apple Calendar or Outlook, showing your scheduled flights, recorded flights, events and training sessions. It's read-only: you still need to log in to Flylogs to confirm or reject a flight. If someone else may have your link, choose **Reset link** to get a new one and [stop the old ones](../schedules/schedule-notifications.md#reset-the-calendar-link).
 
 The same feed also puts your renewal dates in your calendar, each as an all-day entry with reminders ahead of it:
 
@@ -62,7 +62,7 @@ Under the feed, **Your data** lets you download a copy of your records at any ti
 * **Logbook (Excel)**: your flights as an EASA-style logbook spreadsheet, the same file as the export on your profile. Shown to users flagged as pilots.
 * **All my data (JSON)**: one file with your account details, your pilot profile and certificates, your currency status and your flights. Anyone can download it, on every plan; sections that do not apply to you (for example the logbook for a non-pilot account) are left empty.
 
-<figure><img src="../.gitbook/assets/calendar-subscription-your-data.png" alt="The Calendar Subscription card with the Your data downloads"><figcaption><p>Calendar Subscription and Your data on Edit My Details</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/calendar-subscription-pilot.png" alt="The Calendar Subscription card with the Your data downloads"><figcaption><p>Calendar Subscription and Your data on Edit My Details</p></figcaption></figure>
 
 ### Schedule
 

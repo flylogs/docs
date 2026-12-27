@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Private calendar links you can reset](whats-new/calendar-link-reset.md)
   * [Endurance in hours and minutes](whats-new/endurance-hours-minutes.md)
   * [A document folder on every staff profile](whats-new/user-document-folder.md)
   * [Your pilot card in Apple Wallet and Google Wallet](whats-new/pilot-card-wallet-pass.md)

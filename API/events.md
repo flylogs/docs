@@ -232,7 +232,7 @@ On failure `result` is `false` and `message` is `The event could not be deleted.
 
 <mark style="color:blue;">`GET`</mark> `/events/calendar/{userId}.json`
 
-<mark style="color:blue;">`GET`</mark> `https://fmc.flylogs.com/v1/calendar/{userId}/?sig={signature}`
+<mark style="color:blue;">`GET`</mark> `https://fmc.flylogs.com/v1/calendar/{userId}/?key={key}`
 
 Returns one user's combined calendar: the events they are a recipient of, their landed flights, their bookings, their base roster blocks and their training classes (as instructor and as invited student). Accepts a date range via query string.
 
@@ -243,9 +243,9 @@ Returns one user's combined calendar: the events they are a recipient of, their 
 | `/events/calendar.json` | The caller's own |
 | `/events/calendar/{userId}.json`, caller in groups 100 to 170 | That user's, who must belong to the caller's company (404 `User not found` otherwise) |
 | `/events/calendar/{userId}.json`, any other group | The caller's own (`{userId}` is ignored) |
-| `/calendar/{userId}/?sig={signature}` | That user's, **without a session**. This is the subscription URL for calendar apps |
+| `/calendar/{userId}/?key={key}` | That user's, **without a session**. This is the subscription URL for calendar apps |
 
-The signature is the user's id multiplied by the user's account creation time (unix seconds). Calendar apps that append `.ics` to the URL (`sig=7088327317827.ics`) are accepted. A wrong signature, or a deleted user, returns 404 `User not found`. NEO shows each user their own subscription URL.
+The key is random and belongs to one user: see [Calendar subscription key](#calendar-subscription-key). Calendar apps that append `.ics` to the URL are accepted. A wrong key, or a deleted user, returns 404 `User not found`. Subscription URLs handed out before the keys, with `sig` instead of `key`, keep working until the user resets their link.
 
 Called with `.json`, the response is JSON. Without it (the subscription URL), it is an iCalendar file (`text/calendar`, `calendar.ics`, calendar name `FLYLOGS`), with a display alarm 3 hours before each item. The iCalendar file also carries the user's certificate expiries and currency end dates as all-day items with their own alarms (see the last two rows below); the JSON answer does not.
 
@@ -361,11 +361,28 @@ A bare array. `start` and `end` are **unix seconds** (unlike [List Events](#list
 | date | Classes the user attends as a student only: the class start in ISO 8601 |
 | modified | Unix seconds, the last change; for classes, their creation time |
 
+### Calendar subscription key
+
+<mark style="color:blue;">`GET`</mark> `/events/calendar_feed.json`
+
+<mark style="color:green;">`POST`</mark> `/events/calendar_feed.json`
+
+The caller's own key for the subscription URL `https://fmc.flylogs.com/v1/calendar/{user_id}/?key={key}`. Any user group, on every plan. There is no way to read another user's key.
+
+- `GET` returns the current key. It is created the first time it is asked for.
+- `POST` replaces it (no body needed). Every subscription URL handed out before stops working with a 404, personal and company, older `sig` URLs included.
+
+```json
+{ "feed": { "user_id": 123, "key": "0f3a9c5e7b1d2468ace013579bdf02468ace1357" } }
+```
+
+Treat the key as a password: whoever has it can read the calendar.
+
 ### Company bookings feed
 
 <mark style="color:blue;">`GET`</mark> `/events/calendar.json?scope=company`
 
-<mark style="color:blue;">`GET`</mark> `https://fmc.flylogs.com/v1/calendar/{userId}/?scope=company&sig={signature}`
+<mark style="color:blue;">`GET`</mark> `https://fmc.flylogs.com/v1/calendar/{userId}/?scope=company&key={key}`
 
 With `scope=company` the feed holds every active booking of the company (all aircraft, all crew) instead of the user's own items: bookings not `DRAFT` or `CANCELED` that end after 7 days ago and start before 3 months ahead, up to 5000. Each title starts with the aircraft registration. The iCalendar version is named `FLYLOGS COMPANY`. `start`, `end` and the other query parameters are ignored.
 

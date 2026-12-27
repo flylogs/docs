@@ -19,7 +19,13 @@ If you require your pilots to confirm, they will have the option to do so — th
 
 Each pilot can subscribe to their Flylogs activity — scheduled flights, recorded flights, events and training sessions, plus their certificate expiry dates and aerodrome currency end dates with reminders ahead of each — from a private calendar feed URL, addable to Google Calendar, Apple Calendar or Outlook. It's found on the **Calendar Subscription** card on the **My Account** page (**Edit My Details**). See [Getting Started - Pilots](../first-steps/getting-started-pilots.md#my-profile) for what each entry contains.
 
-<figure><img src="../.gitbook/assets/calendar-subscription-your-data.png" alt="The Calendar Subscription card"><figcaption><p>The Calendar Subscription card on Edit My Details</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/calendar-subscription-reset.png" alt="The Calendar Subscription card"><figcaption><p>The Calendar Subscription card on Edit My Details</p></figcaption></figure>
+
+### Reset the calendar link
+
+If someone else may have your calendar link, open the **Calendar Subscription** card and choose **Reset link**. You get a new link, and every link you used before, personal and company, stops working. Then add the new link to your calendar apps again.
+
+Links you already added keep working for as long as you do not reset them. Every user can reset their own link, on every plan.
 
 ### Company calendar
 
@@ -33,6 +39,6 @@ Managers (Company Administrator, Operations Manager, Compliance & Safety Manager
 
 Treat the company feed URL as private: anyone with the link can read the whole company schedule, including crew names and phone numbers.
 
-**API:** the feed is `GET /v1/calendar/{user_id}/?scope=company&sig={signature}`. `scope=company` returns 404 when the feed owner's group is above 150. Without `scope` the personal feed is returned as before.
+**API:** the feed is `GET /v1/calendar/{user_id}/?scope=company&key={key}`. `scope=company` returns 404 when the feed owner's group is above 150. Without `scope` the personal feed is returned as before.
 
 The calendar feed does not allow to confirm or reject scheduled flights. To do so, the pilot still needs to login into Flylogs to manage the slots.

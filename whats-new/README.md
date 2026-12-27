@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**[Private calendar links you can reset](calendar-link-reset.md)** · Schedule\
+Calendar subscription links now carry a personal key, and you can replace your link at any time. Links you already use keep working.\
+[Manual →](../schedules/schedule-notifications.md#reset-the-calendar-link)
+
 **[Endurance in hours and minutes](endurance-hours-minutes.md)** · Schedule\
 The dispatch endurance is now always entered and shown as HH:MM, also in companies that use decimal hours.\
 [Manual →](../schedules/flight-dispatch-function.md)
