@@ -106,10 +106,10 @@ The answer is wrapped in `response`:
 }
 ```
 
-* **Second step.** When the account uses two-factor authentication, the first call answers `result: false` with `two_factor` set to `EMAIL`, `TOTP` or `PASSKEY` and a message such as `Enter the Email Verification Code` (for `EMAIL` the code has just been emailed; for `PASSKEY` the answer also carries `passkey_options`). Send the same email and password again with `code` (or `passkey`). The second step is not asked from an IP address where the same person (login) completed a full sign-in, password and second step, in the last 5 days.
+* **Second step.** When the account uses two-factor authentication, the first call answers `result: false` with `two_factor` set to `EMAIL`, `TOTP` or `PASSKEY` and a message such as `Enter the Email Verification Code` (for `EMAIL` the code has just been emailed; for `PASSKEY` the answer also carries `passkey_options`). Send the same email and password again with `code` (or `passkey`). The second step is not asked from an IP address where the same person (login) completed a full sign-in, password and second step, in the last 2 days.
 * **Mandatory second step.** When any profile of the person, in any company, is a manager (`user_group_id` ≤ 150) or a Mechanic (300), a login stored as `OFF` still gets the `EMAIL` second step.
 * `two_factor` is `OK` after a verified second step and `OFF` when none was needed.
-* An unconfirmed email address answers `Activate your account clicking on the email sent to ...` and sends the activation email again.
+* An unconfirmed email address goes through the same second step. An `EMAIL` code also confirms the address. When the login completes without an emailed code, the answer carries the message `Activate your account clicking on the email sent to ...` and the activation email is sent again.
 * An expired account, a deactivated company or a company that has restricted employee access answers `result: false` with a message. A deactivated pilot or staff member still signs in, read-only, to their own past records.
 
 | Status | When |
