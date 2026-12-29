@@ -7,7 +7,7 @@ plan: api
 
 API keys are the credential for **third-party server-to-server integrations**. An integration sends a single static key on every request; there is no login step and no session to keep alive.
 
-A key is **bound to a user** in your company and authenticates **as that user** — it inherits exactly that user's permissions (user group / ACL). Choose the bound user carefully; give integrations a dedicated, least-privilege user where possible. Only company managers up to Human Resources Manager (`user_group_id` 100, 105, 110 or 120) can be bound to a key.
+A key is **bound to a user** in your company and authenticates **as that user** — it inherits exactly that user's permissions (user group / ACL). Choose the bound user carefully; give integrations a dedicated, least-privilege user where possible. Only company managers up to Human Resources Manager (`user_group_id` 100, 105, 110 or 120) can be bound to a key, and never a user with more privileges than the person who creates it.
 
 {% hint style="info" %}
 The Flylogs apps sign in with a session token instead. Session tokens are refused when they are replayed from scripts or API tools, so integrations must use an API key. See [Authentication](authentication.md#session-tokens-are-not-an-api-credential).
@@ -81,7 +81,7 @@ Issues a new key. The plaintext key is returned **once, in this response only**,
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | name | string | Yes | Human label for the integration (e.g. `"Zapier"`), at most 120 characters |
-| user_id | number | Yes | An active user of your company, `user_group_id` 100–120, that the key will authenticate as |
+| user_id | number | Yes | An active user of your company, `user_group_id` 100–120, that the key will authenticate as. Not a user with more privileges than yours: an Operations Manager cannot choose a Company Administrator |
 | expires | number | No | Unix timestamp after which the key is rejected. Omit for a key that never expires |
 
 #### Response
@@ -112,6 +112,7 @@ Issues a new key. The plaintext key is returned **once, in this response only**,
 | 400 | `name` or `user_id` missing (`name and user_id are required`) |
 | 403 | The company has no API access (`API access is not enabled for this company`) |
 | 403 | The chosen user's role cannot hold a key (`API keys can only be bound to company managers`) |
+| 403 | The chosen user has more privileges than you (`API keys cannot be bound to a user with more privileges than yours`) |
 | 404 | No active user with that id in your company |
 | 405 | Not a `POST` |
 
@@ -151,7 +152,7 @@ A key of another company, or an unknown id, answers `404`.
 | Capability | Who |
 |---|---|
 | Create / list / revoke API keys | Company Administrators and Operations Managers (`user_group_id` 100, 105). Every other role gets `403` |
-| Hold a key (bound user) | `user_group_id` 100, 105, 110 or 120, active, same company |
+| Hold a key (bound user) | `user_group_id` 100, 105, 110 or 120, active, same company, with no more privileges than the creator |
 | What a key can do once issued | Whatever the **bound user's** user group permits |
 
 A key can only be bound to a user in the **same company** as the administrator creating it. Cross-company keys are rejected.
