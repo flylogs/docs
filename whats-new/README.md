@@ -26,6 +26,10 @@ To be told about new features as they are published, add the [What's new RSS fee
 
 ## December 2026
 
+**List of subprocessors** · Account & security\
+A public page now lists the companies that help us run Flylogs and what we use each one for: [flylogs.com/static/subprocessors](https://www.flylogs.com/static/subprocessors).\
+[Manual →](../security/data-security-and-continuity.md)
+
 **[Course certificates download directly](certificate-direct-download.md)** · Trainings\
 The certificate PDF is now made when the certificate is issued and kept in Flylogs, so it downloads the same way in every browser. Long course names fit the page.\
 [Manual →](../training-courses/student-management.md#the-course-completion-certificate)

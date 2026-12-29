@@ -198,7 +198,7 @@ Full setup instructions: [Cloud storage](../company-management/company-settings/
 | **GDPR** | Flylogs acts as **processor** for the personal data you hold in the platform. Position published at [flylogs.com/static/gdpr](https://www.flylogs.com/static/gdpr); Privacy Policy at [/static/privacy](https://www.flylogs.com/static/privacy). A **Data Processing Agreement** is available on request |
 | **NIS2** | Our security programme is structured against the NIS2 control areas — risk assessment, governance, technical controls, supply-chain security, incident response, monitoring, training and compliance |
 | **EU data residency** | All customer data processed and stored within the European Union |
-| **Sub-processors** | Our infrastructure providers hold ISO/IEC 27001, 27017, 27018 and SOC 1/2/3 attestations for the services we use. These cover the **hosting layer, not the Flylogs application**, and we do not present them otherwise — and, as above, they do not hold a key to your data |
+| **Sub-processors** | The full list, with what we use each one for, is published at [flylogs.com/static/subprocessors](https://www.flylogs.com/static/subprocessors). Our infrastructure providers hold ISO/IEC 27001, 27017, 27018 and SOC 1/2/3 attestations for the services we use. These cover the **hosting layer, not the Flylogs application**, and we do not present them otherwise — and, as above, they do not hold a key to your data |
 
 ## Security testing and remediation
 
