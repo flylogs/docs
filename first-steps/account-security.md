@@ -11,7 +11,7 @@ Flylogs allows you to easily update your password from your user settings page, 
 
 On top of that, as an extra safety measure, Flylogs asks for a second step after your password: a code sent by email, a code from an authenticator app, or a passkey. This is a **2FA** (Two-Factor Authentication).
 
-Once you complete a full sign-in (password and second step) from a place, for example your home or office internet connection, Flylogs does not ask for the second step again from that same place for **5 days**. This applies to you as a person: it covers every Flylogs company you belong to with the same email address.
+Once you complete a full sign-in (password and second step) from a place, for example your home or office internet connection, Flylogs does not ask for the second step again from that same place for **2 days**. This applies to you as a person: it covers every Flylogs company you belong to with the same email address.
 
 ### 2FA options
 
