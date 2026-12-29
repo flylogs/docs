@@ -3753,6 +3753,41 @@ Retrieve training completion certificate data. Gated strictly on `TrainingsUser.
 
 **`?certificate_id={id}`** (staff, `user_group_id <= 170` of the company; `403` otherwise) downloads that particular row of the enrollment, typically a withdrawn certificate that has since been replaced. Never issues; `404 Certificate not found` when the id is not one of this enrollment's certificates. The register uses it on every row.
 
+#### Downloading the PDF (`?pdf=1`)
+
+Add `pdf=1` to get the certificate as a PDF. It combines with `existing`, `certificate_id` and `preview`, and changes nothing about who may download or issue. The answer is the same as without it, plus `CertificatePdf`:
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" \
+  "https://fmc.flylogs.com/v1/trainings/trainings/certificate/{enrollmentId}.json?existing=1&pdf=1"
+```
+
+```json
+{
+  "TrainingCertificate": { "id": "db963496-fc8f-457b-8393-825c337e06f2", "number": "EGM-2026-0001", "status": "LIVE" },
+  "CertificatePdf": {
+    "url": "https://…",
+    "filename": "Certificate_EGM-2026-0001_Ruiz.pdf",
+    "expires_at": 1798571679
+  }
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `url` | A temporary download link, valid for 5 minutes. Fetch it **without** the `Authorization` header: the link carries its own access. It answers with the PDF as an attachment, so a browser that opens it saves the file. Ask for a new link each time instead of storing it. |
+| `filename` | The name the file is saved under: `Certificate_{number}_{surname}.pdf`, with `PREVIEW_` or `REVOKED_` in front of the number for those statuses. |
+| `expires_at` | When the link stops working (unix seconds). |
+
+The PDF is made once, when the certificate is issued or corrected, and every download is that same file: changing the company logo, colour or print settings afterwards does not change it. Correcting a certificate replaces the file, and withdrawing it removes the file; staff who then download the withdrawn certificate get a copy stamped `REVOKED`. A certificate with no file yet (issued before December 2026, for example) gets one with its first download, which takes a moment longer.
+
+| Status | When |
+|--------|------|
+| `400` | The certificate holds a character the PDF cannot print. The `message` names the character and the text it is in. [Correct the certificate](#correct-an-issued-certificate) and download it again. |
+| `503` | `The certificate PDF is not available right now. Please try again in a few minutes.` The certificate itself is not affected. |
+
+Without `pdf=1` the response has no `CertificatePdf` and neither of these errors.
+
 #### Previewing before issue (legacy)
 
 Use the [issue step](#issue-step-preview-and-issue) with `dry_run=1` instead: it previews without writing a row or taking a number. `?preview=1` still works for older clients. It creates the row with `status: "PREVIEW"` instead of `LIVE` and **reserves a number from the sequence**, so the document can be rendered and checked before it counts.
@@ -3777,13 +3812,13 @@ The flag is a **no-op once a row exists**. Previewing again returns the same rec
 
 The `403` body is `{"message": "This certificate is not available"}`. It is decided on the **stored status**, not on the client: hiding the button is a courtesy, the refusal is the rule.
 
-NEO reflects the same statuses in the PDF — a diagonal `PREVIEW — NOT ISSUED` watermark with no date of issue, or a red `REVOKED` struck through the page with the withdrawal date — and puts `PREVIEW_` / `REVOKED_` in the filename.
+The PDF shows the same statuses — a diagonal `PREVIEW — NOT ISSUED` watermark with no date of issue, or a red `REVOKED` struck through the page with the withdrawal date — and puts `PREVIEW_` / `REVOKED_` in the filename.
 
 #### Response additions
 
 | Field | Description |
 |-------|-------------|
-| `TrainingCertificate` | `{ id, number, sequence, issued_at, issued_by, trainings_user_id, training_id, user_id, status, issued_by_preview, edited_at, edited_by, revoked_at, revoked_by, revoke_reason, snapshot }`. `snapshot` = `{ locale, number, issued_at, status, student{name,surname,dob,licence}, organisation{name,legal_name,address,zip,city,country,approval_type,approval_reference}, course{id,name,type,regulatory_basis,ground_hours,flight_hours,ground_seconds,flight_seconds,theory_label,theory_hidden,flight_label,flight_hidden,started,completed,valid_until}, signer{user_id,name,surname,position}, custom[{key,label,type,value}], credited? }`. `*_seconds` are the exact hours lines in whole seconds; `*_hours` keep a 2 dp decimal copy for older readers, and snapshots issued before November 2026 have only those. `theory_label` / `flight_label` (`null` = built-in wording) and `*_hidden` are the course's hours-line settings, and `custom` its [certificate fields](#certificate-fields-trainingscertificate_config) with labels frozen (hours in seconds, dates unix, text strings, `null` = empty, not printed). `credited` (task #1120) is present only when the enrollment has credit and holds the credited-training statement: `{ sources[{course,version,school,status,started,ended,how: MOVED|CREDITED}], prior{reason,assessment{by,date,note}}|null, hours{instruction,dual,solo,solo_xc,fstd: {own,credited}} (seconds), xc{date,origin,km,landings_away,legs}|null, theory{subjects[{name,credited,activities,seconds}],exams[{name,passed,score,source}]}, requirements{met,lines[{key,required,done,credited,met}],xc}|null }`. Built by `CreditedTraining::build` when the certificate is issued; `credited` is not an editable path. NEO renders the PDF from the snapshot, with an extra "Credited training" page when `credited` is set. |
+| `TrainingCertificate` | `{ id, number, sequence, issued_at, issued_by, trainings_user_id, training_id, user_id, status, issued_by_preview, edited_at, edited_by, revoked_at, revoked_by, revoke_reason, snapshot }`. `snapshot` = `{ locale, number, issued_at, status, student{name,surname,dob,licence}, organisation{name,legal_name,address,zip,city,country,approval_type,approval_reference}, course{id,name,type,regulatory_basis,ground_hours,flight_hours,ground_seconds,flight_seconds,theory_label,theory_hidden,flight_label,flight_hidden,started,completed,valid_until}, signer{user_id,name,surname,position}, custom[{key,label,type,value}], credited? }`. `*_seconds` are the exact hours lines in whole seconds; `*_hours` keep a 2 dp decimal copy for older readers, and snapshots issued before November 2026 have only those. `theory_label` / `flight_label` (`null` = built-in wording) and `*_hidden` are the course's hours-line settings, and `custom` its [certificate fields](#certificate-fields-trainingscertificate_config) with labels frozen (hours in seconds, dates unix, text strings, `null` = empty, not printed). `credited` (task #1120) is present only when the enrollment has credit and holds the credited-training statement: `{ sources[{course,version,school,status,started,ended,how: MOVED|CREDITED}], prior{reason,assessment{by,date,note}}|null, hours{instruction,dual,solo,solo_xc,fstd: {own,credited}} (seconds), xc{date,origin,km,landings_away,legs}|null, theory{subjects[{name,credited,activities,seconds}],exams[{name,passed,score,source}]}, requirements{met,lines[{key,required,done,credited,met}],xc}|null }`. Built by `CreditedTraining::build` when the certificate is issued; `credited` is not an editable path. The PDF is made from the snapshot, with an extra "Credited training" page when `credited` is set. |
 | `Training.regulatory_basis` | Effective value: `trainings.regulatory_basis`, else `company_details.regulatory_basis`, else `null`. |
 | `Training.manager_position` | Free text printed under the signer; `null` → "Head of Training". |
 | `Training.ground_seconds` / `Training.ground_hours` | Theory **received** by the student (task #1438), not the planned syllabus total: every non-deleted `LESSON` activity whose `activity_progress.value = 1` on this enrollment, counted once, at the length of the longest attended sitting (`sessions.minutes`, sittings since the enrollment began, status `attended` / `attended_post_class`), else `lessons.minutes`. Exams add nothing; `enrollment_credits` are not counted (they are on the credited-training page). `activity_progress.time` is not used — it mixes minutes and seconds. |
@@ -3911,20 +3946,24 @@ curl -X POST -H "Authorization: Bearer $TOKEN" \
 |-------|-------------|
 | `dry_run` | `1` builds the certificate without writing anything. The response's `TrainingCertificate` has `id: null`, `status: "DRAFT"`, no `issued_at`, and a placeholder `number` with the sequence masked (`EA-CC-2026-XXXX`, from `CertificateNumber::placeholder`). |
 | `completed_at` | Optional. Unix seconds or `YYYY-MM-DD` (stored at 12:00 UTC). Same rules as completing an enrollment: not in the future, not before the enrollment date (`400` otherwise). Printed as the completion date; `valid_until` is recomputed from it when the course has a validity period. **On issue it is also written to the enrollment** (`status_changed`, and `validity` from `Training.validity`), with `updateAll` so `modified` does not move. |
+| `pdf` | With `dry_run=1`: `1` adds `preview_pdf`, the watermarked preview as a PDF. Ignored when issuing: download the issued certificate with [`?pdf=1`](#downloading-the-pdf-pdf1). |
 | `custom[<key>]` | Optional, one per certificate field. Hours in whole seconds (or `H:MM`), dates unix or `YYYY-MM-DD`, text up to 500 characters. A field **not sent** prints its default; a field sent **empty** stays empty. |
 
-Response: `{ result, enrollment, fields, missing, completed, certificate }`.
+Response: `{ result, enrollment, fields, missing, completed, certificate }`, plus `preview_pdf` when a dry run asks for it.
 
 * `enrollment` has the same shape as [`GET /trainings/trainings/certificate/{id}.json`](#training-certificate), ready to render.
 * `fields` lists the course's certificate fields with the `value` used: `[{ key, label, type, default, required, value }]`.
 * `missing` holds the labels of required fields that are still empty.
 * `completed` is the completion date (unix).
 * `certificate` is `null` on a dry run, or the issued row.
+* `preview_pdf` is the PDF in base64, stamped `PREVIEW — NOT ISSUED`. Nothing is stored.
 
 Refusals, all `400`:
 
 * `Complete the required certificate fields: …` when issuing with `missing` not empty. A dry run never refuses for this.
 * `A certificate has already been issued for this enrollment. Withdraw it first to issue a replacement.` when a `LIVE` or `MODIFIED` row exists. A legacy `PREVIEW` row is issued with the new snapshot and **keeps its reserved number**. A `REVOKED` row is **replaced**, see below.
+
+A dry run with `pdf=1` can also answer `400` or `503` when the preview PDF cannot be made, as described in [Downloading the PDF](#downloading-the-pdf-pdf1). Repeat it without `pdf` to get the rest of the answer. Issuing never fails because of the PDF.
 
 #### Replacing a withdrawn certificate
 

@@ -5,6 +5,7 @@
 ## What's new
 
 * [Latest updates](whats-new/README.md)
+  * [Course certificates download directly](whats-new/certificate-direct-download.md)
   * [Private calendar links you can reset](whats-new/calendar-link-reset.md)
   * [Endurance in hours and minutes](whats-new/endurance-hours-minutes.md)
   * [A document folder on every staff profile](whats-new/user-document-folder.md)

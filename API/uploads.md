@@ -2,7 +2,7 @@
 
 > Role names and `user_group_id` values are listed in [User groups](users.md#user-groups).
 
-Manages file attachments within the app. Every file is tagged with a `model` (the kind of record it belongs to, for example `Aircraft`, `Flight` or `SafetyReport`) and a `foreign_key` (the id of that record). Files are stored under `files/{company_id}/{model}/{filename}`; photos also get a thumbnail prefixed with `thumb_`.
+Manages file attachments within the app. Every file is tagged with a `model` (the kind of record it belongs to, for example `Aircraft`, `Flight` or `SafetyReport`) and a `foreign_key` (the id of that record). Files are stored under `files/{company_id}/{model}/{filename}`; photos also get a thumbnail prefixed with `thumb_`. The tag `TrainingCertificate` is reserved for the course completion certificates the platform makes: `sign`, `create` and `confirm` answer `403` for it.
 
 There are two ways to upload a file:
 

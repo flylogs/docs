@@ -44,6 +44,8 @@ Every manager and instructor (`Flight Instructor` and above) can see the issued 
 * **Print the company logo** puts your logo at the top left of every certificate. It is on by default.
 * **Print the signature image** prints the signer's stored signature above their name. It is on by default. When it is off, the name and position print under an empty line, so the certificate can be signed by hand.
 
+The PDF of a certificate is made when the certificate is issued. Changing your logo or these settings afterwards does not alter it, unless you [correct that certificate](../../training-courses/student-management.md#correcting-an-issued-certificate).
+
 <figure><img src="../../.gitbook/assets/settings-trainings-certificates.png" alt="Certificate settings: automatic issue, signer, signer position, logo and signature"><figcaption><p>How certificates are issued and printed.</p></figcaption></figure>
 
 ### Course defaults
